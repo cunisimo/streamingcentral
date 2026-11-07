@@ -1,0 +1,71 @@
+-- Procedimientos de reversión de «Su música» (023_musica.sql).
+--
+-- 🔴 ESTE ARCHIVO NO HACE NADA SI SE EJECUTA ENTERO: todos los comandos están
+-- comentados con el prefijo `--| `. Se copia SOLO el bloque necesario, sin ese
+-- prefijo, y con autorización del dueño. Los bloques se prueban contra una base
+-- descartable con `scripts/su-musica/probar-local.mjs`.
+--
+-- Orden recomendado ante un problema:
+--   1. CORTAR_LECTURA: efecto inmediato, no toca ningún dato.
+--   2. DESPUBLICAR: si además hay que dejar los vínculos sin publicar.
+--   3. RESTAURAR: revierte 1 y 2 sin perder registros.
+--   4. ELIMINAR: nunca es la reversión normal en Producción.
+--
+-- El frontend previsto trata un error de la RPC como «no hay música»: la sección
+-- desaparece y el resto de la ficha sigue funcionando.
+
+-- @bloque CORTAR_LECTURA
+-- Desactiva la lectura pública. No modifica ningún dato.
+--| revoke execute on function public.musica_de_titulo(integer, text) from anon, authenticated;
+-- @fin
+
+-- @bloque DESPUBLICAR
+-- Despublica todos los vínculos y antes guarda cuáles estaban publicados. Sin ese
+-- respaldo, después no se podría saber qué volver a publicar. La tabla de respaldo
+-- no tiene grants y lleva RLS: nadie la lee por la API.
+--| begin;
+--| create table public.musica_respaldo_publicados as
+--|   select id, now() as respaldado_en from public.musica_titulos where publicado;
+--| alter table public.musica_respaldo_publicados enable row level security;
+--| revoke all on public.musica_respaldo_publicados from public, anon, authenticated;
+--| update public.musica_titulos set publicado = false where publicado;
+--| commit;
+-- @fin
+
+-- @bloque RESTAURAR_LECTURA
+-- Vuelve a habilitar la RPC.
+--| grant execute on function public.musica_de_titulo(integer, text) to anon, authenticated;
+-- @fin
+
+-- @bloque RESTAURAR_PUBLICADOS
+-- Vuelve a publicar lo que estaba publicado. El trigger rechaza la operación si
+-- algún álbum dejó de estar verificado: en ese caso, revisarlo antes de reintentar.
+--| begin;
+--| update public.musica_titulos t set publicado = true
+--|   from public.musica_respaldo_publicados r where r.id = t.id;
+--| drop table public.musica_respaldo_publicados;
+--| commit;
+-- @fin
+
+-- @bloque ELIMINAR
+-- 🔴 BORRA EL ESQUEMA. Solo en una base de pruebas, o en Producción con
+-- autorización explícita del dueño y una copia de seguridad verificada.
+-- Se niega a correr mientras quede algún álbum o vínculo: borrar un catálogo con
+-- datos exige vaciarlo antes, a mano y a propósito, en un paso separado. Así un
+-- pegado por error no se lleva los datos editoriales.
+--| begin;
+--| do $$
+--| begin
+--|   if exists (select 1 from public.musica_albumes) or exists (select 1 from public.musica_titulos) then
+--|     raise exception 'El catálogo tiene datos: ELIMINAR solo corre sobre tablas vacías';
+--|   end if;
+--| end;
+--| $$;
+--| drop table if exists public.musica_respaldo_publicados;
+--| drop function public.musica_de_titulo(integer, text);
+--| drop table public.musica_titulos;
+--| drop function public.musica_validar_publicacion();
+--| drop table public.musica_albumes;
+--| drop function public.musica_cantidad_fuentes(text[]);
+--| commit;
+-- @fin
