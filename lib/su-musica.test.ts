@@ -1,0 +1,236 @@
+// «Su música» CP2: lógica pura (enlaces, etiquetas, validación de la RPC) y
+// guards estáticos del componente y su integración en la ficha.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import {
+  urlSpotify, urlYoutubeMusic, FORMATOS_YOUTUBE_MUSIC, etiquetaAlbum, textoTemporada,
+  normalizarAlbumes, albumesVisibles, parametrosRpc, ALBUMES_INICIALES, MAX_ALBUMES,
+} from "./su-musica.ts";
+import { revisionMusicaHabilitada } from "./su-musica-revision.ts";
+import { excluidaDeApp } from "../scripts/build-capacitor.mjs";
+
+const leer = (p: string) => fs.readFileSync(p, "utf8").replace(/\r\n/g, "\n");
+const sinComentarios = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, "").split("\n").map((l) => l.replace(/(^|[^:])\/\/.*$/, "$1")).join("\n");
+
+// IDs REALES comprobados el 7/11/2026 (oEmbed de Spotify, music.youtube.com).
+const SPOTIFY_REAL = "56k8ay5oE5apR61WIeE4wQ"; // Dune (OST)
+const OLAK_REAL = "OLAK5uy_nRPEHguh4jfQ7EDMCmZdS_lw9fqRSTT80"; // Nueve Reinas (OST)
+const MPREB_REAL = "MPREb_7hJCzLXtQWR"; // Nueve Reinas (OST), mismo álbum
+
+test("Spotify: sólo id de álbum de 22 caracteres, host y ruta fijos", () => {
+  assert.equal(urlSpotify(SPOTIFY_REAL), `https://open.spotify.com/album/${SPOTIFY_REAL}`);
+  for (const malo of [
+    "", "corto", `${SPOTIFY_REAL}x`, SPOTIFY_REAL.slice(1), `https://open.spotify.com/album/${SPOTIFY_REAL}`,
+    `${SPOTIFY_REAL.slice(0, 21)}/`, `${SPOTIFY_REAL.slice(0, 21)}?`, `${SPOTIFY_REAL.slice(0, 21)}-`, "spotify:album:" + SPOTIFY_REAL,
+    `${SPOTIFY_REAL}\n`, null, undefined, 123, {}, [SPOTIFY_REAL],
+  ]) {
+    assert.equal(urlSpotify(malo), null, String(malo));
+  }
+});
+
+test("YouTube Music: cada formato admitido va por SU ruta verificada", () => {
+  assert.equal(urlYoutubeMusic(OLAK_REAL), `https://music.youtube.com/playlist?list=${OLAK_REAL}`);
+  assert.equal(urlYoutubeMusic(MPREB_REAL), `https://music.youtube.com/browse/${MPREB_REAL}`);
+  assert.deepEqual(FORMATOS_YOUTUBE_MUSIC.map((f) => f.prefijo), ["OLAK5uy_", "MPREb_"], "un formato nuevo necesita su ruta verificada y su test");
+});
+
+test("YouTube Music: se rechaza todo lo que no es un formato de álbum admitido", () => {
+  for (const malo of [
+    "PL4BDLy6aKxBAxpXqaCQSImgxZCddRMuf1", // playlist de usuario
+    "RDCLAK5uy_kOsYSBxoUGcH9CVrdvMrd037xXn9e9PKc", // lista armada por YouTube
+    `VL${OLAK_REAL}`, "UCabcdefghijklmnopqrstuv", "dQw4w9WgXcQ",
+    `${OLAK_REAL}x`, OLAK_REAL.slice(0, -1), `${MPREB_REAL}x`, MPREB_REAL.slice(0, -1),
+    `${OLAK_REAL.slice(0, -1)}&`, `${MPREB_REAL.slice(0, -1)}/`, `${MPREB_REAL.slice(0, -1)}?`, `${MPREB_REAL.slice(0, -1)}.`,
+    `https://music.youtube.com/browse/${MPREB_REAL}`, `https://evil.example/${OLAK_REAL}`,
+    `olak5uy_${OLAK_REAL.slice(8)}`, ` ${MPREB_REAL}`, `${MPREB_REAL}\n`, "", null, undefined, 42,
+  ]) {
+    assert.equal(urlYoutubeMusic(malo), null, String(malo));
+  }
+});
+
+test("todo enlace construido va a un host fijo por https", () => {
+  const hosts = new Set<string>();
+  for (const u of [urlSpotify(SPOTIFY_REAL), urlYoutubeMusic(OLAK_REAL), urlYoutubeMusic(MPREB_REAL)]) {
+    const url = new URL(u!);
+    assert.equal(url.protocol, "https:");
+    hosts.add(url.host);
+  }
+  assert.deepEqual([...hosts].sort(), ["music.youtube.com", "open.spotify.com"]);
+});
+
+test("etiquetas: una sola por álbum, la relación inspirada manda", () => {
+  assert.equal(etiquetaAlbum("score", "oficial", "movie"), "Música original");
+  assert.equal(etiquetaAlbum("canciones", "oficial", "movie"), "Canciones de la película");
+  assert.equal(etiquetaAlbum("mixto", "oficial", "movie"), "Canciones y música original");
+  assert.equal(etiquetaAlbum("canciones", "inspirado", "movie"), "Inspirado en la película");
+  assert.equal(etiquetaAlbum("score", "inspirado", "movie"), "Inspirado en la película");
+  assert.equal(etiquetaAlbum("canciones", "oficial", "tv"), "Canciones de la serie");
+  assert.equal(etiquetaAlbum("mixto", "inspirado", "tv"), "Inspirado en la serie");
+  assert.equal(textoTemporada(null), null);
+  assert.equal(textoTemporada(0), "Especiales");
+  assert.equal(textoTemporada(3), "Temporada 3");
+});
+
+const FILA = {
+  titulo: "Interstellar (Original Motion Picture Soundtrack)", edicion: null, clase: "score", relacion: "oficial",
+  artistas: ["Hans Zimmer"], anio: 2014, destacadas: ["Cornfield Chase", "No Time for Caution"],
+  spotify_album_id: SPOTIFY_REAL, youtube_music_id: OLAK_REAL, temporada: null,
+};
+
+test("normalizar: una fila válida queda lista para pintar", () => {
+  const [a] = normalizarAlbumes([FILA], "movie");
+  assert.equal(a.titulo, FILA.titulo);
+  assert.equal(a.etiqueta, "Música original");
+  assert.deepEqual(a.artistas, ["Hans Zimmer"]);
+  assert.equal(a.anio, 2014);
+  assert.deepEqual(a.destacadas, ["Cornfield Chase", "No Time for Caution"]);
+  assert.equal(a.spotifyUrl, `https://open.spotify.com/album/${SPOTIFY_REAL}`);
+  assert.equal(a.youtubeMusicUrl, `https://music.youtube.com/playlist?list=${OLAK_REAL}`);
+});
+
+test("normalizar: datos rotos o incompletos nunca rompen, se descartan", () => {
+  for (const basura of [null, undefined, "x", 1, {}, { data: [] }]) assert.deepEqual(normalizarAlbumes(basura, "movie"), []);
+  const filas = normalizarAlbumes([
+    null, 7, "fila", [],
+    { ...FILA, titulo: "" }, { ...FILA, titulo: "   " }, { ...FILA, titulo: 5 },
+    { ...FILA, clase: "otra" }, { ...FILA, relacion: "pirata" }, { ...FILA, clase: undefined },
+    { titulo: "Sólo título", clase: "mixto", relacion: "oficial" },
+  ], "movie");
+  assert.equal(filas.length, 1);
+  const [a] = filas;
+  assert.equal(a.titulo, "Sólo título");
+  assert.deepEqual(a.artistas, []);
+  assert.deepEqual(a.destacadas, []);
+  assert.equal(a.anio, null);
+  assert.equal(a.spotifyUrl, null);
+  assert.equal(a.youtubeMusicUrl, null);
+});
+
+test("normalizar: campos inválidos se omiten sin perder el álbum", () => {
+  const [a] = normalizarAlbumes([{
+    ...FILA, anio: 1500, edicion: 9, artistas: ["", null, "  Real  ", 3], destacadas: ["1", "2", "3", "4", "5", "6"],
+    spotify_album_id: "https://open.spotify.com/album/x", youtube_music_id: "PL4BDLy6aKxBAxpXqaCQSImgxZCddRMuf1",
+  }], "movie");
+  assert.equal(a.anio, null);
+  assert.equal(a.edicion, null);
+  assert.deepEqual(a.artistas, ["Real"]);
+  assert.equal(a.destacadas.length, 5);
+  assert.equal(a.spotifyUrl, null);
+  assert.equal(a.youtubeMusicUrl, null);
+});
+
+test("normalizar: la temporada sólo vale en series; el tope de filas se respeta", () => {
+  assert.equal(normalizarAlbumes([{ ...FILA, temporada: 2 }], "tv")[0].temporada, 2);
+  assert.equal(normalizarAlbumes([{ ...FILA, temporada: 2 }], "movie")[0].temporada, null);
+  assert.equal(normalizarAlbumes([{ ...FILA, temporada: -1 }], "tv")[0].temporada, null);
+  assert.equal(normalizarAlbumes(Array.from({ length: 12 }, () => FILA), "movie").length, MAX_ALBUMES);
+  // Regresión: el tope va sobre los válidos, no sobre las filas crudas.
+  assert.equal(normalizarAlbumes([...Array.from({ length: 9 }, () => null), FILA], "movie").length, 1);
+  const claves = normalizarAlbumes([FILA, FILA], "movie").map((x) => x.clave);
+  assert.equal(new Set(claves).size, 2, "dos álbumes iguales necesitan claves distintas");
+});
+
+test("normalizar: no deja pasar campos que la RPC no debería mandar", () => {
+  const [a] = normalizarAlbumes([{ ...FILA, fuentes: ["https://x"], notas: "SECRETO", estado: "verificado", id: "uuid" }], "movie");
+  assert.deepEqual(Object.keys(a).sort(), ["anio", "artistas", "clave", "destacadas", "edicion", "etiqueta", "spotifyUrl", "temporada", "titulo", "youtubeMusicUrl"]);
+  assert.ok(!JSON.stringify(a).includes("SECRETO"));
+});
+
+test("«Ver N más»: dos visibles, el resto detrás del botón, sin pedir nada más", () => {
+  const n = (k: number) => normalizarAlbumes(Array.from({ length: k }, (_, i) => ({ ...FILA, titulo: `A${i}` })), "movie");
+  assert.equal(ALBUMES_INICIALES, 2);
+  assert.deepEqual(albumesVisibles(n(0), false), { visibles: [], ocultos: 0 });
+  assert.equal(albumesVisibles(n(1), false).visibles.length, 1);
+  assert.deepEqual(albumesVisibles(n(2), false).ocultos, 0);
+  const tres = albumesVisibles(n(3), false);
+  assert.equal(tres.visibles.length, 2);
+  assert.equal(tres.ocultos, 1);
+  assert.equal(albumesVisibles(n(8), false).ocultos, 6);
+  assert.equal(albumesVisibles(n(8), true).visibles.length, 8);
+});
+
+test("parámetros de la RPC: sólo títulos consultables", () => {
+  assert.deepEqual(parametrosRpc("movie", 157336), { p_tmdb_id: 157336, p_tipo: "movie" });
+  assert.deepEqual(parametrosRpc("tv", "1399"), { p_tmdb_id: 1399, p_tipo: "tv" });
+  for (const [t, i] of [["persona", 1], ["movie", 0], ["movie", -3], ["movie", 1.5], ["movie", "12a"], ["movie", NaN], ["tv", 2 ** 31], ["movie", null]] as const) {
+    assert.equal(parametrosRpc(t, i), null, `${t}:${i}`);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Guards estáticos: componente, ficha y página de revisión
+// ---------------------------------------------------------------------------
+
+const COMPONENTE = sinComentarios(leer("components/SuMusica.tsx"));
+const LOGICA = sinComentarios(leer("lib/su-musica.ts") + leer("lib/su-musica-carga.ts"));
+
+test("el componente lee SÓLO la RPC musical, sin tablas, /api, Redis ni APIs de música", () => {
+  assert.match(COMPONENTE, /\.rpc\("musica_de_titulo", params\)/);
+  assert.equal([...COMPONENTE.matchAll(/\.rpc\(/g)].length, 1);
+  for (const prohibido of [/\.from\(/, /musica_albumes/, /musica_titulos/, /fetch\(/, /\/api\//, /redis|upstash|lib\/cache/i, /api\.spotify|googleapis|musicbrainz/i, /<img|<Image|backgroundImage/]) {
+    assert.doesNotMatch(COMPONENTE + LOGICA, prohibido, String(prohibido));
+  }
+});
+
+test("los enlaces salen sólo de los constructores y abren fuera de Yump sin opener", () => {
+  assert.match(COMPONENTE, /href=\{href\} target="_blank" rel="noopener noreferrer"/);
+  assert.equal([...COMPONENTE.matchAll(/<a /g)].length, 1, "un solo <a>, el de Enlace");
+  assert.equal([...COMPONENTE.matchAll(/href=\{/g)].length, 3, "el <a> y los dos <Enlace> con URL construida");
+  assert.match(COMPONENTE, /a\.spotifyUrl && <Enlace href=\{a\.spotifyUrl\}/);
+  assert.match(COMPONENTE, /a\.youtubeMusicUrl && <Enlace href=\{a\.youtubeMusicUrl\}/);
+  assert.doesNotMatch(COMPONENTE, /dangerouslySetInnerHTML|window\.open|location\.href/);
+});
+
+test("sin álbumes no se dibuja nada: ni esqueleto, ni mensaje de error", () => {
+  assert.match(COMPONENTE, /\{albumes\.length > 0 && \(/);
+  assert.doesNotMatch(COMPONENTE, /Skeleton|skeleton|Cargando|error al|No pudimos/i);
+  assert.match(leer("app/globals.css"), /\.musica-ancla\{height:0;margin:0;padding:0\}/);
+});
+
+test("el resultado se descarta si cambió el título, y la carga se suelta al desmontar", () => {
+  assert.match(COMPONENTE, /estado\?\.clave === clave \? estado\.albumes : \[\]/);
+  assert.match(COMPONENTE, /return \(\) => carga\.soltar\(\);/);
+  assert.match(COMPONENTE, /\}, \[clave, tipo, id\]\);/);
+});
+
+test("botones accesibles: nombre que dice adónde va, expansión con aria-expanded", () => {
+  assert.match(COMPONENTE, /aria-label=\{`Abrir «\$\{album\}» en \$\{plataforma\} \(se abre fuera de Yump\)`\}/);
+  assert.match(COMPONENTE, /aria-expanded=\{false\} aria-controls=\{idLista\}/);
+  assert.match(COMPONENTE, /Ver \{ocultos\} más/);
+  // Al expandir, el botón desaparece: el foco pasa al primer álbum nuevo (comprobado en navegador).
+  assert.match(COMPONENTE, /lista\.current\?\.children\[ALBUMES_INICIALES\] as HTMLElement \| undefined\)\?\.focus\(\)/);
+  assert.match(COMPONENTE, /<li className="musica-alb" tabIndex=\{-1\}>/);
+  const css = leer("app/globals.css");
+  assert.match(css, /\.musica-link\{[^}]*min-height:44px/);
+  assert.match(css, /\.musica-mas\{[^}]*min-height:44px/);
+});
+
+test("ficha: después de las reseñas y antes de «También te puede interesar», sin tocar «Música:»", () => {
+  const ficha = leer("components/DetailView.tsx");
+  const resenas = ficha.indexOf("<ResenasAcordeon");
+  const musica = ficha.indexOf("<SuMusica key={`${t.type}:${t.id}`} tipo={t.type} id={t.id} />");
+  const relacionados = ficha.indexOf("También te puede interesar");
+  assert.ok(resenas > 0 && musica > resenas && relacionados > musica, `${resenas} ${musica} ${relacionados}`);
+  assert.match(ficha, /<p className="dcast"><b>Música:<\/b> \{t\.composers\.slice\(0, 2\)\.join\(", "\)\}<\/p>/);
+  assert.equal([...ficha.matchAll(/<SuMusica /g)].length, 1);
+  // Web (`/titulo/...`) y Android (`/t?tipo=&id=`) montan el MISMO DetailView.
+  assert.match(leer("app/titulo/[tipo]/[id]/page.tsx"), /<DetailView /);
+  assert.match(leer("components/nativo/TituloDesdeQuery.tsx"), /<DetailView /);
+});
+
+test("la página de revisión sólo existe fuera de producción y no viaja en el AAB", () => {
+  assert.equal(revisionMusicaHabilitada({ NODE_ENV: "development", SU_MUSICA_REVISION_LOCAL: "1" }), true);
+  assert.equal(revisionMusicaHabilitada({ NODE_ENV: "production", SU_MUSICA_REVISION_LOCAL: "1" }), false);
+  assert.equal(revisionMusicaHabilitada({ NODE_ENV: "development" }), false);
+  assert.equal(revisionMusicaHabilitada({ NODE_ENV: "development", SU_MUSICA_REVISION_LOCAL: "true" }), false);
+  assert.match(leer("app/revision-local/su-musica/page.tsx"), /if \(!revisionMusicaHabilitada\(\)\) notFound\(\);/);
+  assert.equal(excluidaDeApp("revision-local/su-musica/page.tsx"), true);
+  assert.ok(!leer(".env.local.example").includes("SU_MUSICA_REVISION_LOCAL"), "no se documenta para Producción");
+});
+
+test("los fixtures se niegan a correr fuera de una base descartable", () => {
+  const sql = leer("scripts/su-musica/fixtures-cp2.sql");
+  assert.match(sql, /current_setting\('yump\.prueba_descartable', true\) is distinct from 'si'/);
+  assert.ok(sql.indexOf("raise exception") < sql.indexOf("insert into public.musica_albumes"));
+});

@@ -12,10 +12,10 @@ otra tarea tiene ese archivo con cambios sin confirmar (6/11/2026). Pasarlo a
 |---|---|
 | 0A, catálogo de 10 películas | Aprobado por el dueño |
 | 0B, diseño | Aprobado por el dueño |
-| **1, esquema y seguridad** | Aprobado. En `feat/su-musica-cp1`, sin commit |
+| **1, esquema y seguridad** | Aprobado. Commit local `1d07730` en `feat/su-musica-cp1` (sin push) |
 | **1B, compatibilidad** | Aprobado (7/11/2026) |
 | **1C, instalación en Producción** | **`023` APLICADA en Producción el 7/11/2026 22:36 UTC** (Claude, autorizada por el dueño). Catálogo vacío, sin datos cargados. Ver la sección 1C |
-| 2, componente | No empezado |
+| **2, componente** | **Desarrollado y probado, pendiente de revisión visual del dueño.** Rama `feat/su-musica-cp2` (worktree `wt-su-musica-cp2`), commit local sin push. No publicado: Producción no tiene álbumes, así que la sección no aparece en ninguna ficha. Ver la sección CP2 |
 
 ## Decisiones aprobadas
 
@@ -114,6 +114,10 @@ Distintos formatos usan distintas rutas en YouTube Music (observado el 6/11/2026
 | Lista de álbum | `OLAK5uy_…` | `https://music.youtube.com/playlist?list=<id>` |
 | Página de álbum | `MPREb_…` | `https://music.youtube.com/browse/<id>` (redirige a la lista) |
 | Playlist | `PL…`, `RDCLAK5uy_…` | `https://music.youtube.com/playlist?list=<id>` |
+
+**Resuelto en CP2 (7/11/2026):** el frontend admite SOLO los dos formatos de álbum,
+`OLAK5uy_` y `MPREb_`. `PL…` y `RDCLAK5uy_…` quedan fuera: no son el álbum (ver la
+sección CP2, «Enlaces»).
 
 El frontend debe:
 1. **Reconocer solo formatos admitidos**, con una lista explícita de prefijos.
@@ -298,6 +302,201 @@ encabezado de `023_musica.sql`, que decía «NO EJECUTADA EN PRODUCCIÓN». El d
 archivo aplicado son esas líneas de comentario; el SQL sin comentarios es idéntico (mismo
 SHA-256 `bac51cd3…f00f7` en las dos versiones). El archivo completo aplicado tenía
 SHA-256 `c7e31542…1ade`; el versionado, con el comentario nuevo, `0c42a45c…392f`.
+
+## Checkpoint 2: la sección en la ficha (7/11/2026)
+
+### Qué es
+
+`components/SuMusica.tsx`, montado en `components/DetailView.tsx` **después de las
+reseñas (`ResenasAcordeon`) y antes de «También te puede interesar»**. Web
+(`/titulo/[tipo]/[id]`) y Android (`/t?tipo=&id=`) montan el mismo `DetailView`, así
+que hay un solo punto de integración para películas y series. El renglón «Música:»
+de compositores de TMDB no se tocó.
+
+Cada álbum es una tarjeta compacta, siempre visible y sin portadas. Muestra:
+- una sola etiqueta;
+- el título y, si la hay, la edición;
+- los artistas y el año;
+- en series, la temporada («Temporada N», o «Especiales» para la 0);
+- hasta 5 canciones destacadas;
+- los botones de Spotify y YouTube Music, solo los que se puedan armar.
+
+Se ven 2 álbumes; si hay más, el botón «Ver N más» muestra el resto (máximo 8) sin
+pedir nada. Sin álbumes, mientras carga o si falla, no se dibuja nada: ni esqueleto,
+ni mensaje, ni espacio reservado. Solo queda un ancla de 0 px.
+
+**Etiquetas.** Una sola por álbum. La relación `inspirado` manda sobre la clase, para
+no mostrar «Canciones de la película» en algo que solo está inspirado en ella:
+
+| Caso | Etiqueta |
+|---|---|
+| `score` | Música original |
+| `canciones` | Canciones de la película / de la serie |
+| `mixto` | Canciones y música original |
+| `inspirado`, cualquier clase | Inspirado en la película / en la serie |
+
+### Datos y carga diferida
+
+- **Fuente única:** la RPC `musica_de_titulo`, directa a Supabase con
+  `supabaseBrowser().rpc(...)`, igual que `ScScore`. No pasa por `/api/title`, ni por
+  Redis o Upstash, ni por APIs de música, ni por las tablas. No hay caché nueva.
+- **Cuándo consulta:** `lib/su-musica-carga.ts` observa el ancla con
+  `IntersectionObserver` y `rootMargin: "300px 0px"`. Hace **una** consulta por
+  montaje y título y deja de observar en cuanto pide.
+- **Respuestas viejas:** al desmontar o cambiar de título, la carga se suelta y una
+  respuesta tardía se descarta. Además el resultado guarda la clave `tipo:id` que lo
+  pidió, así que otra ficha en la misma instancia no ve lo anterior. `DetailView`
+  igual le pone `key` por título.
+- **Navegador sin IntersectionObserver** (o si crearlo falla): pide una vez, con
+  `setTimeout(0)` después del montaje.
+- **Errores:** un fallo de la RPC o una excepción se tratan como «no hay música».
+- **Validación:** `lib/su-musica.ts` valida cada fila. Una fila sin título o con
+  clase o relación desconocida se descarta; un campo inválido se omite. El tope de 8
+  se aplica sobre las filas válidas.
+- **Strict Mode:** el montaje doble de desarrollo termina en una sola consulta.
+
+### Enlaces
+
+URL armada en `lib/su-musica.ts` con host fijo. **Nunca se usa un valor de la base
+como URL.** Formatos verificados el 7/11/2026 contra los servicios reales:
+
+| Plataforma | Formato admitido | URL | Verificación |
+|---|---|---|---|
+| Spotify | id de álbum, `^[0-9A-Za-z]{22}$` | `https://open.spotify.com/album/<id>` | oEmbed de Spotify: 200 con el título del álbum (Dune, Barbie, Nueve Reinas, Bohemian Rhapsody, Awesome Mix); un id alterado da 404 |
+| YouTube Music | `OLAK5uy_` + 33 caracteres | `https://music.youtube.com/playlist?list=<id>` | 200 con `og:title` del álbum (Nueve Reinas, OST); un id inventado da «undefined» |
+| YouTube Music | `MPREb_` + 11 caracteres | `https://music.youtube.com/browse/<id>` | el mismo álbum por su id de página |
+
+**La ruta depende del formato:** un `MPREb_` en `/playlist?list=` o un `OLAK5uy_` en
+`/browse/` devuelven la portada genérica de YouTube Music.
+
+**Quedan fuera** (la base los admite, pero el botón no aparece):
+- `PL…`: playlists de usuario. La de Interstellar que se probó es de un tercero, que
+  puede cambiarla o borrarla.
+- `RDCLAK5uy_…`: listas armadas por YouTube, que tampoco son el álbum.
+- Cualquier otro prefijo, URL o valor con caracteres extra.
+
+`encodeURIComponent` no hace falta: los dos patrones solo admiten `[A-Za-z0-9_-]`.
+
+**Para el CP3:** al cargar el catálogo, usar `OLAK5uy_` o `MPREb_`. Con otro formato,
+el álbum se ve sin botón de YouTube Music.
+
+**Apertura.** `<a target="_blank" rel="noopener noreferrer">`, el mismo mecanismo de
+los enlaces legales y de suscripción:
+- **Web:** abre otra pestaña y Yump no se reemplaza.
+- **Android:** sale de la WebView a la app o al navegador del sistema
+  (`docs/CAPACITOR.md` §4.e y Etapa 3: «los enlaces externos ya abren la app externa
+  sin secuestrar la WebView»). No se agregó ningún plugin ni se tocó configuración
+  nativa. **Para estos enlaces no se probó en un dispositivo:** no había ninguno
+  conectado.
+
+### Pruebas
+
+**Ejecutadas el 7/11/2026, aprobadas:**
+
+**Proyecto completo, sobre el código final:**
+- `npx tsc --noEmit`: 0 errores.
+- `npm test`: 2622 pruebas, 2606 aprobadas, 0 fallas y 16 omitidas. Las omitidas son
+  pruebas del proyecto que dependen del entorno.
+- `npm run build`: OK.
+  - `/revision-local/su-musica` es dinámica.
+  - `/titulo/[tipo]/[id]` (196 kB de First Load) y `/t` (197 kB) compilan con la
+    sección.
+
+**`lib/su-musica.test.ts` y `lib/su-musica-carga.test.ts`: 30 de 30.** Cubren:
+- enlaces, con IDs reales y más de 30 rechazos;
+- etiquetas y validación de datos rotos o incompletos;
+- que no pasen campos internos;
+- «Ver N más» y los parámetros de la RPC;
+- la carga diferida con un IntersectionObserver falso: una consulta, respuestas
+  tardías, cambio de título, Strict Mode, fallos, sin observador y observador roto;
+- guards estáticos: solo la RPC, sin tablas, `/api`, Redis ni imágenes; los enlaces;
+  la ubicación en la ficha; el «Música:» intacto; la guarda y la exclusión del AAB.
+
+**`scripts/su-musica/revision-cp2.mjs`, contra la RPC real de una base descartable:
+16 de 16.**
+- Devuelve la cantidad de álbumes esperada en cada caso.
+- Solo devuelve las 10 columnas públicas y respeta el orden.
+- `anon` no lee la tabla.
+
+**`lib/descartes-tmdb-inventario.test.ts`: 21 de 21.** Hubo que clasificar los 3
+`catch` nuevos como `no-tmdb`.
+
+**En el navegador** (panel de Claude, `next dev` contra la base descartable):
+- 1, 2, 4 (con «Ver 2 más») y 0 álbumes, y la serie con temporadas.
+- `PL…` sin botones.
+- Cambiar de caso en la misma instancia borra lo anterior en el acto.
+- Una consulta por título.
+- Expandir no consulta.
+- El foco pasa al primer álbum nuevo.
+- Botones de 44 px con `target="_blank"` y `rel="noopener noreferrer"`.
+- RPC cortada (401): la sección no aparece y no hay mensaje.
+- `?lejos=1`: 0 consultas con el ancla a 2236 px, y 1 al quedar a 250 px del borde.
+- Tema oscuro y claro; 375 px y escritorio.
+
+**Defectos encontrados y corregidos:**
+- El tope de 8 se aplicaba antes de validar, así que unas filas rotas podían esconder
+  álbumes buenos. Hay test de regresión.
+- Al expandir se perdía el foco del teclado.
+- Las destacadas usaban una lista numerada que no correspondía.
+
+**No ejecutadas:**
+- Android en un dispositivo: no había ninguno conectado (`adb devices` vacío).
+- Lector de pantalla real.
+- Safari/iOS.
+- Abrir los enlaces de verdad desde la página: se verificaron los `href` y sus
+  atributos, y las URL contra los servicios.
+- Una ficha real con TMDB: la ficha local no tiene token. Se probó el mismo
+  componente en la página de revisión, y su montaje en `DetailView` por test
+  estático y por build.
+
+### Riesgos conocidos del CP2
+
+- **Una consulta más por ficha** a la que el usuario llega cerca del final, aunque
+  el catálogo esté vacío. Es un POST chico a PostgREST, con respuesta `[]`
+  (≈ 2 bytes de cuerpo más cabeceras), sin TMDB ni Redis. No se cachea, por
+  decisión (sin caché nueva). Si hiciera falta cortarla sin desplegar,
+  `CORTAR_LECTURA` la vuelve 401 y la sección se oculta sola.
+- **Las rutas de YouTube Music no son un contrato documentado:** se observaron el
+  7/11/2026. Si YouTube las cambia, el botón llevaría a una portada genérica. Vale
+  repetir la comprobación en la revisión trimestral de enlaces.
+- Un id de formato válido pero inexistente (el `a8` de los fixtures) muestra igual
+  el botón: la validez del id la garantiza la verificación editorial del CP3, no
+  el frontend.
+
+### Revisión visual
+
+Datos ficticios en una base local descartable (`scripts/su-musica/fixtures-cp2.sql`):
+0, 1, 2 y 4 álbumes; un `mixto` con edición; un `inspirado`; una serie con
+temporadas; álbumes con y sin destacadas; un id `PL…` sin botón.
+
+Los identificadores que abren algo son de álbumes reales de **otras** películas,
+elegidos solo para probar que cada botón abre la plataforma correcta. No son datos
+editoriales; el `a8` tiene un id inventado a propósito. Interestelar se usa solo como
+referencia visual, sin enlaces propios.
+
+```bash
+node scripts/su-musica/revision-cp2.mjs
+```
+
+Levanta la base, carga los fixtures, prueba la RPC y escribe `.env.su-musica-local`,
+que está ignorado por Git y solo tiene la URL local y la clave de demo. Después:
+
+```bash
+node --env-file=.env.su-musica-local node_modules/next/dist/bin/next dev -p 3210
+```
+
+O la configuración «su-musica-local» de `.claude/launch.json`. Abrir
+`http://localhost:3210/revision-local/su-musica`, y agregar `?lejos=1` para ver la
+carga diferida con 1600 px de distancia.
+
+Al terminar:
+
+```bash
+node scripts/su-musica/revision-cp2.mjs --bajar
+```
+
+La página da 404 en producción y sin `SU_MUSICA_REVISION_LOCAL=1`, y `build-capacitor`
+la excluye del AAB (`revision-local` entero), igual que la de reseñas.
 
 ## Procedimiento previsto antes de aplicar (antecedente, ya ejecutado en 1C)
 
