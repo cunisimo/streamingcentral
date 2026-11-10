@@ -20,12 +20,19 @@
 import type { PlatformCode } from "./types.ts";
 
 /**
- * Versión del contrato de `/api/person/[id]` que usan la web y todo AAB nuevo
- * (lib/filmografia-ruta.ts). Sin este parámetro la ruta responde el contrato v1
- * de los bundles Android anteriores. Vive acá porque este módulo es apto para
- * el cliente; filmografia-ruta.ts arrastra código de servidor.
+ * Versión del contrato de `/api/person/[id]` que PIDE este cliente (la web y
+ * todo AAB nuevo; lib/filmografia-ruta.ts). Vive acá porque este módulo es apto
+ * para el cliente; filmografia-ruta.ts arrastra código de servidor.
+ *
+ * 🔴 v3 = v2 + la sección «Música» («Su música», CP2D). v2 se SIGUE SIRVIENDO
+ * idéntico: lo piden los AAB instalados desde la 1.1.0, que recorren
+ * `secciones` sin conocer "musica" (no tienen su rótulo ni su estado). Por eso
+ * la sección nueva no puede viajar en v2. Sin parámetro sigue siendo v1.
  */
-export const VERSION_FILMOGRAFIA = "v2";
+export const VERSION_FILMOGRAFIA = "v3";
+/** Las versiones que la ruta acepta en `filmografia=`. */
+export const VERSIONES_FILMOGRAFIA = ["v2", "v3"] as const;
+export type VersionFilmografia = (typeof VERSIONES_FILMOGRAFIA)[number];
 
 export const BLOQUE = 24;
 // 🔴 La apertura es MÁS CHICA que un "Ver más", y el número sale de una cuenta,
@@ -38,24 +45,39 @@ export const BLOQUE = 24;
 // PEOR caso es 2 + 12 × 2 = 26 (27 con el respaldo de idioma), por debajo de
 // 29 sin depender de cuántas obras caigan al respaldo.
 export const BLOQUE_INICIAL = 12;
-export type Seccion = "direccion" | "actuacion";
+/** Las secciones de v2. «musica» existe sólo en v3. */
+export type SeccionV2 = "direccion" | "actuacion";
+export type Seccion = SeccionV2 | "musica";
 
 /** Identidad de una obra en toda la filmografía: tipo + id (TMDB reutiliza ids entre tipos). */
 export const claveDe = (o: { type: string; id: number }) => `${o.type}:${o.id}`;
 
 /**
  * Cuántas obras de cada sección se ven al abrir. El presupuesto es UNO para la
- * página (`BLOQUE_INICIAL`), no uno por sección: con dos secciones, la segunda
- * recibe hasta un tercio y la primera el resto; lo que una no usa lo toma la otra.
+ * página (`BLOQUE_INICIAL`), no uno por sección: cada sección que no es la
+ * primera reserva hasta `bloque / (n + 1)` —con dos secciones, un tercio, como
+ * siempre—, la primera toma lo que queda y lo que una no usa lo toman las
+ * siguientes, en orden. El total nunca pasa de `bloque` (contrato de coste).
+ *
+ * 🔴 Con DOS secciones el resultado es exactamente el de la versión anterior (lo
+ * fija un test contra esa fórmula), y la forma del resultado son las claves de
+ * `largos`: v2 sigue devolviendo `{ direccion, actuacion }` y nada más.
  */
-export function bloqueInicial(orden: Seccion[], largos: Record<Seccion, number>, bloque = BLOQUE_INICIAL): Record<Seccion, number> {
-  const out: Record<Seccion, number> = { direccion: 0, actuacion: 0 };
-  const [primera, segunda] = orden;
+export function bloqueInicial<L extends Record<string, number>>(orden: (keyof L & string)[], largos: L, bloque = BLOQUE_INICIAL): Record<keyof L & string, number> {
+  type S = keyof L & string;
+  const out = Object.fromEntries(Object.keys(largos).map((k) => [k, 0])) as Record<S, number>;
+  const [primera, ...resto] = orden;
   if (!primera) return out;
-  if (!segunda) { out[primera] = Math.min(largos[primera], bloque); return out; }
-  const reservaSegunda = Math.min(largos[segunda], Math.floor(bloque / 3));
-  out[primera] = Math.min(largos[primera], bloque - reservaSegunda);
-  out[segunda] = Math.min(largos[segunda], bloque - out[primera]);
+  if (!resto.length) { out[primera] = Math.min(largos[primera], bloque); return out; }
+  const reserva = Math.floor(bloque / (orden.length + 1));
+  const base = resto.map((k) => Math.min(largos[k], reserva));
+  out[primera] = Math.min(largos[primera], bloque - base.reduce((a, b) => a + b, 0));
+  let libre = bloque - out[primera] - base.reduce((a, b) => a + b, 0);
+  resto.forEach((k, i) => {
+    const extra = Math.min(largos[k] - base[i], libre);
+    out[k] = base[i] + extra;
+    libre -= extra;
+  });
   return out;
 }
 
@@ -64,10 +86,10 @@ export function visiblesDe(claves: string[], n: number): string[] {
   return claves.slice(0, n);
 }
 
-/** Todas las claves visibles, sin repetir una obra que esté en las dos secciones. */
-export function clavesVisibles(secciones: Record<Seccion, string[]>, visibles: Record<Seccion, number>): string[] {
+/** Todas las claves visibles, sin repetir una obra que esté en más de una sección. */
+export function clavesVisibles<S extends string>(secciones: Record<S, string[]>, visibles: Record<S, number>): string[] {
   const out = new Set<string>();
-  for (const s of ["direccion", "actuacion"] as const) for (const k of visiblesDe(secciones[s], visibles[s])) out.add(k);
+  for (const s of Object.keys(secciones) as S[]) for (const k of visiblesDe(secciones[s], visibles[s] ?? 0)) out.add(k);
   return [...out];
 }
 

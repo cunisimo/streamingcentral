@@ -28,7 +28,7 @@
 import { claveMixta, repararLote, type Localizable } from "./idioma.ts";
 import { esErrorTmdb } from "./tmdb-error.ts";
 import { registrarDescarteTmdb } from "./fallos-tmdb.ts";
-import { BLOQUE, bloqueInicial, claveDe, clavesVisibles, type Seccion } from "./filmografia-bloques.ts";
+import { BLOQUE, bloqueInicial, claveDe, clavesVisibles, type Seccion, type SeccionV2 } from "./filmografia-bloques.ts";
 import type { FilmografiaPersona, MediaType, ObraPersona, PlatformCode, UITitle } from "./types.ts";
 
 /** Lo que usa esta lógica de un crédito de `combined_credits`. */
@@ -180,12 +180,49 @@ export function agruparSecciones<C extends CreditoPersona>(credits: Creditos<C>)
 /**
  * Qué sección va primero: la de su profesión conocida (`known_for_department`
  * de TMDB, que viene gratis en `/person/{id}`); sin ese dato, la más grande.
- * Las secciones vacías no se muestran.
+ * Las secciones vacías no se muestran. Es el orden de v2: no conoce «musica».
  */
-export function ordenDeSecciones(conocidoPor: string | undefined, largos: Record<Seccion, number>): Seccion[] {
-  const orden: Seccion[] = conocidoPor === "Directing" ? ["direccion", "actuacion"]
+export function ordenDeSecciones(conocidoPor: string | undefined, largos: Record<SeccionV2, number>): SeccionV2[] {
+  const orden: SeccionV2[] = conocidoPor === "Directing" ? ["direccion", "actuacion"]
     : conocidoPor === "Acting" ? ["actuacion", "direccion"]
     : largos.direccion > largos.actuacion ? ["direccion", "actuacion"] : ["actuacion", "direccion"];
+  return orden.filter((k) => largos[k] > 0);
+}
+
+// --- 2b. Música (sólo contrato v3, «Su música» CP2D) --------------------------
+/**
+ * Los créditos de equipo que cuentan como «Música»: los MISMOS dos que la ficha
+ * de un título muestra en «Música:» (`composers` en lib/enrich.ts). TMDB tiene
+ * más trabajos en el departamento Sound (Sound Designer, Music Supervisor,
+ * Songs…) que no son componer la música de la obra: quedan afuera a propósito.
+ */
+export const OFICIOS_MUSICA = ["Original Music Composer", "Music"] as const;
+const esOficioMusica = (job: string | undefined) => (OFICIOS_MUSICA as readonly string[]).includes(job ?? "");
+
+/**
+ * Música = obras con algún crédito de equipo en `OFICIOS_MUSICA`. Una obra con
+ * los dos oficios aparece UNA vez, con los dos roles («Original Music Composer»
+ * primero). No mira Dirección ni Actuación: como entre ellas, una obra puede
+ * estar en más de una sección, y dentro de cada una no se repite.
+ */
+export function agruparMusica<C extends CreditoPersona>(credits: Creditos<C>): GrupoObra<C>[] {
+  return agrupar(credits.crew.filter((c) => esObra(c) && esOficioMusica(c.job)), (c) => c.job)
+    .map((g) => ({ ...g, roles: OFICIOS_MUSICA.filter((o) => g.roles.includes(o)) }))
+    .sort(compararObras);
+}
+
+/**
+ * El orden de v3. Primero la sección de su profesión conocida (`Directing`,
+ * `Acting` o `Sound`); el resto, de la más grande a la más chica, con empates
+ * Actuación → Dirección → Música. Sin créditos de música da EXACTAMENTE el orden
+ * de v2 (lo fija un test): una persona sin esa sección no ve nada distinto.
+ */
+export function ordenDeSeccionesV3(conocidoPor: string | undefined, largos: Record<Seccion, number>): Seccion[] {
+  const empate: Seccion[] = ["actuacion", "direccion", "musica"];
+  const porTamano = [...empate].sort((a, b) => largos[b] - largos[a] || empate.indexOf(a) - empate.indexOf(b));
+  const preferida: Seccion | undefined = conocidoPor === "Directing" ? "direccion"
+    : conocidoPor === "Acting" ? "actuacion" : conocidoPor === "Sound" ? "musica" : undefined;
+  const orden = preferida && largos[preferida] > 0 ? [preferida, ...porTamano.filter((s) => s !== preferida)] : porTamano;
   return orden.filter((k) => largos[k] > 0);
 }
 
@@ -263,10 +300,13 @@ export async function armarFilmografia<C extends CreditoPersona>(o: {
   conocidoPor: string | undefined;
   aObra: (g: GrupoObra<C>) => ObraPersona;
   plataformasDe: (tipo: MediaType, id: number) => Promise<PlatformCode[]>;
+  /** Contrato v3: suma la sección «Música». Sin esto (v2) el resultado es el de siempre. */
+  conMusica?: boolean;
 }): Promise<Omit<FilmografiaPersona, "person">> {
   const grupos = agruparSecciones(o.credits);
   const direccion = grupos.direccion.map(o.aObra);
   const actuacion = grupos.actuacion.map(o.aObra);
+  if (o.conMusica) return armarConMusica(o, direccion, actuacion);
   const largos = { direccion: direccion.length, actuacion: actuacion.length };
   const secciones = ordenDeSecciones(o.conocidoPor, largos);
   const inicial = bloqueInicial(secciones, largos);
@@ -279,6 +319,29 @@ export async function armarFilmografia<C extends CreditoPersona>(o: {
 
   return {
     secciones, direccion, actuacion, inicial,
+    disponibilidad: bloque.disponibilidad, sinDisponibilidad: bloque.sinDisponibilidad,
+  };
+}
+
+/**
+ * Contrato **v3**: lo de v2 más la sección «Música». Mismos créditos (cero
+ * llamadas nuevas a TMDB) y el MISMO presupuesto de apertura: ≤ `BLOQUE_INICIAL`
+ * obras distintas entre las tres secciones.
+ */
+async function armarConMusica<C extends CreditoPersona>(
+  o: { credits: Creditos<C>; conocidoPor: string | undefined; aObra: (g: GrupoObra<C>) => ObraPersona; plataformasDe: (tipo: MediaType, id: number) => Promise<PlatformCode[]> },
+  direccion: ObraPersona[], actuacion: ObraPersona[],
+): Promise<Omit<FilmografiaPersona, "person">> {
+  const musica = agruparMusica(o.credits).map(o.aObra);
+  const largos = { direccion: direccion.length, actuacion: actuacion.length, musica: musica.length };
+  const secciones = ordenDeSeccionesV3(o.conocidoPor, largos);
+  const inicial = bloqueInicial(secciones, largos);
+  const bloque = await resolverBloque(
+    clavesVisibles({ direccion: direccion.map(claveDe), actuacion: actuacion.map(claveDe), musica: musica.map(claveDe) }, inicial),
+    o.plataformasDe,
+  );
+  return {
+    secciones, direccion, actuacion, musica, inicial,
     disponibilidad: bloque.disponibilidad, sinDisponibilidad: bloque.sinDisponibilidad,
   };
 }

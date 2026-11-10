@@ -111,12 +111,15 @@ export interface ObraPersona extends Omit<UITitle, "platforms" | "runtime" | "vo
 
 // GET /api/person/[id]?filmografia=v2 — contrato v2 (web y AAB desde el
 // issue #25). Ver lib/filmografia-bloques.ts.
+// v3 (`filmografia=v3`, CP2D) suma «Música»: `musica`, `inicial.musica` y
+// "musica" en `secciones`. v2 NUNCA trae esos campos (AAB instalados).
 export interface FilmografiaPersona {
   person: UIPerson;
-  secciones: ("direccion" | "actuacion")[]; // orden de las no vacías
+  secciones: ("direccion" | "actuacion" | "musica")[]; // orden de las no vacías
   direccion: ObraPersona[]; // TODAS, fecha descendente
   actuacion: ObraPersona[];
-  inicial: { direccion: number; actuacion: number }; // cuántas se ven al abrir
+  musica?: ObraPersona[]; // sólo v3
+  inicial: { direccion: number; actuacion: number; musica?: number }; // cuántas se ven al abrir
   disponibilidad: Record<string, PlatformCode[]>; // `tipo:id` del bloque inicial
   sinDisponibilidad: string[]; // del bloque inicial, consulta fallida ("no sé")
 }

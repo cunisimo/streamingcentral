@@ -9,14 +9,14 @@
 // que vuelve a pedir cada vez que cambian las plataformas: persona, créditos y
 // el bloque inicial otra vez, para obtener exactamente los mismos datos.
 //
-// Peticiones, todas a la misma ruta y con el contrato v2 explícito:
+// Peticiones, todas a la misma ruta y con el contrato explícito (v3 desde CP2D):
 //   abrir(persona)   → 1 (persona + créditos + bloque inicial, del servidor)
 //   verMas(sección)  → 1 con las obras del bloque siguiente aún no resueltas
 //                      (0 si ya estaban todas resueltas)
 //   reintentar       → 1 con las fallidas visibles de esa sección
 //   restaurar        → 0 (volver desde una ficha)
 //   plataformas      → 0
-import { BLOQUE, claveDe, siguienteBloque, VERSION_FILMOGRAFIA, type Seccion } from "./filmografia-bloques.ts";
+import { BLOQUE, claveDe, siguienteBloque, VERSION_FILMOGRAFIA, type Seccion, type SeccionV2 } from "./filmografia-bloques.ts";
 import type { DisponibilidadObras, FilmografiaPersona, PlatformCode } from "./types.ts";
 
 export const urlApertura = (id: string) => `/api/person/${encodeURIComponent(id)}?filmografia=${VERSION_FILMOGRAFIA}`;
@@ -30,7 +30,7 @@ export interface Transporte {
   pedir<T>(ruta: string, senal: AbortSignal): Promise<T>;
 }
 
-export type Visibles = Record<Seccion, number>;
+export type Visibles = Record<SeccionV2, number> & Partial<Record<"musica", number>>;
 export interface Vista {
   base: FilmografiaPersona;
   disp: Record<string, PlatformCode[]>;
@@ -53,7 +53,9 @@ export function crearControladorFilmografia(t: Transporte, notificar: (e: Estado
   const poner = (cambio: Partial<EstadoFilmografia>) => { e = { ...e, ...cambio }; notificar(e); };
   const nuevaGeneracion = () => { generacion++; control.abort(); control = new AbortController(); return generacion; };
 
+  // Una vista restaurada de antes de v3 no tiene `musica`: cuenta como vacía.
   const clavesDe = (s: Seccion) => (e.vista?.base[s] ?? []).map(claveDe);
+  const visiblesDe = (v: Vista, s: Seccion) => v.visibles[s] ?? 0;
 
   async function consultar(s: Seccion, pedir: string[], hasta: number) {
     const g = generacion;
@@ -80,7 +82,7 @@ export function crearControladorFilmografia(t: Transporte, notificar: (e: Estado
         ...v,
         disp: { ...v.disp, ...r.disponibilidad },
         sinDatos: [...v.sinDatos.filter((k) => !(k in r.disponibilidad)), ...r.sinDisponibilidad.filter((k) => !v.sinDatos.includes(k))],
-        visibles: { ...v.visibles, [s]: Math.max(v.visibles[s], hasta) },
+        visibles: { ...v.visibles, [s]: Math.max(visiblesDe(v, s), hasta) },
       },
     });
   }
@@ -97,7 +99,8 @@ export function crearControladorFilmografia(t: Transporte, notificar: (e: Estado
         if (g !== generacion) return;
         poner({
           fase: "lista",
-          vista: { base, disp: { ...base.disponibilidad }, sinDatos: [...base.sinDisponibilidad], visibles: { ...base.inicial } },
+          // `musica` sólo existe en v3: si no viene, arranca en 0.
+          vista: { base, disp: { ...base.disponibilidad }, sinDatos: [...base.sinDisponibilidad], visibles: { musica: 0, ...base.inicial } },
         });
       } catch (err) {
         if (g !== generacion) return;
@@ -116,7 +119,7 @@ export function crearControladorFilmografia(t: Transporte, notificar: (e: Estado
       const v = e.vista;
       if (!v || e.cargando) return;
       const resuelta = (k: string) => k in v.disp || v.sinDatos.includes(k);
-      const { hasta, pedir } = siguienteBloque(clavesDe(s), v.visibles[s], resuelta);
+      const { hasta, pedir } = siguienteBloque(clavesDe(s), visiblesDe(v, s), resuelta);
       await consultar(s, pedir, hasta);
     },
 
@@ -124,8 +127,8 @@ export function crearControladorFilmografia(t: Transporte, notificar: (e: Estado
     async reintentar(s: Seccion) {
       const v = e.vista;
       if (!v || e.cargando) return;
-      const fallidas = clavesDe(s).slice(0, v.visibles[s]).filter((k) => v.sinDatos.includes(k)).slice(0, BLOQUE);
-      await consultar(s, fallidas, v.visibles[s]);
+      const fallidas = clavesDe(s).slice(0, visiblesDe(v, s)).filter((k) => v.sinDatos.includes(k)).slice(0, BLOQUE);
+      await consultar(s, fallidas, visiblesDe(v, s));
     },
 
     /** Desmontaje: lo que esté en vuelo se cancela y no se aplica. */
