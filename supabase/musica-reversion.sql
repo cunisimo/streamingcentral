@@ -1,15 +1,19 @@
--- Procedimientos de reversión de «Su música» (023_musica.sql).
+-- Procedimientos de reversión de «Su música» (023_musica.sql y 024_musica_canciones.sql).
 --
 -- 🔴 ESTE ARCHIVO NO HACE NADA SI SE EJECUTA ENTERO: todos los comandos están
 -- comentados con el prefijo `--| `. Se copia SOLO el bloque necesario, sin ese
 -- prefijo, y con autorización del dueño. Los bloques se prueban contra una base
--- descartable con `scripts/su-musica/probar-local.mjs`.
+-- descartable con `scripts/su-musica/probar-local.mjs` (023) y
+-- `scripts/su-musica/probar-024.mjs` (024).
 --
 -- Orden recomendado ante un problema:
---   1. CORTAR_LECTURA: efecto inmediato, no toca ningún dato.
+--   1. CORTAR_LECTURA: efecto inmediato, no toca ningún dato. Vale igual con la
+--      024 aplicada (la RPC conserva su firma).
 --   2. DESPUBLICAR: si además hay que dejar los vínculos sin publicar.
 --   3. RESTAURAR: revierte 1 y 2 sin perder registros.
---   4. ELIMINAR: nunca es la reversión normal en Producción.
+--   4. REVERTIR_024_RPC: vuelve la RPC y `destacadas` a la forma de la 023 SIN
+--      borrar nada (las canciones y los ids de artistas se conservan).
+--   5. ELIMINAR_024 y ELIMINAR: nunca son la reversión normal en Producción.
 --
 -- El frontend previsto trata un error de la RPC como «no hay música»: la sección
 -- desaparece y el resto de la ficha sigue funcionando.
@@ -53,9 +57,13 @@
 -- Se niega a correr mientras quede algún álbum o vínculo: borrar un catálogo con
 -- datos exige vaciarlo antes, a mano y a propósito, en un paso separado. Así un
 -- pegado por error no se lleva los datos editoriales.
+-- Con la 024 aplicada, primero REVERTIR_024_RPC y ELIMINAR_024.
 --| begin;
 --| do $$
 --| begin
+--|   if to_regclass('public.musica_canciones') is not null then
+--|     raise exception 'La 024 está aplicada: correr antes REVERTIR_024_RPC y ELIMINAR_024';
+--|   end if;
 --|   if exists (select 1 from public.musica_albumes) or exists (select 1 from public.musica_titulos) then
 --|     raise exception 'El catálogo tiene datos: ELIMINAR solo corre sobre tablas vacías';
 --|   end if;
@@ -67,5 +75,73 @@
 --| drop function public.musica_validar_publicacion();
 --| drop table public.musica_albumes;
 --| drop function public.musica_cantidad_fuentes(text[]);
+--| commit;
+-- @fin
+
+-- @bloque REVERTIR_024_RPC
+-- Vuelve a la forma de la 023 lo que ve el público, SIN BORRAR NADA: re-crea la
+-- columna `destacadas` (con los títulos de las canciones, en orden) y la RPC con
+-- su resultado de la 023, con los mismos permisos. `musica_canciones` y
+-- `artistas_tmdb` quedan intactas: volver a la 024 es recrear la RPC nueva.
+-- En una sola transacción: la RPC no falta ni queda abierta en ningún momento.
+--| begin;
+--| alter table public.musica_albumes
+--|   add column destacadas text[] not null default '{}'
+--|     check (cardinality(destacadas) <= 5
+--|            and coalesce(array_ndims(destacadas), 1) = 1
+--|            and array_position(destacadas, null) is null
+--|            and array_position(destacadas, '') is null
+--|            and length(array_to_string(destacadas, '')) <= 800);
+--| update public.musica_albumes a
+--|    set destacadas = coalesce((select array_agg(c.titulo order by c.posicion)
+--|                                 from public.musica_canciones c where c.album_id = a.id), '{}');
+--| drop function public.musica_de_titulo(integer, text);
+--| create function public.musica_de_titulo(p_tmdb_id integer, p_tipo text)
+--| returns table (
+--|   titulo text, edicion text, clase text, relacion text, artistas text[], anio smallint,
+--|   destacadas text[], spotify_album_id text, youtube_music_id text, temporada smallint
+--| )
+--| language sql stable strict security definer set search_path = '' rows 8
+--| as $$
+--|   select a.titulo, a.edicion, a.clase, t.relacion, a.artistas, a.anio,
+--|          a.destacadas, a.spotify_album_id, a.youtube_music_id, t.temporada
+--|     from public.musica_titulos t
+--|     join public.musica_albumes a on a.id = t.album_id
+--|    where p_tmdb_id > 0
+--|      and p_tipo in ('movie', 'tv')
+--|      and t.tmdb_id = p_tmdb_id
+--|      and t.tipo = p_tipo
+--|      and t.publicado
+--|      and a.estado = 'verificado'
+--|    order by t.orden, a.titulo, a.id
+--|    limit 8;
+--| $$;
+--| revoke all on function public.musica_de_titulo(integer, text) from public, anon, authenticated;
+--| grant execute on function public.musica_de_titulo(integer, text) to anon, authenticated;
+--| commit;
+-- @fin
+
+-- @bloque ELIMINAR_024
+-- 🔴 BORRA lo que agregó la 024. Sólo DESPUÉS de REVERTIR_024_RPC, y sólo si no
+-- hay canciones ni ids de artistas cargados: se niega a correr si los hay. Deja el
+-- esquema funcionalmente como la 023 (verificar-023 vuelve a pasar).
+--| begin;
+--| do $$
+--| begin
+--|   if to_regprocedure('public.musica_de_titulo(integer, text)') is null
+--|      or not exists (select 1 from information_schema.columns
+--|                      where table_schema = 'public' and table_name = 'musica_albumes' and column_name = 'destacadas') then
+--|     raise exception 'Correr antes REVERTIR_024_RPC';
+--|   end if;
+--|   if exists (select 1 from public.musica_canciones)
+--|      or exists (select 1 from public.musica_albumes where artistas_tmdb <> '{}'::jsonb) then
+--|     raise exception 'Hay canciones o ids de artistas cargados: ELIMINAR_024 solo corre sin datos de la 024';
+--|   end if;
+--| end;
+--| $$;
+--| drop table public.musica_canciones;
+--| alter table public.musica_albumes drop constraint musica_artistas_tmdb_validos;
+--| alter table public.musica_albumes drop column artistas_tmdb;
+--| drop function public.musica_artistas_tmdb_validos(text[], jsonb);
 --| commit;
 -- @fin
