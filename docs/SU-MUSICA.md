@@ -16,6 +16,7 @@ otra tarea tiene ese archivo con cambios sin confirmar (6/11/2026). Pasarlo a
 | **1B, compatibilidad** | Aprobado (7/11/2026) |
 | **1C, instalación en Producción** | **`023` APLICADA en Producción el 7/11/2026 22:36 UTC** (Claude, autorizada por el dueño). Catálogo vacío, sin datos cargados. Ver la sección 1C |
 | **2B, revisión visual** | Ficha completa de Interestelar lista para revisar en local (10/11/2026). Ver la sección CP2B |
+| **2D, mejoras** | Acordeón, canciones con enlace propio, artistas enlazados y sección «Música» en la ficha de persona (10/11/2026). Rama `feat/su-musica-cp2d`, commits locales. **Migración `024` probada SOLO en bases descartables, NO aplicada en Producción.** Ver la sección CP2D |
 | **2, componente** | **Desarrollado y probado, pendiente de revisión visual del dueño.** Rama `feat/su-musica-cp2` (worktree `wt-su-musica-cp2`), commit local sin push. No publicado: Producción no tiene álbumes, así que la sección no aparece en ninguna ficha. Ver la sección CP2 |
 
 ## Decisiones aprobadas
@@ -622,6 +623,237 @@ plataforma con un álbum real cargado.
    álbum nuevo.
 7. **Tamaño táctil:** los botones de 44 px se tocan sin errar en un teléfono chico.
 8. **Sin conexión o con la RPC cortada:** la ficha carga y la sección no aparece.
+
+## Checkpoint 2D: acordeón, canciones, artistas y «Música» en personas (10/11/2026)
+
+Rama `feat/su-musica-cp2d`, derivada de `feat/su-musica-cp2` (CP1, CP2 y CP2B).
+Un commit por funcionalidad.
+
+### 1. Acordeón
+
+`SuMusica` reutiliza `Acordeon` de `components/ResenasSeccion.tsx`:
+- encabezado «SU MÚSICA» y subtítulo «Bandas sonoras y canciones de la película» (o
+  «de la serie»), con flecha;
+- cerrado al entrar;
+- sin scroll interno: `ventana={false}` usa `.resenas-panel` en vez de
+  `.resenas-ventana`;
+- al abrir, todos los álbumes (hasta 8);
+- sin «Ver N más» y sin acordeones anidados.
+
+`Acordeon` sumó `subtitulo` y `ventana`, con valores por defecto **idénticos** a los de
+Reseñas. Ningún llamador de Reseñas los pasa, y lo fija un test.
+
+La consulta sigue siendo **una** y anticipada, y el margen pasó de 300 px a una
+pantalla (`"100%"`). Así se sabe si hay música antes de mostrar el acordeón: sin
+álbumes no se dibuja, y abrirlo no consulta.
+
+### 2. Canciones con enlace propio
+
+Hasta 5 por álbum en la base; el catálogo inicial usará 3, sin imponerlo en SQL. Cada
+canción puede tener Spotify, YouTube Music, las dos o ninguna, y solo se muestran los
+IDs **verificados**: la RPC manda `null` para un ID sin fecha. Los botones del álbum
+completo se conservan, bajo el rótulo «Álbum completo».
+
+| Plataforma | ID | Enlace | Verificado el 10/11/2026 |
+|---|---|---|---|
+| Spotify, pista | `^[0-9A-Za-z]{22}$` | `https://open.spotify.com/track/<id>` | «Night on Arrakis» por oEmbed. Un ID de pista en `/album/` da 404 |
+| YouTube Music, canción | ID de video `^[A-Za-z0-9_-]{11}$` | `https://music.youtube.com/watch?v=<id>` | «Cornfield Chase», «Dust» y «Day One», del canal «Hans Zimmer - Topic». Un ID inventado devuelve la portada genérica |
+
+- **Spotify:** un ID de pista tiene la misma forma que uno de álbum. Lo que lo hace
+  pista es la columna, nunca el formato.
+- **YouTube:** el formato no distingue el audio oficial de un videoclip o una subida de
+  terceros. Regla editorial: usar el audio oficial del canal «Topic».
+
+**Botón de canción:** 32 px visibles y 44 px de área táctil (`::after`), con la etiqueta
+accesible «Escuchar «título» en plataforma (se abre fuera de Yump)».
+
+### 3. Artistas con su ficha
+
+**Decisión:** un mapa JSONB **por nombre**, `artistas_tmdb = {"Hans Zimmer": 947}`, junto
+a `artistas text[]`, que no se toca. Lo prefiero a los arreglos paralelos del CP2C y a
+un arreglo de objetos:
+- **Asociación inequívoca:** el ID va con su nombre. Reordenar `artistas` no cruza IDs, y
+  renombrar sin actualizar el mapa **se rechaza**, porque toda clave tiene que estar en
+  `artistas`.
+- **Compatibilidad:** `artistas` sigue como en la `023`, con sus restricciones, y no hay
+  que migrar datos.
+- **Mantenimiento:** se edita como texto en el Table Editor, y un artista sin ficha
+  simplemente no figura en el mapa.
+- **Sin tabla extra:** no aportaba nada para un dato opcional por artista.
+
+La validación vive en `musica_artistas_tmdb_validos(text[], jsonb)`: claves incluidas en
+`artistas`, valores enteros positivos de 32 bits, y nunca devuelve NULL.
+
+En la ficha, un artista con ID es un `Link` a `hrefPersona(id)`, el mismo helper del
+reparto (`/persona/<id>` en la web, `/p/?id=<id>` en Android); sin ID, es texto. **Cero
+consultas a TMDB:** el ID viene en la misma RPC.
+
+### 4. Sección «Música» en la ficha de persona
+
+**El problema:** la filmografía solo armaba Dirección y Actuación, y Hans Zimmer
+mostraba «Actuación · 4».
+
+**La sección nueva** reúne los créditos de equipo `Original Music Composer` y `Music`
+(los mismos de «Música:» en la ficha del título), agrupados por obra sin duplicados.
+- Rótulos: «Música original» y «Música».
+- Va primero si TMDB dice que la persona es conocida por `Sound`.
+
+🔴 **Compatibilidad (issue #25):**
+- **v1 y v2 siguen idénticas.** Los AAB instalados desde la 1.1.0 piden v2 y recorren
+  `secciones` sin conocer «musica».
+- **v3** (`?filmografia=v3`) = v2 + `musica`. La piden la web y todo AAB nuevo.
+- **«Ver más» (`items`)** acepta v2 y v3.
+
+**Costo: cero llamadas nuevas a TMDB.**
+- Usa los mismos `combined_credits`.
+- El tope de apertura sigue en ≤ 12 obras entre las tres secciones.
+- `bloqueInicial` se generalizó a N secciones; con dos da **exactamente** lo de antes
+  (test de barrido contra la fórmula vieja).
+- El orden v3 sin música es el de v2.
+
+**Verificado con TMDB real en local:**
+- **Hans Zimmer v3:** «Música · 222» (Interstellar una vez, las tres Dune) y
+  «Actuación · 4», con 12 obras consultadas.
+- **Hans Zimmer v2:** sin cambios.
+- **Villeneuve y DiCaprio:** v3 = v2 + `musica: 0`.
+
+### 5. Migración `024_musica_canciones.sql` (no aplicada)
+
+Se aplica en una sola transacción y aborta si falta la `023` o si ya está aplicada.
+1. `musica_artistas_tmdb_validos` y la columna `artistas_tmdb jsonb not null default '{}'`
+   con su CHECK.
+2. `musica_canciones`:
+   - posición 1–5, única por álbum;
+   - título;
+   - `spotify_track_id` y `youtube_video_id` con formato fijo, cada uno con su fecha de
+     verificación, que exige el ID;
+   - `on delete cascade` del álbum;
+   - RLS, `revoke` a public, anon y authenticated, y una policy `is_admin_mfa()`.
+3. Las `destacadas` existentes pasan a canciones sin IDs, y la columna se elimina.
+4. La RPC se recrea porque cambia su resultado: `drop`, después `create`, después
+   `revoke` y `grant`, en la misma transacción.
+   - Conserva nombre, firma, dueño, `security definer`, `search_path = ''`, `stable`,
+     `strict` y EXECUTE para anon y authenticated.
+   - Sale `destacadas`; entran `artistas_tmdb` y `canciones` (jsonb ordenado, solo IDs
+     verificados).
+   - No hay ventana con las tablas expuestas: nunca pierden RLS.
+5. **Comprobaciones finales:**
+   - RLS sin FORCE en las tres tablas;
+   - el mismo dueño para la RPC y las tablas;
+   - anon sin permisos sobre las tablas;
+   - la RPC con `security definer`, `search_path` vacío, `stable` y `strict`;
+   - funciones internas no ejecutables por anon;
+   - exactamente 3 policies.
+
+**Reversión** (`musica-reversion.sql`):
+- **`REVERTIR_024_RPC`, no destructiva:** vuelve la RPC y `destacadas` a la forma de la
+  `023` y conserva canciones e IDs de artistas.
+- **`ELIMINAR_024`:** solo después de revertir y sin datos de la `024`.
+- **`ELIMINAR` de la `023`:** ahora se niega con la `024` aplicada.
+- **`CORTAR_LECTURA`:** sigue sirviendo, porque la firma no cambió.
+
+**Orden de despliegue:** el frontend acepta las dos formas de la RPC. Con la de la
+`023`, las destacadas se ven como canciones sin enlaces y los artistas como texto. Así
+no importa qué va primero, la `024` o el deploy.
+
+### 6. Pruebas
+
+**`scripts/su-musica/probar-024.mjs`, sobre el historial completo en el orden de
+Producción: 22 de 22.**
+- Datos previos con destacadas, después la `024`, y las canciones migradas en orden y
+  sin IDs.
+- Volcado del esquema: solo cambian objetos de música.
+- `verificar-024`: 70 de 70.
+- HTTP como anon: 401 en las tablas y la RPC con la forma nueva, sin campos internos.
+- `REVERTIR_024_RPC`: RPC de la `023` con destacadas desde las canciones, sin borrar
+  nada y con los permisos intactos.
+- `ELIMINAR` y `ELIMINAR_024` se niegan cuando corresponde.
+- Vuelta a la `023`: `verificar-023` da 91 de 91.
+- Reaplicación de la `024`, y negativa a aplicarla dos veces.
+
+**`verificar-024.sql`, 70 casos:**
+- anon, usuario común, admin sin aal2, admin con un factor y admin con MFA (lee,
+  inserta, modifica, borra y carga IDs de artistas);
+- posiciones 0, 6 y repetida;
+- IDs inválidos (URL, URI, `?si=`, `&list=`, ID de álbum, largos incorrectos);
+- fecha sin ID;
+- mapa de artistas: clave ajena, renombre, reordenamiento, texto, 0, negativo, decimal,
+  fuera de 32 bits, null, arreglo y NULL;
+- RPC: columnas exactas, orden editorial, una o dos plataformas o ninguna, ID sin
+  verificar oculto, 0 y 5 canciones, borrador oculto;
+- cascada sin huérfanas;
+- estado del esquema.
+
+**Tests de Node:**
+- `lib/su-musica.test.ts`: 30 de 30 (enlaces de canciones, artistas por nombre,
+  compatibilidad con la RPC de la `023`, acordeón, Reseñas sin cambios, guards).
+- `lib/su-musica-carga.test.ts`: 10 de 10.
+- `lib/su-musica-024.test.ts`: 11 de 11, incluido que el SQL de la `023` sigue idéntico
+  al aplicado (SHA-256 `bac51cd3…f00f7`).
+- `lib/filmografia-musica.test.ts`: 9 de 9.
+- Tests de filmografía existentes: siguen pasando; se actualizaron 4 que fijaban el v2
+  del cliente.
+
+**`scripts/su-musica/revision-cp2.mjs` (base de revisión con la `024`): 18 de 18.**
+
+**En el navegador, con la ficha real y TMDB real:**
+- acordeón cerrado y abierto, con 1 consulta y ninguna al abrir o cerrar;
+- `aria-expanded`, `aria-controls` y la región «Su música»;
+- sin alto máximo ni overflow;
+- Interestelar con 3 canciones de YouTube Music;
+- 5 canciones con todas las combinaciones, y el ID sin verificar oculto;
+- tres artistas, dos enlazados y uno como texto;
+- clic real en «Hans Zimmer» → `/persona/947` con «Música · 222»;
+- 375 px sin desborde (`scrollWidth` 375);
+- escritorio y móvil, tema oscuro y claro.
+
+**No probado:**
+- Android en un dispositivo, incluida la ruta `/p/?id=` (la fija el test del helper);
+- lector de pantalla;
+- Safari/iOS;
+- un build de Capacitor.
+
+**Capturas:** `docs/medidas/2026-11-10-su-musica-cp2d/`.
+
+### 7. Riesgos pendientes
+
+- **La `024` no está aplicada.** Producción sigue con la `023` y la RPC vieja, y el
+  frontend nuevo funciona igual con ella, solo que sin enlaces de canciones ni de
+  artistas.
+- **v3 depende del deploy web:** un AAB generado antes de este cambio pide v2 y no ve
+  «Música» (por diseño).
+- **El costo editorial sube:** hasta 3 canciones × 2 plataformas por álbum, con su
+  verificación y su revisión trimestral.
+- **IDs de YouTube:** el formato no distingue audio oficial de videoclip, y lo garantiza
+  la verificación editorial.
+- **`CLAUDE.md` todavía describe `/api/person` con v2 como versión de la web:** hay que
+  actualizarlo al integrar. Acá no se tocó para no pisar otros trabajos.
+
+### 8. Revisión visual
+
+```bash
+node scripts/su-musica/revision-cp2.mjs
+```
+
+Recrea la base descartable con la `024` y los fixtures. El servidor se levanta con la
+configuración «su-musica-local», o:
+
+```bash
+node --env-file-if-exists=../streamingcentral/.env.sala-local --env-file=.env.su-musica-local node_modules/next/dist/bin/next dev -p 3210
+```
+
+Para revisar:
+- `http://localhost:3210/titulo/movie/157336`: la ficha, el acordeón y las canciones;
+- `http://localhost:3210/persona/947`: Hans Zimmer y «Música»;
+- móvil con F12 → Ctrl+Shift+M;
+- tema en Mi cuenta → Configuración;
+- escenarios con `--escenario varios|uno|ninguno`.
+
+Al terminar:
+
+```bash
+node scripts/su-musica/revision-cp2.mjs --bajar
+```
 
 ## Procedimiento previsto antes de aplicar (antecedente, ya ejecutado en 1C)
 
