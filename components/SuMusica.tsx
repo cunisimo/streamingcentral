@@ -1,6 +1,8 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { supabaseBrowser } from "@/lib/supabase";
+import { hrefPersona } from "@/lib/rutas";
 import type { MediaType } from "@/lib/types";
 import { normalizarAlbumes, parametrosRpc, subtituloMusica, textoTemporada, type AlbumMusica } from "@/lib/su-musica";
 import { entornoNavegador, iniciarCarga } from "@/lib/su-musica-carga";
@@ -62,7 +64,6 @@ export default function SuMusica({ tipo, id }: { tipo: MediaType; id: number }) 
 
 function Album({ a }: { a: AlbumMusica }) {
   const temporada = textoTemporada(a.temporada);
-  const meta = [a.artistas.join(", "), a.anio != null ? String(a.anio) : null].filter(Boolean).join(" · ");
   return (
     <li className="musica-alb">
       <div className="musica-tipo">{a.etiqueta}{temporada && <> · {temporada}</>}</div>
@@ -70,29 +71,60 @@ function Album({ a }: { a: AlbumMusica }) {
         {a.titulo}
         {a.edicion && <span className="musica-ed"> · {a.edicion}</span>}
       </h3>
-      {meta && <p className="musica-meta">{meta}</p>}
-      {a.destacadas.length > 0 && (
+      {(a.artistas.length > 0 || a.anio != null) && (
+        <p className="musica-meta">
+          {a.artistas.map((ar, i) => (
+            <Fragment key={`${i}:${ar.nombre}`}>
+              {i > 0 && ", "}
+              {/* Sólo con un id TMDB: la ficha de persona (web o Android, el
+                  helper decide la ruta) muestra su sección «Música». */}
+              {ar.tmdbId != null ? <Link className="musica-artista" href={hrefPersona(ar.tmdbId)}>{ar.nombre}</Link> : ar.nombre}
+            </Fragment>
+          ))}
+          {a.artistas.length > 0 && a.anio != null && " · "}
+          {a.anio != null && a.anio}
+        </p>
+      )}
+      {a.canciones.length > 0 && (
         <>
           <p className="musica-dest-h">Destacadas</p>
           {/* No es el orden de pistas del disco: lista sin numerar. */}
           <ul className="musica-dest">
-            {a.destacadas.map((c, i) => <li key={`${i}:${c}`}>{c}</li>)}
+            {a.canciones.map((c) => (
+              <li key={c.clave} className="musica-cancion">
+                <span className="musica-cancion-t">{c.titulo}</span>
+                {(c.spotifyUrl || c.youtubeMusicUrl) && (
+                  <span className="musica-pistas">
+                    {c.spotifyUrl && <Enlace href={c.spotifyUrl} plataforma="Spotify" nombre={c.titulo} pista />}
+                    {c.youtubeMusicUrl && <Enlace href={c.youtubeMusicUrl} plataforma="YouTube Music" nombre={c.titulo} pista />}
+                  </span>
+                )}
+              </li>
+            ))}
           </ul>
         </>
       )}
+      {/* Con canciones arriba, el rótulo evita confundir los botones del álbum con
+          los de la última canción. */}
+      {(a.spotifyUrl || a.youtubeMusicUrl) && a.canciones.length > 0 && <p className="musica-dest-h">Álbum completo</p>}
       {(a.spotifyUrl || a.youtubeMusicUrl) && (
         <div className="musica-links">
-          {a.spotifyUrl && <Enlace href={a.spotifyUrl} plataforma="Spotify" album={a.titulo} />}
-          {a.youtubeMusicUrl && <Enlace href={a.youtubeMusicUrl} plataforma="YouTube Music" album={a.titulo} />}
+          {a.spotifyUrl && <Enlace href={a.spotifyUrl} plataforma="Spotify" nombre={a.titulo} />}
+          {a.youtubeMusicUrl && <Enlace href={a.youtubeMusicUrl} plataforma="YouTube Music" nombre={a.titulo} />}
         </div>
       )}
     </li>
   );
 }
 
-function Enlace({ href, plataforma, album }: { href: string; plataforma: string; album: string }) {
+// Un solo <a> para álbumes y canciones: la URL llega SIEMPRE de los constructores
+// de lib/su-musica.ts (host fijo), y siempre abre fuera de Yump sin opener.
+function Enlace({ href, plataforma, nombre, pista = false }: { href: string; plataforma: string; nombre: string; pista?: boolean }) {
+  const etiqueta = pista
+    ? `Escuchar «${nombre}» en ${plataforma} (se abre fuera de Yump)`
+    : `Abrir el álbum «${nombre}» en ${plataforma} (se abre fuera de Yump)`;
   return (
-    <a className="musica-link" href={href} target="_blank" rel="noopener noreferrer" aria-label={`Abrir «${album}» en ${plataforma} (se abre fuera de Yump)`}>
+    <a className={pista ? "musica-pista" : "musica-link"} href={href} target="_blank" rel="noopener noreferrer" aria-label={etiqueta}>
       <span>{plataforma}</span>
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
     </a>

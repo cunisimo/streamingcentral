@@ -150,6 +150,7 @@ if (nombre !== `/${CONTENEDOR}`) throw new Error(`Contenedor inesperado: ${nombr
 // que la ficha real funcione entera: votos, reseñas de la comunidad, Top, etc.
 for (const f of ORDEN) aplicar(f, archivo(f));
 aplicar("023_musica.sql", archivo("supabase/migrations/023_musica.sql"));
+aplicar("024_musica_canciones.sql (sólo en esta base descartable)", archivo("supabase/migrations/024_musica_canciones.sql"));
 aplicar("fixtures-cp2.sql", archivo("scripts/su-musica/fixtures-cp2.sql"), { uno: false, opciones: "-c yump.prueba_descartable=si" });
 // Módulo de reseñas como está en Producción (comprobado el 30/10/2026): encendido y
 // con publicación activa. Sin sesión, la ficha muestra la invitación a registrarse.
@@ -164,13 +165,18 @@ async function rpc(cuerpo) {
   });
   return { status: res.status, json: await res.json().catch(() => null) };
 }
-const COLUMNAS = ["titulo", "edicion", "clase", "relacion", "artistas", "anio", "destacadas", "spotify_album_id", "youtube_music_id", "temporada"];
+const COLUMNAS = ["titulo", "edicion", "clase", "relacion", "artistas", "artistas_tmdb", "anio", "spotify_album_id", "youtube_music_id", "temporada", "canciones"];
 for (const [tipo, id, esperado] of [["movie", 900001, 0], ["movie", 157336, 4], ["movie", 900002, 2], ["movie", 900003, 4], ["tv", 900004, 3], ["movie", 900005, 1], ["tv", 157336, 0]]) {
   const r = await rpc({ p_tmdb_id: id, p_tipo: tipo });
   caso(`RPC ${tipo}:${id} devuelve ${esperado} álbum(es)`, r.status === 200 && r.json?.length === esperado, JSON.stringify(r));
   const filas = Array.isArray(r.json) ? r.json : [];
-  caso(`RPC ${tipo}:${id} sólo con las 10 columnas públicas`, filas.every((f) => JSON.stringify(Object.keys(f).sort()) === JSON.stringify([...COLUMNAS].sort())));
+  caso(`RPC ${tipo}:${id} sólo con las columnas públicas`, filas.every((f) => JSON.stringify(Object.keys(f).sort()) === JSON.stringify([...COLUMNAS].sort())));
 }
+const inter = (await rpc({ p_tmdb_id: 157336, p_tipo: "movie" })).json ?? [];
+caso("Interestelar: el álbum real trae 3 canciones con su id de YouTube Music y Hans Zimmer = 947",
+  JSON.stringify(inter[0]?.canciones?.map((c) => [c.titulo, c.youtube_video_id])) === JSON.stringify([["Cornfield Chase", "7GlsxNI4LVI"], ["Dust", "iSQcqtKY1cA"], ["Day One", "UgkvcWx8oXw"]])
+    && inter[0]?.artistas_tmdb?.["Hans Zimmer"] === 947, JSON.stringify(inter[0]));
+caso("un id de canción sin verificar NO se expone", JSON.stringify(inter).indexOf("FqlpJUvC15E") === -1);
 const orden = (await rpc({ p_tmdb_id: 900003, p_tipo: "movie" })).json?.map((f) => f.titulo) ?? [];
 caso("RPC respeta `orden`", orden[0] === "Álbum de prueba: música original" && orden[3] === "Álbum de prueba: cuarto", orden.join(" | "));
 const directa = await fetch(`${API}/rest/v1/musica_albumes?select=*`, { headers: { apikey: ANON, Authorization: `Bearer ${ANON}` } });
