@@ -38,6 +38,7 @@
       "name": "su-musica-local",
       "runtimeExecutable": "node",
       "runtimeArgs": [
+        "--env-file-if-exists=../streamingcentral/.env.sala-local",
         "--env-file=.env.su-musica-local",
         "node_modules/next/dist/bin/next",
         "dev",

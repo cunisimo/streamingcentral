@@ -71,6 +71,49 @@ function aplicar(nombre, sql, { uno = true, opciones = "" } = {}) {
 }
 const archivo = (p) => fs.readFileSync(path.join(RAIZ, p), "utf8");
 
+const ORDEN = [
+  "scripts/sala/local-pre.sql",
+  "supabase/schema.sql",
+  "supabase/migrations/001_chip_titles.sql",
+  "supabase/migrations/002_roulette.sql",
+  "supabase/migrations/003_lock_roulette.sql",
+  "supabase/migrations/005_dismissed.sql",
+  "supabase/migrations/006_backfill_upcoming_idioma.sql",
+  "supabase/migrations/007_top_manual.sql",
+  "supabase/migrations/008_upcoming_original_language.sql",
+  "supabase/migrations/009_salas.sql",
+  "supabase/migrations/010_ruleta_exclusiones.sql",
+  "supabase/migrations/022_cerrar_user_reviews.sql",
+  ...Array.from({ length: 11 }, (_, i) => 11 + i).map((n) =>
+    `supabase/migrations/${fs.readdirSync(path.join(RAIZ, "supabase/migrations")).find((f) => f.startsWith(`0${n}_`) && !f.endsWith("_down.sql"))}`),
+];
+
+// Escenarios de la ficha de Interestelar (movie 157336). Cambian sólo qué
+// vínculos están publicados, sobre la base ya corriendo: no hace falta reiniciar
+// nada, alcanza con recargar la ficha.
+//   varios  → el álbum real + 3 de prueba (se ven 2 y «Ver 2 más»)
+//   uno     → sólo el álbum real
+//   ninguno → sin álbumes: la sección no aparece
+const ESCENARIOS = { varios: ["i1", "a1", "a3", "a4"], uno: ["i1"], ninguno: [] };
+const ESCENARIO_INICIAL = "varios";
+// Cada álbum de los fixtures lleva su clave en `notas` («FIXTURE CP2 i1: …»).
+function sqlEscenario(nombre) {
+  const claves = ESCENARIOS[nombre];
+  if (!claves) throw new Error(`Escenario desconocido: ${nombre}. Opciones: ${Object.keys(ESCENARIOS).join(", ")}`);
+  const patrones = claves.length ? claves.map((c) => `'FIXTURE CP2 ${c}:%'`).join(", ") : "'(ninguno)'";
+  return `update public.musica_titulos t set publicado = (a.notas like any (array[${patrones}]))
+    from public.musica_albumes a where a.id = t.album_id and t.tmdb_id = 157336 and t.tipo = 'movie';`;
+}
+
+// `--escenario <nombre>`: cambia el escenario de la base que ya está corriendo.
+const iEsc = process.argv.indexOf("--escenario");
+if (iEsc > 0) {
+  const nombre = process.argv[iEsc + 1];
+  aplicar(`escenario ${nombre}`, sqlEscenario(nombre));
+  console.log(`Listo: recargá la ficha de Interestelar. Escenario «${nombre}» (${ESCENARIOS[nombre].length} álbum/es).`);
+  process.exit(0);
+}
+
 let fallas = 0, total = 0;
 function caso(nombre, ok, detalle = "") {
   total++; if (!ok) fallas++;
@@ -103,10 +146,15 @@ if (!ANON || !valor("API_URL").includes("127.0.0.1:55721") || !valor("DB_URL").i
 const nombre = execFileSync("docker", ["inspect", "--format", "{{.Name}}", CONTENEDOR], { encoding: "utf8" }).trim();
 if (nombre !== `/${CONTENEDOR}`) throw new Error(`Contenedor inesperado: ${nombre}`);
 
-aplicar("schema.sql", archivo("supabase/schema.sql"));
-aplicar("007_top_manual.sql", archivo("supabase/migrations/007_top_manual.sql"));
+// Historial COMPLETO en el orden de Producción (el de probar-historial.mjs), para
+// que la ficha real funcione entera: votos, reseñas de la comunidad, Top, etc.
+for (const f of ORDEN) aplicar(f, archivo(f));
 aplicar("023_musica.sql", archivo("supabase/migrations/023_musica.sql"));
 aplicar("fixtures-cp2.sql", archivo("scripts/su-musica/fixtures-cp2.sql"), { uno: false, opciones: "-c yump.prueba_descartable=si" });
+// Módulo de reseñas como está en Producción (comprobado el 30/10/2026): encendido y
+// con publicación activa. Sin sesión, la ficha muestra la invitación a registrarse.
+aplicar("config de reseñas como en Producción", "update comunidad.config set modulo_activo = true, publicacion_activa = true;");
+aplicar(`escenario ${ESCENARIO_INICIAL}`, sqlEscenario(ESCENARIO_INICIAL));
 
 // El camino de datos real que usa SuMusica: la RPC con la anon key.
 async function rpc(cuerpo) {
@@ -117,7 +165,7 @@ async function rpc(cuerpo) {
   return { status: res.status, json: await res.json().catch(() => null) };
 }
 const COLUMNAS = ["titulo", "edicion", "clase", "relacion", "artistas", "anio", "destacadas", "spotify_album_id", "youtube_music_id", "temporada"];
-for (const [tipo, id, esperado] of [["movie", 900001, 0], ["movie", 157336, 1], ["movie", 900002, 2], ["movie", 900003, 4], ["tv", 900004, 3], ["movie", 900005, 1], ["tv", 157336, 0]]) {
+for (const [tipo, id, esperado] of [["movie", 900001, 0], ["movie", 157336, 4], ["movie", 900002, 2], ["movie", 900003, 4], ["tv", 900004, 3], ["movie", 900005, 1], ["tv", 157336, 0]]) {
   const r = await rpc({ p_tmdb_id: id, p_tipo: tipo });
   caso(`RPC ${tipo}:${id} devuelve ${esperado} álbum(es)`, r.status === 200 && r.json?.length === esperado, JSON.stringify(r));
   const filas = Array.isArray(r.json) ? r.json : [];
@@ -130,21 +178,34 @@ caso("anon no lee la tabla directamente", directa.status === 401);
 
 // Entorno de `next dev` para la revisión visual (ignorado por Git). Sólo la URL
 // local y la anon key de DEMO: se comprueba que lo sea antes de escribirla.
-const demo = JSON.parse(Buffer.from(ANON.split(".")[1], "base64url").toString());
-if (demo.iss !== "supabase-demo" || demo.role !== "anon") throw new Error("La anon key no es la de demo local");
+const SERVICIO = valor("SERVICE_ROLE_KEY");
+for (const [clave, rol] of [[ANON, "anon"], [SERVICIO, "service_role"]]) {
+  const demo = JSON.parse(Buffer.from(clave.split(".")[1], "base64url").toString());
+  if (demo.iss !== "supabase-demo" || demo.role !== rol) throw new Error(`La clave ${rol} no es la de demo local`);
+}
+// Este archivo se carga DESPUÉS del entorno que trae el token de TMDB (ver
+// docs/SU-MUSICA.md, «CP2B»): con varios --env-file gana el último, así que estas
+// líneas pisan cualquier Supabase o Redis que ese entorno pudiera tener. Redis
+// vacío = caché en memoria (lib/cache.ts usa `||`): la revisión NO toca Upstash.
 fs.writeFileSync(path.join(RAIZ, ".env.su-musica-local"), [
-  "# Generado por scripts/su-musica/revision-cp2.mjs: base local DESCARTABLE, clave de DEMO. Ignorado por Git.",
+  "# Generado por scripts/su-musica/revision-cp2.mjs: base local DESCARTABLE, claves de DEMO. Ignorado por Git.",
   `NEXT_PUBLIC_SUPABASE_URL=${API}`,
   `NEXT_PUBLIC_SUPABASE_ANON_KEY=${ANON}`,
+  `SUPABASE_SERVICE_ROLE_KEY=${SERVICIO}`,
+  "UPSTASH_REDIS_REST_URL=",
+  "UPSTASH_REDIS_REST_TOKEN=",
+  "KV_REST_API_URL=",
+  "KV_REST_API_TOKEN=",
   "SU_MUSICA_REVISION_LOCAL=1",
   "",
 ].join("\n"));
 
 console.log(`\nRESULTADO: ${total - fallas} de ${total} casos OK, ${fallas} fallas`);
 console.log(`
-Base descartable corriendo en ${API}. Revisión visual:
-  node --env-file=.env.su-musica-local node_modules/next/dist/bin/next dev -p 3210
-  (o la configuración «su-musica-local» de .claude/launch.json)
-  y abrir http://localhost:3210/revision-local/su-musica
+Base descartable corriendo en ${API} (escenario «${ESCENARIO_INICIAL}»).
+Ficha completa (necesita el token de TMDB del entorno local de salas):
+  node --env-file=../streamingcentral/.env.sala-local --env-file=.env.su-musica-local node_modules/next/dist/bin/next dev -p 3210
+  → http://localhost:3210/titulo/movie/157336
+Cambiar de escenario: node scripts/su-musica/revision-cp2.mjs --escenario varios|uno|ninguno
 Al terminar: node scripts/su-musica/revision-cp2.mjs --bajar`);
 process.exitCode = fallas ? 1 : 0;

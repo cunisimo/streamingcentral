@@ -10,7 +10,7 @@ import type { MediaType } from "@/lib/types";
 // para estos títulos.
 const CASOS: { tipo: MediaType; id: number; nombre: string }[] = [
   { tipo: "movie", id: 900001, nombre: "0 álbumes" },
-  { tipo: "movie", id: 157336, nombre: "1 álbum (Interestelar, referencia visual)" },
+  { tipo: "movie", id: 157336, nombre: "Interestelar (según el escenario)" },
   { tipo: "movie", id: 900002, nombre: "2 álbumes" },
   { tipo: "movie", id: 900003, nombre: "4 álbumes («Ver 2 más»)" },
   { tipo: "tv", id: 900004, nombre: "Serie con temporadas" },

@@ -2,7 +2,7 @@
 -- local descartable (scripts/su-musica/revision-cp2.mjs los carga). Se niega a
 -- correr sin la marca de base descartable, igual que verificar-023.sql.
 --
--- Los títulos dicen «(prueba)». Los identificadores apuntan a álbumes REALES de
+-- Salvo `i1` (ver abajo), los títulos dicen «(prueba)». Los identificadores apuntan a álbumes REALES de
 -- OTRAS películas (comprobados el 7/11/2026 por oEmbed de Spotify y por
 -- music.youtube.com), elegidos sólo para probar que cada botón abre la
 -- plataforma correcta. NO son datos editoriales ni están verificados para estos
@@ -25,6 +25,15 @@ create temporary table f (
 ) on commit drop;
 
 insert into f values
+  -- i1: álbum REAL de referencia para la ficha de Interestelar. Título, edición,
+  -- artista y canciones son los publicados; el id de YouTube Music se comprobó el
+  -- 10/11/2026 en music.youtube.com («Interstellar (Original Motion Picture
+  -- Soundtrack) [Expanded Edition]», Album • Hans Zimmer). NO tiene id de Spotify
+  -- porque no se pudo comprobar uno, y no se inventa. Sigue siendo un FIXTURE: no
+  -- pasó la verificación editorial (dos fuentes, dos revisiones) del CP3.
+  ('i1', 'Interstellar (Original Motion Picture Soundtrack)', 'Expanded Edition', 'score', array['Hans Zimmer'], 2020,
+   array['Cornfield Chase', 'Dust', 'Day One', 'Stay', 'No Time for Caution'],
+   null, 'OLAK5uy_mDWtgeNF9LzujhjNi5DFcX-Lld0_ZMr_s'),
   ('a1', 'Álbum de prueba: música original', null, 'score', array['Compositor de prueba'], 2014,
    array['Tema uno (prueba)', 'Tema dos (prueba)', 'Tema tres (prueba)', 'Tema cuatro (prueba)', 'Tema cinco (prueba)'],
    '56k8ay5oE5apR61WIeE4wQ', 'OLAK5uy_nRPEHguh4jfQ7EDMCmZdS_lw9fqRSTT80'),
@@ -55,7 +64,7 @@ with nuevos as (
          spotify, case when spotify is not null then current_date end,
          youtube, case when youtube is not null then current_date end,
          'verificado', array['https://fuente-uno.example/x', 'https://fuente-dos.example/y'],
-         now() - interval '2 days', now() - interval '1 day', 'FIXTURE CP2: dato ficticio'
+         now() - interval '2 days', now() - interval '1 day', 'FIXTURE CP2 ' || clave || ': dato de prueba local'
   from f
   returning id, titulo
 )
@@ -65,7 +74,11 @@ insert into public.musica_titulos (tmdb_id, tipo, temporada, album_id, relacion,
 select v.tmdb_id, v.tipo, v.temporada, ids.id, v.relacion, v.orden, true
 from (values
   -- 900001: sin álbumes (no se inserta nada)
-  (157336, 'movie', null::smallint, 'a1', 'oficial', 0),
+  -- Interestelar: el escenario (revision-cp2.mjs --escenario) decide cuáles se publican.
+  (157336, 'movie', null::smallint, 'i1', 'oficial', 0),
+  (157336, 'movie', null, 'a1', 'oficial', 1),
+  (157336, 'movie', null, 'a3', 'oficial', 2),
+  (157336, 'movie', null, 'a4', 'inspirado', 3),
   (900002, 'movie', null, 'a2', 'oficial', 0),
   (900002, 'movie', null, 'a3', 'oficial', 1),
   (900003, 'movie', null, 'a1', 'oficial', 0),

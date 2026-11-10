@@ -224,9 +224,29 @@ test("la página de revisión sólo existe fuera de producción y no viaja en el
   assert.equal(revisionMusicaHabilitada({ NODE_ENV: "production", SU_MUSICA_REVISION_LOCAL: "1" }), false);
   assert.equal(revisionMusicaHabilitada({ NODE_ENV: "development" }), false);
   assert.equal(revisionMusicaHabilitada({ NODE_ENV: "development", SU_MUSICA_REVISION_LOCAL: "true" }), false);
-  assert.match(leer("app/revision-local/su-musica/page.tsx"), /if \(!revisionMusicaHabilitada\(\)\) notFound\(\);/);
-  assert.equal(excluidaDeApp("revision-local/su-musica/page.tsx"), true);
+  assert.match(leer("app/revision-local/su-musica/page.dev.tsx"), /if \(!revisionMusicaHabilitada\(\)\) notFound\(\);/);
+  assert.equal(excluidaDeApp("revision-local/su-musica/page.dev.tsx"), true);
   assert.ok(!leer(".env.local.example").includes("SU_MUSICA_REVISION_LOCAL"), "no se documenta para Producción");
+});
+
+test("la página de revisión ni se compila en producción: `.dev.tsx` sólo en next dev", () => {
+  assert.ok(!fs.existsSync("app/revision-local/su-musica/page.tsx"), "una page.tsx entraría al build de producción");
+  const config = sinComentarios(leer("next.config.mjs"));
+  assert.match(config, /process\.env\.NODE_ENV === "production" \? \{\} : \{ pageExtensions: \["dev\.tsx", "tsx", "ts", "jsx", "js"\] \}/);
+  // El camino Capacitor no reconoce `dev.tsx`.
+  assert.match(config, /pageExtensions: \["tsx", "jsx", "js"\]/);
+  // Ninguna otra página del proyecto usa la extensión: no se escondió nada más de producción.
+  const dev: string[] = [];
+  const recorrer = (d: string) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = `${d}/${e.name}`; if (e.isDirectory()) recorrer(p); else if (p.endsWith(".dev.tsx")) dev.push(p); } };
+  recorrer("app");
+  assert.deepEqual(dev, ["app/revision-local/su-musica/page.dev.tsx"]);
+});
+
+test("la página de revisión no escribe ni lee nada por su cuenta", () => {
+  const pagina = sinComentarios(leer("app/revision-local/su-musica/page.dev.tsx") + leer("app/revision-local/su-musica/RevisionMusica.tsx"));
+  for (const prohibido of [/supabase/i, /fetch\(/, /\.rpc\(/, /\.(insert|update|upsert|delete)\(/, /process\.env\.(?!NODE_ENV)/, /localStorage|sessionStorage/, /<form|method=/i]) {
+    assert.doesNotMatch(pagina, prohibido, String(prohibido));
+  }
 });
 
 test("los fixtures se niegan a correr fuera de una base descartable", () => {

@@ -15,6 +15,7 @@ otra tarea tiene ese archivo con cambios sin confirmar (6/11/2026). Pasarlo a
 | **1, esquema y seguridad** | Aprobado. Commit local `1d07730` en `feat/su-musica-cp1` (sin push) |
 | **1B, compatibilidad** | Aprobado (7/11/2026) |
 | **1C, instalación en Producción** | **`023` APLICADA en Producción el 7/11/2026 22:36 UTC** (Claude, autorizada por el dueño). Catálogo vacío, sin datos cargados. Ver la sección 1C |
+| **2B, revisión visual** | Ficha completa de Interestelar lista para revisar en local (10/11/2026). Ver la sección CP2B |
 | **2, componente** | **Desarrollado y probado, pendiente de revisión visual del dueño.** Rama `feat/su-musica-cp2` (worktree `wt-su-musica-cp2`), commit local sin push. No publicado: Producción no tiene álbumes, así que la sección no aparece en ninguna ficha. Ver la sección CP2 |
 
 ## Decisiones aprobadas
@@ -471,32 +472,156 @@ temporadas; álbumes con y sin destacadas; un id `PL…` sin botón.
 
 Los identificadores que abren algo son de álbumes reales de **otras** películas,
 elegidos solo para probar que cada botón abre la plataforma correcta. No son datos
-editoriales; el `a8` tiene un id inventado a propósito. Interestelar se usa solo como
-referencia visual, sin enlaces propios.
+editoriales; el `a8` tiene un id inventado a propósito. La excepción es `i1`, el álbum
+real de Interestelar: ver CP2B.
+
+La forma vigente de levantar el entorno es la de CP2B, más abajo. La página
+`/revision-local/su-musica` sigue disponible en ese mismo entorno para los casos
+sueltos, y con `?lejos=1` muestra la carga diferida con 1600 px de distancia.
+
+## Checkpoint 2B: revisión visual en la ficha completa (10/11/2026)
+
+### Qué se ve y qué es real
+
+La ficha **real** de Interestelar (`/titulo/movie/157336`), con `next dev` local:
+
+| Elemento | Origen |
+|---|---|
+| Datos, póster, tráiler, «Disponible en», reparto, dirección, «Música:», géneros, puntaje TMDB, relacionados | **Reales**: TMDB en vivo, con el token del entorno local de salas |
+| Puntaje Yump | Real del entorno local: base descartable sin votos, así que muestra «sin votos» |
+| Reseñas | Módulo encendido como en Producción; sin sesión, la invitación real a registrarse. Sin reseñas inventadas |
+| «Su música», álbum 1 | **Datos reales, enlace comprobado, sin verificación editorial.** «Interstellar (Original Motion Picture Soundtrack)», Expanded Edition, Hans Zimmer, 2020, cinco temas reales. YouTube Music `OLAK5uy_mDWt…` comprobado el 10/11/2026 en music.youtube.com. Sin Spotify: no se pudo comprobar un id y no se inventó |
+| «Su música», álbumes 2 a 4 | **De prueba**, rotulados «(prueba)». Los botones abren álbumes reales de otras películas (Dune, Nueve Reinas, Bohemian Rhapsody), solo para probar que abren la plataforma correcta |
+
+### Aislamiento
+
+- **Supabase:** base local descartable (`yump-musica-cp2`, puertos 5572x) con el
+  historial completo en el orden de Producción, la `023` y los fixtures. Nada va a
+  Producción. Los fixtures se niegan a correr sin la marca de base descartable.
+- **TMDB:** se usa el token del entorno local que ya existía
+  (`../streamingcentral/.env.sala-local`), cargado **en su lugar** con `--env-file`.
+  No se copió ni se leyó su contenido.
+- **Redis/Upstash:** `.env.su-musica-local` se carga **después** y pisa Supabase y las
+  cuatro variables de Redis con vacío; con varios `--env-file` gana el último.
+  Comprobado en ejecución: `/api/health` dice `cache: memoria`, sin credenciales, y
+  el log del Home dice `redis(memoria)` y `0 intentos http`.
+- **API pública de Producción:** no se usa.
+
+### Seguridad de `/revision-local/su-musica`
+
+Se reforzó en esta etapa. Tres barreras:
+1. **No se compila en producción.** La página pasó a `page.dev.tsx`, y
+   `next.config.mjs` agrega la extensión `dev.tsx` solo fuera de producción. Con
+   `tsx` en la lista, `page.dev.tsx` no es una página: su nombre sería `page.dev`.
+2. **Aun en desarrollo, 404 sin `SU_MUSICA_REVISION_LOCAL=1`.**
+3. **Fuera del AAB:** `build-capacitor` excluye `revision-local`, y el
+   `pageExtensions` del camino Capacitor no incluye `dev.tsx`.
+
+**Verificado:**
+- **`npm run build`:**
+  - antes del cambio, la ruta figuraba como `ƒ /revision-local/su-musica` aunque
+    respondía 404;
+  - después, no figura, y en `.next` no queda ningún rastro de sus textos.
+- **`next start` con `SU_MUSICA_REVISION_LOCAL=1` activada a propósito:** 404 en
+  `/revision-local/su-musica`, con y sin `?lejos=1` y con `.dev`.
+- **En `next dev` con la variable:** la página funciona.
+
+**Tests nuevos:**
+- no existe una `page.tsx`, y `next.config` tiene la regla;
+- `.dev.tsx` es la única página del proyecto con esa extensión;
+- la página no escribe ni lee nada por su cuenta: sin Supabase, `fetch`, escrituras,
+  `process.env`, storage ni formularios. Solo monta `SuMusica`, que lee la RPC.
+
+**Datos privados:** no muestra ni guarda nada del usuario. En desarrollo apunta a la
+base descartable.
+
+**No verificado:** un `build:capacitor` completo, porque copia al proyecto Android. La
+exclusión está fijada por test sobre `excluidaDeApp` y por el `pageExtensions` de ese
+camino.
+
+`/revision-local/comunidad` (de otro trabajo) no se tocó. Sigue figurando en el build
+de producción, protegida solo por su guarda de ejecución.
+
+### Problemas encontrados y corregidos
+
+- **Contraste de los rótulos chicos** («MÚSICA ORIGINAL», «DESTACADAS»). Usaban
+  `--faint`: 2,03:1 en claro y 2,77:1 en oscuro, por debajo de 3:1, y llevan
+  información (el tipo de álbum). Pasaron a `--dim`, el gris secundario del proyecto:
+  4,25:1 en claro y 5,31:1 en oscuro, el mismo que artistas y año.
+  - El 4,25:1 del tema claro sigue debajo de 4,5:1. Es el valor del token en toda la
+    app.
+  - `.rb .lbl` («TMDB», «YUMP») sigue en `--faint`: no es de esta sección.
+
+**Comprobado sin cambios:**
+- el foco al expandir no deja anillo con mouse (`:focus-visible` falso) y sí con
+  teclado;
+- títulos largos y ediciones cortan bien en 375 px;
+- sin álbumes no queda hueco: 33 px entre «Reseñas» y relacionados, igual que sin la
+  sección;
+- 1 consulta musical y 1 sola a `/api/title`, la de la ficha.
+
+**Controles del proyecto tras los cambios de CP2B:** `tsc` 0 errores; `npm test` con
+2624 pruebas, 2608 aprobadas, 0 fallas y 16 omitidas; `npm run build` OK;
+`revision-cp2.mjs` 16 de 16 contra la RPC real con el historial completo.
+
+### Capturas
+
+En `docs/medidas/2026-11-10-su-musica-cp2b/`:
+- escritorio a 1280 × 900: cabecera, reparto y puntajes, «Su música», expandido,
+  relacionados y tema claro;
+- móvil a 375 × 812: cabecera, sección, «Ver 2 más», expandido y tema claro.
+
+### Cómo revisarla
 
 ```bash
 node scripts/su-musica/revision-cp2.mjs
 ```
 
-Levanta la base, carga los fixtures, prueba la RPC y escribe `.env.su-musica-local`,
-que está ignorado por Git y solo tiene la URL local y la clave de demo. Después:
+Tarda unos 2 minutos: levanta la base, carga datos y prueba la RPC.
 
 ```bash
-node --env-file=.env.su-musica-local node_modules/next/dist/bin/next dev -p 3210
+node --env-file-if-exists=../streamingcentral/.env.sala-local --env-file=.env.su-musica-local node_modules/next/dist/bin/next dev -p 3210
 ```
 
-O la configuración «su-musica-local» de `.claude/launch.json`. Abrir
-`http://localhost:3210/revision-local/su-musica`, y agregar `?lejos=1` para ver la
-carga diferida con 1600 px de distancia.
+O la configuración «su-musica-local» de `.claude/launch.json`. Después abrir
+`http://localhost:3210/titulo/movie/157336`.
 
-Al terminar:
+- **Móvil:** DevTools (F12) → «Toggle device toolbar» (Ctrl+Shift+M) → iPhone o
+  375 × 812.
+- **Tema:** Mi cuenta → Configuración.
+- **Escenarios, sin reiniciar nada, y recargar la ficha:**
+  - `--escenario varios`: real + 3 de prueba, «Ver 2 más»;
+  - `--escenario uno`: solo el real;
+  - `--escenario ninguno`: la sección no aparece.
+
+```bash
+node scripts/su-musica/revision-cp2.mjs --escenario uno
+```
+
+- **Detener:** cortar el servidor (Ctrl+C) y después:
 
 ```bash
 node scripts/su-musica/revision-cp2.mjs --bajar
 ```
 
-La página da 404 en producción y sin `SU_MUSICA_REVISION_LOCAL=1`, y `build-capacitor`
-la excluye del AAB (`revision-local` entero), igual que la de reseñas.
+### Pruebas pendientes en un Android real
+
+No hay teléfono conectado. Se hacen con un build de prueba, no un AAB, y por cada
+plataforma con un álbum real cargado.
+
+1. **Spotify instalada:** «Spotify» abre la app en el álbum, no en el navegador.
+2. **YouTube Music instalada:** abre la app en el álbum, tanto con `OLAK5uy_` como con
+   `MPREb_`.
+3. **App no instalada** (o deshabilitada): el enlace abre el navegador del sistema en
+   la página del álbum. No queda una pantalla en blanco dentro de Yump ni un error.
+4. **Volver a Yump:** con el botón Atrás de Android y desde recientes, Yump vuelve a la
+   misma ficha, en la misma posición, sin recargar y sin perder la sesión.
+5. **Yump no se reemplaza:** la WebView no navega a open.spotify.com ni a
+   music.youtube.com.
+6. **«Ver N más» y foco** con TalkBack: anuncia el botón y, al expandir, el primer
+   álbum nuevo.
+7. **Tamaño táctil:** los botones de 44 px se tocan sin errar en un teléfono chico.
+8. **Sin conexión o con la RPC cortada:** la ficha carga y la sección no aparece.
 
 ## Procedimiento previsto antes de aplicar (antecedente, ya ejecutado en 1C)
 
