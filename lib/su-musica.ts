@@ -26,8 +26,6 @@ export type AlbumMusica = {
   youtubeMusicUrl: string | null;
 };
 
-/** Cuántos álbumes se ven antes de «Ver N más». */
-export const ALBUMES_INICIALES = 2;
 /** Tope de la RPC (`limit 8`); se respeta también acá por si cambiara. */
 export const MAX_ALBUMES = 8;
 export const MAX_DESTACADAS = 5;
@@ -87,6 +85,11 @@ export function etiquetaAlbum(clase: ClaseAlbum, relacion: RelacionAlbum, tipo: 
   if (clase === "score") return "Música original";
   if (clase === "canciones") return `Canciones de ${obra}`;
   return "Canciones y música original";
+}
+
+/** Subtítulo del acordeón «SU MÚSICA». */
+export function subtituloMusica(tipo: MediaType): string {
+  return `Bandas sonoras y canciones de ${tipo === "tv" ? "la serie" : "la película"}`;
 }
 
 export function textoTemporada(temporada: number | null): string | null {
@@ -157,11 +160,6 @@ export function normalizarAlbumes(data: unknown, tipo: MediaType): AlbumMusica[]
   return out;
 }
 
-/** Qué álbumes se ven y cuántos quedan detrás de «Ver N más». */
-export function albumesVisibles(albumes: AlbumMusica[], expandido: boolean): { visibles: AlbumMusica[]; ocultos: number } {
-  if (expandido || albumes.length <= ALBUMES_INICIALES) return { visibles: albumes, ocultos: 0 };
-  return { visibles: albumes.slice(0, ALBUMES_INICIALES), ocultos: albumes.length - ALBUMES_INICIALES };
-}
 
 /** Parámetros de la RPC, o null si el título no es consultable. */
 export function parametrosRpc(tipo: unknown, id: unknown): { p_tmdb_id: number; p_tipo: MediaType } | null {

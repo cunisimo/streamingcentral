@@ -1,26 +1,27 @@
 "use client";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase";
 import type { MediaType } from "@/lib/types";
-import {
-  ALBUMES_INICIALES, albumesVisibles, normalizarAlbumes, parametrosRpc, textoTemporada, type AlbumMusica,
-} from "@/lib/su-musica";
+import { normalizarAlbumes, parametrosRpc, subtituloMusica, textoTemporada, type AlbumMusica } from "@/lib/su-musica";
 import { entornoNavegador, iniciarCarga } from "@/lib/su-musica-carga";
+import { Acordeon } from "./ResenasSeccion";
 
-// «Su música» (CP2): álbumes editoriales del título, después de las reseñas y
-// antes de «También te puede interesar». Diseño y contrato en docs/SU-MUSICA.md.
+// «Su música»: álbumes editoriales del título, después de las reseñas y antes de
+// «También te puede interesar». Diseño y contrato en docs/SU-MUSICA.md.
 //
+// - Es un ACORDEÓN, el mismo de Reseñas (`Acordeon`), cerrado al entrar y sin
+//   ventana con scroll propio. Al abrir muestra todos los álbumes (máx. 8, el
+//   tope de la RPC): no hay «Ver N más».
 // - Lee SÓLO la RPC pública `musica_de_titulo`, directo a Supabase como
 //   `ScScore`: no pasa por `/api/title`, ni por Redis, ni por ninguna API de
-//   música. Es una consulta aparte, diferida y que no bloquea la ficha.
-// - Sin álbumes, con error o mientras carga: NO se dibuja nada (ni esqueleto,
-//   ni espacio reservado, ni mensaje). Sólo queda el ancla de 0 px que mira el
-//   IntersectionObserver.
+//   música. UNA consulta, cuando el ancla se acerca (una pantalla de margen):
+//   así se sabe si hay música ANTES de mostrar el acordeón, y abrirlo no consulta.
+// - Sin álbumes, mientras carga o con error: NO se dibuja nada (ni acordeón vacío,
+//   ni espacio reservado, ni mensaje). Sólo queda el ancla de 0 px.
 // - Los enlaces salen de identificadores validados (`lib/su-musica.ts`), con
-//   host fijo. Se abren con `target="_blank"`: en la web, otra pestaña (Yump no
-//   se reemplaza); en el contenedor Android, el mismo mecanismo que ya usan los
-//   enlaces legales y de suscripción, que sale de la WebView a la app o al
-//   navegador del sistema (docs/CAPACITOR.md §4.e y Etapa 3).
+//   host fijo, y se abren con `target="_blank"`: en la web, otra pestaña; en el
+//   contenedor Android, el mismo mecanismo que los enlaces legales y de
+//   suscripción (docs/CAPACITOR.md §4.e).
 
 async function consultarMusica(params: { p_tmdb_id: number; p_tipo: MediaType }): Promise<AlbumMusica[]> {
   const { data, error } = await supabaseBrowser().rpc("musica_de_titulo", params);
@@ -34,9 +35,6 @@ export default function SuMusica({ tipo, id }: { tipo: MediaType; id: number }) 
   // El resultado viaja con la clave del título que lo pidió: si la instancia
   // cambia de título, lo anterior deja de verse aunque llegue tarde.
   const [estado, setEstado] = useState<{ clave: string; albumes: AlbumMusica[] } | null>(null);
-  const [expandidoEn, setExpandidoEn] = useState<string | null>(null);
-  const idTitulo = useId();
-  const idLista = useId();
 
   useEffect(() => {
     const params = parametrosRpc(tipo, id);
@@ -47,35 +45,16 @@ export default function SuMusica({ tipo, id }: { tipo: MediaType; id: number }) 
   }, [clave, tipo, id]);
 
   const albumes = estado?.clave === clave ? estado.albumes : [];
-  const expandido = expandidoEn === clave;
-  const { visibles, ocultos } = albumesVisibles(albumes, expandido);
-
-  // Al expandir, el botón desaparece: el foco del teclado pasa al primer álbum
-  // que se agregó, en vez de perderse en el <body>.
-  const lista = useRef<HTMLUListElement>(null);
-  const enfocarAlExpandir = useRef(false);
-  useEffect(() => {
-    if (!expandido || !enfocarAlExpandir.current) return;
-    enfocarAlExpandir.current = false;
-    (lista.current?.children[ALBUMES_INICIALES] as HTMLElement | undefined)?.focus();
-  }, [expandido]);
 
   return (
     <>
       <div ref={ancla} className="musica-ancla" aria-hidden="true" />
       {albumes.length > 0 && (
-        <section className="musica" aria-labelledby={idTitulo}>
-          <h2 className="dsec-h" id={idTitulo}>Su música</h2>
-          <ul className="musica-lista" id={idLista} ref={lista}>
-            {visibles.map((a) => <Album key={a.clave} a={a} />)}
+        <Acordeon titulo="SU MÚSICA" subtitulo={subtituloMusica(tipo)} etiqueta="Su música" ventana={false}>
+          <ul className="musica-lista">
+            {albumes.map((a) => <Album key={a.clave} a={a} />)}
           </ul>
-          {ocultos > 0 && (
-            <button type="button" className="musica-mas" aria-expanded={false} aria-controls={idLista}
-              onClick={() => { enfocarAlExpandir.current = true; setExpandidoEn(clave); }}>
-              Ver {ocultos} más
-            </button>
-          )}
-        </section>
+        </Acordeon>
       )}
     </>
   );
@@ -84,9 +63,8 @@ export default function SuMusica({ tipo, id }: { tipo: MediaType; id: number }) 
 function Album({ a }: { a: AlbumMusica }) {
   const temporada = textoTemporada(a.temporada);
   const meta = [a.artistas.join(", "), a.anio != null ? String(a.anio) : null].filter(Boolean).join(" · ");
-  const idDest = useId();
   return (
-    <li className="musica-alb" tabIndex={-1}>
+    <li className="musica-alb">
       <div className="musica-tipo">{a.etiqueta}{temporada && <> · {temporada}</>}</div>
       <h3 className="musica-titulo">
         {a.titulo}
@@ -95,9 +73,9 @@ function Album({ a }: { a: AlbumMusica }) {
       {meta && <p className="musica-meta">{meta}</p>}
       {a.destacadas.length > 0 && (
         <>
-          <p className="musica-dest-h" id={idDest}>Destacadas</p>
+          <p className="musica-dest-h">Destacadas</p>
           {/* No es el orden de pistas del disco: lista sin numerar. */}
-          <ul className="musica-dest" aria-labelledby={idDest}>
+          <ul className="musica-dest">
             {a.destacadas.map((c, i) => <li key={`${i}:${c}`}>{c}</li>)}
           </ul>
         </>

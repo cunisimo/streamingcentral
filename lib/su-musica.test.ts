@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import {
   urlSpotify, urlYoutubeMusic, FORMATOS_YOUTUBE_MUSIC, etiquetaAlbum, textoTemporada,
-  normalizarAlbumes, albumesVisibles, parametrosRpc, ALBUMES_INICIALES, MAX_ALBUMES,
+  normalizarAlbumes, parametrosRpc, subtituloMusica, MAX_ALBUMES,
 } from "./su-musica.ts";
 import { revisionMusicaHabilitada } from "./su-musica-revision.ts";
 import { excluidaDeApp } from "../scripts/build-capacitor.mjs";
@@ -137,17 +137,9 @@ test("normalizar: no deja pasar campos que la RPC no debería mandar", () => {
   assert.ok(!JSON.stringify(a).includes("SECRETO"));
 });
 
-test("«Ver N más»: dos visibles, el resto detrás del botón, sin pedir nada más", () => {
-  const n = (k: number) => normalizarAlbumes(Array.from({ length: k }, (_, i) => ({ ...FILA, titulo: `A${i}` })), "movie");
-  assert.equal(ALBUMES_INICIALES, 2);
-  assert.deepEqual(albumesVisibles(n(0), false), { visibles: [], ocultos: 0 });
-  assert.equal(albumesVisibles(n(1), false).visibles.length, 1);
-  assert.deepEqual(albumesVisibles(n(2), false).ocultos, 0);
-  const tres = albumesVisibles(n(3), false);
-  assert.equal(tres.visibles.length, 2);
-  assert.equal(tres.ocultos, 1);
-  assert.equal(albumesVisibles(n(8), false).ocultos, 6);
-  assert.equal(albumesVisibles(n(8), true).visibles.length, 8);
+test("subtítulo del acordeón según el tipo", () => {
+  assert.equal(subtituloMusica("movie"), "Bandas sonoras y canciones de la película");
+  assert.equal(subtituloMusica("tv"), "Bandas sonoras y canciones de la serie");
 });
 
 test("parámetros de la RPC: sólo títulos consultables", () => {
@@ -194,16 +186,33 @@ test("el resultado se descarta si cambió el título, y la carga se suelta al de
   assert.match(COMPONENTE, /\}, \[clave, tipo, id\]\);/);
 });
 
-test("botones accesibles: nombre que dice adónde va, expansión con aria-expanded", () => {
-  assert.match(COMPONENTE, /aria-label=\{`Abrir «\$\{album\}» en \$\{plataforma\} \(se abre fuera de Yump\)`\}/);
-  assert.match(COMPONENTE, /aria-expanded=\{false\} aria-controls=\{idLista\}/);
-  assert.match(COMPONENTE, /Ver \{ocultos\} más/);
-  // Al expandir, el botón desaparece: el foco pasa al primer álbum nuevo (comprobado en navegador).
-  assert.match(COMPONENTE, /lista\.current\?\.children\[ALBUMES_INICIALES\] as HTMLElement \| undefined\)\?\.focus\(\)/);
-  assert.match(COMPONENTE, /<li className="musica-alb" tabIndex=\{-1\}>/);
+test("botones accesibles: nombre que dice adónde va y 44 px de área táctil", () => {
+  assert.ok(COMPONENTE.includes("aria-label={`Abrir «${album}» en ${plataforma} (se abre fuera de Yump)`}"));
+  assert.match(leer("app/globals.css"), /\.musica-link\{[^}]*min-height:44px/);
+});
+
+test("acordeón: el MISMO de Reseñas, cerrado, sin scroll interno, sin «Ver N más» ni acordeón anidado", () => {
+  assert.ok(COMPONENTE.includes(`import { Acordeon } from "./ResenasSeccion";`));
+  assert.ok(COMPONENTE.includes(`<Acordeon titulo="SU MÚSICA" subtitulo={subtituloMusica(tipo)} etiqueta="Su música" ventana={false}>`));
+  assert.equal([...COMPONENTE.matchAll(/<Acordeon /g)].length, 1, "un solo acordeón");
+  assert.ok(COMPONENTE.includes("{albumes.map((a) => <Album "), "al abrir se ven todos");
+  assert.doesNotMatch(COMPONENTE, /Ver .* más|musica-mas|albumesVisibles|useState\(true\)/);
   const css = leer("app/globals.css");
-  assert.match(css, /\.musica-link\{[^}]*min-height:44px/);
-  assert.match(css, /\.musica-mas\{[^}]*min-height:44px/);
+  assert.doesNotMatch(css, /\.musica-mas/);
+  assert.ok(css.includes(".resenas-panel{padding:0 16px 16px;border-top:1px solid var(--line)}"));
+  assert.doesNotMatch(/\.resenas-panel\{[^}]*\}/.exec(css)![0], /max-height|overflow/, "sin scroll interno");
+});
+
+test("Reseñas no cambia: Acordeon conserva sus valores y ningún llamador de Reseñas pasa los nuevos", () => {
+  const seccion = leer("components/ResenasSeccion.tsx");
+  assert.ok(seccion.includes(`subtitulo = "Cuidado, puede contener spoilers.", ventana = true`));
+  assert.ok(seccion.includes(`className={ventana ? "resenas-ventana" : "resenas-panel"}`));
+  assert.ok(seccion.includes("const propio = useState(false);"), "cerrado al entrar");
+  for (const f of ["components/ResenasAcordeon.tsx", "components/comunidad/ResenasComunidad.tsx"]) {
+    const llamadas = [...leer(f).matchAll(/<Acordeon [^>]*>/g)].map((m) => m[0]);
+    assert.ok(llamadas.length > 0, f);
+    for (const l of llamadas) assert.doesNotMatch(l, /subtitulo|ventana/, `${f}: ${l}`);
+  }
 });
 
 test("ficha: después de las reseñas y antes de «También te puede interesar», sin tocar «Música:»", () => {

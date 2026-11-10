@@ -2,7 +2,7 @@
 //
 // Contrato (lo fija lib/su-musica-carga.test.ts):
 // - UNA consulta por montaje y título: se pide recién cuando el ancla se acerca
-//   a la pantalla (margen de 300 px) y nunca dos veces para la misma carga, por
+//   a la pantalla (margen de una pantalla) y nunca dos veces para la misma carga, por
 //   más avisos de visibilidad o renders que haya.
 // - Lo que vuelve se entrega sólo si la carga sigue viva: al desmontar, o al
 //   cambiar de título (que crea otra carga), la respuesta vieja se descarta.
@@ -12,7 +12,9 @@
 //   vez, apenas montado y fuera del render. Es la alternativa segura: una sola
 //   consulta chica, sin bloquear la ficha.
 
-export const MARGEN_ANTICIPACION = "300px";
+// Una pantalla de anticipación ("100%" del alto del viewport): la consulta sale
+// antes de que el usuario llegue, así el acordeón ya está cuando aparece.
+export const MARGEN_ANTICIPACION = "100%";
 
 export type ObservadorCtor = new (
   cb: (entradas: { isIntersecting: boolean }[]) => void,

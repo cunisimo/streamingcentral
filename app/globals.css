@@ -470,13 +470,13 @@ main{padding-bottom:calc(var(--nav-total) + 20px);min-height:60vh}
 .resenas-ventana .review:first-child{margin-top:16px}
 .review.usuario{border-left-color:var(--line-2)}.review.usuario .badge{color:var(--dim)}
 @media(prefers-reduced-motion:reduce){.resenas-chev{transition:none}}
-/* «Su música» (components/SuMusica.tsx): tarjetas compactas siempre visibles, sin portadas ni
-   acordeón. El ancla no ocupa lugar: sin álbumes la ficha queda exactamente como antes. */
+/* «Su música» (components/SuMusica.tsx): el MISMO acordeón de Reseñas (.resenas), cerrado al entrar y
+   SIN ventana con scroll propio (.resenas-panel). El ancla no ocupa lugar: sin álbumes la ficha queda
+   exactamente como antes. Las tarjetas van en --surface para separarse del fondo del acordeón. */
+.resenas-panel{padding:0 16px 16px;border-top:1px solid var(--line)}
 .musica-ancla{height:0;margin:0;padding:0}
-.musica{margin-top:26px}
-.musica .dsec-h{margin:0 0 12px}
-.musica-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-.musica-alb{border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface-2);padding:14px 16px}
+.musica-lista{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.musica-alb{border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);padding:14px 16px}
 .musica-tipo{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
 .musica-titulo{font-family:var(--display);font-size:16px;font-weight:700;letter-spacing:-.01em;line-height:1.3;margin:5px 0 0;overflow-wrap:anywhere}
 .musica-ed{font-weight:500;color:var(--dim)}
@@ -484,12 +484,10 @@ main{padding-bottom:calc(var(--nav-total) + 20px);min-height:60vh}
 .musica-dest-h{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;font-weight:700;margin-top:12px}
 .musica-dest{margin:6px 0 0;padding:0;list-style:none;font-size:13.5px;color:var(--text);line-height:1.55;overflow-wrap:anywhere}
 .musica-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.musica-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font-size:14px;font-weight:600;text-decoration:none}
+.musica-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font-size:14px;font-weight:600;text-decoration:none}
 .musica-link:hover{border-color:var(--accent)}
-.musica-link:focus-visible,.musica-mas:focus-visible,.musica-alb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.musica-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .musica-link svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
-.musica-mas{margin-top:10px;min-height:44px;width:100%;border-radius:var(--radius-sm);border:1px dashed var(--line-2);background:none;color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-.musica-mas:hover{border-color:var(--accent)}
 .gtags{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .gt{font-size:12px;color:var(--dim);border:1px solid var(--line-2);border-radius:999px;padding:4px 12px}
 

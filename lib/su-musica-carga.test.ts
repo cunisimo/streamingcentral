@@ -23,13 +23,13 @@ function entornoFalso() {
 }
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
-test("no consulta hasta que el ancla se acerca, con 300 px de anticipación", async () => {
+test("no consulta hasta que el ancla se acerca, con una pantalla de anticipación", async () => {
   const f = entornoFalso();
   let llamadas = 0;
   iniciarCarga("ancla", async () => { llamadas++; return [1]; }, () => {}, f.entorno);
   assert.equal(llamadas, 0);
-  assert.equal(MARGEN_ANTICIPACION, "300px");
-  assert.equal(f.instancias[0].opciones.rootMargin, "300px 0px");
+  assert.equal(MARGEN_ANTICIPACION, "100%");
+  assert.equal(f.instancias[0].opciones.rootMargin, "100% 0px");
   assert.deepEqual(f.instancias[0].observados, ["ancla"]);
   f.visible(false);
   assert.equal(llamadas, 0, "un aviso de NO visible no consulta");
