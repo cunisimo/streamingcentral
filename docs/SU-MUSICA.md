@@ -855,6 +855,73 @@ Al terminar:
 node scripts/su-musica/revision-cp2.mjs --bajar
 ```
 
+## Checkpoint 2E: prueba en un Android real (12/11/2026)
+
+Probado por toques reales (`adb shell input tap`) en el teléfono del dueño:
+**motorola edge 60, Android 16 (API 36)**, WebView Chrome 156. Sobre `250f303`.
+
+### Qué se instaló, y qué no se tocó
+
+- **Copia aparte `ar.yump.app.prueba`** (APK debug, `versionCode 5` / `1.3.0`, firma de
+  depuración), **al lado** de la Yump de Play (`ar.yump.app` 1.3.0, instalador
+  `com.android.vending`), que no se tocó: misma versión y misma fecha de actualización
+  antes y después. Instalar el debug encima habría exigido desinstalarla y perder sus
+  datos (firmas distintas); el dueño eligió la copia aparte.
+- **Apunta a la computadora por USB** (`adb reverse` de los puertos 3210 y 55721): la
+  API es el `next dev` local (TMDB real) y Supabase es la base descartable
+  `yump-musica-cp2` con los fixtures. El bundle se revisó antes de instalar: 0
+  apariciones de `app.yump.ar/api` y del proyecto de Producción.
+- **Medición de Meta APAGADA antes de la primera apertura**: se escribió
+  `yump.medicion.xml` con `meta_activa=false` por `run-as` (la app es debuggable), así
+  que el SDK no se inicializó ni mandó una instalación.
+- **Ajustes TEMPORALES, revertidos y sin commitear**:
+  - `applicationIdSuffix ".prueba"` en el `buildType debug` de `android/app/build.gradle`;
+  - `android/app/src/debug/` con un `network_security_config` que permite HTTP
+    **sólo** a `localhost`/`127.0.0.1`, únicamente en la variante debug;
+  - `lib/api-base.ts` exige HTTPS; se parcheó **sólo en la copia descartable**
+    `.capacitor-build/` para aceptar `http://localhost` (el archivo del repo no cambió).
+  - El build usó el entorno público de la base local, no `.env.local`.
+- **JDK:** el `jbr` de Android Studio pasó a Java 25 y el Gradle del proyecto no lo
+  soporta ("Unsupported class file major version 69"). Se compiló con
+  `C:\Users\CUNO\.jdks\jbr-21.0.11` y `ANDROID_HOME` apuntando al SDK.
+
+### Resultados
+
+| Prueba | Resultado |
+|---|---|
+| Abrir la ficha de Interestelar (App Link `https://app.yump.ar/titulo/movie/157336` → `/t/?tipo=movie&id=157336`) | ✅ |
+| «SU MÚSICA» cerrado al entrar, con su subtítulo | ✅ |
+| Abrir, cerrar y reabrir con toques | ✅ (4 álbumes abierto, 0 cerrado) |
+| Canciones: botones según IDs verificados; el ID de YouTube sin verificar no aparece | ✅ |
+| Canción → YouTube Music | ✅ abre la app nativa en su propia tarea, con «Cornfield Chase» |
+| Canción → Spotify | ✅ abre la app nativa y reproduce la pista del ID |
+| Álbum completo → YouTube Music | ✅ el álbum «Interstellar … [Expanded Edition]» |
+| Álbum completo → Spotify | ✅ el álbum del ID |
+| Volver a Yump con «atrás» | ✅ en los cuatro: la ficha sigue igual (misma URL, acordeón abierto, mismo scroll). Hacen falta DOS «atrás»: el primero minimiza el reproductor de la app de música |
+| Tocar «Hans Zimmer» → su ficha | ✅ navega dentro de la app a `/p/?id=947` |
+| «Música · 222» primero, «Actuación · 4» después; «Ver más» suma 24 | ✅ (214 → 190) |
+| Cierres, ANR, errores de consola | ✅ ninguno (`logcat` y buffer `crash` vacíos) |
+| Consultas de música | ✅ 3 `POST` a la RPC, una por cada carga de la ficha; ninguna al abrir o cerrar el acordeón ni al volver de una app externa |
+
+Capturas: `docs/medidas/2026-11-12-su-musica-cp2e/`.
+
+### Observaciones (no son del CP2D)
+
+- **Volver desde una ficha de persona recarga la ficha del título arriba de todo y con
+  los acordeones cerrados.** Se comparó con un actor del elenco y pasa lo mismo: la ficha
+  de título no restaura su vista (no está en la tabla de restauración de `CLAUDE.md`).
+  Si se quisiera conservar la posición, es otro trabajo.
+- La ficha de persona dice «Volver a Buscar» aunque se llegue desde un título.
+- **Spotify y YouTube Music arrancan a reproducir solos** al abrir una canción; con una
+  cuenta gratuita, YouTube Music puede empezar con una publicidad propia.
+- Dato editorial: YouTube Music muestra 2014 para el álbum que el fixture `i1` fecha en
+  2020 (el de la Expanded Edition). A revisar al cargar el catálogo real.
+
+### No probado
+
+Lector de pantalla (TalkBack), una ficha de serie, un teléfono sin Spotify o sin YouTube
+Music instalados (debería abrir el navegador), y el build de release.
+
 ## Procedimiento previsto antes de aplicar (antecedente, ya ejecutado en 1C)
 
 **0. Respaldo (fuera del repo).** Volcado del esquema y de los datos de `public` con la
