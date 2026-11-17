@@ -1,7 +1,9 @@
 -- «Su música», Checkpoint 2D: canciones con enlace propio e IDs TMDB de artistas.
 --
--- 🔴 NO EJECUTADA EN PRODUCCIÓN. Aplicarla requiere autorización explícita del
--- dueño. Requiere la 023 (aplicada en Producción el 7/11/2026), que NO se modifica.
+-- 🔴 APLICADA EN PRODUCCIÓN el 17/11/2026 00:01 UTC (CP2F, autorizada por el dueño;
+-- ver docs/SU-MUSICA.md). NO volver a ejecutarla: se niega a correr dos veces. El
+-- SQL sin comentarios no puede cambiar (lo fija lib/su-musica-024.test.ts).
+-- Requiere la 023 (aplicada en Producción el 7/11/2026), que NO se modifica.
 -- Diseño, pruebas y reversión: docs/SU-MUSICA.md (CP2D), supabase/verificar-024.sql
 -- y supabase/musica-reversion.sql (bloques REVERTIR_024_RPC y ELIMINAR_024).
 --

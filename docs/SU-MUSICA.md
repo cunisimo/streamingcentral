@@ -3,8 +3,9 @@
 Documento técnico de la funcionalidad. El estado general del proyecto vive en
 [`ESTADO.md`](ESTADO.md); esta funcionalidad todavía no se registró allí porque
 otra tarea tiene ese archivo con cambios sin confirmar (6/11/2026). Pasarlo a
-`ESTADO.md` al integrar, **incluida la aplicación de la `023` en Producción del
-7/11/2026** (sección 1C).
+`ESTADO.md` al integrar, **incluidas las aplicaciones de la `023` (7/11/2026, sección 1C)
+y de la `024` (17/11/2026 UTC, sección 2F) en Producción**. En esta rama `ESTADO.md`
+está atrasado respecto de `origin/main`, así que editarlo acá generaría conflictos.
 
 ## Estado
 
@@ -16,7 +17,9 @@ otra tarea tiene ese archivo con cambios sin confirmar (6/11/2026). Pasarlo a
 | **1B, compatibilidad** | Aprobado (7/11/2026) |
 | **1C, instalación en Producción** | **`023` APLICADA en Producción el 7/11/2026 22:36 UTC** (Claude, autorizada por el dueño). Catálogo vacío, sin datos cargados. Ver la sección 1C |
 | **2B, revisión visual** | Ficha completa de Interestelar lista para revisar en local (10/11/2026). Ver la sección CP2B |
-| **2D, mejoras** | Acordeón, canciones con enlace propio, artistas enlazados y sección «Música» en la ficha de persona (10/11/2026). Rama `feat/su-musica-cp2d`, commits locales. **Migración `024` probada SOLO en bases descartables, NO aplicada en Producción.** Ver la sección CP2D |
+| **2D, mejoras** | Acordeón, canciones con enlace propio, artistas enlazados y sección «Música» en la ficha de persona (10/11/2026). Rama `feat/su-musica-cp2d`, commits locales. Ver la sección CP2D |
+| **2E, Android real** | Aprobado por el dueño (probado en un Motorola Edge 60). Ver la sección CP2E |
+| **2F, `024` en Producción** | **`024` APLICADA en Producción el 17/11/2026 00:01 UTC** (Claude, autorizada por el dueño). Tablas musicales vacías; sin deploy. Ver la sección CP2F |
 | **2, componente** | **Desarrollado y probado, pendiente de revisión visual del dueño.** Rama `feat/su-musica-cp2` (worktree `wt-su-musica-cp2`), commit local sin push. No publicado: Producción no tiene álbumes, así que la sección no aparece en ninguna ficha. Ver la sección CP2 |
 
 ## Decisiones aprobadas
@@ -717,7 +720,7 @@ mostraba «Actuación · 4».
 - **Hans Zimmer v2:** sin cambios.
 - **Villeneuve y DiCaprio:** v3 = v2 + `musica: 0`.
 
-### 5. Migración `024_musica_canciones.sql` (no aplicada)
+### 5. Migración `024_musica_canciones.sql` (aplicada en Producción en CP2F)
 
 Se aplica en una sola transacción y aborta si falta la `023` o si ya está aplicada.
 1. `musica_artistas_tmdb_validos` y la columna `artistas_tmdb jsonb not null default '{}'`
@@ -817,9 +820,9 @@ Producción: 22 de 22.**
 
 ### 7. Riesgos pendientes
 
-- **La `024` no está aplicada.** Producción sigue con la `023` y la RPC vieja, y el
-  frontend nuevo funciona igual con ella, solo que sin enlaces de canciones ni de
-  artistas.
+- ~~**La `024` no está aplicada.**~~ Aplicada en Producción el 17/11/2026 00:01 UTC
+  (CP2F). El frontend nuevo acepta las dos formas de la RPC, así que el orden con el
+  deploy sigue sin importar.
 - **v3 depende del deploy web:** un AAB generado antes de este cambio pide v2 y no ve
   «Música» (por diseño).
 - **El costo editorial sube:** hasta 3 canciones × 2 plataformas por álbum, con su
@@ -921,6 +924,96 @@ Capturas: `docs/medidas/2026-11-12-su-musica-cp2e/`.
 
 Lector de pantalla (TalkBack), una ficha de serie, un teléfono sin Spotify o sin YouTube
 Music instalados (debería abrir el navegador), y el build de release.
+
+## Checkpoint 2F: la `024` en Producción (16/11/2026, ejecutado)
+
+El dueño aprobó el CP2E y autorizó **solo** la `024` en el proyecto `aibqqebwlladjjkeqllo`
+(«streamcentral Project», el mismo que usa el bundle público de `app.yump.ar`; la clave
+anónima del bundle dice `ref: aibqqebwlladjjkeqllo`). CLI 2.111.0, vinculada desde este
+worktree; el `SUPABASE_ACCESS_TOKEN` del entorno no se usó. Mismo procedimiento que en 1C.
+
+**Comprobaciones previas (solo lectura), todas OK:**
+- la `023` aplicada: tablas, RPC con la forma de la `023` (con `destacadas`), 2 policies;
+- `musica_canciones` y `artistas_tmdb` no existían; tampoco `musica_respaldo_publicados`;
+- **0 álbumes y 0 vínculos**: no había datos musicales que preservar;
+- Postgres 17.6, 25 tablas en `public`, 33 MB;
+- la `024` es la de CP2D (commit `687e56b`), SHA-256
+  `2cccf9db2f5c8a28516fc167fd17c55570910bad1897919c903e1f5b2f8db2c0`;
+- `origin/main` solo trajo documentación (`ESTADO.md` y Redis), sin migraciones.
+
+**Respaldo**, fuera del repositorio en
+`D:\DESARROLLO\stream central\respaldos-produccion\2026-11-16-antes-de-024\` (tomado
+2026-11-16 23:47 UTC; contiene datos personales, no subir a Git): `roles.sql`,
+`esquema.sql`, `datos.sql` (82 tablas), `permisos.sql` (827 sentencias),
+`conteos-vivos.json`, `SHA256SUMS.txt` y `LEEME.txt` con el procedimiento.
+
+**Prueba de restauración** en una base local descartable (`yump-restauracion`, ya
+apagada y sin volumen):
+- `roles` + `esquema` + `datos` + `permisos`, sin errores;
+- las 49 tablas de `public` y `comunidad` con contenido idéntico (md5 por tabla);
+- catálogo de seguridad, ampliado respecto de 1C con columnas, restricciones, triggers e
+  índices: 891 entradas. Idéntico salvo 5 CHECK que el volcado reescribe aplanando los
+  paréntesis de `AND` encadenados (`(a AND b) AND c` → `a AND b AND c`): equivalentes.
+- Como en 1C, para la GoTrue local se omitieron 11 tablas de `auth` y `storage`, todas
+  vacías en Producción, y se agregaron 3 columnas de `auth`.
+
+**Ensayo sobre ese clon** (es decir, sobre el esquema real de Producción):
+- la `024` aplicó sin errores;
+- **`verificar-024.sql`: 70 de 70.** Se corrió acá y NO en Producción: el propio archivo lo
+  prohíbe, porque crea filas ficticias (incluso en `auth.users`) y se niega a correr sin
+  la marca de base descartable;
+- el catálogo cambió solo en objetos de música: 3 entradas quitadas o cambiadas y 20
+  agregadas;
+- `REVERTIR_024_RPC`: la RPC volvió a ser **exactamente** la de la `023` (mismo md5 que
+  la de Producción antes de aplicar) y con los mismos permisos, sin borrar canciones.
+
+**Aplicación.** El catálogo de Producción se comprobó idéntico al del respaldo justo antes.
+`supabase db query --linked -f` con el archivo envuelto en `begin;` / `commit;`, interior
+verificado con el mismo SHA-256. Corrió **de 2026-11-17 00:01:30 a 00:01:40 UTC** (21:01
+del 16/11 en Argentina), rc 0, sin errores. No se ejecutó ninguna otra migración ni se
+cargaron datos.
+
+**Verificación posterior en Producción**, todo OK:
+- **Cambios:** catálogo antes y después, los mismos 23 cambios del ensayo, todos de
+  música; los objetos de música quedaron idénticos a los del ensayo. Fuera de música, 0
+  entradas quitadas, cambiadas o agregadas.
+- **Estructura:** `musica_canciones` con sus 9 columnas, FK a `musica_albumes` con
+  `ON DELETE CASCADE` (`musica_titulos` sigue con `RESTRICT`); `artistas_tmdb jsonb not
+  null default '{}'`; `destacadas` ya no existe.
+- **Tablas:** `musica_albumes`, `musica_titulos` y `musica_canciones` con 0 filas; en el
+  resto de las tablas, los conteos no cambiaron.
+- **RLS:** activo y sin FORCE en las tres tablas, dueño `postgres`; 3 policies
+  `is_admin_mfa()`; 1 trigger (`musica_titulos_validar_publicacion`).
+- **`anon`:** ningún privilegio sobre las tres tablas. Por PostgREST las tres devuelven
+  401 `42501`, y también `musica_artistas_tmdb_validos`. Ejecuta la RPC, que responde 200
+  y `[]`. No ejecuta ninguna función interna.
+- **Usuario común:** simulado en una transacción de solo lectura. `is_admin_mfa()` da
+  `false`, ve 0 filas y no tiene `truncate`, `references` ni `trigger`.
+- **Admin con MFA:** simulado en solo lectura con la cuenta admin real (2 factores TOTP):
+  `is_admin_mfa()` da `true` con `aal2` y `false` con `aal1`. **Las escrituras con MFA se
+  probaron solo en el clon** (`verificar-024`); en Producción no se intentan.
+- **RPC:** `security definer`, `search_path=""`, `stable`, `strict`, dueño `postgres`;
+  devuelve `artistas_tmdb` y `canciones` y ya no `destacadas`.
+- **Compatibilidad:** la web publicada (`origin/main`) y el bundle público no llaman a
+  `musica_de_titulo`, y el AAB de Play tampoco (CP2 no está desplegado). El cambio de
+  forma de la RPC no afecta a ningún cliente actual.
+- **Humo HTTP, igual antes y después** salvo lo esperado de música:
+  - web `/`, `/api/title/movie/157336` («Interestelar»), `/api/title/tv/1396`,
+    `/api/person/947?filmografia=v2`, `/api/top` y `/api/health`: 200;
+  - RPC `vote_counts`, `top_voted` (10) y `get_roulette_picks` (5): 200;
+    `editorial_reviews` publicadas: 200 (2);
+  - `roulette_titles` y `user_reviews` le siguen negando a anon con 401; la lista de
+    reseñas de la comunidad responde 401 con `activo: true`;
+  - cambió solo: `musica_canciones` y `musica_artistas_tmdb_validos` pasan de 404 (no
+    existían) a 401; la RPC acepta `select=canciones` y rechaza `select=destacadas`.
+- **No se tocaron** `/api/title`, Redis ni Upstash, ni hubo push, merge, deploy ni AAB.
+
+**No comprobado:** escrituras reales de un admin con MFA en Producción, la carga desde Table
+Editor y los recorridos con sesión. La ficha nueva contra la RPC de Producción tampoco,
+porque no hay álbumes ni deploy.
+
+**Reversión disponible:** `REVERTIR_024_RPC` (no destructiva, ensayada sobre el clon) y
+`CORTAR_LECTURA`. `ELIMINAR_024` no se ejecuta sin una nueva autorización.
 
 ## Procedimiento previsto antes de aplicar (antecedente, ya ejecutado en 1C)
 

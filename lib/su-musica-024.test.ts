@@ -16,6 +16,11 @@ test("la 023 aplicada en Producción NO cambió: mismo SQL (sin comentarios) que
   assert.equal(createHash("sha256").update(t).digest("hex"), "bac51cd3fcd7da8c41aaf500ef9b6ed1b87bcac30dc8caf99c3fc30bf1df00f7");
 });
 
+test("la 024 aplicada en Producción NO cambió: mismo SQL (sin comentarios) que el del 17/11/2026", () => {
+  const t = leer("supabase/migrations/024_musica_canciones.sql").split("\n").map((l) => l.replace(/--.*$/, "")).filter((l) => !/^\s*$/.test(l)).join("\n") + "\n";
+  assert.equal(createHash("sha256").update(t).digest("hex"), "b8a579b83337f3025b3ebe4a3d331228a7ebefd71fc283c78a0d2668b4a46472");
+});
+
 test("la 024 exige la 023 y se niega a correr dos veces", () => {
   assert.match(SQL, /024 requiere la 023/);
   assert.match(SQL, /024 ya está aplicada/);
