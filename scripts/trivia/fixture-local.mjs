@@ -28,13 +28,18 @@ const srv = createClient(URL_API, SRV, opc);
 async function limpiar() {
   const de = `select dp.desafio_id from trivia_desafio_preguntas dp join trivia_preguntas q on q.id = dp.pregunta_id where q.texto like ${lit(MARCA + "%")}`;
   // Las tandas publicadas no se borran (trigger, E-04): la limpieza LOCAL apaga los triggers.
-  sqlOk(`set session_replication_role = replica; delete from trivia_partidas where desafio_id in (${de}); delete from trivia_desafio_preguntas where desafio_id in (${de}); delete from trivia_desafios where id in (${de}); delete from trivia_preguntas where texto like ${lit(MARCA + "%")}; set session_replication_role = origin;`);
+  sqlOk(`set session_replication_role = replica; create temp table des_prueba as ${de}; do $do$ begin if to_regclass('public.trivia_partida_totales') is not null then create temp table meses_tocados as select distinct mes from trivia_partida_totales where partida_id in (select id from trivia_partidas where desafio_id in (select desafio_id from des_prueba)); delete from trivia_partida_totales where partida_id in (select id from trivia_partidas where desafio_id in (select desafio_id from des_prueba)); delete from trivia_desafios_totalizados where desafio_id in (select desafio_id from des_prueba); delete from trivia_mensual where mes in (select mes from meses_tocados); insert into trivia_mensual (mes, user_id, aciertos, us, partidas) select t.mes, t.user_id, sum(t.aciertos), sum(t.us), count(*) from trivia_partida_totales t where t.mes in (select mes from meses_tocados) group by t.mes, t.user_id; drop table meses_tocados; end if; end $do$;
+delete from trivia_respuestas where partida_id in (select id from trivia_partidas where desafio_id in (select desafio_id from des_prueba));
+delete from trivia_partidas where desafio_id in (select desafio_id from des_prueba); delete from trivia_desafio_preguntas where desafio_id in (select desafio_id from des_prueba); delete from trivia_desafios where id in (select desafio_id from des_prueba); delete from trivia_preguntas where texto like ${lit(MARCA + "%")}; set session_replication_role = origin;`);
   const { data } = await srv.auth.admin.listUsers({ perPage: 1000 });
   for (const u of data?.users ?? []) if (/^trivia-navegador-.*@banco\.test$/.test(u.email ?? "")) await srv.auth.admin.deleteUser(u.id);
 }
 
+// La 027 (ranking) depende de la 026: se baja antes y se vuelve a aplicar después.
+aplicarArchivo("supabase/migrations/027_trivia_ranking_down.sql");
 aplicarArchivo("supabase/migrations/026_trivia_partidas_down.sql");
 aplicarArchivo("supabase/migrations/026_trivia_partidas.sql");
+aplicarArchivo("supabase/migrations/027_trivia_ranking.sql");
 await limpiar();
 if (process.argv.includes("--limpiar")) { console.log("limpio"); process.exit(0); }
 

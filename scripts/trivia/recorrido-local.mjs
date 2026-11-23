@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Recorrido LOCAL de «Yump Play» para la prueba manual del dueño (etapa 1), con
-// datos FICTICIOS. SÓLO LOCAL: exige la URL de `supabase start` y nunca lee
+// Recorrido LOCAL de «Yump Play» para la prueba manual del dueño (etapas 1 y 2),
+// con datos FICTICIOS. SÓLO LOCAL: exige la URL de `supabase start` y nunca lee
 // `.env.local`.
 //
 //   node --env-file=.env.comunidad-local scripts/trivia/recorrido-local.mjs preparar
@@ -18,10 +18,16 @@
 //   - publica la tanda de HOY (para poder jugar ya: programar sólo admite días
 //     futuros) y una tanda de hace 3 días (para el archivo, E-05);
 //   - deja preguntas listas libres para que el dueño arme, revise y programe la
-//     tanda de mañana desde el panel.
+//     tanda de mañana desde el panel;
+//   - ETAPA 2 (027): participantes ficticios con nombre comunitario y avatar, y
+//     partidas en dos meses CERRADOS (en uno gana el jugador A, con la
+//     presentación del premio pendiente; en el otro hay empate exacto en el
+//     primer puesto y una cuenta eliminada) y en el mes EN CURSO (con una
+//     pregunta anulada y el jugador B fuera del top 10). El jugador A no jugó
+//     este mes: al jugar la tanda de hoy ve aparecer su puesto.
 // `codigo`: el código TOTP vigente del admin, para entrar a /admin.
 // `terminar`: revoca el permiso temporal, apaga el área y borra las cuentas y
-//   la trivia LOCAL del recorrido (vuelve a aplicar la 026 desde cero).
+//   la trivia LOCAL del recorrido (vuelve a aplicar 026 y 027 desde cero).
 import { createClient } from "@supabase/supabase-js";
 import { createHmac, randomBytes } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -114,9 +120,118 @@ function publicar(ids, fechaSql) {
   return d;
 }
 
-async function preparar() {
+function rehacerTrivia() {
+  aplicarArchivo("supabase/migrations/027_trivia_ranking_down.sql");
   aplicarArchivo("supabase/migrations/026_trivia_partidas_down.sql");
   aplicarArchivo("supabase/migrations/026_trivia_partidas.sql");
+  aplicarArchivo("supabase/migrations/027_trivia_ranking.sql");
+}
+
+// ---------------- Etapa 2: participantes y resultados ficticios ----------------
+const FICTICIOS = [
+  ["Martina R.", "lola"], ["Lucho", "pocho"], ["Cami Cinéfila", "claqueta"], ["Fede", "rocket"], ["Sol", "moon"],
+  ["Nico", "astronauta"], ["Vale", "crown"], ["Tomi", "monster"], ["Juli", "cat"], ["Agus", "coco"],
+  ["Pili", "fini"], ["Rocío", "popcorn"], [null, "juanpalomo"],   // sin nombre comunitario (D-03)
+];
+// Generador determinístico, para que el recorrido sea siempre igual.
+function azar(semilla) { let x = semilla >>> 0; return () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 2 ** 32; }; }
+function nombrar(uid, nombre, avatar) {
+  if (nombre) sqlOk(`insert into comunidad.participantes (user_id, nombre_comunitario) values (${lit(uid)}, ${lit(nombre)}) on conflict (user_id) do update set nombre_comunitario = excluded.nombre_comunitario`);
+  sqlOk(`update public.profiles set avatar_seed = ${lit(avatar)} where id = ${lit(uid)}`);
+}
+/** 5 respuestas: "ok", "mal", "agotada" o "-" (nunca entregada), con microsegundos. */
+function jugar(desafio, uid, fecha, spec, hora = "15:00") {
+  const filas = spec.map(([op, us], i) => `(${i + 1}, ${lit(op)}, ${Math.round(us)})`).join(",");
+  sqlOk(`set session_replication_role = replica;
+with p as (insert into trivia_partidas (desafio_id, user_id, creada_en) values (${desafio}, ${lit(uid)}, (${lit(fecha + " " + hora)}::timestamp at time zone 'America/Argentina/Buenos_Aires')) returning id, creada_en)
+insert into trivia_respuestas (partida_id, orden, pregunta_id, opciones_orden, entregada_en, vence_en, estado, opcion_id, recibida_en, id_intento)
+select p.id, x.orden, dp.pregunta_id, array(select o->>'id' from jsonb_array_elements(q.opciones) o),
+       p.creada_en + (x.orden - 1) * interval '30 seconds', p.creada_en + (x.orden - 1) * interval '30 seconds' + d.plazo_ms * interval '1 millisecond',
+       case when x.op in ('ok', 'mal') then 'respondida' else 'agotada' end,
+       case x.op when 'ok' then q.correcta_id when 'mal' then (select o->>'id' from jsonb_array_elements(q.opciones) o where o->>'id' <> q.correcta_id limit 1) end,
+       case when x.op in ('ok', 'mal') then p.creada_en + (x.orden - 1) * interval '30 seconds' + x.us * interval '1 microsecond' end,
+       case when x.op in ('ok', 'mal') then gen_random_uuid() end
+  from p cross join (values ${filas}) as x(orden, op, us)
+  join trivia_desafios d on d.id = ${desafio}
+  join trivia_desafio_preguntas dp on dp.desafio_id = d.id and dp.orden = x.orden
+  join trivia_preguntas q on q.id = dp.pregunta_id
+ where x.op <> '-';
+set session_replication_role = origin;`);
+}
+/** Una partida con `aciertos` correctas (las primeras) y tiempos alrededor de `seg`. */
+function spec(aciertos, seg, r, { agotadas = 0 } = {}) {
+  return Array.from({ length: 5 }, (_, i) => {
+    const us = Math.min(19.5, Math.max(0.6, seg + (r() - 0.5) * 3)) * 1e6;
+    if (i < aciertos) return ["ok", us];
+    if (i >= 5 - agotadas) return ["agotada", 0];
+    return ["mal", us];
+  });
+}
+function desafioHistorico(fechaSql) {
+  // Las mismas 5 preguntas ficticias del archivo, repetidas: sólo sirven para dar forma a las partidas.
+  return publicar(insertar(ARCH, "r"), fechaSql);
+}
+
+async function prepararEtapa2(a, b, archivo) {
+  const ficticios = [];
+  for (let i = 0; i < FICTICIOS.length; i++) {
+    const c = await cuenta(`fic-${String(i + 1).padStart(2, "0")}`);
+    nombrar(c.uid, FICTICIOS[i][0], FICTICIOS[i][1]);
+    ficticios.push({ email: c.email, uid: c.uid, nombre: FICTICIOS[i][0] });
+  }
+  nombrar(a.uid, "Jugador A (recorrido)", "dontito");
+  nombrar(b.uid, "Jugador B (recorrido)", "tv");
+  const eliminada = await cuenta("fic-baja");
+  nombrar(eliminada.uid, "Se va a dar de baja", "bot");
+
+  const hoy = sqlOk("select trivia_hoy_ar()");
+  const mesActual = sqlOk("select date_trunc('month', trivia_hoy_ar())::date");
+  const m1 = sqlOk("select (date_trunc('month', trivia_hoy_ar()) - interval '1 month')::date");
+  const m2 = sqlOk("select (date_trunc('month', trivia_hoy_ar()) - interval '2 month')::date");
+  const r = azar(2026);
+
+  // Mes -2: gana el jugador A (presentación pendiente). Cuatro desafíos.
+  for (const dia of [3, 9, 15, 22]) {
+    const fecha = sqlOk(`select (${lit(m2)}::date + ${dia - 1})::text`);
+    const d = desafioHistorico(lit(fecha));
+    jugar(d, a.uid, fecha, spec(5, 4, r));
+    ficticios.slice(0, 8).forEach((x, i) => jugar(d, x.uid, fecha, spec(Math.max(1, 4 - (i % 3)), 6 + i, r), `1${i}:00`));
+    jugar(d, b.uid, fecha, spec(3, 8, r), "21:00");
+  }
+  // Mes -1: empate EXACTO arriba entre Martina y Lucho (mismas partidas) y una cuenta que después se elimina.
+  for (const dia of [4, 11, 18, 25]) {
+    const fecha = sqlOk(`select (${lit(m1)}::date + ${dia - 1})::text`);
+    const d = desafioHistorico(lit(fecha));
+    const empate = spec(5, 3.5, azar(dia));
+    jugar(d, ficticios[0].uid, fecha, empate, "12:00");
+    jugar(d, ficticios[1].uid, fecha, empate, "13:00");
+    jugar(d, eliminada.uid, fecha, spec(4, 5, r), "14:00");
+    ficticios.slice(2, 10).forEach((x, i) => jugar(d, x.uid, fecha, spec(3 + (i % 2), 7 + i, r), `1${5 + (i % 4)}:00`));
+    jugar(d, a.uid, fecha, spec(4, 6, r), "20:00");
+  }
+  // Cierra los dos meses (el mismo cierre perezoso que dispara la app) y recién después da de baja la cuenta.
+  sqlOk("select trivia_cerrar_pendientes()");
+  await srv.auth.admin.deleteUser(eliminada.uid);
+
+  // Mes en curso: los días anteriores a hoy (sin pisar el archivo) más el propio archivo.
+  const dias = sqlOk(`select string_agg(d::text, ',') from generate_series(greatest(${lit(mesActual)}::date, trivia_hoy_ar() - 6), trivia_hoy_ar() - 1, interval '1 day') d
+    where d::date <> trivia_hoy_ar() - 3`).split(",").filter(Boolean).map((x) => x.slice(0, 10));
+  const desafios = dias.map((fecha) => ({ fecha, id: desafioHistorico(lit(fecha)) }));
+  const fechaArchivo = sqlOk(`select fecha::text from trivia_desafios where id = ${archivo}`);
+  if (fechaArchivo >= mesActual) desafios.push({ fecha: fechaArchivo, id: archivo });
+  for (const { fecha, id } of desafios) {
+    ficticios.forEach((x, i) => jugar(id, x.uid, fecha, spec(Math.max(0, 5 - Math.floor(i / 2.5)), 4 + i * 0.8, r), `${10 + (i % 10)}:30`));
+    jugar(id, b.uid, fecha, spec(1, 15, r, { agotadas: 2 }), "22:00");
+  }
+  // Una pregunta anulada en el mes en curso (P-05): no suma acierto ni tiempo a nadie.
+  if (desafios.length > 1) {
+    sqlOk(`update trivia_desafio_preguntas set anulada_en = now(), anulada_motivo = 'Tenía dos respuestas posibles (dato ficticio del recorrido)' where desafio_id = ${desafios[1].id} and orden = 5`);
+  }
+  return { ficticios, cerrados: [m2.slice(0, 7), m1.slice(0, 7)], diasActual: desafios.length, hoy };
+}
+
+async function preparar() {
+  rehacerTrivia();
   sqlOk("update juegos_config set activo = true where clave = 'yump_play'");
   const tenia = sqlOk("select has_table_privilege('authenticated', 'public.profiles', 'select')") === "t";
   if (!tenia) sqlOk("grant select on public.profiles to authenticated");
@@ -125,17 +240,18 @@ async function preparar() {
   const hoy = publicar(insertar(HOY, "h"), "trivia_hoy_ar()");
   const arch = publicar(insertar(ARCH, "x"), "trivia_hoy_ar() - 3");
   insertar(LIBRES, "l");
-  writeFileSync(ARCHIVO, JSON.stringify({ creado: new Date().toISOString(), permisoProfilesConcedido: !tenia, admin, jugadorA: a, jugadorB: b, tandas: { hoy, archivo: arch } }, null, 2));
+  const etapa2 = await prepararEtapa2(a, b, arch);
+  writeFileSync(ARCHIVO, JSON.stringify({ creado: new Date().toISOString(), permisoProfilesConcedido: !tenia, admin, jugadorA: a, jugadorB: b, ficticios: etapa2.ficticios, tandas: { hoy, archivo: arch } }, null, 2));
   console.log(`Listo. Área encendida · tanda de hoy #${hoy} · archivo #${arch} · ${LIBRES.length} preguntas listas libres.`);
+  console.log(`Etapa 2: ${etapa2.ficticios.length} participantes ficticios · meses cerrados ${etapa2.cerrados.join(" y ")} · mes en curso con ${etapa2.diasActual} desafíos jugados.`);
   console.log(`Credenciales locales en ${ARCHIVO} (ignorado por Git). Código del admin: node --env-file=.env.comunidad-local scripts/trivia/recorrido-local.mjs codigo`);
 }
 
 async function terminar() {
   const r = leer();
   if (r?.permisoProfilesConcedido) sqlOk("revoke select on public.profiles from authenticated");
-  for (const c of [r?.admin, r?.jugadorA, r?.jugadorB].filter(Boolean)) await srv.auth.admin.deleteUser(c.uid).catch(() => {});
-  aplicarArchivo("supabase/migrations/026_trivia_partidas_down.sql");
-  aplicarArchivo("supabase/migrations/026_trivia_partidas.sql");   // trivia local vacía y el área apagada
+  for (const c of [r?.admin, r?.jugadorA, r?.jugadorB, ...(r?.ficticios ?? [])].filter(Boolean)) await srv.auth.admin.deleteUser(c.uid).catch(() => {});
+  rehacerTrivia();   // trivia local vacía (también ranking y premios) y el área apagada
   if (r) writeFileSync(ARCHIVO, JSON.stringify({ terminado: new Date().toISOString() }, null, 2));
   console.log("Recorrido terminado: permiso revocado, cuentas borradas, trivia local vacía y área apagada.");
 }

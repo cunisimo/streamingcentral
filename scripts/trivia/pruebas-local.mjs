@@ -71,11 +71,17 @@ const TANDAS = [];
 // Las tandas publicadas no se borran (trigger, E-04): la limpieza LOCAL apaga los
 // triggers con session_replication_role (sólo superusuario, sólo esta sesión).
 function limpiarFixtures() {
-  const extra = TANDAS.length ? ` or id in (${TANDAS.join(",")})` : "";
+  const extra = TANDAS.length ? ` union select unnest(array[${TANDAS.join(",")}]::bigint[])` : "";
+  // Las tandas se fijan ANTES de borrar nada: después de borrar sus preguntas ya no
+  // se las encuentra por la marca (así quedaban tandas publicadas huérfanas). En
+  // modo réplica no corren las cascadas: cada tabla se borra explícitamente.
   sqlOk(`set session_replication_role = replica;
-delete from trivia_partidas where desafio_id in (${DE_PRUEBA})${extra.replace("id in", "desafio_id in")};
-delete from trivia_desafio_preguntas where desafio_id in (${DE_PRUEBA})${extra.replace("id in", "desafio_id in")};
-delete from trivia_desafios where id in (${DE_PRUEBA})${extra};
+create temp table des_prueba as ${DE_PRUEBA}${extra};
+do $do$ begin if to_regclass('public.trivia_partida_totales') is not null then create temp table meses_tocados as select distinct mes from trivia_partida_totales where desafio_id in (select desafio_id from des_prueba); delete from trivia_partida_totales where desafio_id in (select desafio_id from des_prueba); delete from trivia_desafios_totalizados where desafio_id in (select desafio_id from des_prueba); delete from trivia_mensual where mes in (select mes from meses_tocados); insert into trivia_mensual (mes, user_id, aciertos, us, partidas) select t.mes, t.user_id, sum(t.aciertos), sum(t.us), count(*) from trivia_partida_totales t where t.mes in (select mes from meses_tocados) group by t.mes, t.user_id; drop table meses_tocados; end if; end $do$;
+delete from trivia_respuestas where partida_id in (select id from trivia_partidas where desafio_id in (select desafio_id from des_prueba));
+delete from trivia_partidas where desafio_id in (select desafio_id from des_prueba);
+delete from trivia_desafio_preguntas where desafio_id in (select desafio_id from des_prueba);
+delete from trivia_desafios where id in (select desafio_id from des_prueba);
 delete from trivia_preguntas where texto like ${lit(MARCA + "%")};
 set session_replication_role = origin;`);
 }
@@ -196,8 +202,11 @@ async function conPregunta1(et) {
 // ====================================================================================
 // Base local: se rehace la 026 entera (bajada + subida), así cualquier cambio de
 // esquema se prueba desde cero. Sólo local; borra datos de trivia de la base local.
+// La 027 (ranking) depende de la 026: se baja antes y se vuelve a aplicar después.
+aplicarArchivo("supabase/migrations/027_trivia_ranking_down.sql");
 aplicarArchivo("supabase/migrations/026_trivia_partidas_down.sql");
 aplicarArchivo("supabase/migrations/026_trivia_partidas.sql");
+aplicarArchivo("supabase/migrations/027_trivia_ranking.sql");
 limpiarFixtures();
 // E-07: el área nace apagada; la batería la enciende y la deja apagada al final.
 const area = (activo) => sqlOk(`update juegos_config set activo = ${activo ? "true" : "false"} where clave = 'yump_play'`);

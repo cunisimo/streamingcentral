@@ -1,3 +1,4 @@
+import type { MesVitrina, PremioPropio, Ranking } from "./ranking-nucleo.ts";
 // «Yump Play» · cliente de la trivia competitiva. Apto para el cliente.
 //
 // Llama a las funciones de la migración 026 DIRECTO por Supabase con la sesión
@@ -153,6 +154,13 @@ export function clienteTrivia(sb: Rpc, ahora: () => number = () => performance.n
     archivoLista: () => llamar<{ desafio: number; fecha: string }[]>(sb, "trivia_archivo_lista"),
     archivoTanda: (desafio: number) => llamar<TandaArchivo>(sb, "trivia_archivo_tanda", { p_desafio: desafio }),
     estadoArea: () => llamar<{ yump_play: boolean }>(sb, "juegos_estado"),
+    // Etapa 2 (migración 027): ranking mensual, vitrina y Don Tito de Oro. Se piden
+    // al abrir la pantalla o al terminar una partida; nunca en segundo plano.
+    ranking: (mes: string | null = null, limite = 10) =>
+      llamar<Ranking>(sb, "trivia_ranking", { p_mes: mes ? `${mes}-01` : null, p_limite: limite }),
+    vitrina: () => llamar<MesVitrina[]>(sb, "trivia_vitrina"),
+    misPremios: () => llamar<PremioPropio[]>(sb, "trivia_mis_premios"),
+    premioVisto: (mes: string) => llamar<null>(sb, "trivia_premio_visto", { p_mes: `${mes}-01` }),
   };
 }
 
