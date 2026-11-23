@@ -201,6 +201,9 @@ hasta decidirlo) y E-01 a E-07.
   - suite: 2669 pruebas, 2653 pasan, 0 fallan;
   - `lib/trivia`: 41/41;
   - batería local: **18 de 18**, sola y con la suite en paralelo.
+  - `npx next build`: pasa, y genera `/jugar/trivia` y `/admin/trivia` como estáticas. La
+    primera corrida falló: la pantalla creaba el cliente de Supabase al renderizar. Se
+    corrigió.
 
   Una corrida cargada había fallado en C1 y C2 porque la prueba suponía tiempos fijos. Se
   corrigió la prueba, y el mecanismo quedó igual.

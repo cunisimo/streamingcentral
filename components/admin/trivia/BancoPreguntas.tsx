@@ -11,7 +11,7 @@
 //   - reuso de preguntas (E-02): no se aplica ninguna ventana;
 //   - fuente obligatoria (E-01): se AVISA si falta, no se bloquea;
 //   - vincular fichas de TMDB (pendiente de construir: usará /api/admin-search).
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase";
 import {
   LIMITES_TRIVIA, REGLAS_RECOMENDADAS, hayErrores, normalizarPregunta, nuevoIdOpcion, validarBorradorPregunta,
@@ -42,7 +42,8 @@ const aFila = (c: CamposPregunta, lista: boolean) => ({
 });
 
 export default function BancoPreguntas() {
-  const sb = useMemo(() => supabaseBrowser(), []);
+  // Se crea al llamarlo (efectos y toques), nunca al renderizar: ver TriviaPantalla.
+  const sb = supabaseBrowser;
   const [filas, setFilas] = useState<Fila[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [sel, setSel] = useState<string | "nueva" | null>(null);
@@ -52,7 +53,7 @@ export default function BancoPreguntas() {
   const [aviso, setAviso] = useState<string | null>(null);
 
   const cargar = useCallback(async () => {
-    const { data, error: e } = await sb.from("trivia_preguntas")
+    const { data, error: e } = await sb().from("trivia_preguntas")
       .select("id, texto, lista, actualizada_en, opciones, correcta_id, explicacion, fuente_nombre, fuente_url")
       .order("actualizada_en", { ascending: false }).limit(200);
     if (e) { setError("No pudimos leer el banco. ¿Entraste con el segundo factor?"); return; }
@@ -71,8 +72,8 @@ export default function BancoPreguntas() {
     setGuardando(true); setAviso(null);
     const fila = aFila(c, lista);
     const r = sel && sel !== "nueva"
-      ? await sb.from("trivia_preguntas").update(fila).eq("id", sel).select("id").single()
-      : await sb.from("trivia_preguntas").insert(fila).select("id").single();
+      ? await sb().from("trivia_preguntas").update(fila).eq("id", sel).select("id").single()
+      : await sb().from("trivia_preguntas").insert(fila).select("id").single();
     setGuardando(false);
     if (r.error) { setAviso(`No se guardó: ${r.error.message}`); return; }
     setSel(r.data.id); setAviso(lista ? "Guardada como lista." : "Borrador guardado.");

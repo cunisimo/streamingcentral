@@ -27,7 +27,7 @@ type Vista =
   | { tipo: "cargando" }
   | { tipo: "error"; mensaje: string }
   | { tipo: "sin-desafio" }
-  | { tipo: "previa-invitado" }
+  | { tipo: "previa-invitado"; plazoMs: number }
   | { tipo: "previa"; desafio: number; plazoMs: number }
   | { tipo: "seguir"; partida: string; orden: number }
   | { tipo: "entreacto"; partida: string; orden: number }
@@ -46,7 +46,10 @@ const mensajeDe = (e: unknown) => (e instanceof ErrorTrivia ? MENSAJE[e.codigo] 
 
 export default function TriviaPantalla() {
   const { user, ready } = useAuth();
-  const api = useMemo(() => clienteTrivia(supabaseBrowser()), []);
+  // El cliente de Supabase se crea recién en la primera llamada (en un efecto o un
+  // toque), nunca al renderizar: el export estático prerenderiza esta página en el
+  // servidor, sin URL de Supabase (lo detectó `next build`).
+  const api = useMemo(() => clienteTrivia({ rpc: (fn, args) => supabaseBrowser().rpc(fn, args) }), []);
   const [vista, setVista] = useState<Vista>({ tipo: "cargando" });
   const vivo = useRef(true);
   // Strict Mode monta, desmonta y vuelve a montar: el flag se rearma en cada montaje.
@@ -87,7 +90,7 @@ export default function TriviaPantalla() {
         const hoy = await api.hoy();
         if (cancelado) return;
         if (!hoy.hay_desafio) return poner({ tipo: "sin-desafio" });
-        if (!user) return poner({ tipo: "previa-invitado" });
+        if (!user) return poner({ tipo: "previa-invitado", plazoMs: hoy.plazo_ms! });
         // P-10: la partida competitiva de la cuenta tiene precedencia y se recupera.
         if (hoy.partida) return seguirPaso(hoy.partida, pasoAlReanudar(await api.estado(hoy.partida)));
         poner({ tipo: "previa", desafio: hoy.desafio!, plazoMs: hoy.plazo_ms! });
@@ -111,7 +114,7 @@ export default function TriviaPantalla() {
       <Marco><Boleto kicker="Hoy"><h1>Hoy no hay desafío nuevo</h1><h2>Don Tito se tomó el día.</h2>
         <p className="jt-nota">No te vamos a reciclar preguntas como si fueran nuevas. Volvé mañana.</p>
         <p className="jt-nota"><span className="jt-estado-conexion">Archivo: todavía no disponible (E-05 pendiente)</span></p></Boleto></Marco>);
-    case "previa-invitado": return <PreviaInvitado />;
+    case "previa-invitado": return <PreviaInvitado plazoMs={vista.plazoMs} />;
     case "previa": return <PreviaCompetitiva plazoMs={vista.plazoMs} alEmpezar={() => empezar(vista.desafio)} />;
     case "seguir": return (
       <Marco><Boleto kicker="Trivia diaria"><h1>Tenés una partida en curso</h1>
@@ -236,11 +239,11 @@ function Progreso({ actual }: { actual: number }) {
 function DonTito({ plazoS }: { plazoS: number }) {
   return (<div className="jt-tito-previa"><img src="/juegos/trivia/tito-claqueta.webp" alt="" /><div className="jt-globo"><b>Don Tito:</b> {plazoS} segundos por pregunta, cinco preguntas y sin volver atrás. Pensá rápido, pero sin apuro.</div></div>);
 }
-function PreviaInvitado() {
+function PreviaInvitado({ plazoMs }: { plazoMs: number }) {
   const [aviso, setAviso] = useState(false);
   return (<Marco>
     <div className="jt-aviso">Jugás sin competir. Si empezás como invitado, este desafío no sumará al ranking aunque después inicies sesión.</div>
-    <DonTito plazoS={20} />
+    <DonTito plazoS={Math.round(plazoMs / 1000)} />
     <Link className="jt-btn jt-btn-yump jt-btn-full" href="/cuenta">Iniciar sesión y competir</Link>
     <button className="jt-btn jt-btn-sec jt-btn-full" onClick={() => setAviso(true)}>Jugar como invitado</button>
     {aviso && <p className="jt-nota" role="status"><span className="jt-estado-conexion">No conectado todavía</span> El modo invitado está aprobado pero su servicio todavía no existe.</p>}

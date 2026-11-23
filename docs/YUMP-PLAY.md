@@ -1547,6 +1547,12 @@ provisionales y se repitieron todas con estas dependencias.
     en «Cargando…» porque el indicador de montaje no se rearmaba.
   - Las parameter properties de TypeScript no corren con `node --test`, que sólo quita tipos.
   - El panel no seguía la estructura del CSS del admin.
+  - **`npx next build` falló** al prerenderizar `/jugar/trivia`: la pantalla creaba el cliente
+    de Supabase al renderizar, y el export estático lo ejecuta en el servidor, sin URL. Ahora
+    el cliente se crea en la primera llamada; lo mismo en el panel. Con el arreglo, el build
+    pasa y genera las dos páginas como estáticas: `/jugar/trivia` 7 kB y `/admin/trivia`
+    4,9 kB.
+  - La previa del invitado decía «20 segundos» fijo: ahora usa el plazo del desafío.
 
 **Notas del entorno local (no son defectos del código):**
 - `supabase start` no concede SELECT de `profiles` a `authenticated`. Para ver el panel se
