@@ -1,0 +1,469 @@
+#!/usr/bin/env node
+// Batería de la trivia de «Yump Play» contra Supabase LOCAL (`supabase start`),
+// con las reglas REALES de la migración 026: entrega, primera respuesta atómica,
+// reintentos, concurrencia, vencimiento, precisión y permisos (P-07 y P-02,
+// condiciones del dueño del 22/11/2026). SÓLO LOCAL: no conoce Producción.
+//
+// Uso (base local con el esquema hasta 025, por ejemplo con
+// `node scripts/sala/db-local.mjs`):
+//   supabase status -o env > .env.comunidad-local      # ignorado por Git
+//   node --env-file=.env.comunidad-local scripts/trivia/pruebas-local.mjs
+//
+// Aplica 026 (idempotente) antes de empezar. FIXTURES: preguntas «[PRUEBA-TRIVIA]»,
+// un desafío para HOY (día argentino) con plazo de 3 s y cuentas
+// `trivia-*@banco.test`. Exige que no haya otro desafío de hoy; borra todo lo
+// suyo al terminar. Las llamadas van por PostgREST con la sesión de cada cuenta
+// (el mismo camino que la app); las superposiciones exactas se fuerzan con una
+// segunda sesión de psql.
+//
+// Lo que esta batería NO mide: latencia de red real. Corre en la misma
+// computadora que la base; las cifras de llamadas y escrituras son del flujo,
+// los tiempos sólo sirven para comparar dentro de la corrida.
+import { createClient } from "@supabase/supabase-js";
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { createHmac, randomBytes, randomUUID } from "node:crypto";
+import { aplicarArchivo, arnes, contenedor, sqlOk, urlLocal } from "../comunidad/local.mjs";
+import { dockerVerificado } from "../comunidad/docker-local.mjs";
+import { totalDecimas } from "../../lib/trivia/tiempo-nucleo.ts";
+
+const URL_API = urlLocal(process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.API_URL);
+const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? process.env.ANON_KEY;
+const SRV = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SERVICE_ROLE_KEY;
+if (!ANON || !SRV) { console.error("Faltan las claves locales (¿--env-file=.env.comunidad-local?)"); process.exit(2); }
+console.log(`base: ${contenedor()} · API ${URL_API}\n`);
+
+const opc = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } };
+const srv = createClient(URL_API, SRV, opc);
+const { prueba, cerrar } = arnes();
+const MARCA = "[PRUEBA-TRIVIA]";
+const PLAZO_MS = 3000;
+const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// --- psql asíncrono (para superponer sentencias de verdad) --------------------------
+function psqlAsync(sql) {
+  return new Promise((res) => {
+    const p = spawn("docker", ["exec", "-i", contenedor(), "psql", "-X", "-q", "-t", "-A", "-v", "ON_ERROR_STOP=1", "-U", "postgres", "-d", "postgres"],
+      { env: dockerVerificado().env });
+    let out = "", err = "";
+    p.stdout.on("data", (d) => { out += d; });
+    p.stderr.on("data", (d) => { err += d; });
+    p.on("close", (status) => res({ status, stdout: out.trim(), stderr: err.trim() }));
+    p.stdin.end(sql);
+  });
+}
+const lit = (s) => `'${String(s).replace(/'/g, "''")}'`;
+/** Espera a que la OTRA sesión de psql ya esté durmiendo (con su bloqueo tomado),
+ *  en vez de suponerlo con una espera fija: con la máquina cargada, docker exec tarda. */
+async function hastaQueDuerma(tope = 10_000) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < tope) {
+    if (Number(sqlOk("select count(*) from pg_stat_activity where wait_event = 'PgSleep' and pid <> pg_backend_pid()")) > 0) return;
+    await esperar(50);
+  }
+  throw new Error("la sesión de psql no llegó a dormir");
+}
+
+// --- Fixtures -----------------------------------------------------------------------
+const DE_PRUEBA = `select dp.desafio_id from trivia_desafio_preguntas dp join trivia_preguntas q on q.id = dp.pregunta_id where q.texto like ${lit(MARCA + "%")}`;
+function limpiarFixtures() {
+  sqlOk(`delete from trivia_partidas where desafio_id in (${DE_PRUEBA});
+delete from trivia_desafios where id in (${DE_PRUEBA});
+delete from trivia_preguntas where texto like ${lit(MARCA + "%")};`);
+}
+const OPCIONES = [1, 2, 3, 4, 5].map((n) => ["a", "b", "c", "d"].map((l) => `p${n}${l}${randomBytes(4).toString("hex")}`));
+function crearFixtures() {
+  const otros = Number(sqlOk("select count(*) from trivia_desafios where fecha = trivia_hoy_ar()"));
+  if (otros) throw new Error("Ya hay un desafío de hoy que no es de esta batería: no se toca.");
+  const valores = OPCIONES.map((ids, i) => `(${lit(`${MARCA} Pregunta ${i + 1}`)}, ${lit(JSON.stringify(ids.map((id, k) => ({ id, texto: `Opción ${k + 1}` }))))}::jsonb, ${lit(ids[0])}, ${lit(`${MARCA} Explicación ${i + 1}`)}, true)`).join(",");
+  return Number(sqlOk(`with q as (insert into trivia_preguntas (texto, opciones, correcta_id, explicacion, lista) values ${valores} returning id, texto),
+d as (insert into trivia_desafios (fecha, plazo_ms) values (trivia_hoy_ar(), ${PLAZO_MS}) returning id),
+x as (insert into trivia_desafio_preguntas (desafio_id, orden, pregunta_id)
+      select d.id, substring(q.texto from 'Pregunta (\\d)')::int, q.id from d, q returning desafio_id)
+select distinct desafio_id from x;`));
+}
+
+// --- TOTP (RFC 6238), para la cuenta admin con dos factores ------------------------
+function base32(s) {
+  const a = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  let bits = "";
+  for (const c of s.replace(/=+$/, "").toUpperCase()) bits += a.indexOf(c).toString(2).padStart(5, "0");
+  const out = [];
+  for (let i = 0; i + 8 <= bits.length; i += 8) out.push(parseInt(bits.slice(i, i + 8), 2));
+  return Buffer.from(out);
+}
+function totp(secreto) {
+  const b = Buffer.alloc(8);
+  b.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
+  const h = createHmac("sha1", base32(secreto)).update(b).digest();
+  const o = h[h.length - 1] & 15;
+  return String((h.readUInt32BE(o) & 0x7fffffff) % 1_000_000).padStart(6, "0");
+}
+
+// --- Cuentas y llamadas ------------------------------------------------------------
+const cuentas = [];
+async function cuenta(et) {
+  const email = `trivia-${et}-${Date.now()}-${randomBytes(3).toString("hex")}@banco.test`;
+  const password = `Pa-${randomBytes(15).toString("base64url")}`;
+  const { data, error } = await srv.auth.admin.createUser({ email, password, email_confirm: true });
+  if (error) throw error;
+  cuentas.push(data.user.id);
+  return { uid: data.user.id, dispositivo: () => sesion(email, password) };
+}
+/** Admin con DOS factores TOTP y sesión aal2: lo que exige is_admin_mfa(). */
+async function admin() {
+  const c = await cuenta("admin");
+  sqlOk(`update public.profiles set is_admin = true where id = ${lit(c.uid)}`);
+  const cli = await c.dispositivo();
+  for (let i = 0; i < 2; i++) {
+    const en = await cli.auth.mfa.enroll({ factorType: "totp", friendlyName: `f${i}-${randomBytes(2).toString("hex")}` });
+    if (en.error) throw en.error;
+    const ch = await cli.auth.mfa.challenge({ factorId: en.data.id });
+    if (ch.error) throw ch.error;
+    const v = await cli.auth.mfa.verify({ factorId: en.data.id, challengeId: ch.data.id, code: totp(en.data.totp.secret) });
+    if (v.error) throw v.error;
+  }
+  return cli;
+}
+async function sesion(email, password) {
+  const cli = createClient(URL_API, ANON, opc);
+  const s = await cli.auth.signInWithPassword({ email, password });
+  if (s.error) throw s.error;
+  return cli;
+}
+let llamadas = 0;
+async function rpc(cli, fn, args) {
+  llamadas++;
+  const { data, error } = await cli.rpc(fn, args);
+  if (error) { const e = new Error(error.message); e.pg = error; throw e; }
+  return data;
+}
+async function rechaza(promesa, patron) {
+  await assert.rejects(promesa, (e) => { assert.match(String(e.message), patron); return true; });
+}
+const empezar = (cli) => rpc(cli, "trivia_empezar", { p_desafio: DESAFIO });
+const entregar = (cli, p, o) => rpc(cli, "trivia_entregar", { p_partida: p, p_orden: o });
+const responder = (cli, p, o, op, id = randomUUID()) => rpc(cli, "trivia_responder", { p_partida: p, p_orden: o, p_opcion: op, p_id_intento: id });
+const estado = (cli, p) => rpc(cli, "trivia_estado", { p_partida: p });
+const fila = (e, o) => e.preguntas.find((x) => x.orden === o);
+/** Espera hasta pasar el vencimiento de una entrega, medido con el reloj del SERVIDOR. */
+const hastaVencer = (ent, extra = 300) => esperar(Date.parse(ent.vence_en) - Date.parse(ent.servidor_ahora) + extra);
+/** Una cuenta con su partida y la pregunta 1 entregada. */
+async function conPregunta1(et) {
+  const c = await cuenta(et); const cli = await c.dispositivo();
+  const p = (await empezar(cli)).partida;
+  const e1 = await entregar(cli, p, 1);
+  return { c, cli, p, e1, ids: e1.opciones.map((o) => o.id) };
+}
+
+// ====================================================================================
+// Base local: se rehace la 026 entera (bajada + subida), así cualquier cambio de
+// esquema se prueba desde cero. Sólo local; borra datos de trivia de la base local.
+aplicarArchivo("supabase/migrations/026_trivia_partidas_down.sql");
+aplicarArchivo("supabase/migrations/026_trivia_partidas.sql");
+limpiarFixtures();
+const DESAFIO = crearFixtures();
+console.log(`desafío de prueba #${DESAFIO} · plazo ${PLAZO_MS} ms\n`);
+
+try {
+  await prueba("B1 · banco: sólo el admin con MFA lee y escribe; un borrador puede estar incompleto; una lista, no", async () => {
+    const anon = createClient(URL_API, ANON, opc);
+    const comun = await (await cuenta("b1")).dispositivo();
+    const lecturaAnon = await anon.from("trivia_preguntas").select("id").limit(1);
+    assert.ok(lecturaAnon.error || lecturaAnon.data.length === 0, "anon no ve el banco");
+    const lecturaComun = await comun.from("trivia_preguntas").select("id, correcta_id");
+    assert.ok(!lecturaComun.error); assert.equal(lecturaComun.data.length, 0, "una cuenta común no ve ninguna pregunta (ni las correctas)");
+    const altaComun = await comun.from("trivia_preguntas").insert({ texto: `${MARCA} intrusa` });
+    assert.ok(altaComun.error, "una cuenta común no puede crear");
+    const adm = await admin();
+    const borrador = await adm.from("trivia_preguntas").insert({ texto: `${MARCA} borrador` }).select("id, lista").single();
+    assert.ok(!borrador.error, borrador.error?.message); assert.equal(borrador.data.lista, false);
+    const listaIncompleta = await adm.from("trivia_preguntas").update({ lista: true }).eq("id", borrador.data.id);
+    assert.ok(listaIncompleta.error, "una lista incompleta la rechaza la base");
+    const ids = ["b1a0000001", "b1b0000002", "b1c0000003", "b1d0000004"];
+    const correctaAjena = await adm.from("trivia_preguntas").update({ opciones: ids.map((id, k) => ({ id, texto: `O${k}` })), correcta_id: "otra" }).eq("id", borrador.data.id);
+    assert.ok(correctaAjena.error, "la correcta tiene que ser una de las opciones");
+    const ok = await adm.from("trivia_preguntas").update({ opciones: ids.map((id, k) => ({ id, texto: `O${k}` })), correcta_id: ids[2], lista: true }).eq("id", borrador.data.id).select("lista, actualizada_en, creada_en").single();
+    assert.ok(!ok.error, ok.error?.message); assert.equal(ok.data.lista, true);
+    assert.ok(Date.parse(ok.data.actualizada_en) >= Date.parse(ok.data.creada_en));
+    const sinMfa = await (await cuenta("b1-sinmfa")).dispositivo();
+    assert.equal((await sinMfa.from("trivia_preguntas").select("id")).data.length, 0, "admin sin MFA (o común) no ve nada");
+    const borrar = await adm.from("trivia_preguntas").delete().eq("id", borrador.data.id);
+    assert.ok(borrar.error || (await adm.from("trivia_preguntas").select("id").eq("id", borrador.data.id)).data.length === 1, "no hay DELETE");
+  });
+
+  await prueba("B2 · una tanda sólo acepta preguntas listas", async () => {
+    const id = sqlOk(`insert into trivia_preguntas (texto) values (${lit(MARCA + " suelta")}) returning id`);
+    const r = await psqlAsync(`insert into trivia_desafio_preguntas (desafio_id, orden, pregunta_id) values (${DESAFIO}, 1, ${lit(id)}) on conflict (desafio_id, orden) do update set pregunta_id = excluded.pregunta_id;`);
+    assert.notEqual(r.status, 0); assert.match(r.stderr, /trivia_pregunta_no_lista/);
+  });
+
+  await prueba("H1 · trivia_hoy: el invitado ve si hay desafío (sin preguntas); la cuenta, si ya tiene partida", async () => {
+    const anon = createClient(URL_API, ANON, opc);
+    const h = await rpc(anon, "trivia_hoy", {});
+    assert.equal(h.hay_desafio, true); assert.equal(h.desafio, DESAFIO); assert.equal(h.partida, null);
+    assert.deepEqual(Object.keys(h).sort(), ["desafio", "fecha", "hay_desafio", "partida", "plazo_ms"]);
+    const c = await cuenta("h1"); const cli = await c.dispositivo();
+    assert.equal((await rpc(cli, "trivia_hoy", {})).partida, null, "consultar no crea la partida");
+    const p = (await empezar(cli)).partida;
+    assert.equal((await rpc(cli, "trivia_hoy", {})).partida, p);
+  });
+
+  await prueba("E1 · pedir de nuevo una pregunta entregada devuelve la MISMA, con el mismo inicio y vencimiento", async () => {
+    const { cli, p, e1 } = await conPregunta1("e1");
+    await esperar(400);
+    const otra = await entregar(cli, p, 1);
+    assert.equal(otra.reentrega, true);
+    assert.equal(otra.entregada_en, e1.entregada_en);
+    assert.equal(otra.vence_en, e1.vence_en);
+    assert.deepEqual(otra.opciones, e1.opciones, "mismas opciones, mismo orden");
+    assert.equal(e1.plazo_ms, PLAZO_MS);
+    const empez = await empezar(cli);
+    assert.equal(empez.partida, p); assert.equal(empez.nueva, false, "empezar de nuevo devuelve la misma partida");
+  });
+
+  await prueba("E2 · nunca entrega preguntas futuras ni la siguiente con la actual abierta; sin la correcta", async () => {
+    const { cli, p, e1 } = await conPregunta1("e2");
+    await rechaza(entregar(cli, p, 3), /trivia_pregunta_futura/);
+    await rechaza(entregar(cli, p, 2), /trivia_pregunta_en_curso/);
+    await rechaza(entregar(cli, p, 6), /trivia_orden_invalido/);
+    const texto = JSON.stringify(e1);
+    assert.doesNotMatch(texto, /correcta|explicacion/i, "la entrega no trae la correcta ni la explicación");
+    assert.deepEqual(Object.keys(e1.opciones[0]).sort(), ["id", "texto"]);
+  });
+
+  await prueba("E3 · dos dispositivos piden la misma pregunta a la vez: una sola entrega, un solo reloj", async () => {
+    const c = await cuenta("e3"); const a = await c.dispositivo(); const b = await c.dispositivo();
+    const p = (await empezar(a)).partida;
+    assert.equal((await empezar(b)).partida, p, "el segundo dispositivo recupera la misma partida");
+    const [x, y] = await Promise.all([entregar(a, p, 1), entregar(b, p, 1)]);
+    assert.equal(x.entregada_en, y.entregada_en);
+    assert.equal(x.vence_en, y.vence_en);
+    assert.equal([x.reentrega, y.reentrega].filter(Boolean).length, 1, "una entregó y la otra recibió la misma");
+  });
+
+  await prueba("R1 · reintento de la misma respuesta: la recupera, no la duplica ni mueve el tiempo", async () => {
+    const { cli, p, ids } = await conPregunta1("r1");
+    const id = randomUUID();
+    const r1 = await responder(cli, p, 1, ids[2], id);
+    assert.equal(r1.resultado, "aceptada");
+    const r2 = await responder(cli, p, 1, ids[2], id);
+    assert.equal(r2.resultado, "recuperada");
+    assert.equal(r2.recibida_en, r1.recibida_en);
+    assert.equal(r2.opcion, ids[2]);
+  });
+
+  await prueba("R2 · respuestas distintas simultáneas: se fija UNA y la otra recibe la guardada", async () => {
+    const { cli, p, ids } = await conPregunta1("r2");
+    const rs = await Promise.all([responder(cli, p, 1, ids[0]), responder(cli, p, 1, ids[1]), responder(cli, p, 1, ids[2])]);
+    const aceptadas = rs.filter((r) => r.resultado === "aceptada");
+    assert.equal(aceptadas.length, 1, JSON.stringify(rs.map((r) => r.resultado)));
+    for (const r of rs) assert.equal(r.opcion, aceptadas[0].opcion, "todas devuelven la opción fijada");
+    assert.equal(fila(await estado(cli, p), 1).opcion, aceptadas[0].opcion);
+  });
+
+  await prueba("R3 · dos dispositivos sobre la misma partida responden distinto a la vez: gana una, nadie la cambia", async () => {
+    const c = await cuenta("r3"); const a = await c.dispositivo(); const b = await c.dispositivo();
+    const p = (await empezar(a)).partida;
+    const ids = (await entregar(a, p, 1)).opciones.map((o) => o.id);
+    assert.deepEqual((await entregar(b, p, 1)).opciones.map((o) => o.id), ids);
+    const [x, y] = await Promise.all([responder(a, p, 1, ids[0]), responder(b, p, 1, ids[3])]);
+    assert.deepEqual([x.resultado, y.resultado].sort(), ["aceptada", "ya_respondida"]);
+    assert.equal(x.opcion, y.opcion);
+    const tarde = await responder(b, p, 1, ids[1]);
+    assert.equal(tarde.resultado, "ya_respondida"); assert.equal(tarde.opcion, x.opcion);
+  });
+
+  await prueba("R4 · respuesta recibida y confirmación perdida: el estado la muestra y el reintento la recupera", async () => {
+    const { cli, p, ids } = await conPregunta1("r4");
+    const id = randomUUID();
+    await responder(cli, p, 1, ids[1], id);            // la confirmación «se pierde»: no se mira
+    const f = fila(await estado(cli, p), 1);
+    assert.equal(f.estado, "respondida"); assert.equal(f.opcion, ids[1]);
+    const r = await responder(cli, p, 1, ids[1], id);
+    assert.equal(r.resultado, "recuperada"); assert.equal(r.recibida_en, f.recibida_en);
+  });
+
+  await prueba("R5 · reenvío DESPUÉS del vencimiento de una respuesta guardada a tiempo: se recupera y no cambia", async () => {
+    const { cli, p, e1, ids } = await conPregunta1("r5");
+    const id = randomUUID();
+    const r1 = await responder(cli, p, 1, ids[3], id);
+    assert.equal(r1.resultado, "aceptada");
+    await hastaVencer(e1);
+    const r2 = await responder(cli, p, 1, ids[3], id);
+    assert.equal(r2.resultado, "recuperada"); assert.equal(r2.recibida_en, r1.recibida_en);
+    const r3 = await responder(cli, p, 1, ids[0], randomUUID());
+    assert.equal(r3.resultado, "ya_respondida"); assert.equal(r3.opcion, ids[3]);
+    assert.ok(Date.parse(r1.recibida_en) <= Date.parse(e1.vence_en));
+  });
+
+  await prueba("R6 · respuesta NUEVA fuera de plazo: no se registra; tras el margen queda agotada e inmutable", async () => {
+    const { cli, p, e1, ids } = await conPregunta1("r6");
+    await hastaVencer(e1);
+    const r = await responder(cli, p, 1, ids[0]);
+    assert.equal(r.resultado, "fuera_de_plazo");
+    assert.ok(Date.parse(r.t0) > Date.parse(r.vence_en));
+    let f = fila(await estado(cli, p), 1);
+    assert.equal(f.estado, "vencida"); assert.equal(f.opcion, null, "no quedó ninguna opción");
+    const e2 = await entregar(cli, p, 2);
+    assert.equal(e2.reentrega, false, "la vencida habilita la siguiente");
+    const fisico = sqlOk(`select estado from trivia_respuestas where partida_id = ${lit(p)} and orden = 1`);
+    assert.equal(fisico, "entregada", "antes del margen no se marca: no le gana a una respuesta en vuelo");
+    await esperar(Date.parse(e1.vence_en) + 10_000 - Date.parse(e2.servidor_ahora) + 400);
+    f = fila(await estado(cli, p), 1);
+    assert.equal(f.estado, "agotada");
+    assert.equal((await responder(cli, p, 1, ids[0])).resultado, "fuera_de_plazo");
+    const cambio = await psqlAsync(`update trivia_respuestas set estado = 'respondida', opcion_id = ${lit(ids[0])}, recibida_en = entregada_en, id_intento = gen_random_uuid() where partida_id = ${lit(p)} and orden = 1;`);
+    assert.notEqual(cambio.status, 0); assert.match(cambio.stderr, /trivia_respuesta_cerrada/, "ni como postgres se reescribe");
+    const res = await rpc(cli, "trivia_resultado", { p_partida: p });
+    assert.equal(res.listo, false, "con preguntas sin entregar no hay resultado");
+  });
+
+  await prueba("R7 · última pregunta agotada: resultado PENDIENTE sin soluciones ni puntaje, y después DEFINITIVO", async () => {
+    const c = await cuenta("r7"); const cli = await c.dispositivo();
+    const p = (await empezar(cli)).partida;
+    for (let o = 1; o <= 4; o++) {
+      const e = await entregar(cli, p, o);
+      assert.equal((await responder(cli, p, o, OPCIONES[o - 1][0])).resultado, "aceptada");
+    }
+    const e5 = await entregar(cli, p, 5);
+    await hastaVencer(e5);
+    const pendiente = await rpc(cli, "trivia_resultado", { p_partida: p });
+    assert.equal(pendiente.listo, false);
+    assert.deepEqual(Object.keys(pendiente).sort(), ["listo", "preguntas_cerradas", "reintentar_desde", "servidor_ahora"], "sólo el estado: ni soluciones, ni aciertos, ni tiempo");
+    assert.equal(pendiente.preguntas_cerradas, 4);
+    const esperaMs = Date.parse(pendiente.reintentar_desde) - Date.parse(e5.vence_en);
+    assert.equal(esperaMs, 10_000, "reintentar desde vence_en + margen de cierre");
+    assert.doesNotMatch(JSON.stringify(pendiente), /correcta|aciertos|total|explicacion/);
+    // Una respuesta nueva ya no entra, aunque el resultado todavía no esté.
+    assert.equal((await responder(cli, p, 5, e5.opciones[0].id)).resultado, "fuera_de_plazo");
+    await esperar(Date.parse(pendiente.reintentar_desde) - Date.parse(e5.vence_en) + 300);
+    const final = await rpc(cli, "trivia_resultado", { p_partida: p });
+    assert.equal(final.listo, true);
+    assert.equal(final.aciertos, 4);
+    const q5 = final.preguntas.find((q) => q.orden === 5);
+    assert.equal(q5.estado, "agotada");
+    assert.equal(q5.us, PLAZO_MS * 1000, "la agotada suma el plazo completo");
+    assert.equal(final.total_decimas, totalDecimas(final.preguntas.map((q) => q.us)));
+  });
+
+  await prueba("C1 · espera por bloqueo: se registra el INICIO de ejecución; la espera no cuenta y no la rechaza", async () => {
+    // Plazo de 6 s sólo para este caso: con la máquina cargada, arrancar la otra
+    // sesión puede tardar; 6 s + 0,8 s de traba siguen debajo del lock_timeout (8 s).
+    const PLAZO_C = 6000;
+    sqlOk(`update trivia_desafios set plazo_ms = ${PLAZO_C} where id = ${DESAFIO}`);
+    let datos;
+    try { datos = await conPregunta1("c1"); } finally { sqlOk(`update trivia_desafios set plazo_ms = ${PLAZO_MS} where id = ${DESAFIO}`); }
+    const { cli, p, e1, ids } = datos;
+    // Otra transacción toma la fila y la retiene hasta DESPUÉS del vencimiento.
+    const retener = (PLAZO_C + 800) / 1000;
+    const traba = psqlAsync(`begin; select 1 from trivia_respuestas where partida_id = ${lit(p)} and orden = 1 for update; select pg_sleep(${retener}); select 'SOLTO|' || (extract(epoch from clock_timestamp()) * 1000)::bigint; commit;`);
+    await hastaQueDuerma();
+    const antes = Date.now();
+    const r = await responder(cli, p, 1, ids[1]);
+    const espera = Date.now() - antes;
+    const t = await traba;
+    const solto = Number(t.stdout.split("\n").find((l) => l.startsWith("SOLTO|")).slice(6));
+    assert.ok(Number.isFinite(solto), "la traba informó cuándo soltó");
+    assert.equal(r.resultado, "aceptada");
+    assert.ok(espera >= 1000, `la llamada esperó el bloqueo (${espera} ms)`);
+    assert.ok(Date.parse(r.recibida_en) < solto, "recibida_en es anterior a que se soltara el bloqueo");
+    assert.ok(Date.parse(r.recibida_en) <= Date.parse(e1.vence_en), "y anterior al vencimiento");
+    assert.ok(r.ms < PLAZO_C, `el tiempo registrado (${Math.round(r.ms)} ms) no incluye la espera`);
+    assert.ok(solto > Date.parse(e1.vence_en), "la traba se soltó DESPUÉS del vencimiento");
+  });
+
+  await prueba("C2 · dos sentencias superpuestas sobre la misma fila: la segunda reevalúa y no pisa", async () => {
+    sqlOk(`update trivia_desafios set plazo_ms = 6000 where id = ${DESAFIO}`);
+    let datos;
+    try { datos = await conPregunta1("c2"); } finally { sqlOk(`update trivia_desafios set plazo_ms = ${PLAZO_MS} where id = ${DESAFIO}`); }
+    const { c, cli, p, ids } = datos;
+    const id1 = randomUUID();
+    const primera = psqlAsync(`begin;
+set local role authenticated;
+select set_config('request.jwt.claims', ${lit(JSON.stringify({ sub: c.uid, role: "authenticated" }))}, true);
+select 'R1|' || trivia_responder(${lit(p)}, 1, ${lit(ids[0])}, ${lit(id1)})::text;
+select pg_sleep(1.5);
+commit;`);
+    await hastaQueDuerma();
+    const segunda = await responder(cli, p, 1, ids[2]);     // queda esperando el bloqueo de la primera
+    const r1 = JSON.parse((await primera).stdout.split("\n").find((l) => l.startsWith("R1|")).slice(3));
+    assert.equal(r1.resultado, "aceptada");
+    assert.equal(segunda.resultado, "ya_respondida");
+    assert.equal(segunda.opcion, ids[0], "devuelve la de la primera");
+  });
+
+  await prueba("P1 · precisión: suma primero y redondea una vez, igual en la base y en el núcleo", async () => {
+    const c = await cuenta("p1"); const cli = await c.dispositivo();
+    const p = (await empezar(cli)).partida;
+    const correctas = [];
+    for (let o = 1; o <= 5; o++) {
+      const e = await entregar(cli, p, o);
+      const op = o % 2 ? OPCIONES[o - 1][0] : e.opciones.find((x) => x.id !== OPCIONES[o - 1][0]).id;
+      if (o % 2) correctas.push(o);
+      assert.equal((await responder(cli, p, o, op)).resultado, "aceptada");
+    }
+    const res = await rpc(cli, "trivia_resultado", { p_partida: p });
+    assert.equal(res.listo, true);
+    assert.equal(res.aciertos, correctas.length);
+    const us = res.preguntas.map((q) => q.us);
+    assert.equal(res.total_us, us.reduce((a, b) => a + b, 0));
+    assert.equal(res.total_decimas, totalDecimas(us), "la base y lib/trivia/tiempo-nucleo.ts dan lo mismo");
+    // Tiempos fabricados: 5 × 1,01 s. Por pregunta daría 5,5 s; la regla da 5,1 s.
+    const d = await cuenta("p1b"); const cli2 = await d.dispositivo();
+    const p2 = (await empezar(cli2)).partida;
+    sqlOk(`insert into trivia_respuestas (partida_id, orden, pregunta_id, opciones_orden, entregada_en, vence_en, estado, opcion_id, recibida_en, id_intento)
+select ${lit(p2)}, dp.orden, dp.pregunta_id, array(select o->>'id' from jsonb_array_elements(q.opciones) o),
+       t.base, t.base + interval '3 seconds', 'respondida', q.correcta_id, t.base + interval '1.01 seconds', gen_random_uuid()
+  from trivia_desafio_preguntas dp join trivia_preguntas q on q.id = dp.pregunta_id,
+       lateral (select now() - interval '1 hour' + dp.orden * interval '1 minute' as base) t
+ where dp.desafio_id = ${DESAFIO};`);
+    const res2 = await rpc(cli2, "trivia_resultado", { p_partida: p2 });
+    assert.equal(res2.total_us, 5_050_000);
+    assert.equal(res2.total_decimas, 51);
+    assert.equal(res2.aciertos, 5);
+  });
+
+  await prueba("S1 · permisos: anon no llama, otra cuenta no ve la partida, las tablas están cerradas, una opción inválida no consume", async () => {
+    const { cli, p, ids } = await conPregunta1("s1");
+    const anon = createClient(URL_API, ANON, opc);
+    await rechaza(entregar(anon, p, 1), /permission denied|trivia_sin_sesion/);
+    const intruso = await (await cuenta("s1-otra")).dispositivo();
+    await rechaza(entregar(intruso, p, 1), /trivia_partida_inexistente/);
+    await rechaza(responder(intruso, p, 1, ids[0]), /trivia_partida_inexistente/);
+    const { error } = await cli.from("trivia_respuestas").select("*").limit(1);
+    assert.ok(error, "un select directo a la tabla falla");
+    await rechaza(responder(cli, p, 1, "no-es-una-opcion"), /trivia_opcion_invalida/);
+    await rechaza(rpc(cli, "trivia_responder", { p_partida: p, p_orden: 1, p_opcion: ids[0], p_id_intento: null }), /trivia_intento_invalido/);
+    assert.equal(fila(await estado(cli, p), 1).estado, "entregada", "sigue abierta");
+    await rechaza(responder(cli, p, 2, ids[0]), /trivia_pregunta_no_entregada/);
+  });
+
+  await prueba("M1 · recorrido típico y con recuperación: llamadas y escrituras de fila (local, sin red real)", async () => {
+    const c = await cuenta("m1"); const cli = await c.dispositivo();
+    const filas = () => Number(sqlOk(`select count(*) from trivia_respuestas r join trivia_partidas p on p.id = r.partida_id where p.user_id = ${lit(c.uid)}`));
+    const antes = llamadas; const tiempos = [];
+    const medir = async (f) => { const t = performance.now(); const r = await f(); tiempos.push(performance.now() - t); return r; };
+    const p = (await medir(() => empezar(cli))).partida;
+    for (let o = 1; o <= 5; o++) {
+      const e = await medir(() => entregar(cli, p, o));
+      const id = randomUUID();
+      await medir(() => responder(cli, p, o, e.opciones[0].id, id));
+      if (o === 3) await medir(() => responder(cli, p, o, e.opciones[0].id, id)); // confirmación perdida: un reintento
+    }
+    await medir(() => rpc(cli, "trivia_resultado", { p_partida: p }));
+    const n = llamadas - antes;
+    assert.equal(n, 13, "1 empezar + 5 entregar + 5 responder + 1 reintento + 1 resultado");
+    assert.equal(filas(), 5);
+    tiempos.sort((a, b) => a - b);
+    const med = tiempos[Math.floor(tiempos.length / 2)], max = tiempos[tiempos.length - 1];
+    console.log(`   llamadas: ${n} (12 sin el reintento) · escrituras de fila: 1 partida + 5 entregas + 5 respuestas = 11; el reintento no escribe`);
+    console.log(`   duración por llamada en esta máquina (NO es latencia de red): mediana ${med.toFixed(0)} ms, máxima ${max.toFixed(0)} ms`);
+  });
+} finally {
+  for (const uid of cuentas) await srv.auth.admin.deleteUser(uid).catch(() => {});
+  limpiarFixtures();
+  const quedan = sqlOk(`select count(*) from trivia_preguntas where texto like ${lit(MARCA + "%")}`);
+  console.log(`\nlimpieza: ${cuentas.length} cuentas borradas · fixtures restantes: ${quedan}`);
+}
+cerrar();
