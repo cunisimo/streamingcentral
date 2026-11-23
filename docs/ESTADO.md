@@ -329,8 +329,47 @@ y los grupos.
   abiertos: mes calendario o días fijos, inicio y extremos, qué resultados cuentan y cómo
   se inscribe y se cierra. La regla del acumulado del mes NO se les aplica sola.
 
-**Siguiente:** la revisión del dueño de estos ajustes, con el entorno local levantado y
-sus datos de prueba conservados. Sin push, merge, deploy, migraciones remotas ni AAB.
+**24/11: el dueño APROBÓ la prueba manual de la etapa 1** (informado por el dueño), incluidos
+los headers y el mensaje para compartir. Para habilitarla siguen pendientes la migración
+remota con el requisito de §12.4 y el AAB conjunto.
+
+**24/11: ETAPA 2 (ranking mensual y Don Tito de Oro) CONSTRUIDA EN LOCAL** (`YUMP-PLAY.md` §17).
+- **Reglas confirmadas por el dueño:** primer intento competitivo; más aciertos y luego menos
+  tiempo total (con incorrectas y agotadas); décimas con un único redondeo; sin invitados,
+  archivo ni anuladas; empate exacto con puesto y premio compartidos; mes argentino del
+  desafío; sin puntos extra.
+- **Migración `027_trivia_ranking.sql` (SÓLO LOCAL):**
+  - totales por partida escritos una vez, más un agregado mensual (sin copiar partidas);
+  - cierre idempotente con candado y premio (Don Tito de Oro) sólo desde el instante
+    definitivo del mes;
+  - vitrina, premios propios y presentación del premio, que se ve una vez;
+  - baja de cuenta desvinculada.
+- **Pantallas:**
+  - `/jugar/trivia/ranking`, `/jugar/trivia/premio` y `/jugar/vitrina`;
+  - resumen en `/jugar`, presentación del premio, «#N del mes» al terminar e insignias en
+    la cuenta;
+  - posiciones circulares de tamaño fijo y trofeo chico al costado del avatar sólo en meses
+    cerrados.
+- **Verificado:**
+  - batería de la etapa 2 **13 de 13** y batería de la etapa 1 **27 de 27**;
+  - suite completa sin fallos, `tsc` y `next build`;
+  - medición local: 20 a 100 ms por lectura con 1.000 a 10.000 jugadores (la primera versión
+    tardaba 0,5 a 4,5 s);
+  - navegador con el jugador A en 375 y 1366 px.
+- **No verificado:** Android, el AAB, Producción, la latencia real, un fin de mes a la hora
+  real y un lector de pantalla.
+- **Corregido en el camino:** las limpiezas locales en modo réplica dejaban respuestas
+  huérfanas, y la de la etapa 1 dejaba tandas publicadas (borraba antes lo que usaba para
+  encontrarlas).
+- **Decisiones que faltan** (§17.5, con recomendación): P-06 (instante del cierre, 00:00 del
+  día 2), D-03 (nombre público sin exigirlo), P-09 (baja: la aplicada), D-04 (premio: texto y
+  enlace, aplicado), P-08 (racha, no construida), E-06 (no numerar) y P-11 (texto actual).
+- **Recorrido local** para la próxima prueba en §17.6, con participantes y resultados
+  ficticios.
+- **Grupos y torneos:** siguen para la etapa 3, sin cambios (§16.3).
+
+**Siguiente:** las decisiones de §17.5 y la prueba manual del dueño de la etapa 2. Sin push,
+merge, deploy, migraciones remotas ni AAB.
 
 **«¿Sabías que…?» (19–20/11/2026; PR #8, rama `feat/sabias-que`; prueba manual APROBADA por el
 dueño el 20/11; INTEGRADO Y DESPLEGADO el 20/11/2026, merge `7f88d41`, autorizado por el

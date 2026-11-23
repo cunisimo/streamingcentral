@@ -930,6 +930,12 @@ que?»):
 
 ### 7.2 Etapa 2 — Ranking mensual y Don Tito de Oro
 
+> **Construida en local el 24/11/2026: ver §17.** Cambios respecto de este plan: el agregado
+> sale de totales por partida escritos una vez (`trivia_partida_totales` + `trivia_mensual`),
+> no de la transacción que cierra la partida (las abandonadas se cierran solas al vencer el
+> desafío); sin pg_cron (cierre en la primera lectura) y sin caché de CDN: la lectura medida
+> es de 20 a 100 ms. La imagen OG para compartir queda como opción (D-04, §17.5).
+
 - `trivia_mensual (mes, user_id, aciertos, tiempo_ds, partidas, ultima_partida)`. **Se
   actualiza al cerrar cada partida, en la misma transacción.** No hay recálculo en segundo
   plano.
@@ -2070,3 +2076,186 @@ conviven los torneos con el campeón mensual del grupo ni con P-09.
 
 No hay pantallas, tablas ni funciones de torneos. Las tablas de §7.3 se revisarán al
 definir estos puntos.
+
+## 17. Etapa 1 aprobada y etapa 2: ranking mensual y Don Tito de Oro (24/11/2026)
+
+### 17.1 Aprobación de la etapa 1
+
+**Informado por el dueño (24/11/2026):** probó los últimos ajustes (headers y mensaje para
+compartir, §16) y **aprobó la prueba manual de la etapa 1**. Lo que sigue pendiente para
+habilitarla no cambia: la migración remota con el requisito de §12.4 y el AAB conjunto con
+«¿Sabías que?» y «Su música».
+
+### 17.2 Reglas confirmadas para el ranking [CONFIRMADAS POR EL DUEÑO]
+
+- Cuenta **sólo el primer intento competitivo** por cuenta y desafío.
+- Orden: **más aciertos acumulados del mes**; a igualdad, **menor tiempo total acumulado**,
+  con incorrectas y agotadas.
+- El tiempo es **el mismo total en décimas que muestran los resultados**: se suman los
+  tiempos exactos y se redondea una sola vez.
+- **Invitados y archivo no suman.** Las **anuladas** no aportan aciertos ni tiempo.
+- **Empate exacto:** comparten posición y premio.
+- **Calendario argentino** y **mes del desafío original**.
+- **Sin puntos extra** por rachas ni por participación.
+
+### 17.3 Qué se construyó [CONSTRUIDO EN LOCAL]
+
+**Base (migración `027_trivia_ranking.sql`, sólo local).** No copia partidas:
+- `trivia_partida_totales`: el **número final** de cada partida (aciertos y microsegundos),
+  escrito **una vez** cuando su resultado queda listo (las 5 cerradas, o el desafío cerrado
+  más el margen). Una partida en curso no mueve la tabla.
+- `trivia_mensual`: la suma por mes y jugador, que se incrementa sólo con lo nuevo.
+- `trivia_desafios_totalizados`: los desafíos cerrados cuyas partidas ya están todas
+  totalizadas, para no volver a revisarlos.
+- **Anular** una pregunta (permitido hasta el cierre del mes) borra los totales de ese
+  desafío y rehace el agregado del mes: la próxima lectura recalcula sin la pregunta.
+- `trivia_ranking(mes, límite)`: los primeros puestos y, con sesión, **la posición propia
+  aunque esté fuera de ellos**. Nombre comunitario y avatar del catálogo, **nunca el
+  correo**.
+- `trivia_cerrar_mes(mes)`: congela el ranking (`trivia_ranking_final`) y otorga el **Don
+  Tito de Oro** (`trivia_premios`) a quien quede primero, a todos si hay empate exacto.
+  **Tolera reintentos**: candado por mes, marca en `trivia_meses` y claves únicas. Sólo
+  corre desde el **instante definitivo** del mes (`trivia_mes_definitivo_desde`, hoy el
+  provisional de 026: 00:30 del día 1 más el margen de 10 s). Antes de eso **no hay
+  ganador**: el ranking del mes anterior se muestra «en revisión».
+- Lo dispara la **primera lectura** posterior (ranking, vitrina o premios propios). Sin
+  pg_cron ni servicios nuevos.
+- `trivia_vitrina()`, `trivia_mis_premios()` y `trivia_premio_visto(mes)` (la presentación
+  del premio se muestra una vez).
+- Baja de cuenta (P-09, recomendación aplicada, ver 17.5): las partidas del mes abierto se
+  borran con la cuenta; en meses cerrados y premios la fila queda **desvinculada** y se
+  muestra «Cuenta eliminada», sin nombre ni avatar.
+
+**Pantallas** (UI del prototipo aprobado, estilos `jt-`):
+- `/jugar/trivia/ranking`: selector de mes, podio, tabla de los primeros 10 y la fila
+  propia separada si está más abajo, barra fija «Tu puesto». **Posiciones circulares de
+  tamaño fijo** (30×30, el número se achica con los dígitos). En celular la tabla entra
+  entera.
+- `/jugar/trivia/premio`: el Don Tito de Oro, el último campeón de un mes **cerrado**, qué
+  recibe quien gana, tus insignias y «Compartir mi Don Tito de Oro de …».
+- `/jugar/vitrina`: un lugar por campeón y mes; un empate exacto muestra a todos.
+- **Trofeo transparente, chico y al costado del avatar**, como en la vitrina: en la vitrina
+  y en el podio **sólo de meses cerrados**. En el mes en curso no hay trofeo, para no
+  anunciar un ganador que todavía puede cambiar.
+- **Insignia permanente** «Don Tito de Oro · Sep 2026»: en la página del premio y en el
+  área de la cuenta, debajo del saludo, sólo si la cuenta ganó.
+- **Presentación del premio:** al entrar a `/jugar`, quien ganó y no la vio recibe
+  «¡Ganaste el Don Tito de Oro!» con «Compartir», «Ver mi premio» y «Cerrar». Cualquiera de
+  los tres la marca vista.
+- Portada `/jugar`: debajo de los juegos, el ranking del mes (top 3 y tu puesto) y el
+  último campeón.
+- **Resultado competitivo:** «🏆 #N del mes · X aciertos» y «Ver ranking del mes». Se pide
+  **una vez**, al mostrar el resultado. No hay consultas en segundo plano en ninguna
+  pantalla.
+- Una subnavegación (Desafío de hoy · Ranking del mes · Don Tito de Oro · Archivo) aparece
+  sólo en las pantallas nuevas. Las de la etapa 1 no cambiaron.
+
+**Compartir el premio** (D-04, recomendación aplicada, ver 17.5): texto plano y enlace a la
+vitrina, con los mismos caminos que el resultado:
+
+```
+🏆 Gané el Don Tito de Oro de septiembre 2026 en la Trivia Yump.
+20 aciertos en 1:16,5, en 4 partidas.
+
+¿Te animás a ganarme el mes que viene? Mirá la vitrina de campeones 👇
+https://app.yump.ar/jugar/vitrina
+```
+
+### 17.4 Verificación
+
+- **Batería local de la etapa 2** (`scripts/trivia/ranking-local.mjs`): **13 de 13**.
+  - orden por aciertos y tiempo;
+  - borde de mes: una partida del 31 que termina el 1 cuenta en el mes del desafío;
+  - un único redondeo: dos partidas de 90,000005 s dan 1801 décimas, no 1802;
+  - empate exacto: mismo puesto y dos premios;
+  - cierre concurrente: un solo premio, y el reintento no agrega nada;
+  - mes abierto: no se puede cerrar;
+  - una partida en curso no suma;
+  - anulación: recalcula sin el acierto ni el tiempo, y cambia el orden;
+  - totales incrementales con lecturas concurrentes, e invariante «agregado = suma de
+    totales»;
+  - baja de cuenta;
+  - permisos (lecturas públicas; el cierre y el cálculo no se llaman desde afuera);
+  - premios propios y presentación una sola vez.
+- **Batería de la etapa 1:** sigue pasando entera (sin regresiones).
+- **Tests de `lib/trivia`:** incluyen `ranking.test.ts`, con formatos, podio, nombre
+  visible, insignia, mensaje del premio y las reglas fijadas en el SQL.
+- **Medición local** (`scripts/trivia/medir-ranking-local.mjs`). La primera versión
+  calculaba el mes entero en cada lectura: **0,5 a 4,5 s** con 1.000 jugadores. Con los
+  totales por partida:
+  - **1.000 jugadores × 30 partidas:** 20 a 30 ms por lectura;
+  - **10.000 jugadores:** unos 100 ms;
+  - **mes cerrado:** unos 20 a 50 ms.
+
+  Totalizar 30.000 partidas **de una vez** tardó 6,5 s. En uso real se totalizan de a poco
+  (cada lectura agrega las que terminaron), y lo que queda para el cierre del desafío son
+  las abandonadas. Corre en la misma computadora que la base: **son órdenes de magnitud,
+  no la latencia real**.
+- **Navegador**, con el inicio de sesión real del jugador A, en 375 px y 1366 px:
+  - la presentación del premio;
+  - el resumen en la portada;
+  - jugar la tanda de hoy → «#15 del mes»;
+  - el ranking con la fila propia separada y la barra fija;
+  - octubre cerrado con empate («1=») y «Cuenta eliminada» con una silueta neutra;
+  - la página del premio y el texto real entregado a la hoja de compartir;
+  - la vitrina y la insignia en la cuenta.
+- **No verificado:** Android, el AAB, Producción y la latencia real; el cierre a la hora real
+  de un fin de mes (se probó con meses ya vencidos y con el mes en curso rechazado); un
+  lector de pantalla.
+- **Encontrado y corregido en el camino:** las limpiezas locales que borraban partidas en
+  modo réplica no activaban la cascada y dejaban respuestas huérfanas (300.144 en la base
+  local, todas de pruebas). Además, la limpieza de la batería de la etapa 1 y la de los fixtures
+  del navegador borraban las preguntas de las tandas antes de buscar las tandas por ellas, y
+  dejaban tandas publicadas (no se notaba porque cada corrida rehacía la 026). Las cuatro
+  limpiezas ahora fijan primero qué tandas son suyas y borran cada tabla explícitamente.
+
+### 17.5 Decisiones que faltan (revisadas P-06, P-08, P-09, D-03, E-06, P-11 y D-04)
+
+**Ya resueltas por instrucciones posteriores; no se vuelven a pedir:**
+- **Racha:** no suma puntos (17.2).
+- **Compartir el resultado** (D-04, primera parte): estructura aprobada en §16.
+- **El ranking en sí:** reglas de 17.2.
+- **P-06, cómo se dispara el cierre:** sin pg_cron, en la primera lectura, idempotente.
+
+**Las que faltan, con recomendación y consecuencia:**
+
+| # | Decisión | Recomendación | Consecuencia |
+|---|---|---|---|
+| P-06 | **Instante del cierre definitivo** del mes (premio y fin de las anulaciones) | **00:00 del día 2** (hora argentina) | Hay unas 23,5 h para revisar y anular preguntas de los últimos días. El mes anterior se ve «en revisión» y el ganador se conoce el día 2. Cambia una sola función (`trivia_cierre_mensual`), que también corre el límite de las anulaciones. Hoy rige el provisional: 00:30:10 del día 1, que cubre las partidas del último día y las respuestas en vuelo, pero deja sólo 30 minutos para anular |
+| D-03 | **Nombre público** de quien no tiene nombre comunitario | Usar el nombre comunitario existente y, sin él, mostrar **«Jugador de Yump»** (ya construido). Más adelante, invitar a elegirlo con el formulario existente (no construido). **No exigirlo para competir** | Hoy el nombre comunitario se elige **después de aceptar los términos de la comunidad de reseñas** y pasa por moderación. Exigirlo obligaría a aceptar esos términos para jugar. Hasta que se elija, habrá filas con el mismo rótulo genérico. `profiles.display_name` nunca se muestra |
+| P-09 | **Baja de cuenta** y conservación del historial y premios | La aplicada: el **mes abierto** se borra con la cuenta; **meses cerrados y premios** quedan desvinculados como «Cuenta eliminada», sin nombre ni avatar | El orden y los premios históricos siguen siendo coherentes; no se conserva ningún dato personal. La parte de grupos de P-09 sigue para la etapa 3 |
+| D-04 | **Forma final de compartir el premio** | La aplicada: **texto y enlace a la vitrina** (17.3) | Sin plugin nativo ni servicio nuevo. La vista previa en WhatsApp es la genérica de la app. Una imagen por campeón exigiría una ruta dinámica de imagen en la web (fuera del export de Android) y queda como mejora opcional |
+| P-08 | **Racha** como reconocimiento personal (sin puntos) | Aprobarla como está escrita: cuenta un día con partida competitiva (también abandonada); los días sin tanda no la cortan; el archivo no suma; el invitado tiene racha local sin migrar | **No está construida.** Con la aprobación se agrega a la portada y al resultado; no toca el ranking |
+| E-06 | **Numeración «Desafío #N»** | **No numerar por ahora**: el mensaje aprobado dice «Desafío diario» y el enlace ya identifica el desafío exacto | El archivo sigue ordenado por fecha. Se puede sumar después sin migración |
+| P-11 | **Texto de la previa competitiva** | Aprobar el texto actual (el del prototipo, ya construido) | Ninguna técnica |
+
+### 17.6 Recorrido local para la próxima prueba
+
+`scripts/trivia/recorrido-local.mjs preparar` arma, además de lo de la etapa 1:
+- **13 participantes ficticios**, con nombre comunitario y avatar; uno queda sin nombre.
+- **Septiembre** (cerrado): gana el **jugador A**, con la presentación del premio pendiente.
+- **Octubre** (cerrado): **empate exacto** en el primer puesto (Martina R. y Lucho) y una
+  **cuenta eliminada** en el tercero.
+- **Noviembre** (en curso): seis desafíos jugados, uno con una **pregunta anulada**. El
+  **jugador B** queda 14.º, fuera del top 10. El jugador A no jugó este mes.
+
+Pasos:
+1. Entrar como **jugador A** e ir a `/jugar`: aparece «¡Ganaste el Don Tito de Oro!».
+   Probar «Compartir» y después cerrarla.
+2. En la portada, el ranking del mes (top 3) y los campeones de octubre.
+3. Jugar la tanda de hoy: al terminar, «#N del mes». «Ver ranking del mes»: tu fila
+   aparece separada debajo del top 10 y en la barra fija.
+4. Cambiar a **octubre**: empate «1=» con trofeo para los dos y «Cuenta eliminada».
+   **Septiembre**: gana A.
+5. «Don Tito de Oro»: el trofeo, el último campeón, tus insignias y «Compartir mi Don Tito
+   de Oro de septiembre 2026».
+6. «Vitrina»: un lugar por campeón; octubre aparece dos veces, por el empate.
+7. **Mi cuenta:** la insignia «Don Tito de Oro · Sep 2026» debajo del saludo.
+8. Con el **jugador B** (en una ventana privada): el puesto 14 fuera del top 10.
+
+`terminar` borra las cuentas ficticias y rehace 026 y 027 vacías.
+
+### 17.7 Grupos y torneos
+
+Siguen para la etapa 3, sin cambios: los torneos de 7 días, 15 días o un mes completo dentro
+del grupo persistente, con sus puntos abiertos (§16.3). No se implementó nada de grupos.
