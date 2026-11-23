@@ -1419,6 +1419,10 @@ Sin estas cuatro no se pueden terminar el cierre de partidas ni el circuito de l
 
 ### 12.2 Se pueden decidir más adelante sin rehacer trabajo, pero antes de habilitar el área
 
+> **APROBADAS por el dueño el 24/11/2026** (P-03, P-05, D-06, D-07, E-01 —fuente OPCIONAL—,
+> E-02 —reuso a los 180 días—, E-05 y E-07), con precisiones e implementación en la **sección
+> 15**. Lo que sigue es la propuesta tal como se presentó.
+
 El código ya las deja como un parámetro o una pieza reemplazable.
 
 | Id | Qué hay que decidir | Recomendación | Consecuencia concreta |
@@ -1703,3 +1707,250 @@ generales:
 - La hora real de las 00:30: se probó con el reloj de prueba y con el cálculo de
   `trivia_cierre`.
 - La anulación (P-05) y su efecto sobre las «válidas».
+
+---
+
+## 15. Cierre de la etapa 1 (24/11/2026)
+
+### 15.1 Decisiones aprobadas por el dueño (24/11/2026)
+
+- **P-03 Segundo plano.**
+  - El reloj no se pausa.
+  - Si vence la pregunta actual, cuenta como agotada.
+  - Las siguientes esperan a que el jugador continúe.
+- **P-05 Anulación.**
+  - Con motivo obligatorio, antes del cierre mensual.
+  - Se excluyen su acierto y su tiempo para todos.
+  - El resultado muestra la anulación.
+- **D-06 Plazo.**
+  - 20 s por pregunta en la primera versión, sujeto a la prueba manual del dueño antes de
+    habilitar.
+  - No cambia durante un campeonato mensual.
+- **D-07 Orden de opciones.** Mezcladas por partida; recuperar una pregunta conserva su orden.
+- **E-01 Fuente.** **Opcional.**
+  - Se puede marcar lista, revisar y programar sin fuente, y no hay advertencias por su
+    ausencia.
+  - Si hay fuente, se muestra junto a la explicación; si no, se omite el apartado entero.
+  - Una URL ingresada se valida igual.
+  - La explicación se mantiene.
+- **E-02 Reuso.**
+  - Permitido 180 días después de la última publicación, por selección editorial explícita
+    y con una advertencia informativa en el panel.
+  - Sin reciclado automático.
+  - Se acepta que las respuestas puedan recordarse o consultarse en el archivo.
+- **E-05 Archivo.** Desde esta entrega, con tandas cuyo período competitivo terminó y sin
+  sumar al ranking.
+- **E-07 Interruptor remoto.** Apagado oculta el acceso y bloquea intentos nuevos. Se pueden
+  resolver las respuestas ya enviadas y consultar los resultados propios.
+
+**Siguen para la etapa 2:** P-09 (partidas en la baja de cuenta; hoy se borran en cascada),
+E-06 (numeración), P-11 (texto final de la previa competitiva) y D-04 (imagen para compartir).
+
+### 15.2 Cómo quedó implementado
+
+Migración 026, **sólo local**.
+
+**Anulación (P-05):**
+- Columnas `anulada_*` en la tanda y `trivia_admin_anular(desafío, orden, motivo)`.
+- Requisitos: admin con MFA, tanda publicada, motivo de 1 a 300 caracteres, una sola vez,
+  antes del **cierre mensual**.
+- **Cierre mensual provisional hasta P-06:** el cierre del último desafío del mes, 00:30 del
+  día 1 siguiente.
+- El trigger de la tanda publicada admite sólo esa escritura, y no invalida la revisión.
+- Una pregunta anulada se sigue entregando a quien todavía no llegó; el resultado la excluye
+  igual para todos.
+
+**Resultado único, `trivia_calcular_resultado`:**
+- Lo comparten la cuenta y el invitado.
+- Sin respuesta, entregada o no, suma el plazo completo.
+- La anulada no suma acierto ni tiempo y muestra su motivo.
+- Incluye las fichas vinculadas.
+- Total con `div()`, división entera. Una corrida de la batería detectó que `sum(bigint)`
+  daba decimales; se corrigió y está probado.
+
+**Plazo del mes (D-06):** al programar se rechaza una tanda cuyo plazo difiere del de otras
+tandas programadas del mismo mes (`trivia_plazo_distinto_en_el_mes`). Plazo por defecto: 20 s.
+
+**Reuso (E-02):** al programar se rechaza si una pregunta tiene otra publicación a menos de
+180 días de esa fecha, antes o después (`trivia_reuso_antes_de_180`). El panel muestra «Ya
+usada el …» como advertencia informativa.
+
+**Archivo (E-05):**
+- `trivia_archivo_lista()` y `trivia_archivo_tanda(id)`, para anon y authenticated, sólo con
+  el período competitivo terminado.
+- Se juega en el dispositivo (`juegoDeArchivo`), con mezcla, plazo y las mismas reglas de
+  resultado.
+- No escribe nada.
+
+**Interruptor (E-07):**
+- Tabla `juegos_config`, que **nace apagada**, más `juegos_estado()` público y
+  `juegos_admin_area()` para el admin con MFA.
+- **Con el área apagada:**
+  - el acceso del Home y la portada no se muestran;
+  - `trivia_empezar` y la **primera entrega** de una partida (la que consume el intento)
+    devuelven `trivia_area_apagada`;
+  - lo mismo la primera entrega del invitado y el archivo.
+- **Partidas en curso:** las que ya tienen una entrega pueden **seguir hasta el cierre de su
+  desafío**. Las respuestas a lo ya entregado se resuelven siempre y los resultados propios
+  se consultan siempre. Lo que quede sin responder al cierre cuenta como agotado (P-01).
+
+**Invitado real (P-10):**
+- `trivia_invitado_entregar`, `_responder` y `_resultado`, sin ninguna escritura en la base.
+- El estado viaja en un **token firmado con HMAC-SHA256** (pgcrypto). El secreto lo genera la
+  migración en una tabla cerrada (`juegos_secretos`): **cambio respecto del plan, que
+  pedía una variable nueva en Vercel. Ya no hace falta ninguna.**
+- El token lleva la hora de entrega y el vencimiento que fija el servidor. Pedir de nuevo la
+  misma pregunta devuelve el mismo reloj y el mismo orden de opciones.
+- El cliente guarda el token en el registro local (`yump:jugar:intentos`), que **es el
+  bloqueo diario**.
+- **Limitaciones aceptadas:**
+  - un token viejo se puede reenviar, y eso sólo falsea el resultado del propio invitado;
+  - si se pierde la confirmación de una respuesta, el reenvío cuenta con el tiempo del
+    reenvío.
+
+**Pantallas:**
+- **`/jugar`:** portada del área con el diseño aprobado (hero sin botón de desafío, tarjetas
+  de juegos del catálogo).
+- **`/jugar/trivia`:** todo conectado, con la precedencia de P-10:
+  - la competitiva de la cuenta;
+  - si no, el intento de invitado del dispositivo, con «Ya jugaste este desafío como
+    invitado…» si después inició sesión;
+  - sin sesión, si el dispositivo ya compitió, «Este desafío ya se jugó acá».
+- **`/jugar/trivia/archivo`:** el archivo.
+- **Resultado:**
+  - fichas vinculadas («Ver ficha de …» a `/titulo/<tipo>/<id>`);
+  - preguntas anuladas con su motivo;
+  - fuente sólo si existe;
+  - enlace al archivo.
+- **Home:** acceso «Yump Play» debajo de «Ruleta Yump» (`YumpPlayBanner`), sólo con el área
+  encendida, con la bajada visible en escritorio y oculta en celular (≤ 560 px).
+- **Un solo recorrido de partida** (`Recorrido.tsx`) para los tres modos, a través de la
+  interfaz `Juego` (`lib/trivia/juegos-motor.ts`).
+
+**Panel `/admin/trivia`:**
+- Interruptor del área.
+- Anular con motivo en las tandas publicadas.
+- Advertencia de reuso.
+- Mensajes para las reglas nuevas.
+- En el banco: sin avisos por la falta de fuente, y fichas vinculadas buscadas en TMDB. La
+  búsqueda la hace la página de `app/admin`, con la excepción documentada en
+  `lib/api-base.test.ts`, porque `app/admin` no viaja en el artefacto nativo.
+
+**UI aprobada que todavía NO tiene dónde verse:** las posiciones circulares y el trofeo al
+costado del avatar son del ranking y la vitrina (etapa 2). Quedan en el prototipo y se
+portan con esa etapa.
+
+### 15.3 Pruebas
+
+- **Batería local: 27 de 27.** Además de las anteriores:
+  - **G1:** invitado completo; re-pedir conserva el reloj y las opciones; reenviar recupera;
+    resultado con el cálculo compartido; **cero filas escritas**; un token adulterado se
+    rechaza.
+  - **G2:** la vencida queda agotada y la siguiente sale al pedirla.
+  - **I1:** con el interruptor apagado:
+    - sin MFA no se cambia;
+    - `trivia_hoy.activa = false`;
+    - empezar, la primera entrega, el invitado nuevo y el archivo quedan bloqueados;
+    - una partida en curso sigue y un invitado en curso responde.
+  - **X1:** archivo sólo con tandas cerradas, con soluciones; la de hoy no entra.
+  - **E2:** el reuso a 179 días se rechaza y a 400 se acepta; el plazo distinto en el mismo
+    mes se rechaza.
+  - **N1:** anulación:
+    - el motivo es obligatorio y se anula una sola vez;
+    - el resultado baja de 5 a 4 aciertos y resta su tiempo;
+    - un mes cerrado y una tanda no publicada se rechazan.
+- **Proyecto, con dependencias de `npm ci`:**
+  - `tsc` sin errores;
+  - `next build` pasa y genera `/jugar`, `/jugar/trivia`, `/jugar/trivia/archivo` y
+    `/admin/trivia` como estáticas;
+  - `lib/trivia`: 51/51;
+  - la suite completa encontró una regla del proyecto rota (un `fetch` a `/api` sin
+    `apiUrl` en un componente del panel): se movió el transporte a la página de `app/admin`.
+- **Navegador**, app local contra la base local:
+  - acceso en el Home debajo de «Ruleta Yump», con la bajada visible en escritorio;
+  - portada sin botón en el hero (celular y escritorio);
+  - **invitado:** aviso, inicio, recarga en plena pregunta (misma pregunta, reloj en 10 s y
+    no en 20), 5/5 con la nota de invitado;
+  - **inicio de sesión real** con el formulario: «Ya jugaste este desafío como invitado…»,
+    y «Ver mi resultado» con la explicación, **sin apartado de fuente** y «Ver ficha de
+    Relatos salvajes (2014)»;
+  - al cerrar sesión no hay intento nuevo;
+  - con el registro local borrado (otro dispositivo), la cuenta compite y la marca local no
+    guarda qué cuenta;
+  - **archivo:** jugado completo y marcado como práctica;
+  - **admin con el formulario real y el código TOTP:** interruptor ENCENDIDO, calendario,
+    botones «Anular» en la tanda publicada, banco sin avisos de fuente y búsqueda TMDB
+    funcionando (devolvió «Relatos salvajes», id 265195).
+
+**No probado:**
+- Android y el AAB.
+- Producción, incluido el límite de ejecución (12.4).
+- La latencia real.
+- Un lector de pantalla.
+- La hora real de las 00:30.
+- El panel completo en celular.
+
+**Las acciones principales de la etapa 1 ya no están simuladas ni desconectadas.** Lo
+que falta para habilitar es la prueba manual del dueño (15.4), la migración remota con su
+requisito previo y la integración en el AAB, que no se hicieron.
+
+### 15.4 Recorrido local para la prueba manual del dueño
+
+**Preparación**, una vez, en PowerShell, desde el worktree:
+
+1. Abrir Docker Desktop y esperar a que diga «running».
+2. Levantar Supabase local: `supabase start`.
+3. Generar las claves locales: `supabase status -o env > .env.comunidad-local` (está
+   ignorado por Git).
+4. Preparar el recorrido:
+   `node --env-file=.env.comunidad-local scripts/trivia/recorrido-local.mjs preparar`.
+   - Rehace la trivia **local** y enciende el área.
+   - Crea un **admin con dos factores** y los **jugadores A y B**, y guarda correos y
+     contraseñas en `.recorrido-trivia.local.json` (ignorado por Git).
+   - Publica la tanda de hoy y una de hace 3 días (para el archivo), con preguntas ficticias
+     sin fuente y con fichas.
+5. Levantar la app contra la base local, en el puerto 3160:
+   `node --env-file=..\streamingcentral\.env.sala-local node_modules\next\dist\bin\next dev -p 3160`.
+   - Ese archivo tiene la URL y las claves locales; para las fichas hace falta su
+     `TMDB_READ_TOKEN`.
+
+**Los cinco pasos pedidos:**
+
+1. **Cargar preguntas sin fuente.**
+   - Entrar a `http://localhost:3160/admin/trivia` con el admin del archivo. El código de
+     seis dígitos se obtiene con
+     `node --env-file=.env.comunidad-local scripts/trivia/recorrido-local.mjs codigo`.
+   - En «Banco de preguntas», «Nueva pregunta»: enunciado, 4 opciones, la correcta y la
+     explicación. Opcional: vincular una ficha con «Buscar».
+   - «Guardar como lista», **sin fuente**: no aparece ningún aviso.
+2. **Preparar, revisar y programar una tanda.**
+   - En «Tandas y calendario»: «Nueva tanda» y elegir 5 preguntas listas (hay 6 libres, más
+     las que cargues).
+   - «Guardar armado» → revisarla como la ve el jugador → «Marcar revisada».
+   - Tocar **mañana** en el calendario → «Programar»: el calendario muestra «Programada».
+   - Opcional: rearmarla para ver que pierde la revisión.
+   - La tanda de **hoy** ya está publicada por el recorrido, porque programar sólo admite
+     días futuros.
+3. **Jugar con cuenta.** En `http://localhost:3160/jugar/trivia`, entrar con el jugador A
+   (Mi cuenta → Ingresar) y jugar.
+4. **Jugar como invitado y comprobar el bloqueo al iniciar sesión.**
+   - **En una ventana privada u otro navegador.** En la misma ventana, el dispositivo ya
+     compitió con A y, sin sesión, la regla aprobada no da intento de invitado.
+   - Jugar como invitado (podés recargar a mitad de una pregunta).
+   - Iniciar sesión con el **jugador B**: aparece «Ya jugaste este desafío como invitado…»
+     y no hay intento competitivo.
+   - Cerrar sesión: sigue bloqueado.
+5. **Consultar resultados, explicaciones, fichas y archivo.**
+   - En cada resultado, tocar una pregunta: la correcta, la explicación, la ficha
+     vinculada, y nada de fuente si no se cargó.
+   - «Jugar desafíos anteriores en el archivo»: la tanda de hace 3 días, como práctica.
+
+**Opcional:**
+- **Anular una pregunta de hoy** desde el calendario (tocar el día de hoy → «Anular», con
+  motivo) y volver a abrir el resultado.
+- **Apagar el área** con el interruptor y ver que el acceso del Home desaparece y que no
+  empieza ningún intento nuevo.
+
+**Al terminar:**
+`node --env-file=.env.comunidad-local scripts/trivia/recorrido-local.mjs terminar`. Revoca
+el permiso temporal, borra las cuentas y vacía la trivia local.

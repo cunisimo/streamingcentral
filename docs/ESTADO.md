@@ -257,8 +257,58 @@ y el cálculo).
 **Siguen pendientes:** P-03, P-05, D-06, D-07, E-01, E-02, E-05 y E-07 (antes de habilitar), y
 P-09 partidas, E-06, P-11 y D-04 (etapa 2).
 
-**Siguiente:** las decisiones de §12.2 antes de habilitar, y después la etapa 2 (ranking y
-Don Tito de Oro). Sin push, merge, deploy, migraciones remotas ni AAB.
+**24/11: resto de la etapa 1 APROBADO por el dueño y CONSTRUIDO EN LOCAL** (`YUMP-PLAY.md` §15):
+- **P-03:** sin pausa; la siguiente espera.
+- **P-05:** anulación con motivo antes del cierre mensual (provisional hasta P-06: 00:30 del
+  día 1); excluye acierto y tiempo para todos.
+- **D-06:** 20 s, fijos en el mes.
+- **D-07:** opciones mezcladas por partida.
+- **E-01:** la fuente es **opcional**, sin avisos; la URL se valida.
+- **E-02:** reuso a los 180 días, validado al programar, con aviso informativo.
+- **E-05:** archivo.
+- **E-07:** interruptor remoto que nace apagado. Bloquea intentos nuevos y el archivo; lo
+  empezado sigue hasta el cierre y los resultados propios se consultan.
+
+**Construido:**
+- **Invitado real (P-10):** token firmado con HMAC en la propia base, sin escrituras. El
+  secreto vive en una tabla cerrada, así que ya no hace falta una variable en Vercel. El
+  bloqueo local queda conectado a la pantalla.
+- **Archivo** en `/jugar/trivia/archivo`.
+- **Fichas vinculadas** en el banco (TMDB) y enlaces «Ver ficha de …» en el resultado.
+- **Portada** `/jugar` (hero sin botón).
+- **Acceso «Yump Play»** debajo de «Ruleta Yump» en el Home, sólo con el área encendida y con
+  la bajada visible sólo en escritorio.
+- **Panel:** interruptor, anular y advertencia de reuso.
+- **Recorrido local para la prueba manual:** `scripts/trivia/recorrido-local.mjs`
+  (preparar, codigo, estado, terminar), con datos ficticios y credenciales en
+  `.recorrido-trivia.local.json` (ignorado por Git). Pasos en `YUMP-PLAY.md` §15.4.
+
+**Verificado:**
+- batería local **27 de 27** (G1/G2 invitado, I1 interruptor, X1 archivo, E2 reuso y plazo
+  del mes, N1 anulación);
+- `lib/trivia` 51/51; `tsc` sin errores; `next build` con las 4 páginas estáticas;
+- suite completa, que primero marcó un `fetch` sin `apiUrl` en el panel: se corrigió
+  llevando el transporte a `app/admin`;
+- en el navegador, con los formularios reales de inicio de sesión (jugador y admin con
+  TOTP): invitado → recarga → resultado; bloqueo al iniciar sesión; resultado sin fuente y
+  con la ficha; cerrar sesión no habilita nada; cuenta compitiendo; archivo; panel.
+
+**No probado:**
+- Android, el AAB y Producción (incluido el límite de ejecución de §12.4);
+- la latencia real, la hora real de las 00:30 y un lector de pantalla;
+- el panel completo en celular.
+
+**Las acciones principales de la etapa 1 ya no están simuladas ni desconectadas. La etapa 1
+NO se declara terminada:** falta la prueba manual del dueño (§15.4), y para habilitarla, la
+migración remota con su requisito previo y el AAB.
+
+Las posiciones circulares y el trofeo al costado del avatar son del ranking y la vitrina
+(etapa 2): siguen en el prototipo.
+
+**Siguen para la etapa 2:** P-09 partidas, E-06, P-11, D-04 y el ranking, el Don Tito de Oro
+y los grupos.
+**Siguiente:** la prueba manual del dueño con el recorrido local. Sin push, merge, deploy,
+migraciones remotas ni AAB.
 
 **«¿Sabías que…?» (19–20/11/2026; PR #8, rama `feat/sabias-que`; prueba manual APROBADA por el
 dueño el 20/11; INTEGRADO Y DESPLEGADO el 20/11/2026, merge `7f88d41`, autorizado por el
