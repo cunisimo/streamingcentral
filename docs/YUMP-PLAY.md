@@ -1405,6 +1405,9 @@ ventana de reuso es un parámetro y nada la aplica todavía.
 
 ### 12.1 Bloquean seguir construyendo el backend
 
+> **APROBADAS por el dueño el 23/11/2026** (P-01, P-04, E-03 y E-04), con precisiones e
+> implementación en la **sección 14**. Lo que sigue es la propuesta tal como se presentó.
+
 Sin estas cuatro no se pueden terminar el cierre de partidas ni el circuito de las tandas.
 
 | Id | Qué hay que decidir | Recomendación | Consecuencia concreta |
@@ -1566,3 +1569,137 @@ provisionales y se repitieron todas con estas dependencias.
 - El invitado.
 - La latencia real.
 - Un lector de pantalla.
+
+---
+
+## 14. Cierre de partidas y circuito de tandas (23/11/2026)
+
+### 14.1 Decisiones aprobadas por el dueño (23/11/2026)
+
+Se aprobaron las cuatro de 12.1, con estas precisiones del dueño:
+
+- **P-01 Abandono.**
+  - El intento se consume **al entregarse la primera pregunta**.
+  - Al cierre, cada pregunta sin respuesta válida, **incluida cualquiera todavía no
+    entregada**, suma cero aciertos y el **plazo completo**.
+  - Se conservan las respuestas ya aceptadas.
+- **P-04 Cambio de día.**
+  - Se puede continuar el desafío anterior **hasta las 00:30 de Argentina**. Pertenece a la
+    fecha y al mes del desafío.
+  - El vencimiento efectivo de una pregunta **no puede superar ese cierre**.
+  - Desde el cierre no se entregan preguntas ni se aceptan respuestas nuevas. Se respetan
+    las respuestas iniciadas a tiempo, según P-07 y su período de resolución.
+- **E-03 Revisión.**
+  - El mismo administrador puede cargar y revisar.
+  - Programar exige marcar **explícitamente** la tanda como revisada.
+  - **Editarla después invalida esa revisión.**
+- **E-04 Publicación.**
+  - La tanda revisada y programada se habilita por su fecha, sin una tarea de publicación.
+  - Antes de comenzar su día puede editarse o desprogramarse.
+  - Una vez publicada, no se modifican silenciosamente sus preguntas, opciones ni soluciones.
+
+Las demás decisiones de la sección 12 **siguen pendientes**.
+
+### 14.2 Cómo quedó implementado (migración 026, sólo local)
+
+**Cierre (P-01/P-04):**
+- `trivia_cierre(fecha)` = 00:30 de Argentina del día siguiente (03:30 UTC).
+- `trivia_entregar`:
+  - desde el cierre rechaza con `trivia_desafio_cerrado`;
+  - si se pide de nuevo una pregunta ya entregada, devuelve la misma;
+  - fija `vence_en = least(entregada_en + plazo, cierre)`.
+- `trivia_resultado`:
+  - está listo cuando las 5 se cerraron, o cuando pasó el **cierre + el margen** de P-07;
+  - recorre las 5 preguntas del desafío: cada una sin respuesta válida, entregada o no, suma
+    el `plazo_ms` **completo** del desafío, no el vencimiento recortado;
+  - sin ninguna entrega devuelve `jugada: false`, porque el intento no se consumió;
+  - informa la `fecha` del desafío (a ella y a su mes pertenece la partida) y cuántas
+    preguntas quedaron sin entregar.
+- `trivia_estado` informa `fecha`, `cierre` y `cerrada`.
+- `trivia_hoy`, con sesión, informa la partida **anterior** si cumple todo esto:
+  - es del día de ayer;
+  - ya se consumió;
+  - no terminó;
+  - y su desafío todavía no cerró.
+- `trivia_empezar` sólo admite el desafío **publicado** de hoy. El de ayer se continúa, no se
+  empieza.
+- Las preguntas nunca entregadas no se escriben como filas: el resultado las computa. Si la
+  etapa 2 necesita materializarlas para el ranking, se hace ahí.
+
+**Tandas (E-03/E-04):**
+- `trivia_desafios` pasó a tener estado: `borrador` → `revisada` → `programada`.
+  - `fecha` existe sólo en las programadas, y es única.
+  - **Publicada** = programada y `fecha <= hoy argentino`, derivado; no hay tarea de
+    publicación.
+- **Funciones del panel** (`security definer`, cada una con `trivia_admin_exigir()` =
+  `is_admin_mfa()`): `trivia_admin_tandas`, `_crear_tanda`, `_armar`, `_marcar_revisada`
+  (exige 5 preguntas listas), `_programar` (exige revisada, un día futuro y libre),
+  `_desprogramar` (sólo antes del día) y `_borrar_tanda`.
+- **Triggers:**
+  - Editar una tanda no publicada (armado) o una de sus preguntas (enunciado, opciones,
+    correcta, «lista») le quita la revisión. Si estaba programada, **la desprograma**,
+    porque programar exige revisión.
+  - En una tanda publicada se rechaza todo cambio de su armado, estado, fecha y plazo, de
+    las preguntas, las opciones y la correcta que usa, y su borrado. El rechazo vale
+    también como `postgres`.
+  - La explicación y la fuente de una pregunta publicada sí se pueden corregir: no cambian
+    las preguntas, las opciones ni la solución.
+- **E-02 (reuso) sigue pendiente:** la base no aplica regla. El panel muestra «Ya usada el
+  …» y no bloquea.
+
+**Panel `/admin/trivia`:**
+- Pestañas «Tandas y calendario» y «Banco de preguntas».
+- Calendario del mes con el diseño aprobado del prototipo (clases `jt-cal`/`jt-dia`): días
+  publicados, programados y sin tanda.
+- Lista de tandas sin fecha y editor de la tanda:
+  - las 5 posiciones, con selectores de preguntas listas;
+  - la lista de chequeo;
+  - la **revisión con las 5 preguntas como las ve el jugador**, con la correcta marcada
+    sólo ahí, y «Marcar revisada»;
+  - programar por día, desprogramar y borrar.
+- Avisa antes de que una edición invalide la revisión. Una tanda publicada se ve en sólo
+  lectura.
+
+**Pantalla `/jugar/trivia`:**
+- Con una partida de ayer sin terminar antes de las 00:30, muestra primero «Tenés un
+  desafío sin terminar», con la regla de las 00:30, y la continúa.
+- Si el desafío cierra mientras se juega, va al resultado: «Confirmando resultado…» hasta el
+  margen.
+- En el resultado:
+  - las preguntas nunca entregadas dicen «No llegaste a esta pregunta»;
+  - el resultado de ayer se titula «Desafío del 22/11» y ofrece «Ir al desafío de hoy».
+
+### 14.3 Pruebas
+
+**Batería local: 21 de 21** (antes 18). Se sumaron sólo los casos nuevos, sin repetir los
+generales:
+
+| Caso | Qué prueba |
+|---|---|
+| **A1** | **Abandono con preguntas no entregadas y cierre a las 00:30.** Una partida de ayer con la 1 respondida a tiempo; la 2 se entrega a 1,5 s del cierre y su `vence_en` es exactamente el cierre (no entregada + 3 s). Desde el cierre: `trivia_desafio_cerrado` al pedir la 3 y `fuera_de_plazo` al responder la 2. Dentro del margen, resultado pendiente. Después: 1 acierto, 3 no entregadas, y la 2 y las no entregadas suman el plazo completo (3 s), no 1,5 s |
+| **A2** | **Cambio de día y de mes** (31/12/2030 → 1/1/2031, con el reloj de prueba). La partida consumida el 31/12 se ofrece el 1/1 antes de las 00:30, se termina, el resultado informa la fecha del 31/12, y terminada ya no se ofrece. Una partida sin entregas no se ofrece ni se puede empezar el desafío de ayer (`trivia_desafio_no_vigente`). Además, `trivia_cierre('2026-11-30')` = `2026-12-01 03:30:00+00` |
+| **T1** | **Circuito de tandas y edición posterior a una revisión.** Sin MFA: `trivia_sin_permiso`. Con 4 preguntas no se revisa. Sin revisión no se programa. Hoy no se programa; un día ocupado, tampoco. Editar una pregunta de una tanda programada la deja en borrador y sin fecha; rearmarla también invalida; desprogramar antes del día vuelve a revisada. En la tanda publicada de hoy se rechazan cambiar el enunciado, cambiar la correcta, rearmar, desprogramar y borrar, y un `update` directo como `postgres`; la explicación sí se corrige |
+
+- **Reloj de prueba (sólo local):** A1 y A2 reemplazan temporalmente `trivia_hoy_ar()` y
+  `trivia_cierre()` en la base local y la restauran volviendo a aplicar la 026. **El código de
+  la migración no tiene ningún «modo prueba».**
+- La limpieza de la batería apaga los triggers con `session_replication_role = replica`
+  (superusuario, sólo esa sesión local), porque una tanda publicada ya no se puede borrar.
+- `lib/trivia`: **45/45**, con pruebas estáticas nuevas de P-01, P-04 y E-03/E-04 sobre el
+  SQL.
+- **Navegador**, app local contra la base local:
+  - calendario de noviembre con el 23 publicado y los demás «Sin tanda»;
+  - tanda nueva con 5 preguntas, el aviso de reuso y la revisión con las 5 como las ve el
+    jugador;
+  - «Marcar revisada», programar el 25 y el calendario muestra «Programada»;
+  - rearmar pide confirmación, la tanda vuelve a borrador y el 25 a «Sin tanda»;
+  - el 23 publicado aparece en sólo lectura;
+  - en `/jugar/trivia`, con una partida de ayer y el cierre adelantado en la base local:
+    «Tenés un desafío sin terminar» → «Seguir con la pregunta 2» → la 2 en juego.
+  - Sin errores de consola de la trivia.
+
+**No probado:**
+- Producción, Android y el AAB.
+- La hora real de las 00:30: se probó con el reloj de prueba y con el cálculo de
+  `trivia_cierre`.
+- La anulación (P-05) y su efecto sobre las «válidas».

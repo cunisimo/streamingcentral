@@ -214,9 +214,51 @@ hasta decidirlo) y E-01 a E-07.
 - **Commits locales** en `feat/yump-play-etapa1`, sin push. Quedan fuera los originales del
   dueño en `imagenes/` y las claves locales.
 
-**Siguiente:** que el dueño resuelva `YUMP-PLAY.md` §12.1 (P-01, P-04, E-03, E-04). Con eso,
-el cierre de partidas y el circuito de tandas del panel. Sin push, merge, deploy, migraciones
-remotas ni AAB.
+**23/11: P-01, P-04, E-03 y E-04 APROBADAS por el dueño** (precisiones en `YUMP-PLAY.md`
+§14.1):
+- **P-01:** el intento se consume con la entrega de la pregunta 1. Al cierre, lo no
+  respondido, entregado o no, suma 0 y el plazo completo, y se conserva lo aceptado.
+- **P-04:** el desafío anterior se continúa hasta las 00:30 de Argentina. Pertenece a su
+  fecha y mes, y el vencimiento no supera el cierre.
+- **E-03:** el mismo admin carga y revisa; programar exige la revisión explícita y editar la
+  invalida.
+- **E-04:** la tanda se habilita por su fecha; publicada, no se modifica en silencio.
+
+**Implementado SÓLO EN LOCAL, sin commit remoto** (§14.2):
+- **026 ampliada:**
+  - `trivia_cierre` y el vencimiento recortado al cierre;
+  - `trivia_desafio_cerrado`;
+  - el resultado con las no entregadas a plazo completo, y `jugada: false` si no hubo
+    entregas;
+  - `trivia_hoy` con la partida «anterior»;
+  - las tandas con estado borrador, revisada o programada, y la publicada derivada de la
+    fecha;
+  - 7 funciones `trivia_admin_*` con `is_admin_mfa()`;
+  - triggers que invalidan la revisión al editar y vuelven inmutable lo publicado (también
+    para `postgres`).
+- **Panel `/admin/trivia`:** pestaña «Tandas y calendario» (calendario del prototipo
+  aprobado, armado, revisión como la ve el jugador, programar, desprogramar y borrar) y el
+  banco con avisos de invalidación y publicación.
+- **Pantalla:** el desafío de ayer se ofrece primero hasta las 00:30, el cierre lleva al
+  resultado, y las no entregadas dicen «No llegaste a esta pregunta».
+
+**Verificado:**
+- batería local **21 de 21**, con A1 (abandono y 00:30), A2 (día y mes) y T1 (tandas y
+  edición posterior a la revisión);
+- `lib/trivia` 45/45;
+- en el navegador, el circuito completo del panel y la continuación del desafío de ayer.
+
+El reloj de prueba reemplaza funciones **sólo en la base local** durante A1 y A2 y se
+restaura; la migración no tiene modo prueba.
+
+**No probado:** Producción, Android y la hora real de las 00:30 (sólo con el reloj de prueba
+y el cálculo).
+
+**Siguen pendientes:** P-03, P-05, D-06, D-07, E-01, E-02, E-05 y E-07 (antes de habilitar), y
+P-09 partidas, E-06, P-11 y D-04 (etapa 2).
+
+**Siguiente:** las decisiones de §12.2 antes de habilitar, y después la etapa 2 (ranking y
+Don Tito de Oro). Sin push, merge, deploy, migraciones remotas ni AAB.
 
 **«¿Sabías que…?» (19–20/11/2026; PR #8, rama `feat/sabias-que`; prueba manual APROBADA por el
 dueño el 20/11; INTEGRADO Y DESPLEGADO el 20/11/2026, merge `7f88d41`, autorizado por el
