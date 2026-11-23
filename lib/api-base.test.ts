@@ -256,6 +256,12 @@ const EXCEPCIONES = new Map([
     motivo: "app/admin NO viaja en el artefacto nativo: el staging lo excluye",
     debeContener: "/api/admin/curiosidades",
   }],
+  // «Yump Play»: el panel de la trivia busca fichas en TMDB. Otra pantalla de
+  // `app/admin`. Mismo criterio.
+  ["app/admin/trivia/page.tsx", {
+    motivo: "app/admin NO viaja en el artefacto nativo: el staging lo excluye",
+    debeContener: "/api/admin-search",
+  }],
 ]);
 
 // ---------------------------------------------------------------- canarios

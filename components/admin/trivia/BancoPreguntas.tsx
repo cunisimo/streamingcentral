@@ -9,8 +9,10 @@
 // Lo que NO hace, porque depende de decisiones abiertas (docs/YUMP-PLAY.md §12):
 //   - tandas, revisión, programación y calendario (E-03, E-04);
 //   - reuso de preguntas (E-02): no se aplica ninguna ventana;
-//   - fuente obligatoria (E-01): se AVISA si falta, no se bloquea;
-//   - vincular fichas de TMDB (pendiente de construir: usará /api/admin-search).
+//   - la fuente es OPCIONAL (E-01, decisión del dueño): sin avisos por su ausencia;
+//     si se carga una URL, se valida igual;
+//   - fichas vinculadas: búsqueda TMDB con /api/admin-search (admin + MFA); el
+//     resultado del jugador enlaza «Ver ficha de …».
 import { useCallback, useEffect, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase";
 import {
@@ -18,13 +20,17 @@ import {
   validarPreguntaLista, type CamposPregunta, type ErroresPregunta, type ReglasEditoriales,
 } from "@/lib/trivia/editorial-nucleo";
 
-/** E-01 y E-02 pendientes: el panel no las impone. */
-const REGLAS_PANEL: ReglasEditoriales = { ...REGLAS_RECOMENDADAS, fuenteObligatoria: false, ventanaReusoDias: null };
+/** Reglas aprobadas: fuente opcional (E-01). El reuso (E-02) se valida al programar la tanda. */
+const REGLAS_PANEL: ReglasEditoriales = { ...REGLAS_RECOMENDADAS, fuenteObligatoria: false };
+export interface TituloBusqueda { id: number; tipo: "movie" | "tv"; titulo: string; year: number | null }
+/** El transporte vive en la página de app/admin (no viaja en el artefacto nativo). */
+export type BuscarTitulos = (q: string) => Promise<TituloBusqueda[]>;
 
 interface Fila {
   id: string; texto: string; lista: boolean; actualizada_en: string;
   opciones: { id: string; texto: string }[]; correcta_id: string | null;
   explicacion: string; fuente_nombre: string | null; fuente_url: string | null;
+  titulos: CamposPregunta["titulos"] | null;
 }
 
 const vacia = (): CamposPregunta => ({
@@ -34,14 +40,15 @@ const vacia = (): CamposPregunta => ({
 const deFila = (f: Fila): CamposPregunta => {
   const ops = [...(f.opciones ?? [])];
   while (ops.length < 4) ops.push({ id: nuevoIdOpcion(), texto: "" });
-  return { texto: f.texto, opciones: ops, correctaId: f.correcta_id ?? "", explicacion: f.explicacion, fuenteNombre: f.fuente_nombre ?? "", fuenteUrl: f.fuente_url ?? "", titulos: [] };
+  return { texto: f.texto, opciones: ops, correctaId: f.correcta_id ?? "", explicacion: f.explicacion, fuenteNombre: f.fuente_nombre ?? "", fuenteUrl: f.fuente_url ?? "", titulos: f.titulos ?? [] };
 };
 const aFila = (c: CamposPregunta, lista: boolean) => ({
   texto: c.texto, opciones: c.opciones.filter((o) => o.texto.trim() || lista), correcta_id: c.correctaId || null,
   explicacion: c.explicacion, fuente_nombre: c.fuenteNombre || null, fuente_url: c.fuenteUrl || null, lista,
+  titulos: c.titulos,
 });
 
-export default function BancoPreguntas() {
+export default function BancoPreguntas({ buscarTitulos }: { buscarTitulos: BuscarTitulos }) {
   // Se crea al llamarlo (efectos y toques), nunca al renderizar: ver TriviaPantalla.
   const sb = supabaseBrowser;
   const [filas, setFilas] = useState<Fila[] | null>(null);
@@ -54,7 +61,7 @@ export default function BancoPreguntas() {
 
   const cargar = useCallback(async () => {
     const { data, error: e } = await sb().from("trivia_preguntas")
-      .select("id, texto, lista, actualizada_en, opciones, correcta_id, explicacion, fuente_nombre, fuente_url")
+      .select("id, texto, lista, actualizada_en, opciones, correcta_id, explicacion, fuente_nombre, fuente_url, titulos")
       .order("actualizada_en", { ascending: false }).limit(200);
     if (e) { setError("No pudimos leer el banco. ¿Entraste con el segundo factor?"); return; }
     setFilas(data as Fila[]);
@@ -100,7 +107,7 @@ export default function BancoPreguntas() {
             {filas?.map((f) => (
               <li key={f.id}><button className="sq-adm-fila" aria-current={sel === f.id} onClick={() => abrir(f)}>
                 <span className="sq-adm-fila-info"><span className="sq-adm-res-t">{f.texto || "(sin enunciado)"}</span>
-                  <span className="sq-adm-res-m faint">{f.lista ? "Lista" : "Borrador"}{!f.fuente_nombre && !f.fuente_url ? " · sin fuente" : ""}</span></span>
+                  <span className="sq-adm-res-m faint">{f.lista ? "Lista" : "Borrador"}</span></span>
               </button></li>))}
           </ul>
         </section>
@@ -130,7 +137,8 @@ export default function BancoPreguntas() {
             <label className="sq-adm-campo"><span>Fuente (enlace)</span>
               <input maxLength={LIMITES_TRIVIA.fuenteUrl} value={campos.fuenteUrl} placeholder="https://" onChange={(e) => cambiar({ fuenteUrl: e.target.value })} /></label>
             {(errores.fuenteNombre || errores.fuenteUrl) && <p className="sq-adm-error">{errores.fuenteNombre ?? errores.fuenteUrl}</p>}
-            {!campos.fuenteNombre.trim() && !campos.fuenteUrl.trim() && <p className="sq-adm-nota aviso">Sin fuente. Si se aprueba E-01, será obligatoria para marcarla lista.</p>}
+            <FichasVinculadas titulos={campos.titulos} buscarTitulos={buscarTitulos} alCambiar={(titulos) => cambiar({ titulos })} />
+            {errores.titulos && <p className="sq-adm-error">{errores.titulos}</p>}
             <div className="sq-adm-botones">
               <button className="btn ghost sq-adm-btn" disabled={guardando} onClick={() => guardar(false)}>Guardar borrador</button>
               <button className="btn sq-adm-btn" disabled={guardando} onClick={() => guardar(true)}>Guardar como lista</button>
@@ -146,5 +154,39 @@ export default function BancoPreguntas() {
             </div></div></div>
           </section>)}
       </div>
+    </div>);
+}
+
+// Fichas vinculadas: búsqueda TMDB con la ruta del panel (admin + MFA). Se guardan
+// tipo, id, nombre y año: el resultado del jugador enlaza a /titulo/<tipo>/<id>.
+function FichasVinculadas({ titulos, buscarTitulos, alCambiar }: { titulos: CamposPregunta["titulos"]; buscarTitulos: BuscarTitulos; alCambiar: (t: CamposPregunta["titulos"]) => void }) {
+  const [q, setQ] = useState("");
+  const [items, setItems] = useState<TituloBusqueda[]>([]);
+  const [buscando, setBuscando] = useState(false);
+  const buscar = async () => {
+    if (!q.trim()) return;
+    setBuscando(true);
+    try { setItems((await buscarTitulos(q.trim())).slice(0, 6)); }
+    catch { setItems([]); }
+    finally { setBuscando(false); }
+  };
+  return (
+    <div className="sq-adm-campo" style={{ marginTop: 12 }}>
+      <span>Fichas vinculadas (hasta 4)</span>
+      {titulos.map((t) => (
+        <div key={`${t.tipo}:${t.tmdbId}`} style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <span style={{ flex: 1 }}>{t.nombre ?? `${t.tipo}/${t.tmdbId}`}{t.anio ? ` (${t.anio})` : ""}</span>
+          <button className="btn ghost sq-adm-btn" style={{ marginTop: 0 }} onClick={() => alCambiar(titulos.filter((x) => !(x.tipo === t.tipo && x.tmdbId === t.tmdbId)))}>Quitar</button>
+        </div>))}
+      {titulos.length < 4 && (<>
+        <div style={{ display: "flex", gap: 8 }}>
+          <input type="search" aria-label="Buscar película o serie en TMDB" placeholder="Buscar película o serie…" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void buscar(); } }} />
+          <button className="btn ghost sq-adm-btn" style={{ marginTop: 0 }} disabled={buscando} onClick={() => void buscar()}>Buscar</button>
+        </div>
+        {items.map((it) => (
+          <button key={`${it.tipo}:${it.id}`} className="sq-adm-fila" onClick={() => { alCambiar([...titulos, { tipo: it.tipo, tmdbId: it.id, nombre: it.titulo, anio: it.year }]); setItems([]); setQ(""); }}>
+            <span className="sq-adm-fila-info"><span className="sq-adm-res-t">{it.titulo}{it.year ? ` (${it.year})` : ""}</span><span className="sq-adm-res-m faint">{it.tipo === "tv" ? "Serie" : "Película"}</span></span>
+          </button>))}
+      </>)}
     </div>);
 }

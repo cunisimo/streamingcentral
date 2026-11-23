@@ -32,11 +32,11 @@ test("resultado pendiente: espera hasta reintentar_desde según el reloj del ser
   assert.equal(msHastaReintentar(p("2026-11-22T12:00:30.000Z")), 15_000);
   assert.equal(msHastaReintentar(p("2026-11-22T11:59:00.000Z")), 500);
   assert.equal(msHastaReintentar(p(null)), 1000);
-  assert.equal(msHastaReintentar({ listo: true, fecha: "2026-11-23", aciertos: 0, total_us: 0, total_decimas: 0, no_entregadas: 0, preguntas: [] }), null);
+  assert.equal(msHastaReintentar({ listo: true, fecha: "2026-11-23", aciertos: 0, total_us: 0, total_decimas: 0, no_entregadas: 0, anuladas: 0, preguntas: [] }), null);
 });
 
 test("compartir: cuadros en orden, sin respuestas", () => {
-  const r = { listo: true as const, fecha: "2026-11-23", no_entregadas: 0, aciertos: 2, total_us: 1, total_decimas: 1, preguntas: (["correcta", "incorrecta", "agotada", "correcta", "incorrecta"] as const).map((estado, i) => ({ orden: i + 1, texto: "", estado, opcion: null, correcta: "c", opciones: [], explicacion: "", fuente_nombre: null, fuente_url: null, entregada: true, us: 1 })) };
+  const r = { listo: true as const, fecha: "2026-11-23", no_entregadas: 0, anuladas: 0, aciertos: 2, total_us: 1, total_decimas: 1, preguntas: (["correcta", "incorrecta", "agotada", "correcta", "incorrecta"] as const).map((estado, i) => ({ orden: i + 1, texto: "", estado, opcion: null, correcta: "c", opciones: [], explicacion: "", fuente_nombre: null, fuente_url: null, entregada: true, titulos: [], motivo_anulacion: null, us: 1 })) };
   assert.equal(cuadros(r), "🟩🟥⬜🟩🟥");
   const t = textoCompartir(r, "7,3 s", null);
   assert.match(t, /^Hice 2\/5 en 7,3 s en la trivia de hoy de Yump Play 🟩🟥⬜🟩🟥/);

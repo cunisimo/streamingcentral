@@ -1831,3 +1831,33 @@ body.tde-arrastrando{user-select:none;-webkit-user-select:none}
 .jt-previa-op .jt-letra{width:28px;height:28px;border-radius:9px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-weight:800;font-size:13px}
 .jt-dia[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:1px}
 .jt-dia.jt-publicada .jt-e{background:rgba(47,190,114,.30);color:var(--jt-ok-ink)}
+
+/* «Yump Play» · portada del área (hero SIN botón de desafío, tarjetas de juegos).
+   Portado del prototipo APROBADO con prefijo jt-. En escritorio se ve el header
+   preparado entero, con el título debajo (nunca encima del texto de la imagen). */
+.jt-cab-fondo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.jt-hero-area{position:relative;margin-top:14px;border-radius:24px;overflow:hidden;background:var(--jt-violet);color:var(--jt-on);min-height:236px;display:flex;box-shadow:var(--sh-h)}
+.jt-hero-area .jt-cab-fondo{position:absolute;inset:0}
+.jt-hero-area::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,10,36,.88) 0%,rgba(20,10,36,.55) 52%,rgba(20,10,36,0) 78%)}
+.jt-hero-area-txt{position:relative;z-index:2;padding:22px 0 22px 18px;width:calc(100% - 128px);display:flex;flex-direction:column;gap:10px;justify-content:center}
+.jt-hero-area h1{font-family:var(--display);font-weight:800;font-size:29px;line-height:1.04;margin:0;letter-spacing:-.03em}
+.jt-hero-area p{margin:0;font-size:14px;color:var(--jt-on-dim)}
+.jt-hero-area-ilus{position:absolute;z-index:1;right:-12px;bottom:-12px;height:236px;width:auto;filter:drop-shadow(0 14px 22px rgba(0,0,0,.55))}
+.jt-hero-area-desk{display:none}
+.jt-hero-area-desk .jt-lienzo{border-radius:24px;overflow:hidden;box-shadow:var(--sh-h);aspect-ratio:2/1;background:var(--jt-violet)}
+.jt-hero-area-desk .jt-lienzo img{display:block;width:100%;height:100%;object-fit:contain}
+.jt-hero-area-pie{display:flex;align-items:center;gap:20px;margin-top:18px;flex-wrap:wrap}
+.jt-hero-area-pie h1{font-family:var(--display);font-weight:800;font-size:36px;letter-spacing:-.03em;margin:0;flex:1;min-width:280px}
+.jt-estado-hoy{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--dim)}
+.jt-juegos{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.jt-juego{display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:var(--surface);border:1px solid var(--line-2);box-shadow:var(--sh);text-align:left;padding:0;color:var(--text);cursor:pointer;width:100%;transition:transform .18s,border-color .18s}
+.jt-juego:hover{border-color:rgba(245,134,52,.6);transform:translateY(-2px)}
+.jt-juego-arte{position:relative;aspect-ratio:2/1;background:var(--jt-violet)}
+.jt-juego-arte img{display:block;width:100%;height:100%;object-fit:cover}
+.jt-juego-arte .jt-pill{position:absolute;top:12px;right:12px;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.jt-juego-cuerpo{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px}
+.jt-juego-cuerpo h3{margin:0;font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-.01em}
+.jt-juego-cuerpo p{margin:0;font-size:14px;color:var(--dim)}
+@media (min-width:900px){.jt-hero-area{display:none}.jt-hero-area-desk{display:block;margin-top:22px}.jt-juegos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.jt-ficha-link{display:inline-flex;align-items:center;gap:10px;margin-top:8px;padding:8px 12px 8px 8px;border-radius:14px;border:1px solid var(--line-2);text-decoration:none;font-weight:700;font-size:13.5px;background:var(--surface-2);color:var(--text)}
+.jt-r-det .jt-ficha-link{display:flex;width:max-content;max-width:100%}

@@ -8,16 +8,20 @@
 //     quita la revisión y, si estaba programada, la desprograma (E-03);
 //   - programar exige «Marcar revisada» explícito y un día a partir de mañana;
 //   - publicada (programada y su día empezó) no se modifica (E-04).
-// E-02 (reuso) está pendiente: si una pregunta ya se usó, se AVISA, no se bloquea.
-// D-06 (plazo) está pendiente: el plazo de la tanda no se edita acá.
+// E-02 (aprobada): una pregunta vuelve a usarse 180 días después de otra
+// publicación suya; elegirla es la selección explícita, el panel AVISA dónde se
+// usó y la base lo valida al programar. Sin reciclado automático de tandas.
+// D-06 (aprobada): 20 s por pregunta; el plazo no cambia dentro de un mes.
+// P-05 (aprobada): en una tanda publicada, cada pregunta se puede anular con
+// motivo antes del cierre mensual.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase";
 
 type Estado = "borrador" | "revisada" | "programada";
-interface PreguntaTanda { orden: number; id: string; texto: string; lista: boolean; usada_en: string[] }
+interface PreguntaTanda { orden: number; id: string; texto: string; lista: boolean; usada_en: string[]; anulada_en: string | null; anulada_motivo: string | null }
 interface Tanda {
   id: number; estado: Estado; fecha: string | null; plazo_ms: number; revisada_en: string | null;
-  publicada: boolean; partidas: number; preguntas: PreguntaTanda[];
+  publicada: boolean; se_puede_anular: boolean; partidas: number; preguntas: PreguntaTanda[];
 }
 interface PreguntaBanco { id: string; texto: string; opciones: { id: string; texto: string }[]; correcta_id: string | null }
 
@@ -32,6 +36,12 @@ const MENSAJES: Record<string, string> = {
   trivia_tanda_invalida: "Hay preguntas repetidas o más de 5.",
   trivia_pregunta_no_lista: "Sólo se pueden usar preguntas listas.",
   trivia_sin_permiso: "Necesitás entrar con el segundo factor.",
+  trivia_reuso_antes_de_180: "Una de las preguntas se publicó hace (o se publicará en) menos de 180 días de esa fecha.",
+  trivia_plazo_distinto_en_el_mes: "Ese mes ya tiene tandas con otro plazo: no se cambia dentro de un campeonato.",
+  trivia_ya_anulada: "Esa pregunta ya está anulada.",
+  trivia_motivo_obligatorio: "Escribí el motivo de la anulación.",
+  trivia_mes_cerrado: "El mes de esa tanda ya cerró: no se puede anular.",
+  trivia_tanda_no_publicada: "Sólo se anulan preguntas de tandas publicadas.",
 };
 // El cliente de Supabase se crea al llamar, nunca al renderizar (export estático).
 async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
@@ -145,7 +155,19 @@ export default function TandasPanel() {
         {!tanda ? <section className="sq-adm-panel"><p className="faint">Elegí una tanda o un día programado.</p></section> : (
           <section className="sq-adm-panel sq-adm-editor">
             <h3 className="sq-adm-h3">Tanda #{tanda.id} · {tanda.publicada ? "Publicada" : ETIQUETA[tanda.estado]}{tanda.fecha ? ` · ${corta(tanda.fecha)}` : ""}</h3>
-            {tanda.publicada && <p className="sq-adm-nota aviso">Publicada: sus preguntas, opciones y soluciones ya no se modifican.</p>}
+            {tanda.publicada && <p className="sq-adm-nota aviso">Publicada: sus preguntas, opciones y soluciones ya no se modifican.{tanda.se_puede_anular ? " Una pregunta mal cargada se puede anular (no suma acierto ni tiempo a nadie)." : ""}</p>}
+            {tanda.publicada && (
+              <ul className="jt-check-list">{tanda.preguntas.map((p) => (
+                <li key={p.orden} style={{ alignItems: "center" }}>
+                  <span className={p.anulada_en ? "jt-no" : "jt-si"}>{p.anulada_en ? "—" : p.orden}</span>
+                  <span style={{ flex: 1 }}>{p.texto}{p.anulada_en ? <><br /><small className="faint">Anulada: {p.anulada_motivo}</small></> : null}</span>
+                  {tanda.se_puede_anular && !p.anulada_en && (
+                    <button className="btn ghost sq-adm-btn peligro" style={{ marginTop: 0 }} disabled={ocupado} onClick={() => {
+                      const motivo = prompt(`Motivo de la anulación de la pregunta ${p.orden} (obligatorio):`);
+                      if (motivo === null) return;
+                      void accion(() => rpc<Tanda>("trivia_admin_anular", { p_desafio: tanda.id, p_orden: p.orden, p_motivo: motivo }), `Pregunta ${p.orden} anulada.`);
+                    }}>Anular</button>)}
+                </li>))}</ul>)}
             <div className="jt-slots">
               {armado.map((id, i) => {
                 const enTanda = tanda.preguntas.find((p) => p.id === id);
@@ -156,7 +178,7 @@ export default function TandasPanel() {
                       <option value="">— Elegir pregunta lista —</option>
                       {banco.map((q) => <option key={q.id} value={q.id} disabled={armado.includes(q.id) && q.id !== id}>{q.texto.slice(0, 90)}</option>)}
                     </select>
-                    {enTanda && enTanda.usada_en.length > 0 && <small>Ya usada el {enTanda.usada_en.map(corta).join(", ")} · el reuso (E-02) está pendiente: no se bloquea</small>}
+                    {enTanda && enTanda.usada_en.length > 0 && <small>Ya usada el {enTanda.usada_en.map(corta).join(", ")}. Se puede volver a usar a partir de 180 días de cada publicación; al programar se valida.</small>}
                   </span></div>);
               })}
             </div>

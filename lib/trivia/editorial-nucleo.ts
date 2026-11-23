@@ -40,6 +40,9 @@ export interface OpcionPregunta {
 export interface TituloVinculado {
   tipo: TipoTitulo;
   tmdbId: number;
+  /** Para el enlace «Ver ficha de …» del resultado; se guarda al vincular. */
+  nombre?: string;
+  anio?: number | null;
 }
 
 /** Lo que el panel edita. El borrador puede estar incompleto. */
@@ -53,22 +56,26 @@ export interface CamposPregunta {
   titulos: TituloVinculado[];
 }
 
-/** Decisiones pendientes, con la recomendación como valor por defecto. */
+/** Reglas editoriales parametrizadas. */
 export interface ReglasEditoriales {
   /** E-01: ¿cada pregunta necesita una fuente (nombre o URL)? */
   fuenteObligatoria: boolean;
   /**
-   * E-02: días que tienen que pasar para volver a usar una pregunta en una
-   * tanda diaria. `null` = nunca se reutiliza (lo recomendado: «nunca se
-   * presenta contenido repetido como nuevo», regla acordada §3.8).
+   * E-02: días que tienen que pasar desde la última publicación para volver a
+   * usar una pregunta en una tanda diaria. `null` = nunca se reutiliza.
    */
   ventanaReusoDias: number | null;
 }
 
-export const REGLAS_RECOMENDADAS: ReglasEditoriales = {
-  fuenteObligatoria: true,
-  ventanaReusoDias: null,
+/** Decididas por el dueño (docs/YUMP-PLAY.md §15): E-01 la fuente es OPCIONAL
+ *  (si hay URL, se valida igual); E-02 una pregunta vuelve a usarse recién 180 días
+ *  después de su última publicación, por selección editorial explícita. */
+export const REGLAS_APROBADAS: ReglasEditoriales = {
+  fuenteObligatoria: false,
+  ventanaReusoDias: 180,
 };
+/** Nombre anterior, conservado para no romper importaciones. */
+export const REGLAS_RECOMENDADAS = REGLAS_APROBADAS;
 
 export type ErroresPregunta = Partial<Record<
   "texto" | "opciones" | "correcta" | "explicacion" | "fuenteNombre" | "fuenteUrl" | "titulos",
@@ -108,10 +115,17 @@ export function normalizarPregunta(c: Partial<Record<keyof CamposPregunta, unkno
     explicacion: normalizarTexto(c.explicacion),
     fuenteNombre: linea(c.fuenteNombre),
     fuenteUrl: linea(c.fuenteUrl),
-    titulos: titulos.map((t) => ({
-      tipo: t?.tipo === "tv" ? "tv" : t?.tipo === "movie" ? "movie" : ("" as TipoTitulo),
-      tmdbId: Number(t?.tmdbId),
-    })),
+    titulos: titulos.map((t) => {
+      const v: TituloVinculado = {
+        tipo: t?.tipo === "tv" ? "tv" : t?.tipo === "movie" ? "movie" : ("" as TipoTitulo),
+        tmdbId: Number(t?.tmdbId),
+      };
+      const nombre = linea(t?.nombre).slice(0, 120);
+      if (nombre) v.nombre = nombre;
+      const anio = Number(t?.anio);
+      if (Number.isInteger(anio) && anio > 1800 && anio < 2200) v.anio = anio;
+      return v;
+    }),
   };
 }
 

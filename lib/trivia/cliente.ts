@@ -11,6 +11,8 @@ export interface Rpc {
 }
 
 export interface Hoy {
+  /** E-07: interruptor remoto del área. Apagada: sin acceso ni intentos nuevos. */
+  activa: boolean;
   hay_desafio: boolean;
   fecha: string;
   desafio?: number;
@@ -54,10 +56,14 @@ export interface EstadoPartida {
   fecha: string; cierre: string; cerrada: boolean;
 }
 
+/** Ficha vinculada a una pregunta: el resultado enlaza a /titulo/<tipo>/<id>. */
+export interface TituloResultado { tipo: "movie" | "tv"; tmdbId: number; nombre?: string; anio?: number | null }
+
 export interface ResultadoPregunta {
   orden: number;
   texto: string;
-  estado: "correcta" | "incorrecta" | "agotada";
+  /** «anulada» (P-05): no suma acierto ni tiempo a nadie. */
+  estado: "correcta" | "incorrecta" | "agotada" | "anulada";
   opcion: string | null;
   correcta: string;
   opciones: Opcion[];
@@ -66,14 +72,40 @@ export interface ResultadoPregunta {
   fuente_url: string | null;
   /** false: nunca se entregó (abandono, P-01). Suma cero y el plazo completo. */
   entregada: boolean;
-  us: number;
+  titulos: TituloResultado[];
+  motivo_anulacion: string | null;
+  /** null si está anulada. */
+  us: number | null;
 }
 
 export type Resultado =
   | { listo: false; preguntas_cerradas: number; reintentar_desde: string | null; servidor_ahora: string }
   /** Sin entregas: el intento no se consumió (P-01). */
   | { listo: false; jugada: false; fecha: string; servidor_ahora: string }
-  | { listo: true; fecha: string; aciertos: number; total_us: number; total_decimas: number; no_entregadas: number; preguntas: ResultadoPregunta[] };
+  | { listo: true; fecha: string; aciertos: number; total_us: number; total_decimas: number; no_entregadas: number; anuladas: number; preguntas: ResultadoPregunta[] };
+
+export type ResultadoListo = Extract<Resultado, { listo: true }>;
+
+/** Archivo (E-05): tandas cuyo período competitivo terminó. Las soluciones son públicas. */
+export interface TandaArchivo {
+  desafio: number; fecha: string; plazo_ms: number;
+  preguntas: {
+    orden: number; texto: string; opciones: Opcion[]; correcta: string; explicacion: string;
+    fuente_nombre: string | null; fuente_url: string | null; titulos: TituloResultado[];
+    anulada: boolean; motivo_anulacion: string | null;
+  }[];
+}
+
+/** Lo que el cliente puede LEER del token del invitado (no es secreto: está firmado, no cifrado). */
+export interface CargaInvitado { d: number; f: string; n: number; e: string; x: string; r: Record<string, { op: string | null }> }
+export function leerCargaInvitado(token: string): CargaInvitado | null {
+  try {
+    const parte = token.split(".")[0].replace(/-/g, "+").replace(/_/g, "/");
+    const texto = typeof atob === "function" ? decodeURIComponent(escape(atob(parte))) : Buffer.from(parte, "base64").toString("utf8");
+    const c = JSON.parse(texto) as CargaInvitado;
+    return Number.isInteger(c.d) && Number.isInteger(c.n) && c.r && typeof c.r === "object" ? c : null;
+  } catch { return null; }
+}
 
 /** Error de la base con su código (`trivia_pregunta_futura`, `trivia_sin_sesion`…). */
 export class ErrorTrivia extends Error {
@@ -108,6 +140,19 @@ export function clienteTrivia(sb: Rpc, ahora: () => number = () => performance.n
       llamar<RespuestaServidor>(sb, "trivia_responder", { p_partida: partida, p_orden: orden, p_opcion: opcion, p_id_intento: idIntento }),
     estado: (partida: string) => llamar<EstadoPartida>(sb, "trivia_estado", { p_partida: partida }),
     resultado: (partida: string) => llamar<Resultado>(sb, "trivia_resultado", { p_partida: partida }),
+    // Invitado (P-10): el estado viaja en el token firmado; la base no escribe nada.
+    async invitadoEntregar(token: string | null, orden: number): Promise<ConMuestra<PreguntaEntregada & { token: string }>> {
+      const enviadoLocalMs = ahora();
+      const valor = await llamar<PreguntaEntregada & { token: string }>(sb, "trivia_invitado_entregar", { p_token: token, p_orden: orden });
+      return { valor, enviadoLocalMs, recibidoLocalMs: ahora() };
+    },
+    invitadoResponder: (token: string, opcion: string) =>
+      llamar<RespuestaServidor & { token: string }>(sb, "trivia_invitado_responder", { p_token: token, p_opcion: opcion }),
+    invitadoResultado: (token: string) => llamar<Resultado>(sb, "trivia_invitado_resultado", { p_token: token }),
+    // Archivo (E-05) y estado del área (E-07).
+    archivoLista: () => llamar<{ desafio: number; fecha: string }[]>(sb, "trivia_archivo_lista"),
+    archivoTanda: (desafio: number) => llamar<TandaArchivo>(sb, "trivia_archivo_tanda", { p_desafio: desafio }),
+    estadoArea: () => llamar<{ yump_play: boolean }>(sb, "juegos_estado"),
   };
 }
 
