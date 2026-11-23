@@ -1784,3 +1784,50 @@ body.tde-arrastrando{user-select:none;-webkit-user-select:none}
 .jt-r-det p{margin:6px 0}
 .jt-r-det .jt-correcta{font-weight:800;color:var(--jt-ok-ink)}
 .jt-r-det .jt-elegiste{color:var(--jt-bad-ink)}
+
+/* «Yump Play» · panel editorial de la trivia (calendario, tanda, revisión).
+   Portado del prototipo APROBADO con prefijo jt-; va dentro de un contenedor .jt. */
+.jt-ed-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--surface);flex-wrap:wrap}
+.jt-escena.jt-desk .jt-ed-head{padding:14px 32px}
+.jt-ed-head b{font-family:var(--display);font-size:17px}
+.jt-ed-tabs{display:flex;gap:6px;margin-left:auto}
+.jt-escena:not(.jt-desk) .jt-ed-tabs{margin-left:0;width:100%}
+.jt-ed-tabs button{height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font-weight:600;cursor:pointer;font-size:13px}
+.jt-ed-tabs button[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.jt-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.jt-cal .jt-dow{font-size:11px;text-transform:uppercase;color:var(--dim);text-align:center;font-weight:700}
+.jt-dia{min-width:0;overflow:hidden;min-height:62px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);padding:5px;font-size:12px;cursor:pointer;text-align:left;color:var(--text);display:flex;flex-direction:column;gap:3px}
+.jt-dia .jt-n{font-weight:800}
+.jt-dia .jt-e{font-size:10px;font-weight:700;border-radius:6px;padding:1px 4px;align-self:flex-start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jt-dia.jt-lista .jt-e{background:rgba(47,190,114,.18);color:var(--jt-ok-ink)}
+.jt-dia.jt-revision .jt-e{background:rgba(245,192,74,.22);color:var(--jt-gold)}
+[data-theme="light"] .jt-dia.jt-revision .jt-e{color:#7a5600}
+.jt-dia.jt-borrador .jt-e{background:var(--surface);color:var(--dim)}
+.jt-dia.jt-falta{border:2px dashed var(--jt-bad)}
+.jt-dia.jt-falta .jt-e{background:rgba(240,80,110,.15);color:var(--jt-bad-ink)}
+.jt-dia.jt-hoy{box-shadow:0 0 0 2px var(--accent)}
+.jt-dia.jt-vacio{visibility:hidden}
+.jt-escena:not(.jt-desk) .jt-dia{min-height:48px;padding:4px}
+.jt-escena:not(.jt-desk) .jt-dia .jt-e{font-size:0;width:10px;height:10px;border-radius:50%;padding:0}
+.jt-escena:not(.jt-desk) .jt-dia.jt-lista .jt-e{background:var(--good)}
+.jt-escena:not(.jt-desk) .jt-dia.jt-revision .jt-e{background:var(--jt-gold)}
+.jt-escena:not(.jt-desk) .jt-dia.jt-borrador .jt-e{background:var(--faint)}
+.jt-escena:not(.jt-desk) .jt-dia.jt-falta .jt-e{background:var(--jt-bad)}
+.jt-leyenda{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin-top:12px}
+.jt-leyenda i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.jt-slots{display:grid;gap:8px}
+.jt-slot{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--surface-2)}
+.jt-slot .jt-n{width:28px;height:28px;border-radius:9px;background:var(--gradient-yump);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;flex-shrink:0}
+.jt-slot .jt-q{flex:1;min-width:0;font-size:13.5px}
+.jt-slot .jt-q small{display:block;color:var(--dim)}
+.jt-opts-ed{display:grid;gap:8px}
+.jt-opt-ed{display:flex;align-items:center;gap:8px}
+.jt-opt-ed input[type=text]{flex:1;min-width:0;height:44px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);padding:0 12px;font-size:14px;font-family:inherit}
+.jt-opt-ed input[type=radio]{width:20px;height:20px;accent-color:var(--good)}
+.jt-check-list{list-style:none;padding:0;margin:0;font-size:13.5px}
+.jt-check-list li{padding:5px 0;display:flex;gap:8px}
+.jt-check-list .jt-si{color:var(--good);font-weight:900}.jt-check-list .jt-no{color:var(--jt-bad);font-weight:900}
+.jt-previa-op{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border-radius:14px;border:2px solid rgba(255,255,255,.14);background:rgba(28,27,34,.92);font-size:14px;color:var(--jt-on)}
+.jt-previa-op .jt-letra{width:28px;height:28px;border-radius:9px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-weight:800;font-size:13px}
+.jt-dia[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:1px}
+.jt-dia.jt-publicada .jt-e{background:rgba(47,190,114,.30);color:var(--jt-ok-ink)}

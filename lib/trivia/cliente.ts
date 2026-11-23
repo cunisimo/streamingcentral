@@ -17,6 +17,8 @@ export interface Hoy {
   plazo_ms?: number;
   /** Partida competitiva de ESTA cuenta para hoy, si existe (null sin sesión o sin partida). */
   partida?: string | null;
+  /** P-04: partida del desafío ANTERIOR ya empezada y sin terminar; se puede continuar hasta su cierre (00:30). */
+  anterior?: { partida: string; desafio: number; fecha: string; cierre: string } | null;
 }
 
 export interface Opcion { id: string; texto: string }
@@ -46,7 +48,11 @@ export interface FilaEstado {
   recibida_en: string | null;
 }
 
-export interface EstadoPartida { partida: string; preguntas: FilaEstado[]; servidor_ahora: string; terminada: boolean }
+export interface EstadoPartida {
+  partida: string; preguntas: FilaEstado[]; servidor_ahora: string; terminada: boolean;
+  /** Fecha del desafío (a ella y a su mes pertenece la partida) y su cierre, 00:30 del día siguiente (P-04). */
+  fecha: string; cierre: string; cerrada: boolean;
+}
 
 export interface ResultadoPregunta {
   orden: number;
@@ -58,12 +64,16 @@ export interface ResultadoPregunta {
   explicacion: string;
   fuente_nombre: string | null;
   fuente_url: string | null;
+  /** false: nunca se entregó (abandono, P-01). Suma cero y el plazo completo. */
+  entregada: boolean;
   us: number;
 }
 
 export type Resultado =
   | { listo: false; preguntas_cerradas: number; reintentar_desde: string | null; servidor_ahora: string }
-  | { listo: true; aciertos: number; total_us: number; total_decimas: number; preguntas: ResultadoPregunta[] };
+  /** Sin entregas: el intento no se consumió (P-01). */
+  | { listo: false; jugada: false; fecha: string; servidor_ahora: string }
+  | { listo: true; fecha: string; aciertos: number; total_us: number; total_decimas: number; no_entregadas: number; preguntas: ResultadoPregunta[] };
 
 /** Error de la base con su código (`trivia_pregunta_futura`, `trivia_sin_sesion`…). */
 export class ErrorTrivia extends Error {

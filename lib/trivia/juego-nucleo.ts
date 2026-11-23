@@ -7,8 +7,8 @@
 //   - P-03 (pendiente, recomendada y ya construida en la base): al REANUDAR una
 //     partida, la pregunta siguiente se entrega recién cuando la persona la pide
 //     («Seguir con la pregunta N»). En el flujo normal se pide sola tras la pausa.
-//   - P-01 / P-04 (pendientes): no se decide acá qué pasa con una partida
-//     abandonada ni con el cambio de día.
+//   - P-01 / P-04 (aprobadas el 23/11): una partida cuyo desafío ya cerró (00:30
+//     del día siguiente) va directo al resultado; lo que falte lo cierra la base.
 
 import type { EstadoPartida, FilaEstado, Resultado } from "./cliente.ts";
 
@@ -23,6 +23,7 @@ const abierta = (f: FilaEstado) => f.estado === "entregada";
 
 /** Qué toca hacer al abrir (o reabrir) una partida existente. */
 export function pasoAlReanudar(e: EstadoPartida): Paso {
+  if (e.cerrada) return { tipo: "resultado" };
   const filas = [...e.preguntas].sort((a, b) => a.orden - b.orden);
   if (filas.length === 0) return { tipo: "entregar", orden: 1, reanuda: false };
   const ult = filas[filas.length - 1];
@@ -40,7 +41,7 @@ export function pasoTrasCerrar(orden: number): Paso {
  *  Con la última vencida sin respuesta, el servidor espera el margen de cierre
  *  (P-07; 12.5). Nunca menos de 500 ms ni más de 15 s. */
 export function msHastaReintentar(r: Resultado): number | null {
-  if (r.listo) return null;
+  if (r.listo || "jugada" in r) return null;
   if (!r.reintentar_desde) return 1000;
   const ms = Date.parse(r.reintentar_desde) - Date.parse(r.servidor_ahora) + 250;
   return Math.min(15_000, Math.max(500, Number.isFinite(ms) ? ms : 1000));

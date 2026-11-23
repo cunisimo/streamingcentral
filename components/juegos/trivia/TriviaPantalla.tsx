@@ -33,10 +33,14 @@ type Vista =
   | { tipo: "entreacto"; partida: string; orden: number }
   | { tipo: "pregunta"; partida: string; p: PreguntaEntregada; ancla: Ancla; envio: Envio }
   | { tipo: "confirmando"; partida: string }
-  | { tipo: "resultado"; r: Extract<Resultado, { listo: true }> };
+  | { tipo: "aviso-anterior"; partida: string; fecha: string }   // P-04: el de ayer, hasta las 00:30
+  | { tipo: "no-jugada" }
+  | { tipo: "resultado"; r: Extract<Resultado, { listo: true }>; anterior: boolean };
 
 const URL_TRIVIA = "https://app.yump.ar/jugar/trivia";
 const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** «22/11» a partir de «2026-11-22» (fecha del desafío, día argentino). */
+const fechaCorta = (iso: string) => { const [, m, d] = iso.split("-"); return `${Number(d)}/${Number(m)}`; };
 const MENSAJE: Record<string, string> = {
   trivia_desafio_no_vigente: "Este desafío ya cerró.",
   trivia_sin_sesion: "Tu sesión venció. Iniciá sesión de nuevo.",
@@ -52,6 +56,7 @@ export default function TriviaPantalla() {
   const api = useMemo(() => clienteTrivia({ rpc: (fn, args) => supabaseBrowser().rpc(fn, args) }), []);
   const [vista, setVista] = useState<Vista>({ tipo: "cargando" });
   const vivo = useRef(true);
+  const esAnterior = useRef(false);
   // Strict Mode monta, desmonta y vuelve a montar: el flag se rearma en cada montaje.
   useEffect(() => { vivo.current = true; return () => { vivo.current = false; }; }, []);
   const poner = useCallback((v: Vista) => { if (vivo.current) setVista(v); }, []);
@@ -67,7 +72,8 @@ export default function TriviaPantalla() {
     poner({ tipo: "confirmando", partida });
     for (let i = 0; i < 8; i++) {
       const r = await api.resultado(partida);
-      if (r.listo) { poner({ tipo: "resultado", r }); return; }
+      if ("jugada" in r) { poner({ tipo: "no-jugada" }); return; }
+      if (r.listo) { poner({ tipo: "resultado", r, anterior: esAnterior.current }); return; }
       await esperar(msHastaReintentar(r) ?? 1000);
     }
     throw new ErrorTrivia("resultado_demorado", "resultado demorado");
@@ -78,7 +84,11 @@ export default function TriviaPantalla() {
       if (paso.tipo === "resultado") return await resultado(partida);
       if (paso.tipo === "ofrecer-seguir") return poner({ tipo: "seguir", partida, orden: paso.orden });
       await entregar(partida, paso.orden, !paso.reanuda);
-    } catch (e) { poner({ tipo: "error", mensaje: mensajeDe(e) }); }
+    } catch (e) {
+      // P-04: si el desafío cerró (00:30) mientras se jugaba, lo que falte lo cierra la base.
+      if (e instanceof ErrorTrivia && e.codigo === "trivia_desafio_cerrado") return void resultado(partida).catch((x) => poner({ tipo: "error", mensaje: mensajeDe(x) }));
+      poner({ tipo: "error", mensaje: mensajeDe(e) });
+    }
   }, [entregar, resultado, poner]);
 
   // ---------- Arranque ----------
@@ -89,6 +99,8 @@ export default function TriviaPantalla() {
       try {
         const hoy = await api.hoy();
         if (cancelado) return;
+        // P-04: una partida del desafío anterior, ya empezada, se ofrece primero hasta las 00:30.
+        if (user && hoy.anterior) { esAnterior.current = true; return poner({ tipo: "aviso-anterior", partida: hoy.anterior.partida, fecha: hoy.anterior.fecha }); }
         if (!hoy.hay_desafio) return poner({ tipo: "sin-desafio" });
         if (!user) return poner({ tipo: "previa-invitado", plazoMs: hoy.plazo_ms! });
         // P-10: la partida competitiva de la cuenta tiene precedencia y se recupera.
@@ -110,6 +122,12 @@ export default function TriviaPantalla() {
   switch (vista.tipo) {
     case "cargando": return <Marco><p className="jt-nota" role="status">Cargando…</p></Marco>;
     case "error": return <Marco><div className="jt-aviso" role="alert">{vista.mensaje}</div><button className="jt-btn jt-btn-sec" onClick={() => location.reload()}>Reintentar</button></Marco>;
+    case "aviso-anterior": return (
+      <Marco><Boleto kicker={`Desafío del ${fechaCorta(vista.fecha)}`}><h1>Tenés un desafío sin terminar</h1>
+        <p className="jt-nota">Lo empezaste ayer. Podés terminarlo hasta las 00:30; después, lo que falte cuenta como agotado.</p>
+        <div className="jt-fila-btn"><button className="jt-btn jt-btn-yump jt-btn-full" onClick={() => { const p = vista.partida; api.estado(p).then((e) => seguirPaso(p, pasoAlReanudar(e))).catch((e) => poner({ tipo: "error", mensaje: mensajeDe(e) })); }}>Seguir</button></div>
+      </Boleto></Marco>);
+    case "no-jugada": return <Marco><Boleto kicker="Trivia diaria"><h1>No jugaste este desafío</h1><p className="jt-nota">El intento cuenta recién cuando se entrega la primera pregunta.</p></Boleto></Marco>;
     case "sin-desafio": return (
       <Marco><Boleto kicker="Hoy"><h1>Hoy no hay desafío nuevo</h1><h2>Don Tito se tomó el día.</h2>
         <p className="jt-nota">No te vamos a reciclar preguntas como si fueran nuevas. Volvé mañana.</p>
@@ -128,7 +146,7 @@ export default function TriviaPantalla() {
     case "confirmando": return (
       <Marco><div className="jt-entreacto" role="status" aria-live="polite"><div><p className="jt-t">Confirmando resultado…</p>
         <p className="jt-nota">Esperamos a que el servidor cierre la última pregunta. Puede tardar unos segundos.</p></div></div></Marco>);
-    case "resultado": return <ResultadoVista r={vista.r} />;
+    case "resultado": return <ResultadoVista r={vista.r} anterior={vista.anterior} />;
   }
 }
 
@@ -259,20 +277,21 @@ function PreviaCompetitiva({ plazoMs, alEmpezar }: { plazoMs: number; alEmpezar:
     <button className="jt-btn jt-btn-yump jt-btn-full" disabled={yendo} onClick={() => { setYendo(true); alEmpezar(); }}>¡Que empiece la función!</button>
   </Marco>);
 }
-function ResultadoVista({ r }: { r: Extract<Resultado, { listo: true }> }) {
+function ResultadoVista({ r, anterior }: { r: Extract<Resultado, { listo: true }>; anterior: boolean }) {
   const [abiertas, setAbiertas] = useState<Record<number, boolean>>({});
   const tiempo = formatearDecimas(r.total_decimas);
   const frase = r.aciertos === 5 ? "¡Perfecto! Esto merece un aplauso de pie." : r.aciertos >= 3 ? "¡Muy bien! Se nota que mirás de todo." : r.aciertos >= 1 ? "Nada mal. Mañana hay revancha." : "Hoy no fue. Igual te dejo para ver algo lindo.";
   const texto = (p: ResultadoPregunta, id: string | null) => p.opciones.find((o) => o.id === id)?.texto ?? "";
   return (<div className="jt">
     <section className="jt-res-hero"><div className="jt-res-in"><div className="jt-res-txt">
-      <span className="jt-kicker">Trivia diaria · Competitiva</span><h1 tabIndex={-1}>{frase}</h1>
+      <span className="jt-kicker">{anterior ? `Desafío del ${fechaCorta(r.fecha)}` : "Trivia diaria"} · Competitiva</span><h1 tabIndex={-1}>{frase}</h1>
       <div className="jt-marcador">
         <div className="jt-marca jt-aciertos"><div className="jt-lbl">Aciertos</div><div className="jt-val">{r.aciertos}<small>/5</small></div>
           <div className="jt-puntitos" aria-hidden="true">{r.preguntas.map((p) => <i key={p.orden} className={p.estado === "correcta" ? "jt-ok" : p.estado === "incorrecta" ? "jt-mal" : ""} />)}</div></div>
         <div className="jt-marca jt-tiempo"><div className="jt-lbl">Tiempo</div><div className="jt-val">{tiempo}</div><div className="jt-sub">incluye incorrectas y agotadas</div></div>
       </div>
-      <div className="jt-fila-btn"><button className="jt-btn jt-btn-vidrio" onClick={() => void compartir({ titulo: "Yump Play", texto: textoCompartir(r, tiempo, null), url: URL_TRIVIA }).catch(() => {})}>Compartir</button></div>
+      <div className="jt-fila-btn"><button className="jt-btn jt-btn-vidrio" onClick={() => void compartir({ titulo: "Yump Play", texto: textoCompartir(r, tiempo, null), url: URL_TRIVIA }).catch(() => {})}>Compartir</button>
+        {anterior && <button className="jt-btn jt-btn-yump" onClick={() => location.reload()}>Ir al desafío de hoy</button>}</div>
     </div><img className="jt-res-ilus" src={r.aciertos >= 3 ? "/juegos/trivia/tito-telefono.webp" : "/juegos/trivia/tito-claqueta.webp"} alt="" /></div></section>
     <div className="jt-wrap" style={{ paddingTop: 16, paddingBottom: 24 }}>
       <h2 style={{ fontFamily: "var(--display)", fontSize: 18 }}>Tus cinco respuestas</h2>
@@ -281,7 +300,7 @@ function ResultadoVista({ r }: { r: Extract<Resultado, { listo: true }> }) {
         return (<li key={p.orden} className={`jt-r-item ${cls} ${ab ? "jt-abierto" : ""}`}>
           <button aria-expanded={ab} onClick={() => setAbiertas((a) => ({ ...a, [p.orden]: !a[p.orden] }))}>
             <span className={`jt-r-ico ${cls}`} aria-hidden="true">{p.estado === "correcta" ? "✓" : p.estado === "incorrecta" ? "✕" : "⏱"}</span>
-            <span className="jt-r-txt">{p.orden}. {p.texto}<small>{p.estado === "correcta" ? "Acertaste" : p.estado === "incorrecta" ? "Incorrecta" : "Tiempo agotado"} · {formatearDecimas(Math.ceil(p.us / 100_000))}</small></span></button>
+            <span className="jt-r-txt">{p.orden}. {p.texto}<small>{p.estado === "correcta" ? "Acertaste" : p.estado === "incorrecta" ? "Incorrecta" : p.entregada ? "Tiempo agotado" : "No llegaste a esta pregunta"} · {formatearDecimas(Math.ceil(p.us / 100_000))}</small></span></button>
           {ab && <div className="jt-r-det">
             {p.estado === "incorrecta" && <p className="jt-elegiste">Elegiste: {texto(p, p.opcion)}</p>}
             <p className="jt-correcta">Respuesta correcta: {texto(p, p.correcta)}</p>

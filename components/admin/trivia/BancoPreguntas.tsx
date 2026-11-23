@@ -75,16 +75,19 @@ export default function BancoPreguntas() {
       ? await sb().from("trivia_preguntas").update(fila).eq("id", sel).select("id").single()
       : await sb().from("trivia_preguntas").insert(fila).select("id").single();
     setGuardando(false);
-    if (r.error) { setAviso(`No se guardó: ${r.error.message}`); return; }
+    if (r.error) {
+      setAviso(/trivia_pregunta_publicada/.test(r.error.message)
+        ? "Está en una tanda publicada: no se pueden cambiar el enunciado, las opciones, la correcta ni si está lista. La explicación y la fuente sí."
+        : `No se guardó: ${r.error.message}`);
+      return;
+    }
     setSel(r.data.id); setAviso(lista ? "Guardada como lista." : "Borrador guardado.");
     void cargar();
   };
 
   const n = (s: string, max: number) => <small className="faint">{s.length}/{max}</small>;
   return (
-    <div className="admin admin-sq">
-      <h1 className="section-title">Trivia · Banco de preguntas</h1>
-      <div className="sq-adm-grid">
+    <div className="sq-adm-grid">
       <div className="sq-adm-col">
         <section className="sq-adm-panel">
           <h2 className="sq-adm-h">Preguntas</h2>
@@ -132,6 +135,9 @@ export default function BancoPreguntas() {
               <button className="btn ghost sq-adm-btn" disabled={guardando} onClick={() => guardar(false)}>Guardar borrador</button>
               <button className="btn sq-adm-btn" disabled={guardando} onClick={() => guardar(true)}>Guardar como lista</button>
             </div>
+            <p className="faint" style={{ fontSize: 13 }}>Si la pregunta está en una tanda revisada o programada (y todavía no publicada), cambiar el enunciado, las opciones o la correcta le quita la revisión y la desprograma (E-03).</p>
+            <div>
+            </div>
             {aviso && <p className="faint" role="status">{aviso}</p>}
             <h3 className="sq-adm-h3">Así la ve el jugador</h3>
             <div className="jt sq-adm-preview"><div className="jt-juego-pantalla" style={{ borderRadius: 16 }}><div className="jt-jp-cuerpo">
@@ -139,7 +145,6 @@ export default function BancoPreguntas() {
               <div className="jt-opciones">{campos.opciones.map((o, i) => <div key={o.id} className="jt-op"><span className="jt-letra">{"ABCD"[i]}</span><span>{o.texto || "…"}</span></div>)}</div>
             </div></div></div>
           </section>)}
-      </div>
       </div>
     </div>);
 }
