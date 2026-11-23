@@ -79,6 +79,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <Link href="/admin/sabias-que" aria-current={path.startsWith("/admin/sabias-que") ? "page" : undefined}>
           ¿Sabías que…?
         </Link>
+        <Link href="/admin/trivia" aria-current={path.startsWith("/admin/trivia") ? "page" : undefined}>
+          Trivia
+        </Link>
         <Link href="/admin" aria-current={path === "/admin" ? "page" : undefined}>
           Reseñas editoriales
         </Link>
