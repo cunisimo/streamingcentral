@@ -5,6 +5,7 @@ import UserShelf from "./UserShelf";
 import Avatar from "./avatar/Avatar";
 import { itemRefs, likedRefs, historyRefs } from "@/lib/userdata";
 import PelimatchTile from "./sala/PelimatchTile";
+import InsigniasCuenta from "./juegos/trivia/InsigniasCuenta";
 
 export default function UserHub() {
   const { user, profile } = useAuth();
@@ -30,6 +31,8 @@ export default function UserHub() {
           </div>
         </div>
       </div>
+
+      <InsigniasCuenta />
 
       <UserShelf
         title="Mi lista" href="/cuenta/lista"

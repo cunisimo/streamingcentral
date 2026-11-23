@@ -14,6 +14,7 @@ import {
   restanteMs, segundosVisibles, textoEstado, tocar, type Ancla, type Envio,
 } from "@/lib/trivia/reloj-nucleo";
 import { formatearDecimas } from "@/lib/trivia/tiempo-nucleo";
+import { useClienteTrivia } from "./RankingPiezas";
 
 const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export const fechaCorta = (iso: string) => { const [, m, d] = iso.split("-"); return `${Number(d)}/${Number(m)}`; };
@@ -197,6 +198,7 @@ export function ResultadoTrivia({ r, modo, desafio, extra }: { r: ResultadoListo
           <div className="jt-puntitos" aria-hidden="true">{r.preguntas.map((p) => <i key={p.orden} className={p.estado === "correcta" ? "jt-ok" : p.estado === "incorrecta" ? "jt-mal" : ""} />)}</div></div>
         <div className="jt-marca jt-tiempo"><div className="jt-lbl">Tiempo</div><div className="jt-val">{tiempo}</div><div className="jt-sub">incluye incorrectas y agotadas</div></div>
       </div>
+      {modo === "competitiva" && <PosicionDelMes mes={r.fecha.slice(0, 7)} />}
       {modo === "invitado" && <p className="jt-nota" style={{ marginTop: 12, color: "var(--jt-on-dim)" }}>Partida de invitado: queda sólo en este dispositivo. No es un resultado verificado y no cuenta para el ranking.</p>}
       {modo === "archivo" && <p className="jt-nota" style={{ marginTop: 12, color: "var(--jt-on-dim)" }}>Partida del archivo: no suma al ranking, a los grupos ni a la racha.</p>}
       {r.anuladas > 0 && <p className="jt-nota" style={{ marginTop: 8, color: "var(--jt-on-dim)" }}>{r.anuladas === 1 ? "Una pregunta fue anulada" : `${r.anuladas} preguntas fueron anuladas`}: no suma acierto ni tiempo a nadie.</p>}
@@ -227,6 +229,23 @@ export function ResultadoTrivia({ r, modo, desafio, extra }: { r: ResultadoListo
       <p className="jt-nota">El tiempo de cada pregunta se muestra redondeado; el total se calcula sumando los tiempos exactos y redondeando una sola vez.</p>
       {modo !== "archivo" && <p className="jt-nota"><Link href="/jugar/trivia/archivo">Jugar desafíos anteriores en el archivo</Link></p>}
     </div></div>);
+}
+
+// ---------------- Posición del mes (etapa 2) ----------------
+// Se pide UNA vez, al mostrar el resultado competitivo: así la posición se
+// actualiza al terminar la partida sin consultas en segundo plano.
+function PosicionDelMes({ mes }: { mes: string }) {
+  const api = useClienteTrivia();
+  const [pos, setPos] = useState<{ pos: number; aciertos: number } | null | undefined>(undefined);
+  useEffect(() => {
+    let vivo = true;
+    api.ranking(mes, 1).then((x) => { if (vivo) setPos(x.yo ? { pos: x.yo.pos, aciertos: x.yo.aciertos } : null); }).catch(() => { if (vivo) setPos(null); });
+    return () => { vivo = false; };
+  }, [api, mes]);
+  return (<div className="jt-res-chips">
+    {pos && <span className="jt-pill jt-oro">🏆 #{pos.pos} del mes · {pos.aciertos} aciertos</span>}
+    <Link className="jt-pill" href="/jugar/trivia/ranking">Ver ranking del mes</Link>
+  </div>);
 }
 
 // ---------------- Piezas ----------------

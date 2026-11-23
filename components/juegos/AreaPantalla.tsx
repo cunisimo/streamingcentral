@@ -6,12 +6,14 @@
 // lectores de pantalla. Lista de juegos DISPONIBLES del
 // catálogo (lib/juegos/catalogo.ts), sin tarjetas bloqueadas ni «próximamente».
 // Con el interruptor apagado (E-07) el área no se muestra.
-// Ranking, Don Tito de Oro y grupos llegan en las etapas 2 y 3.
+// Etapa 2: debajo de los juegos, el ranking del mes y el Don Tito de Oro (AreaTrivia).
+// Los grupos llegan en la etapa 3.
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase";
 import { NOMBRE_AREA, juegosDisponibles } from "@/lib/juegos/catalogo";
 import { clienteTrivia } from "@/lib/trivia/cliente";
+import AreaTrivia, { PresentacionPremio } from "./trivia/AreaTrivia";
 
 export default function AreaPantalla() {
   const api = useMemo(() => clienteTrivia({ rpc: (fn, args) => supabaseBrowser().rpc(fn, args) }), []);
@@ -26,6 +28,7 @@ export default function AreaPantalla() {
         <h1 id="tit-area" className="jt-oculto">{NOMBRE_AREA}</h1>
         <img src="/juegos/trivia/hero-area-v2-900.webp" srcSet="/juegos/trivia/hero-area-v2-900.webp 900w, /juegos/trivia/hero-area-v2-1600.webp 1600w" sizes="(min-width: 1100px) 1068px, calc(100vw - 32px)" width={1600} height={800} alt={`Don Tito, un control remoto con anteojos, señala y sostiene un teléfono con un joystick. Texto de la imagen: ${NOMBRE_AREA}. Juegos de cine y series para entretenimiento, competir y compartir. Sumá puntos y subí en el ranking. Competí y divertite. Desafíos temáticos.`} />
       </section>
+      <PresentacionPremio />
       <section aria-labelledby="h-juegos" style={{ marginTop: 22 }}>
         <h2 id="h-juegos" style={{ fontFamily: "var(--display)", fontSize: 20 }}>Juegos</h2>
         <div className="jt-juegos">
@@ -36,5 +39,6 @@ export default function AreaPantalla() {
             </Link>))}
         </div>
       </section>
+      <AreaTrivia />
     </div></div>);
 }
