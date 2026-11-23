@@ -69,15 +69,28 @@
 --   no cambian las preguntas, las opciones ni la solución del desafío.
 --
 -- ============================================================================
--- DECISIONES PENDIENTES QUE ESTE ARCHIVO NO FIJA
+-- RESTO DE LA ETAPA 1 (aprobado por el dueño el 24/11/2026)
 -- ============================================================================
--- - D-06 plazo: va por desafío (`plazo_ms`, 20 s por defecto); el valor no está
---   decidido y el panel no lo edita.
--- - D-07 mezcla de opciones: `trivia_ordenar_opciones` mezcla al entregar. Si no
---   se aprueba, se reemplaza esa sola función.
--- - E-02 reuso: no se aplica ninguna regla (el panel sólo avisa).
--- - P-05 anulación, P-09 baja, E-05 archivo, E-06 numeración, E-07 interruptor:
---   no están modelados. `user_id` borra en cascada hasta decidir P-09.
+-- - P-03: el reloj no se pausa; la siguiente espera a que el jugador continúe.
+-- - P-05: anulación con motivo obligatorio antes del cierre mensual
+--   (`trivia_admin_anular`). Excluye su acierto y su tiempo para todos y el
+--   resultado la muestra como anulada. Cierre mensual PROVISIONAL hasta P-06:
+--   el cierre del último desafío del mes (00:30 del día 1 siguiente).
+-- - D-06: 20 s por pregunta; el plazo no cambia dentro de un mes (se valida al
+--   programar).
+-- - D-07: opciones mezcladas por partida; recuperar una pregunta conserva su orden.
+-- - E-01: la fuente es opcional (si hay URL, se valida).
+-- - E-02: una pregunta vuelve a usarse recién 180 días después (o antes) de otra
+--   publicación suya; se valida al programar. Sin reciclado automático.
+-- - E-05: archivo de tandas cuyo período competitivo terminó, sin escribir.
+-- - E-07: interruptor remoto (`juegos_config`). Apagado: sin acceso, sin
+--   intentos nuevos (empezar y la PRIMERA entrega, también del invitado) y sin
+--   archivo. Las partidas ya empezadas pueden seguir hasta el cierre del
+--   desafío; respuestas y resultados propios se resuelven siempre.
+-- - P-10: invitado sin escribir en la base, con un token firmado con HMAC
+--   (pgcrypto) y un secreto guardado en una tabla cerrada (`juegos_secretos`):
+--   no hace falta una variable nueva en Vercel.
+-- - Pendientes para la etapa 2: P-09 (`user_id` borra en cascada), E-06, P-11, D-04.
 
 -- Banco de preguntas. Un BORRADOR puede estar incompleto; una pregunta LISTA
 -- tiene enunciado, 4 opciones y la correcta (las reglas finas viven en
@@ -120,8 +133,13 @@ create table if not exists trivia_desafio_preguntas (
   desafio_id bigint not null references trivia_desafios (id) on delete cascade,
   orden smallint not null check (orden between 1 and 5),
   pregunta_id uuid not null references trivia_preguntas (id),
+  -- P-05: anulación (una sola vez, con motivo).
+  anulada_en timestamptz,
+  anulada_motivo text check (char_length(anulada_motivo) between 1 and 300),
+  anulada_por uuid,
   primary key (desafio_id, orden),
-  unique (desafio_id, pregunta_id)
+  unique (desafio_id, pregunta_id),
+  check ((anulada_en is null) = (anulada_motivo is null))
 );
 
 -- Una partida competitiva por desafío y cuenta, en cualquier dispositivo (P-10).
@@ -150,6 +168,25 @@ create table if not exists trivia_respuestas (
   check (estado <> 'respondida' or (recibida_en >= entregada_en and recibida_en <= vence_en)),
   check (estado <> 'respondida' or opcion_id = any (opciones_orden))
 );
+
+-- E-07: interruptor remoto del área. Apagada hasta que el dueño la habilite.
+create table if not exists juegos_config (
+  clave text primary key check (clave in ('yump_play')),
+  activo boolean not null default false,
+  actualizado_en timestamptz not null default now(),
+  actualizado_por uuid
+);
+insert into juegos_config (clave) values ('yump_play') on conflict (clave) do nothing;
+
+-- P-10: secreto del token del invitado. Nadie fuera de las funciones lo lee.
+create table if not exists juegos_secretos (
+  nombre text primary key,
+  valor bytea not null
+);
+insert into juegos_secretos (nombre, valor) values ('invitado', extensions.gen_random_bytes(32)) on conflict (nombre) do nothing;
+alter table juegos_config enable row level security;
+alter table juegos_secretos enable row level security;
+revoke all on juegos_config, juegos_secretos from anon, authenticated;
 
 -- Cerradas, como las salas: RLS sin políticas y sin privilegios directos. Todo
 -- pasa por funciones `security definer`.
@@ -183,6 +220,43 @@ language sql stable as $$ select (now() at time zone 'America/Argentina/Buenos_A
 -- P-04: el desafío de una fecha cierra a las 00:30 de Argentina del día siguiente.
 create or replace function trivia_cierre(p_fecha date) returns timestamptz
 language sql stable as $$ select ((p_fecha + 1)::timestamp + interval '30 minutes') at time zone 'America/Argentina/Buenos_Aires' $$;
+
+-- P-05 (cierre mensual PROVISIONAL hasta P-06): el cierre del último desafío del mes.
+create or replace function trivia_cierre_mensual(p_fecha date) returns timestamptz
+language sql stable as $$ select trivia_cierre((date_trunc('month', p_fecha) + interval '1 month - 1 day')::date) $$;
+
+-- E-07
+create or replace function juegos_area_activa() returns boolean
+language sql stable security definer set search_path = public, pg_temp as $$
+  select coalesce((select activo from juegos_config where clave = 'yump_play'), false)
+$$;
+
+-- P-10: base64url y firma HMAC-SHA256 del token del invitado.
+create or replace function trivia_b64url(b bytea) returns text
+language sql immutable as $$ select translate(replace(encode(b, 'base64'), E'\n', ''), '+/=', '-_') $$;
+create or replace function trivia_b64url_dec(t text) returns bytea
+language sql immutable as $$ select decode(rpad(translate(t, '-_', '+/'), ((length(t) + 3) / 4) * 4, '='), 'base64') $$;
+create or replace function trivia_inv_firmar(p jsonb) returns text
+language sql stable security definer set search_path = public, pg_temp as $$
+  select trivia_b64url(convert_to(p::text, 'UTF8')) || '.' ||
+         trivia_b64url(extensions.hmac(convert_to(p::text, 'UTF8'), (select valor from juegos_secretos where nombre = 'invitado'), 'sha256'))
+$$;
+create or replace function trivia_inv_leer(t text) returns jsonb
+language plpgsql stable security definer set search_path = public, pg_temp as $$
+declare partes text[]; datos bytea;
+begin
+  partes := string_to_array(coalesce(t, ''), '.');
+  if cardinality(partes) <> 2 or length(t) > 8000 then raise exception 'trivia_token_invalido' using errcode = '22023'; end if;
+  begin
+    datos := trivia_b64url_dec(partes[1]);
+    if trivia_b64url_dec(partes[2]) <> extensions.hmac(datos, (select valor from juegos_secretos where nombre = 'invitado'), 'sha256') then
+      raise exception 'trivia_token_invalido' using errcode = '22023';
+    end if;
+    return convert_from(datos, 'UTF8')::jsonb;
+  exception when others then
+    raise exception 'trivia_token_invalido' using errcode = '22023';
+  end;
+end $$;
 
 -- E-04: publicada = programada y su día ya empezó. Se deriva de la fecha.
 create or replace function trivia_tanda_publicada(d trivia_desafios) returns boolean
@@ -252,6 +326,11 @@ language plpgsql security definer set search_path = public, pg_temp as $$
 declare did bigint; d trivia_desafios;
 begin
   if tg_op = 'DELETE' then did := old.desafio_id; else did := new.desafio_id; end if;
+  if tg_op = 'UPDATE' and (new.desafio_id, new.orden, new.pregunta_id) is not distinct from (old.desafio_id, old.orden, old.pregunta_id) then
+    -- Anulación (P-05): se escribe una sola vez y no invalida la revisión.
+    if old.anulada_en is not null then raise exception 'trivia_ya_anulada' using errcode = '55000'; end if;
+    return new;
+  end if;
   select * into d from trivia_desafios where id = did;
   if found and trivia_tanda_publicada(d) then raise exception 'trivia_tanda_publicada' using errcode = '55000'; end if;
   if tg_op = 'UPDATE' and old.desafio_id <> new.desafio_id then perform trivia_invalidar_revision(old.desafio_id); end if;
@@ -346,6 +425,7 @@ begin
   if auth.uid() is null then raise exception 'trivia_sin_sesion' using errcode = '28000'; end if;
   select * into d from trivia_desafios where id = p_desafio;
   if not found then raise exception 'trivia_desafio_inexistente' using errcode = 'P0002'; end if;
+  if not juegos_area_activa() then raise exception 'trivia_area_apagada' using errcode = '55000'; end if;
   if d.estado <> 'programada' or d.fecha <> trivia_hoy_ar() then raise exception 'trivia_desafio_no_vigente' using errcode = '55000'; end if;
   if (select count(*) from trivia_desafio_preguntas where desafio_id = d.id) <> 5 then
     raise exception 'trivia_desafio_incompleto' using errcode = '55000';
@@ -377,6 +457,9 @@ begin
 
   select max(orden) into ult from trivia_respuestas where partida_id = p.id;
   if p_orden <> coalesce(ult, 0) + 1 then raise exception 'trivia_pregunta_futura' using errcode = '55000'; end if;
+  -- E-07: con el área apagada no empieza ningún intento nuevo (la primera entrega
+  -- lo consume, P-01). Las partidas ya empezadas siguen hasta el cierre.
+  if ult is null and not juegos_area_activa() then raise exception 'trivia_area_apagada' using errcode = '55000'; end if;
   if ult is not null then
     select * into prev from trivia_respuestas where partida_id = p.id and orden = ult;
     if prev.estado = 'entregada' and clock_timestamp() <= prev.vence_en then
@@ -450,15 +533,49 @@ begin
     'terminada', jsonb_array_length(filas) = 5 and abiertas = 0);
 end $$;
 
--- Resultado. Listo cuando las 5 se cerraron respondiendo o venciendo, o cuando
--- pasó el cierre del desafío más el margen (P-01/P-04). Las preguntas sin
--- respuesta válida, entregadas o no, suman cero aciertos y el plazo COMPLETO.
--- Tiempo total = suma exacta, redondeada UNA vez hacia arriba a décimas (P-07).
+-- Cálculo del resultado, compartido por la cuenta y el invitado. `r` es un
+-- objeto por orden: {"1": {"op": "<id>" | null, "us": <µs> | null}, …}; falta la
+-- clave = nunca se entregó. Sin respuesta válida (op null o sin entregar) suma 0
+-- aciertos y el plazo COMPLETO (P-01). Una pregunta ANULADA (P-05) no suma
+-- acierto ni tiempo a nadie y se muestra con su motivo. Total = suma exacta,
+-- redondeada UNA vez hacia arriba a décimas (P-07).
+create or replace function trivia_calcular_resultado(d trivia_desafios, r jsonb) returns jsonb
+language sql stable security definer set search_path = public, pg_temp as $$
+  with x as (
+    select dp.orden, dp.anulada_en is not null as anulada, dp.anulada_motivo, q.*,
+           r ? dp.orden::text as entregada,
+           r -> dp.orden::text ->> 'op' as op,
+           (r -> dp.orden::text ->> 'us')::bigint as us_resp
+      from trivia_desafio_preguntas dp join trivia_preguntas q on q.id = dp.pregunta_id
+     where dp.desafio_id = d.id
+  ), y as (
+    select x.*, case when op is not null then us_resp else d.plazo_ms::bigint * 1000 end as us,
+           case when anulada then 'anulada' when op is null then 'agotada' when op = correcta_id then 'correcta' else 'incorrecta' end as est
+      from x
+  )
+  select jsonb_build_object(
+    'listo', true, 'fecha', d.fecha,
+    'aciertos', count(*) filter (where est = 'correcta'),
+    'total_us', coalesce(sum(us) filter (where not anulada), 0)::bigint,
+    -- div(): división ENTERA. sum(bigint) es numeric y con «/» daría decimales.
+    'total_decimas', div(coalesce(sum(us) filter (where not anulada), 0) + 99999, 100000)::bigint,
+    'no_entregadas', count(*) filter (where not entregada),
+    'anuladas', count(*) filter (where anulada),
+    'preguntas', jsonb_agg(jsonb_build_object(
+      'orden', orden, 'texto', texto, 'estado', est, 'entregada', entregada,
+      'opcion', op, 'correcta', correcta_id, 'opciones', opciones,
+      'explicacion', explicacion, 'fuente_nombre', fuente_nombre, 'fuente_url', fuente_url,
+      'titulos', titulos, 'motivo_anulacion', anulada_motivo,
+      'us', case when anulada then null else us end) order by orden))
+  from y;
+$$;
+
+-- Resultado de la cuenta. Listo cuando las 5 se cerraron respondiendo o
+-- venciendo, o cuando pasó el cierre del desafío más el margen (P-01/P-04).
 create or replace function trivia_resultado(p_partida uuid) returns jsonb
 language plpgsql security definer set search_path = public, pg_temp as $$
 declare
-  p trivia_partidas; d trivia_desafios; n int; abiertas int; espera timestamptz; cierre timestamptz; ahora timestamptz;
-  total bigint; aciertos int; sin_entregar int; detalle jsonb;
+  p trivia_partidas; d trivia_desafios; n int; abiertas int; espera timestamptz; cierre timestamptz; ahora timestamptz; r jsonb;
 begin
   p := trivia_partida_propia(p_partida);
   perform trivia_cerrar_vencidas(p.id);
@@ -477,25 +594,11 @@ begin
                                when ahora >= cierre then cierre + trivia_margen_cierre() end,
       'servidor_ahora', ahora);
   end if;
-  select sum(case when r.estado = 'respondida' then trivia_us(r.recibida_en - r.entregada_en) else d.plazo_ms::bigint * 1000 end),
-         count(*) filter (where r.estado = 'respondida' and r.opcion_id = q.correcta_id),
-         count(*) filter (where r.orden is null),
-         jsonb_agg(jsonb_build_object(
-           'orden', dp.orden, 'texto', q.texto,
-           'estado', case when r.estado = 'respondida' and r.opcion_id = q.correcta_id then 'correcta'
-                          when r.estado = 'respondida' then 'incorrecta' else 'agotada' end,
-           'entregada', r.orden is not null,
-           'opcion', r.opcion_id, 'correcta', q.correcta_id, 'opciones', q.opciones,
-           'explicacion', q.explicacion, 'fuente_nombre', q.fuente_nombre, 'fuente_url', q.fuente_url,
-           'us', case when r.estado = 'respondida' then trivia_us(r.recibida_en - r.entregada_en) else d.plazo_ms::bigint * 1000 end)
-         order by dp.orden)
-    into total, aciertos, sin_entregar, detalle
-    from trivia_desafio_preguntas dp
-    join trivia_preguntas q on q.id = dp.pregunta_id
-    left join trivia_respuestas r on r.partida_id = p.id and r.orden = dp.orden
-   where dp.desafio_id = p.desafio_id;
-  return jsonb_build_object('listo', true, 'fecha', d.fecha, 'aciertos', aciertos, 'total_us', total,
-    'total_decimas', (total + 99999) / 100000, 'no_entregadas', sin_entregar, 'preguntas', detalle);
+  select coalesce(jsonb_object_agg(orden::text, jsonb_build_object(
+           'op', case when estado = 'respondida' then opcion_id end,
+           'us', case when estado = 'respondida' then trivia_us(recibida_en - entregada_en) end)), '{}'::jsonb)
+    into r from trivia_respuestas where partida_id = p.id;
+  return trivia_calcular_resultado(d, r);
 end $$;
 
 -- El desafío PUBLICADO de hoy (día argentino), sin preguntas. Para invitados y
@@ -520,11 +623,12 @@ begin
   select * into d from trivia_desafios
    where estado = 'programada' and fecha = trivia_hoy_ar()
      and (select count(*) from trivia_desafio_preguntas dp where dp.desafio_id = trivia_desafios.id) = 5;
-  if not found then return jsonb_build_object('hay_desafio', false, 'fecha', trivia_hoy_ar(), 'anterior', anterior); end if;
+  if not found then return jsonb_build_object('activa', juegos_area_activa(), 'hay_desafio', false, 'fecha', trivia_hoy_ar(), 'anterior', anterior); end if;
   if auth.uid() is not null then
     select id into partida from trivia_partidas where desafio_id = d.id and user_id = auth.uid();
   end if;
-  return jsonb_build_object('hay_desafio', true, 'desafio', d.id, 'fecha', d.fecha, 'plazo_ms', d.plazo_ms, 'partida', partida, 'anterior', anterior);
+  return jsonb_build_object('activa', juegos_area_activa(), 'hay_desafio', true, 'desafio', d.id, 'fecha', d.fecha,
+    'plazo_ms', d.plazo_ms, 'partida', partida, 'anterior', anterior);
 end $$;
 
 -- ---------------------------------------------------------------------------
@@ -542,10 +646,12 @@ language sql stable security definer set search_path = public, pg_temp as $$
     'id', d.id, 'estado', d.estado, 'fecha', d.fecha, 'plazo_ms', d.plazo_ms,
     'revisada_en', d.revisada_en, 'programada_en', d.programada_en,
     'publicada', trivia_tanda_publicada(d),
+    'se_puede_anular', trivia_tanda_publicada(d) and clock_timestamp() < trivia_cierre_mensual(d.fecha),
     'partidas', (select count(*) from trivia_partidas where desafio_id = d.id),
     'preguntas', coalesce((
       select jsonb_agg(jsonb_build_object(
                'orden', dp.orden, 'id', q.id, 'texto', q.texto, 'lista', q.lista,
+               'anulada_en', dp.anulada_en, 'anulada_motivo', dp.anulada_motivo,
                'usada_en', (select coalesce(jsonb_agg(o.fecha order by o.fecha), '[]'::jsonb)
                               from trivia_desafio_preguntas odp join trivia_desafios o on o.id = odp.desafio_id
                              where odp.pregunta_id = q.id and o.id <> d.id and o.estado = 'programada'))
@@ -622,6 +728,19 @@ begin
   if d.estado <> 'revisada' then raise exception 'trivia_tanda_sin_revisar' using errcode = '55000'; end if;
   if p_fecha is null or p_fecha <= trivia_hoy_ar() then raise exception 'trivia_fecha_no_futura' using errcode = '22023'; end if;
   if exists (select 1 from trivia_desafios where fecha = p_fecha) then raise exception 'trivia_fecha_ocupada' using errcode = '23505'; end if;
+  -- D-06: el plazo no cambia dentro de un campeonato mensual.
+  if exists (select 1 from trivia_desafios o where o.estado = 'programada' and o.id <> d.id
+              and date_trunc('month', o.fecha) = date_trunc('month', p_fecha) and o.plazo_ms <> d.plazo_ms) then
+    raise exception 'trivia_plazo_distinto_en_el_mes' using errcode = '55000';
+  end if;
+  -- E-02: una pregunta vuelve a usarse recién 180 días después de otra publicación
+  -- suya (antes o después de esta fecha). Elegirla ya fue la selección explícita.
+  if exists (select 1 from trivia_desafio_preguntas dp
+               join trivia_desafio_preguntas odp on odp.pregunta_id = dp.pregunta_id and odp.desafio_id <> dp.desafio_id
+               join trivia_desafios o on o.id = odp.desafio_id
+              where dp.desafio_id = d.id and o.estado = 'programada' and abs(o.fecha - p_fecha) < 180) then
+    raise exception 'trivia_reuso_antes_de_180' using errcode = '55000';
+  end if;
   update trivia_desafios set estado = 'programada', fecha = p_fecha, programada_en = now(), programada_por = auth.uid()
    where id = d.id returning * into d;
   return trivia_admin_tanda_json(d);
@@ -642,6 +761,169 @@ begin
   return trivia_admin_tanda_json(d);
 end $$;
 
+-- P-05: anula una pregunta de una tanda publicada, con motivo, antes del cierre mensual.
+create or replace function trivia_admin_anular(p_desafio bigint, p_orden int, p_motivo text) returns jsonb
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare d trivia_desafios; motivo text := btrim(coalesce(p_motivo, ''));
+begin
+  perform trivia_admin_exigir();
+  select * into d from trivia_desafios where id = p_desafio;
+  if not found then raise exception 'trivia_tanda_inexistente' using errcode = 'P0002'; end if;
+  if not trivia_tanda_publicada(d) then raise exception 'trivia_tanda_no_publicada' using errcode = '55000'; end if;
+  if clock_timestamp() >= trivia_cierre_mensual(d.fecha) then raise exception 'trivia_mes_cerrado' using errcode = '55000'; end if;
+  if char_length(motivo) not between 1 and 300 then raise exception 'trivia_motivo_obligatorio' using errcode = '22023'; end if;
+  if exists (select 1 from trivia_desafio_preguntas where desafio_id = d.id and orden = p_orden and anulada_en is not null) then
+    raise exception 'trivia_ya_anulada' using errcode = '55000';
+  end if;
+  update trivia_desafio_preguntas set anulada_en = now(), anulada_motivo = motivo, anulada_por = auth.uid()
+   where desafio_id = d.id and orden = p_orden;
+  if not found then raise exception 'trivia_orden_invalido' using errcode = '22023'; end if;
+  return trivia_admin_tanda_json(d);
+end $$;
+
+-- E-07: interruptor del área (admin con MFA) y estado público.
+create or replace function juegos_admin_area(p_activo boolean) returns jsonb
+language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  perform trivia_admin_exigir();
+  update juegos_config set activo = coalesce(p_activo, false), actualizado_en = now(), actualizado_por = auth.uid() where clave = 'yump_play';
+  return jsonb_build_object('yump_play', juegos_area_activa());
+end $$;
+create or replace function juegos_estado() returns jsonb
+language sql stable security definer set search_path = public, pg_temp as $$ select jsonb_build_object('yump_play', juegos_area_activa()) $$;
+
+-- ---------------------------------------------------------------------------
+-- Archivo (E-05): tandas cuyo período competitivo terminó. Se juegan sin
+-- escribir y sin ranking; sus soluciones ya son públicas.
+-- ---------------------------------------------------------------------------
+create or replace function trivia_archivo_lista() returns jsonb
+language plpgsql stable security definer set search_path = public, pg_temp as $$
+begin
+  if not juegos_area_activa() then raise exception 'trivia_area_apagada' using errcode = '55000'; end if;
+  return coalesce((select jsonb_agg(jsonb_build_object('desafio', d.id, 'fecha', d.fecha) order by d.fecha desc)
+    from (select * from trivia_desafios
+           where estado = 'programada' and clock_timestamp() >= trivia_cierre(fecha)
+           order by fecha desc limit 60) d), '[]'::jsonb);
+end $$;
+create or replace function trivia_archivo_tanda(p_desafio bigint) returns jsonb
+language plpgsql stable security definer set search_path = public, pg_temp as $$
+declare d trivia_desafios;
+begin
+  if not juegos_area_activa() then raise exception 'trivia_area_apagada' using errcode = '55000'; end if;
+  select * into d from trivia_desafios where id = p_desafio;
+  if not found or d.estado <> 'programada' or clock_timestamp() < trivia_cierre(d.fecha) then
+    raise exception 'trivia_archivo_no_disponible' using errcode = '55000';
+  end if;
+  return jsonb_build_object('desafio', d.id, 'fecha', d.fecha, 'plazo_ms', d.plazo_ms, 'preguntas', (
+    select jsonb_agg(jsonb_build_object(
+             'orden', dp.orden, 'texto', q.texto, 'opciones', q.opciones, 'correcta', q.correcta_id,
+             'explicacion', q.explicacion, 'fuente_nombre', q.fuente_nombre, 'fuente_url', q.fuente_url,
+             'titulos', q.titulos, 'anulada', dp.anulada_en is not null, 'motivo_anulacion', dp.anulada_motivo) order by dp.orden)
+      from trivia_desafio_preguntas dp join trivia_preguntas q on q.id = dp.pregunta_id where dp.desafio_id = d.id));
+end $$;
+
+-- ---------------------------------------------------------------------------
+-- Invitado (P-10): sin escribir en la base. El estado viaja en un token firmado
+-- con HMAC; la hora de entrega y el vencimiento los fija el servidor y el
+-- cliente no los puede alterar sin el secreto. El bloqueo diario es LOCAL (el
+-- cliente, lib/trivia/intentos-nucleo.ts); un token viejo se puede reenviar, y
+-- eso sólo puede falsear el resultado del propio invitado, que no cuenta.
+-- ---------------------------------------------------------------------------
+create or replace function trivia_inv_pregunta(d trivia_desafios, p_orden int, o jsonb, e timestamptz, x timestamptz) returns jsonb
+language sql stable security definer set search_path = public, pg_temp as $$
+  select jsonb_build_object(
+    'orden', p_orden, 'texto', q.texto,
+    'opciones', (select jsonb_agg(jsonb_build_object('id', op->>'id', 'texto', op->>'texto') order by k.i)
+                   from jsonb_array_elements_text(o) with ordinality k(id, i)
+                   join jsonb_array_elements(q.opciones) op on op->>'id' = k.id),
+    'entregada_en', e, 'vence_en', x, 'plazo_ms', trivia_us(x - e) / 1000, 'servidor_ahora', clock_timestamp())
+  from trivia_desafio_preguntas dp join trivia_preguntas q on q.id = dp.pregunta_id
+  where dp.desafio_id = d.id and dp.orden = p_orden;
+$$;
+
+create or replace function trivia_invitado_entregar(p_token text, p_orden int) returns jsonb
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare p jsonb; d trivia_desafios; r jsonb := '{}'::jsonb; n int; ahora timestamptz; cierre timestamptz; ids text[]; nuevo jsonb;
+begin
+  if p_token is null or p_token = '' then
+    if p_orden is distinct from 1 then raise exception 'trivia_pregunta_futura' using errcode = '55000'; end if;
+    if not juegos_area_activa() then raise exception 'trivia_area_apagada' using errcode = '55000'; end if;
+    select * into d from trivia_desafios where estado = 'programada' and fecha = trivia_hoy_ar();
+    if not found or (select count(*) from trivia_desafio_preguntas where desafio_id = d.id) <> 5 then
+      raise exception 'trivia_desafio_no_vigente' using errcode = '55000';
+    end if;
+  else
+    p := trivia_inv_leer(p_token);
+    select * into d from trivia_desafios where id = (p->>'d')::bigint;
+    if not found then raise exception 'trivia_token_invalido' using errcode = '22023'; end if;
+    n := (p->>'n')::int; r := p->'r';
+    if p_orden = n then   -- la misma pregunta, con el mismo reloj y el mismo orden de opciones
+      return trivia_inv_pregunta(d, n, p->'o', (p->>'e')::timestamptz, (p->>'x')::timestamptz)
+             || jsonb_build_object('reentrega', true, 'token', p_token);
+    end if;
+    if p_orden is distinct from n + 1 or p_orden > 5 then raise exception 'trivia_pregunta_futura' using errcode = '55000'; end if;
+    if not (r ? n::text) then
+      if clock_timestamp() <= (p->>'x')::timestamptz then raise exception 'trivia_pregunta_en_curso' using errcode = '55000'; end if;
+      r := r || jsonb_build_object(n::text, jsonb_build_object('op', null, 'us', null));   -- venció: agotada
+    end if;
+  end if;
+  cierre := trivia_cierre(d.fecha);
+  if clock_timestamp() >= cierre then raise exception 'trivia_desafio_cerrado' using errcode = '55000'; end if;
+  select trivia_ordenar_opciones(array(select o->>'id' from trivia_desafio_preguntas dp join trivia_preguntas q on q.id = dp.pregunta_id,
+                                       jsonb_array_elements(q.opciones) o where dp.desafio_id = d.id and dp.orden = p_orden)) into ids;
+  ahora := clock_timestamp();
+  nuevo := jsonb_build_object('v', 1, 'd', d.id, 'f', d.fecha, 'n', p_orden, 'e', ahora,
+             'x', least(ahora + make_interval(secs => d.plazo_ms / 1000.0), cierre), 'o', to_jsonb(ids), 'r', r);
+  return trivia_inv_pregunta(d, p_orden, nuevo->'o', ahora, (nuevo->>'x')::timestamptz)
+         || jsonb_build_object('reentrega', false, 'token', trivia_inv_firmar(nuevo));
+end $$;
+
+create or replace function trivia_invitado_responder(p_token text, p_opcion text) returns jsonb
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare
+  t0 timestamptz := clock_timestamp();   -- PRIMERA sentencia: inicio de ejecución en PostgreSQL
+  p jsonb; n int; r jsonb; previa jsonb; resultado text; us bigint;
+begin
+  p := trivia_inv_leer(p_token);
+  n := (p->>'n')::int; r := p->'r';
+  if r ? n::text then
+    previa := r -> n::text;
+    return jsonb_build_object('resultado', case when previa->>'op' is null then 'fuera_de_plazo'
+                                                 when previa->>'op' = p_opcion then 'recuperada' else 'ya_respondida' end,
+                              'orden', n, 'opcion', previa->>'op', 'token', p_token);
+  end if;
+  if p_opcion is null or not (p->'o' ? p_opcion) then raise exception 'trivia_opcion_invalida' using errcode = '22023'; end if;
+  if t0 <= (p->>'x')::timestamptz then
+    us := trivia_us(t0 - (p->>'e')::timestamptz);
+    r := r || jsonb_build_object(n::text, jsonb_build_object('op', p_opcion, 'us', us));
+    resultado := 'aceptada';
+  else
+    r := r || jsonb_build_object(n::text, jsonb_build_object('op', null, 'us', null));
+    resultado := 'fuera_de_plazo';
+  end if;
+  return jsonb_build_object('resultado', resultado, 'orden', n, 'opcion', case when resultado = 'aceptada' then p_opcion end,
+                            'ms', us / 1000.0, 'token', trivia_inv_firmar(p || jsonb_build_object('r', r)));
+end $$;
+
+create or replace function trivia_invitado_resultado(p_token text) returns jsonb
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare p jsonb; d trivia_desafios; n int; r jsonb; cerradas int; cierre timestamptz; ahora timestamptz := clock_timestamp();
+begin
+  p := trivia_inv_leer(p_token);
+  select * into d from trivia_desafios where id = (p->>'d')::bigint;
+  if not found then raise exception 'trivia_token_invalido' using errcode = '22023'; end if;
+  n := (p->>'n')::int; r := p->'r'; cierre := trivia_cierre(d.fecha);
+  if not (r ? n::text) and ahora > (p->>'x')::timestamptz then
+    r := r || jsonb_build_object(n::text, jsonb_build_object('op', null, 'us', null));
+  end if;
+  select count(*) into cerradas from jsonb_object_keys(r);
+  if cerradas < 5 and ahora < cierre then
+    return jsonb_build_object('listo', false, 'preguntas_cerradas', cerradas,
+      'reintentar_desde', case when not (r ? n::text) then (p->>'x')::timestamptz end, 'servidor_ahora', ahora);
+  end if;
+  return trivia_calcular_resultado(d, r);
+end $$;
+
 -- Borra una tanda sin programar y sin partidas.
 create or replace function trivia_admin_borrar_tanda(p_desafio bigint) returns void
 language plpgsql security definer set search_path = public, pg_temp as $$
@@ -659,6 +941,33 @@ end $$;
 -- ---------------------------------------------------------------------------
 revoke all on function trivia_hoy() from public;
 grant execute on function trivia_hoy() to anon, authenticated;
+-- Público (invitados y cuentas): estado del área, archivo e invitado.
+revoke all on function juegos_estado() from public;
+revoke all on function trivia_archivo_lista() from public;
+revoke all on function trivia_archivo_tanda(bigint) from public;
+revoke all on function trivia_invitado_entregar(text, int) from public;
+revoke all on function trivia_invitado_responder(text, text) from public;
+revoke all on function trivia_invitado_resultado(text) from public;
+grant execute on function juegos_estado() to anon, authenticated;
+grant execute on function trivia_archivo_lista() to anon, authenticated;
+grant execute on function trivia_archivo_tanda(bigint) to anon, authenticated;
+grant execute on function trivia_invitado_entregar(text, int) to anon, authenticated;
+grant execute on function trivia_invitado_responder(text, text) to anon, authenticated;
+grant execute on function trivia_invitado_resultado(text) to anon, authenticated;
+-- Internas.
+revoke all on function trivia_cierre_mensual(date) from public, anon, authenticated;
+revoke all on function juegos_area_activa() from public, anon, authenticated;
+revoke all on function trivia_b64url(bytea) from public, anon, authenticated;
+revoke all on function trivia_b64url_dec(text) from public, anon, authenticated;
+revoke all on function trivia_inv_firmar(jsonb) from public, anon, authenticated;
+revoke all on function trivia_inv_leer(text) from public, anon, authenticated;
+revoke all on function trivia_inv_pregunta(trivia_desafios, int, jsonb, timestamptz, timestamptz) from public, anon, authenticated;
+revoke all on function trivia_calcular_resultado(trivia_desafios, jsonb) from public, anon, authenticated;
+-- Panel.
+revoke all on function trivia_admin_anular(bigint, int, text) from public, anon;
+revoke all on function juegos_admin_area(boolean) from public, anon;
+grant execute on function trivia_admin_anular(bigint, int, text) to authenticated;
+grant execute on function juegos_admin_area(boolean) to authenticated;
 revoke all on function trivia_respuestas_inmutable() from public, anon, authenticated;
 revoke all on function trivia_preguntas_tocar() from public, anon, authenticated;
 revoke all on function trivia_preguntas_guardia() from public, anon, authenticated;

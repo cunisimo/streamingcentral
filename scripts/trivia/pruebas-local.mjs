@@ -199,6 +199,9 @@ async function conPregunta1(et) {
 aplicarArchivo("supabase/migrations/026_trivia_partidas_down.sql");
 aplicarArchivo("supabase/migrations/026_trivia_partidas.sql");
 limpiarFixtures();
+// E-07: el área nace apagada; la batería la enciende y la deja apagada al final.
+const area = (activo) => sqlOk(`update juegos_config set activo = ${activo ? "true" : "false"} where clave = 'yump_play'`);
+area(true);
 const DESAFIO = crearFixtures();
 console.log(`desafío de prueba #${DESAFIO} · plazo ${PLAZO_MS} ms\n`);
 
@@ -240,7 +243,8 @@ try {
     const anon = createClient(URL_API, ANON, opc);
     const h = await rpc(anon, "trivia_hoy", {});
     assert.equal(h.hay_desafio, true); assert.equal(h.desafio, DESAFIO); assert.equal(h.partida, null);
-    assert.deepEqual(Object.keys(h).sort(), ["anterior", "desafio", "fecha", "hay_desafio", "partida", "plazo_ms"]);
+    assert.deepEqual(Object.keys(h).sort(), ["activa", "anterior", "desafio", "fecha", "hay_desafio", "partida", "plazo_ms"]);
+    assert.equal(h.activa, true);
     assert.equal(h.anterior, null);
     const c = await cuenta("h1"); const cli = await c.dispositivo();
     assert.equal((await rpc(cli, "trivia_hoy", {})).partida, null, "consultar no crea la partida");
@@ -500,7 +504,8 @@ select ${lit(p2)}, dp.orden, dp.pregunta_id, array(select o->>'id' from jsonb_ar
     console.log(`   duración por llamada en esta máquina (NO es latencia de red): mediana ${med.toFixed(0)} ms, máxima ${max.toFixed(0)} ms`);
   });
   await prueba("A1 · abandono: al cierre, las no entregadas y la vencida suman cero y el plazo completo; el vencimiento no supera el cierre", async () => {
-    const Y = crearTandaPublicada(`${lit(ayerReal())}::date`, PLAZO_MS, "ab");
+    const PLAZO_A1 = 10_000;   // largo a propósito: el cierre (a ~4 s) tiene que caer antes del vencimiento
+    const Y = crearTandaPublicada(`${lit(ayerReal())}::date`, PLAZO_A1, "ab");
     try {
       fijarReloj({ cierre: { fecha: ayerReal(), en: await enSegundos(60) } });
       const c = await cuenta("a1"); const cli = await c.dispositivo();
@@ -508,8 +513,8 @@ select ${lit(p2)}, dp.orden, dp.pregunta_id, array(select o->>'id' from jsonb_ar
       await entregar(cli, p, 1);
       const r1 = await responder(cli, p, 1, Y.ids[0][0]);           // correcta, se conserva
       assert.equal(r1.resultado, "aceptada");
-      // El cierre llega en 1,5 s: la pregunta 2 (plazo 3 s) vence AL CIERRE, no después.
-      const cierreEn = await enSegundos(1.5);
+      // El cierre llega en ~4 s: la pregunta 2 (plazo 10 s) vence AL CIERRE, no después.
+      const cierreEn = await enSegundos(4);
       fijarReloj({ cierre: { fecha: ayerReal(), en: cierreEn } });
       const e2 = await entregar(cli, p, 2);
       assert.equal(Date.parse(e2.vence_en), Date.parse(cierreEn), "vence_en = cierre");
@@ -525,9 +530,9 @@ select ${lit(p2)}, dp.orden, dp.pregunta_id, array(select o->>'id' from jsonb_ar
       assert.equal(res.no_entregadas, 3);
       const [q1, q2, ...resto] = res.preguntas;
       assert.equal(q1.estado, "correcta"); assert.equal(q1.us, Math.round(r1.ms * 1000));
-      assert.equal(q2.estado, "agotada"); assert.equal(q2.us, PLAZO_MS * 1000, "plazo COMPLETO, no el vencimiento recortado");
-      for (const q of resto) { assert.equal(q.estado, "agotada"); assert.equal(q.entregada, false); assert.equal(q.us, PLAZO_MS * 1000); }
-      assert.equal(res.total_us, q1.us + 4 * PLAZO_MS * 1000);
+      assert.equal(q2.estado, "agotada"); assert.equal(q2.us, PLAZO_A1 * 1000, "plazo COMPLETO, no el vencimiento recortado");
+      for (const q of resto) { assert.equal(q.estado, "agotada"); assert.equal(q.entregada, false); assert.equal(q.us, PLAZO_A1 * 1000); }
+      assert.equal(res.total_us, q1.us + 4 * PLAZO_A1 * 1000);
     } finally { restaurarReloj(); }
   });
 
@@ -609,7 +614,141 @@ select ${lit(p2)}, dp.orden, dp.pregunta_id, array(select o->>'id' from jsonb_ar
     assert.match(directo.stderr, /trivia_tanda_publicada/, "ni como postgres, con los triggers activos");
     await rpc(adm, "trivia_admin_borrar_tanda", { p_desafio: t.id });
   });
+  // ---------------- Invitado (P-10) ----------------
+  const anonimo = () => createClient(URL_API, ANON, opc);
+  const filasEnLaBase = () => sqlOk("select (select count(*) from trivia_partidas) || '/' || (select count(*) from trivia_respuestas)");
+
+  await prueba("G1 · invitado real: preguntas de a una con token firmado, mismo reloj al re-pedir, resultado, sin escribir en la base", async () => {
+    const inv = anonimo(); const antes = filasEnLaBase();
+    const e1 = await rpc(inv, "trivia_invitado_entregar", { p_token: null, p_orden: 1 });
+    assert.doesNotMatch(JSON.stringify(e1), /correcta|explicacion/);
+    await esperar(300);
+    const otra = await rpc(inv, "trivia_invitado_entregar", { p_token: e1.token, p_orden: 1 });
+    assert.equal(otra.reentrega, true); assert.equal(otra.vence_en, e1.vence_en); assert.deepEqual(otra.opciones, e1.opciones);
+    await rechaza(rpc(inv, "trivia_invitado_entregar", { p_token: e1.token, p_orden: 2 }), /trivia_pregunta_en_curso/);
+    await rechaza(rpc(inv, "trivia_invitado_entregar", { p_token: e1.token, p_orden: 3 }), /trivia_pregunta_futura/);
+    let token = e1.token, e = e1;
+    for (let o = 1; o <= 5; o++) {
+      if (o > 1) { e = await rpc(inv, "trivia_invitado_entregar", { p_token: token, p_orden: o }); token = e.token; }
+      const op = o === 2 ? e.opciones.find((x) => x.id !== OPCIONES[1][0]).id : OPCIONES[o - 1][0];
+      const r = await rpc(inv, "trivia_invitado_responder", { p_token: token, p_opcion: op });
+      assert.equal(r.resultado, "aceptada"); token = r.token;
+      const rep2 = await rpc(inv, "trivia_invitado_responder", { p_token: token, p_opcion: op });
+      assert.equal(rep2.resultado, "recuperada", "re-enviar con el token nuevo recupera, no cambia");
+    }
+    const res = await rpc(inv, "trivia_invitado_resultado", { p_token: token });
+    assert.equal(res.listo, true); assert.equal(res.aciertos, 4);
+    assert.equal(res.total_decimas, totalDecimas(res.preguntas.map((q) => q.us)));
+    assert.equal(filasEnLaBase(), antes, "el invitado no escribe nada");
+    const [carga, firma] = token.split(".");
+    const adulterado = Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(carga, "base64url").toString()), x: "2099-01-01T00:00:00Z" })).toString("base64url") + "." + firma;
+    await rechaza(rpc(inv, "trivia_invitado_responder", { p_token: adulterado, p_opcion: OPCIONES[0][0] }), /trivia_token_invalido/);
+  });
+
+  await prueba("G2 · invitado: la pregunta vencida queda agotada y la siguiente sale cuando la pide (P-03)", async () => {
+    const inv = anonimo();
+    const e1 = await rpc(inv, "trivia_invitado_entregar", { p_token: null, p_orden: 1 });
+    await hastaVencer(e1);
+    const r = await rpc(inv, "trivia_invitado_responder", { p_token: e1.token, p_opcion: e1.opciones[0].id });
+    assert.equal(r.resultado, "fuera_de_plazo");
+    const e2 = await rpc(inv, "trivia_invitado_entregar", { p_token: r.token, p_orden: 2 });
+    assert.equal(e2.orden, 2);
+    assert.ok(Date.parse(e2.entregada_en) > Date.parse(e1.vence_en), "la 2 empezó recién al pedirla");
+  });
+
+  // ---------------- Interruptor (E-07) ----------------
+  await prueba("I1 · interruptor: apagado oculta y bloquea intentos nuevos; lo empezado se resuelve y los resultados propios se consultan", async () => {
+    const adm = await admin();
+    const comun = await (await cuenta("i1-comun")).dispositivo();
+    await rechaza(rpc(comun, "juegos_admin_area", { p_activo: false }), /trivia_sin_permiso/);
+    // Antes de apagar: una partida en curso (1 entregada) y otra creada sin entregas; un invitado en curso.
+    const enCurso = await conPregunta1("i1-encurso");
+    const c2 = await cuenta("i1-nueva"); const cli2 = await c2.dispositivo(); const p2 = (await empezar(cli2)).partida;
+    const inv = anonimo(); const ei = await rpc(inv, "trivia_invitado_entregar", { p_token: null, p_orden: 1 });
+    assert.deepEqual(await rpc(adm, "juegos_admin_area", { p_activo: false }), { yump_play: false });
+    try {
+      assert.deepEqual(await rpc(anonimo(), "juegos_estado", {}), { yump_play: false });
+      assert.equal((await rpc(anonimo(), "trivia_hoy", {})).activa, false);
+      const c3 = await (await cuenta("i1-tarde")).dispositivo();
+      await rechaza(empezar(c3), /trivia_area_apagada/);
+      await rechaza(entregar(cli2, p2, 1), /trivia_area_apagada/, "la primera entrega consumiría un intento nuevo");
+      await rechaza(rpc(anonimo(), "trivia_invitado_entregar", { p_token: null, p_orden: 1 }), /trivia_area_apagada/);
+      await rechaza(rpc(anonimo(), "trivia_archivo_lista", {}), /trivia_area_apagada/);
+      // Lo ya empezado se resuelve.
+      assert.equal((await responder(enCurso.cli, enCurso.p, 1, enCurso.ids[0])).resultado, "aceptada");
+      const e2 = await entregar(enCurso.cli, enCurso.p, 2);
+      assert.equal(e2.orden, 2, "una partida empezada sigue hasta el cierre del desafío");
+      assert.equal((await rpc(inv, "trivia_invitado_responder", { p_token: ei.token, p_opcion: ei.opciones[0].id })).resultado, "aceptada");
+      assert.ok(await estado(enCurso.cli, enCurso.p), "el estado propio se consulta");
+    } finally { await rpc(adm, "juegos_admin_area", { p_activo: true }); }
+  });
+
+  // ---------------- Archivo (E-05) ----------------
+  await prueba("X1 · archivo: sólo tandas con el período competitivo terminado, con soluciones, sin escribir", async () => {
+    const Y = crearTandaPublicada("trivia_hoy_ar() - 3", PLAZO_MS, "arch");
+    const lista = await rpc(anonimo(), "trivia_archivo_lista", {});
+    assert.ok(lista.some((t) => t.desafio === Y.id), "la de ayer (cerrada a las 00:30) está en el archivo");
+    assert.ok(!lista.some((t) => t.desafio === DESAFIO), "la de hoy, no");
+    const t = await rpc(anonimo(), "trivia_archivo_tanda", { p_desafio: Y.id });
+    assert.equal(t.preguntas.length, 5); assert.equal(t.preguntas[0].correcta, Y.ids[0][0]);
+    await rechaza(rpc(anonimo(), "trivia_archivo_tanda", { p_desafio: DESAFIO }), /trivia_archivo_no_disponible/);
+  });
+
+  // ---------------- Reuso (E-02) y plazo del mes (D-06) ----------------
+  await prueba("E2 · reuso a los 180 días por selección explícita; el plazo no cambia dentro de un mes", async () => {
+    const adm = await admin();
+    const usada = sqlOk(`select pregunta_id from trivia_desafio_preguntas where desafio_id = ${DESAFIO} and orden = 1`);
+    const nuevas = sqlOk(`insert into trivia_preguntas (texto, opciones, correcta_id, explicacion, lista)
+      select ${lit(MARCA + " E2 ")} || n, jsonb_build_array(jsonb_build_object('id','e2'||n||'a','texto','A'), jsonb_build_object('id','e2'||n||'b','texto','B'),
+             jsonb_build_object('id','e2'||n||'c','texto','C'), jsonb_build_object('id','e2'||n||'d','texto','D')), 'e2'||n||'a', 'Exp', true
+        from generate_series(1, 9) n returning id`).split("\n");
+    const hoy = sqlOk("select trivia_hoy_ar()::text");
+    const t = await rpc(adm, "trivia_admin_crear_tanda", {}); TANDAS.push(t.id);
+    await rpc(adm, "trivia_admin_armar", { p_desafio: t.id, p_preguntas: [usada, ...nuevas.slice(0, 4)] });
+    await rpc(adm, "trivia_admin_marcar_revisada", { p_desafio: t.id });
+    const enPlazo = sqlOk(`select (trivia_hoy_ar() + 179)::text`), pasado = sqlOk(`select (trivia_hoy_ar() + 400)::text`);
+    // D-06 primero no estorba: una fecha +179 cae en otro mes que no tiene tandas con otro plazo.
+    await rechaza(rpc(adm, "trivia_admin_programar", { p_desafio: t.id, p_fecha: enPlazo }), /trivia_reuso_antes_de_180/);
+    const x = await rpc(adm, "trivia_admin_programar", { p_desafio: t.id, p_fecha: pasado });
+    assert.equal(x.estado, "programada", "pasados 180 días, la selección explícita alcanza");
+    assert.ok(x.preguntas[0].usada_en.includes(hoy), "el panel ve dónde se usó (advertencia informativa)");
+    // D-06: en el mismo mes que una tanda de 3 s, una de 20 s no se programa.
+    const otraFecha = sqlOk(`select (trivia_hoy_ar() + 400 + 1)::text`);
+    sinTriggers(`update trivia_desafios set plazo_ms = ${PLAZO_MS} where id = ${t.id}`);
+    const u = await rpc(adm, "trivia_admin_crear_tanda", {}); TANDAS.push(u.id);
+    await rpc(adm, "trivia_admin_armar", { p_desafio: u.id, p_preguntas: nuevas.slice(4, 9) });
+    await rpc(adm, "trivia_admin_marcar_revisada", { p_desafio: u.id });
+    const mismoMes = sqlOk(`select case when date_trunc('month', ${lit(otraFecha)}::date) = date_trunc('month', ${lit(pasado)}::date) then ${lit(otraFecha)} else (${lit(pasado)}::date - 1)::text end`);
+    await rechaza(rpc(adm, "trivia_admin_programar", { p_desafio: u.id, p_fecha: mismoMes }), /trivia_plazo_distinto_en_el_mes/);
+  });
+
+  // ---------------- Anulación (P-05): al final, porque cambia la tanda de hoy ----------------
+  await prueba("N1 · anulación: motivo obligatorio, una sola vez, antes del cierre mensual; excluye acierto y tiempo para todos", async () => {
+    const adm = await admin();
+    const c = await cuenta("n1"); const cli = await c.dispositivo();
+    const p = (await empezar(cli)).partida;
+    for (let o = 1; o <= 5; o++) {
+      const e = await entregar(cli, p, o);
+      assert.equal((await responder(cli, p, o, OPCIONES[o - 1][0])).resultado, "aceptada");
+    }
+    const antes = await rpc(cli, "trivia_resultado", { p_partida: p });
+    assert.equal(antes.aciertos, 5);
+    await rechaza(rpc(adm, "trivia_admin_anular", { p_desafio: DESAFIO, p_orden: 2, p_motivo: "   " }), /trivia_motivo_obligatorio/);
+    const x = await rpc(adm, "trivia_admin_anular", { p_desafio: DESAFIO, p_orden: 2, p_motivo: "La opción correcta estaba mal cargada" });
+    assert.equal(x.preguntas[1].anulada_motivo, "La opción correcta estaba mal cargada");
+    await rechaza(rpc(adm, "trivia_admin_anular", { p_desafio: DESAFIO, p_orden: 2, p_motivo: "otra vez" }), /trivia_ya_anulada/);
+    const desp = await rpc(cli, "trivia_resultado", { p_partida: p });
+    assert.equal(desp.aciertos, 4); assert.equal(desp.anuladas, 1);
+    const q2 = desp.preguntas[1];
+    assert.equal(q2.estado, "anulada"); assert.equal(q2.us, null); assert.equal(q2.motivo_anulacion, "La opción correcta estaba mal cargada");
+    assert.equal(desp.total_us, antes.total_us - antes.preguntas[1].us, "su tiempo no cuenta");
+    const vieja = crearTandaPublicada("'2026-10-15'::date", PLAZO_MS, "oct");
+    await rechaza(rpc(adm, "trivia_admin_anular", { p_desafio: vieja.id, p_orden: 1, p_motivo: "tarde" }), /trivia_mes_cerrado/);
+    const t = await rpc(adm, "trivia_admin_crear_tanda", {}); TANDAS.push(t.id);
+    await rechaza(rpc(adm, "trivia_admin_anular", { p_desafio: t.id, p_orden: 1, p_motivo: "no publicada" }), /trivia_tanda_no_publicada/);
+  });
 } finally {
+  area(false);
   for (const uid of cuentas) await srv.auth.admin.deleteUser(uid).catch(() => {});
   limpiarFixtures();
   const quedan = sqlOk(`select count(*) from trivia_preguntas where texto like ${lit(MARCA + "%")}`);

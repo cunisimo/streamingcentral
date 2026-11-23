@@ -56,3 +56,6 @@ out-capacitor/
 
 # Credenciales ficticias del recorrido local de E9a (scripts/comunidad/recorrido-e9a.mjs).
 .recorrido-e9a.local.json
+
+# Credenciales ficticias del recorrido local de Yump Play (scripts/trivia/recorrido-local.mjs).
+.recorrido-trivia.local.json

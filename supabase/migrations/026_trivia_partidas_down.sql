@@ -1,5 +1,15 @@
 -- Revierte 026_trivia_partidas.sql. Borra partidas, respuestas, tandas y el
 -- banco de preguntas: sólo para la base local o con autorización del dueño.
+drop function if exists trivia_invitado_resultado(text);
+drop function if exists trivia_invitado_responder(text, text);
+drop function if exists trivia_invitado_entregar(text, int);
+drop function if exists trivia_inv_pregunta(trivia_desafios, int, jsonb, timestamptz, timestamptz);
+drop function if exists trivia_archivo_tanda(bigint);
+drop function if exists trivia_archivo_lista();
+drop function if exists juegos_estado();
+drop function if exists juegos_admin_area(boolean);
+drop function if exists trivia_admin_anular(bigint, int, text);
+drop function if exists trivia_calcular_resultado(trivia_desafios, jsonb);
 drop function if exists trivia_admin_borrar_tanda(bigint);
 drop function if exists trivia_admin_desprogramar(bigint);
 drop function if exists trivia_admin_programar(bigint, date);
@@ -33,6 +43,14 @@ drop function if exists trivia_invalidar_revision(bigint);
 drop table if exists trivia_preguntas;
 drop function if exists trivia_preguntas_tocar();
 drop function if exists trivia_preguntas_guardia();
+drop function if exists trivia_cierre_mensual(date);
 drop function if exists trivia_cierre(date);
+drop function if exists trivia_inv_leer(text);
+drop function if exists trivia_inv_firmar(jsonb);
+drop function if exists trivia_b64url_dec(text);
+drop function if exists trivia_b64url(bytea);
+drop function if exists juegos_area_activa();
+drop table if exists juegos_secretos;
+drop table if exists juegos_config;
 drop function if exists trivia_hoy_ar();
 drop function if exists trivia_margen_cierre();

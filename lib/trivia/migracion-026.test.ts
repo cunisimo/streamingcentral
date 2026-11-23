@@ -43,13 +43,15 @@ test("tablas cerradas y funciones con search_path fijo; sólo authenticated ejec
   assert.match(sql, /revoke all on trivia_preguntas, trivia_desafios, trivia_desafio_preguntas, trivia_partidas, trivia_respuestas from anon, authenticated;/);
   const codigo = sql.split("\n").filter((l) => !l.trimStart().startsWith("--")).join("\n");
   for (const m of codigo.matchAll(/security definer(?! set search_path)/g)) assert.fail(`security definer sin search_path en ${m.index}`);
-  assert.equal((codigo.match(/security definer set search_path = public, pg_temp/g) ?? []).length, 23, "23 funciones definer (ayudas, triggers, partida, trivia_hoy y panel)");
+  assert.equal((codigo.match(/security definer set search_path = public, pg_temp/g) ?? []).length, 36, "36 funciones definer (ayudas, triggers, partida, invitado, archivo, interruptor y panel)");
   for (const fn of ["trivia_empezar(bigint)", "trivia_entregar(uuid, int)", "trivia_responder(uuid, int, text, uuid)", "trivia_estado(uuid)", "trivia_resultado(uuid)"]) {
     assert.ok(sql.includes(`revoke all on function ${fn} from public, anon;`), fn);
     assert.ok(sql.includes(`grant execute on function ${fn} to authenticated;`), fn);
   }
-  const aAnon = [...sql.matchAll(/grant execute on function ([^ ]+) to anon/g)].map((m) => m[1]);
-  assert.deepEqual(aAnon, ["trivia_hoy()"], "anon sólo puede preguntar si hay desafío");
+  const aAnon = [...sql.matchAll(/grant execute on function (.+?) to anon/g)].map((m) => m[1]);
+  assert.deepEqual(aAnon.sort(), ["juegos_estado()", "trivia_archivo_lista()", "trivia_archivo_tanda(bigint)", "trivia_hoy()",
+    "trivia_invitado_entregar(text, int)", "trivia_invitado_responder(text, text)", "trivia_invitado_resultado(text)"].sort(),
+    "anon: estado del área, archivo, desafío de hoy e invitado; nada de la partida competitiva ni del panel");
   assert.doesNotMatch(cuerpo("trivia_hoy"), /trivia_preguntas|texto|opciones/, "y sin ver preguntas");
 });
 
@@ -61,15 +63,44 @@ test("P-04: el desafío cierra a las 00:30 de Argentina; desde ahí no se entreg
   assert.ok(e.indexOf("trivia_desafio_cerrado") > e.indexOf("'reentrega', true"), "re-pedir una ya entregada sigue devolviendo la misma");
 });
 
-test("P-01: sin respuesta válida, entregada o no, suma el plazo COMPLETO del desafío", () => {
-  const r = cuerpo("trivia_resultado");
-  assert.match(r, /left join trivia_respuestas r on r\.partida_id = p\.id and r\.orden = dp\.orden/);
-  assert.equal((r.match(/else d\.plazo_ms::bigint \* 1000 end/g) ?? []).length, 2, "en el total y en cada pregunta");
-  assert.match(r, /'jugada', false/, "sin entregas no hay resultado: el intento no se consumió");
+test("P-01 y P-05: sin respuesta válida, entregada o no, suma el plazo COMPLETO; la anulada no suma nada", () => {
+  const c = sql.slice(sql.indexOf("create or replace function trivia_calcular_resultado("), sql.indexOf("-- Resultado de la cuenta."));
+  assert.match(c, /when op is not null then us_resp else d\.plazo_ms::bigint \* 1000 end/);
+  assert.match(c, /r \? dp\.orden::text as entregada/, "las nunca entregadas salen de la tanda, no de las filas");
+  assert.match(c, /sum\(us\) filter \(where not anulada\)/);
+  assert.match(c, /count\(\*\) filter \(where est = 'correcta'\)/);
+  assert.match(cuerpo("trivia_resultado"), /'jugada', false/, "sin entregas no hay resultado: el intento no se consumió");
+  assert.match(cuerpo("trivia_resultado"), /return trivia_calcular_resultado\(d, r\)/);
+  assert.match(cuerpo("trivia_invitado_resultado"), /return trivia_calcular_resultado\(d, r\)/, "el invitado usa el MISMO cálculo");
+});
+
+test("E-07: el interruptor bloquea intentos nuevos (empezar y la primera entrega, también del invitado) y el archivo", () => {
+  assert.match(cuerpo("trivia_empezar"), /if not juegos_area_activa\(\) then raise exception 'trivia_area_apagada'/);
+  assert.match(cuerpo("trivia_entregar"), /if ult is null and not juegos_area_activa\(\)/, "sólo la PRIMERA entrega: lo empezado sigue");
+  assert.match(cuerpo("trivia_invitado_entregar"), /if not juegos_area_activa\(\)/);
+  assert.match(cuerpo("trivia_archivo_lista"), /trivia_area_apagada/);
+  assert.doesNotMatch(cuerpo("trivia_responder"), /juegos_area_activa/, "las respuestas a lo ya entregado se resuelven siempre");
+  assert.match(sql, /insert into juegos_config \(clave\) values \('yump_play'\) on conflict \(clave\) do nothing/);
+  assert.match(sql, /activo boolean not null default false/, "nace apagada");
+});
+
+test("P-10: el invitado no escribe; el token lleva la hora del servidor y se valida con HMAC", () => {
+  const e = cuerpo("trivia_invitado_entregar"), r = cuerpo("trivia_invitado_responder");
+  for (const c of [e, r, cuerpo("trivia_invitado_resultado")]) assert.doesNotMatch(c, /insert into|update trivia_|delete from/i, "sin escrituras");
+  assert.match(r, /declare\s+t0 timestamptz := clock_timestamp\(\);/);
+  assert.match(sql, /extensions\.hmac\(datos, \(select valor from juegos_secretos where nombre = 'invitado'\), 'sha256'\)/);
+  assert.match(sql, /revoke all on juegos_config, juegos_secretos from anon, authenticated;/);
+});
+
+test("E-02 y D-06: reuso a los 180 días y plazo fijo en el mes, validados al programar", () => {
+  const p = cuerpo("trivia_admin_programar");
+  assert.match(p, /abs\(o\.fecha - p_fecha\) < 180\) then\s+raise exception 'trivia_reuso_antes_de_180'/);
+  assert.match(p, /date_trunc\('month', o\.fecha\) = date_trunc\('month', p_fecha\) and o\.plazo_ms <> d\.plazo_ms/);
+  assert.match(sql, /plazo_ms integer not null default 20000/, "20 s (D-06)");
 });
 
 test("E-03/E-04: cada función del panel exige admin con MFA; publicada = programada y su día empezó", () => {
-  for (const fn of ["trivia_admin_tandas", "trivia_admin_crear_tanda", "trivia_admin_armar", "trivia_admin_marcar_revisada", "trivia_admin_programar", "trivia_admin_desprogramar", "trivia_admin_borrar_tanda"]) {
+  for (const fn of ["trivia_admin_tandas", "trivia_admin_crear_tanda", "trivia_admin_armar", "trivia_admin_marcar_revisada", "trivia_admin_programar", "trivia_admin_desprogramar", "trivia_admin_borrar_tanda", "trivia_admin_anular", "juegos_admin_area"]) {
     assert.match(cuerpo(fn), /perform trivia_admin_exigir\(\);/, fn);
   }
   assert.match(sql, /select d\.estado = 'programada' and d\.fecha <= trivia_hoy_ar\(\)/);
@@ -78,11 +109,11 @@ test("E-03/E-04: cada función del panel exige admin con MFA; publicada = progra
 });
 
 test("el total se redondea UNA vez hacia arriba, en aritmética entera", () => {
-  assert.match(cuerpo("trivia_resultado"), /'total_decimas', \(total \+ 99999\) \/ 100000/);
+  assert.match(sql, /'total_decimas', div\(coalesce\(sum\(us\) filter \(where not anulada\), 0\) \+ 99999, 100000\)::bigint/);
 });
 
 test("la bajada borra todo lo que crea la subida", () => {
-  for (const m of sql.matchAll(/create (?:or replace function|table if not exists) (trivia_[a-z_]+)/g)) {
+  for (const m of sql.matchAll(/create (?:or replace function|table if not exists) ((?:trivia|juegos)_[a-z0-9_]+)/g)) {
     assert.match(bajada, new RegExp(`drop (?:function|table) if exists ${m[1]}\\b`), m[1]);
   }
 });
