@@ -27,7 +27,8 @@ const srv = createClient(URL_API, SRV, opc);
 
 async function limpiar() {
   const de = `select dp.desafio_id from trivia_desafio_preguntas dp join trivia_preguntas q on q.id = dp.pregunta_id where q.texto like ${lit(MARCA + "%")}`;
-  sqlOk(`delete from trivia_partidas where desafio_id in (${de}); delete from trivia_desafios where id in (${de}); delete from trivia_preguntas where texto like ${lit(MARCA + "%")};`);
+  // Las tandas publicadas no se borran (trigger, E-04): la limpieza LOCAL apaga los triggers.
+  sqlOk(`set session_replication_role = replica; delete from trivia_partidas where desafio_id in (${de}); delete from trivia_desafio_preguntas where desafio_id in (${de}); delete from trivia_desafios where id in (${de}); delete from trivia_preguntas where texto like ${lit(MARCA + "%")}; set session_replication_role = origin;`);
   const { data } = await srv.auth.admin.listUsers({ perPage: 1000 });
   for (const u of data?.users ?? []) if (/^trivia-navegador-.*@banco\.test$/.test(u.email ?? "")) await srv.auth.admin.deleteUser(u.id);
 }
@@ -48,9 +49,11 @@ const PREGUNTAS = [
 const ids = PREGUNTAS.map((_, i) => ["a", "b", "c", "d"].map((l) => `n${i + 1}${l}${randomBytes(4).toString("hex")}`));
 const valores = PREGUNTAS.map(([t, ops, ex], i) => `(${lit(`${MARCA} ${t}`)}, ${lit(JSON.stringify(ids[i].map((id, k) => ({ id, texto: ops[k] }))))}::jsonb, ${lit(ids[i][0])}, ${lit(ex)}, 'Fuente de prueba', true)`).join(",");
 const desafio = sqlOk(`with q as (insert into trivia_preguntas (texto, opciones, correcta_id, explicacion, fuente_nombre, lista) values ${valores} returning id, texto),
-d as (insert into trivia_desafios (fecha, plazo_ms) values (trivia_hoy_ar(), ${plazo}) returning id),
+d as (insert into trivia_desafios (plazo_ms) values (${plazo}) returning id),
 x as (insert into trivia_desafio_preguntas (desafio_id, orden, pregunta_id) select d.id, v.n, q.id from d, q join (values ${PREGUNTAS.map(([t], i) => `(${lit(`${MARCA} ${t}`)}, ${i + 1})`).join(",")}) v(t, n) on v.t = q.texto returning desafio_id)
 select distinct desafio_id from x;`);
+// Revisada y programada para hoy: publicada (E-04).
+sqlOk(`update trivia_desafios set estado = 'programada', revisada_en = now(), programada_en = now(), fecha = trivia_hoy_ar() where id = ${desafio}`);
 
 const email = `trivia-navegador-${Date.now()}@banco.test`;
 const password = `Pa-${randomBytes(15).toString("base64url")}`;

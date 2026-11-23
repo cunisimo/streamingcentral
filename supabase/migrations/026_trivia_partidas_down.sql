@@ -1,5 +1,14 @@
--- Revierte 026_trivia_partidas.sql. Borra las partidas y respuestas: sólo para
--- la base local o con autorización del dueño.
+-- Revierte 026_trivia_partidas.sql. Borra partidas, respuestas, tandas y el
+-- banco de preguntas: sólo para la base local o con autorización del dueño.
+drop function if exists trivia_admin_borrar_tanda(bigint);
+drop function if exists trivia_admin_desprogramar(bigint);
+drop function if exists trivia_admin_programar(bigint, date);
+drop function if exists trivia_admin_marcar_revisada(bigint);
+drop function if exists trivia_admin_armar(bigint, uuid[]);
+drop function if exists trivia_admin_crear_tanda();
+drop function if exists trivia_admin_tandas(date, date);
+drop function if exists trivia_admin_tanda_json(trivia_desafios);
+drop function if exists trivia_admin_exigir();
 drop function if exists trivia_hoy();
 drop function if exists trivia_resultado(uuid);
 drop function if exists trivia_estado(uuid);
@@ -11,13 +20,19 @@ drop function if exists trivia_cerrar_vencidas(uuid);
 drop function if exists trivia_partida_propia(uuid);
 drop function if exists trivia_us(interval);
 drop function if exists trivia_ordenar_opciones(text[]);
-drop function if exists trivia_hoy_ar();
-drop function if exists trivia_margen_cierre();
 drop table if exists trivia_respuestas;
 drop function if exists trivia_respuestas_inmutable();
 drop table if exists trivia_partidas;
 drop table if exists trivia_desafio_preguntas;
 drop function if exists trivia_tanda_solo_listas();
+drop function if exists trivia_tanda_editada();
+drop function if exists trivia_tanda_publicada(trivia_desafios);
 drop table if exists trivia_desafios;
+drop function if exists trivia_desafios_guardia();
+drop function if exists trivia_invalidar_revision(bigint);
 drop table if exists trivia_preguntas;
 drop function if exists trivia_preguntas_tocar();
+drop function if exists trivia_preguntas_guardia();
+drop function if exists trivia_cierre(date);
+drop function if exists trivia_hoy_ar();
+drop function if exists trivia_margen_cierre();
