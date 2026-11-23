@@ -307,8 +307,30 @@ Las posiciones circulares y el trofeo al costado del avatar son del ranking y la
 
 **Siguen para la etapa 2:** P-09 partidas, E-06, P-11, D-04 y el ranking, el Don Tito de Oro
 y los grupos.
-**Siguiente:** la prueba manual del dueño con el recorrido local. Sin push, merge, deploy,
-migraciones remotas ni AAB.
+**23/11: el dueño HIZO LA PRUEBA MANUAL de la trivia en local y pidió correcciones**
+(informado por el dueño; `YUMP-PLAY.md` §16). No es la aprobación final de la etapa 1.
+- **Construido en local:**
+  - **headers reemplazados** por las versiones «OK» del dueño (portada 2:1 y trivia 3:1),
+    enteros y sin texto superpuesto, con copias WebP optimizadas; los originales no se
+    tocaron;
+  - **mensaje para compartir** con la estructura del dueño (🟩/🟥/⬜, aciertos sobre las
+    válidas, el tiempo del resultado) y **enlace al desafío exacto**
+    (`/jugar/trivia?desafio=<id>`). Abrirlo no da otro intento: si el desafío cerró, sólo
+    ofrece la práctica del archivo.
+- **Verificado:** `tsc`, tests de `lib/trivia` y de compartir, `next build` y suite
+  completa; en el navegador, los headers a 375 y 1366 px, el texto real entregado a la hoja
+  de compartir y los enlaces a un desafío cerrado, a uno inexistente y al vigente.
+- **No verificado:** la unión de texto y enlace en cada destino de un teléfono, y que el
+  enlace abra la app (`/jugar/trivia` no es App Link; abre la web).
+- ⚠️ En celular, los beneficios escritos dentro del header de la portada quedan con letra
+  muy chica (consecuencia de mostrarlo entero).
+- **Definición para la etapa 3, registrada y NO construida:** **torneos** de 7 días, 15 días
+  o un mes completo dentro del grupo persistente, con su mensaje de invitación. Quedan
+  abiertos: mes calendario o días fijos, inicio y extremos, qué resultados cuentan y cómo
+  se inscribe y se cierra. La regla del acumulado del mes NO se les aplica sola.
+
+**Siguiente:** la revisión del dueño de estos ajustes, con el entorno local levantado y
+sus datos de prueba conservados. Sin push, merge, deploy, migraciones remotas ni AAB.
 
 **«¿Sabías que…?» (19–20/11/2026; PR #8, rama `feat/sabias-que`; prueba manual APROBADA por el
 dueño el 20/11; INTEGRADO Y DESPLEGADO el 20/11/2026, merge `7f88d41`, autorizado por el

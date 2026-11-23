@@ -222,6 +222,9 @@ simple aviso de la versión anterior de P-10):**
 - Los grupos permanecen entre meses y conservan a sus campeones.
 - «Campeón de [grupo] · Mes» es un reconocimiento distinto del Don Tito de Oro.
 - No hay chat ni reglas personalizadas.
+- **Torneos dentro del grupo (definición del dueño, 23/11/2026):** el creador podrá organizar
+  torneos de 7 días, 15 días o un mes completo. Son distintos del grupo persistente y tienen
+  puntos abiertos: ver **§16.3**. La regla del acumulado del mes NO se les aplica sola.
 
 ### 3.8 Contenido [ACORDADO]
 
@@ -949,6 +952,9 @@ que?»):
 
 ### 7.3 Etapa 3 — Grupos
 
+> Ampliado el 23/11/2026 con los **torneos** de duración limitada dentro del grupo (§16.3):
+> lo de abajo es el diseño previo del grupo persistente y se revisará al definirlos.
+
 - `grupos`: `id`, `nombre`, `icono`, `admin_id`, `inscripcion_abierta`,
   `invitacion_hash`, `invitacion_version`, `creado_por`, `creado_en`.
 - `grupo_miembros`: `grupo`, `user_id`, `unido_en`, `primary key (grupo, user_id)`.
@@ -1021,8 +1027,8 @@ hace falta subirlos al repositorio). El prototipo usa versiones WebP optimizadas
 
 | Id | Original | Versiones | Uso |
 |---|---|---|---|
-| P-1 | `header juga con don tito.png` (1774×887, trae texto: «Juegos de cine y series para poner a prueba tu conocimiento.») | `hero-area-1000/1600.webp` (77/144 KB) | Hero de la portada **sólo en escritorio**, entero |
-| P-2 | `header trivia.png` (1774×887, sin texto) | `hero-trivia-760/1400.webp` (36/96 KB) | Arte de la tarjeta del juego y header de la trivia |
+| P-1 | (reemplazada el 23/11/2026 por la versión «OK», ver §16.1) `header juga con don tito.png` (1774×887, trae texto: «Juegos de cine y series para poner a prueba tu conocimiento.») | `hero-area-1000/1600.webp` (77/144 KB) | Hero de la portada **sólo en escritorio**, entero |
+| P-2 | (reemplazada el 23/11/2026 por la versión «OK», ver §16.1) `header trivia.png` (1774×887, sin texto) | `hero-trivia-760/1400.webp` (36/96 KB) | Arte de la tarjeta del juego y header de la trivia |
 | P-3 | `Fondo juga con don tito.png` (1774×887, sin texto) | `fondo-760/1400.webp` (60/200 KB) | Fondo de cabeceras, portada en celular, resultado, premio, invitación y placa |
 | P-4 | `Don Tito con teléfono brillante.png` (recorte transparente) | `tito-telefono.webp` (620 px de alto, 81 KB) | Portada en celular, grupos, invitación, resultado con 3 o más aciertos |
 | P-5 | `Don Tito con claqueta de cine.png` (recorte transparente) | `tito-claqueta.webp` (620 px, 48 KB) | Cómo se juega, previa, archivo, partida interrumpida, placa, resultado con menos de 3 |
@@ -1954,3 +1960,113 @@ requisito previo y la integración en el AAB, que no se hicieron.
 **Al terminar:**
 `node --env-file=.env.comunidad-local scripts/trivia/recorrido-local.mjs terminar`. Revoca
 el permiso temporal, borra las cuentas y vacía la trivia local.
+
+## 16. Prueba manual del dueño y correcciones (23/11/2026)
+
+**Informado por el dueño:** el 23/11 hizo la prueba manual de la trivia en el entorno local
+(recorrido de §15.4) y pidió las correcciones de 16.1 y 16.2, más la definición de torneos
+de 16.3. **No es la aprobación final de la etapa 1:** quedan pendientes su revisión de estos
+ajustes, la migración remota con el requisito de §12.4 y el AAB.
+
+### 16.1 Headers reemplazados [CONSTRUIDO EN LOCAL]
+
+El dueño dejó dos versiones finales en `imagenes/` (terminan en «OK»). Los originales no se
+tocan (`imagenes/` sigue fuera de Git); a la app van copias WebP optimizadas:
+
+| Original | Archivo de la app | Dónde |
+|---|---|---|
+| `header juga con don tito OK.png` (1774×887, 2:1) | `hero-area-v2-900/1600.webp` (77/169 KB) | Portada `/jugar`, celular y escritorio |
+| `header trivia OK.png` (2172×724, 3:1) | `hero-trivia-v2-800/1500.webp` (17/35 KB) | Header de la trivia y del archivo, y arte de la tarjeta del juego en la portada |
+
+- **Las imágenes traen su propio texto** (la portada: «Yump Play», la bajada y los tres
+  beneficios; la trivia: «Trivia Yump»). Se muestran **enteras**, en su proporción
+  (`object-fit: contain`), sin texto superpuesto: se quitaron el título y la bajada de la
+  portada en celular y el título debajo del hero en escritorio. El `h1` queda sólo para
+  lectores de pantalla y el `alt` repite el texto de la imagen.
+- La trivia pasó de 2:1 a 3:1: el contenedor del header y el de la tarjeta se ajustaron a
+  3:1 para no recortar el texto.
+- Se retiraron de la app `hero-area-1000/1600.webp`, `hero-trivia-760/1400.webp` y
+  `fondo-760.webp` (sin otro uso). El prototipo conserva sus copias en su carpeta.
+- **Verificado en el navegador** a 375 px (DPR 2, carga la de 900) y a 1366 px (carga la
+  de 1600): sin recortes ni desborde horizontal.
+- ⚠️ **En celular, los tres beneficios de la portada quedan con letra muy chica** (la imagen
+  ocupa unos 343×172 px). Es consecuencia de respetar la composición entera; si molesta,
+  la salida es una versión vertical del header para celular, que tendría que preparar el
+  dueño. No se resolvió por cuenta propia.
+
+### 16.2 Mensaje para compartir resultados [CONSTRUIDO EN LOCAL]
+
+Estructura fijada por el dueño, con los valores reales de la partida:
+
+```
+🎬 Trivia Yump — Desafío diario
+🟩🟩🟩🟩🟩 (5/5 en 24,7 s)
+
+¿Qué tanto sabés de pelis y series? Superá mi tiempo en Yump Play 👇
+https://app.yump.ar/jugar/trivia?desafio=<id>
+```
+
+- **Cuadrados, en el orden de las preguntas:** 🟩 correcta; 🟥 incorrecta o agotada (también
+  la nunca entregada, que cuenta como agotada, P-01); ⬜ anulada (P-05).
+- **Aciertos sobre las preguntas válidas** (con una anulada, «3/4») y **el mismo tiempo que
+  muestra el resultado**, con coma decimal (`formatearDecimas`; desde el minuto, «1:40,0»).
+- **Texto plano**, sin asteriscos ni Markdown.
+- **Enlace al desafío exacto** (`?desafio=<id>`, siempre en `app.yump.ar`). Al abrirlo:
+  - si es el desafío vigente, la pantalla decide con las reglas de siempre: quien ya jugó
+    ve su resultado y nadie recibe un segundo intento;
+  - si el desafío ya cerró, muestra «Este desafío ya cerró» y sólo ofrece **jugarlo como
+    práctica** en el archivo (no suma) o ir al de hoy;
+  - si no existe o todavía no se puede jugar, lo dice y ofrece el de hoy.
+
+  Compartir desde el archivo enlaza a ese desafío cerrado, que se abre como práctica.
+- **Mismos caminos de antes** (`compartir()`: Capacitor Share, Web Share o WhatsApp). La url
+  sigue viajando en su propio campo; el texto termina en salto de línea para que el enlace
+  quede en su renglón, y el respaldo de WhatsApp ya no agrega un renglón vacío en ese caso.
+- Código: `cuadros`, `mensajeResultado`, `urlDesafio` y `desafioPedido` en
+  `lib/trivia/juego-nucleo.ts`; tests en `lib/trivia/juego-cliente.test.ts` (5/5, 2/5,
+  0/5 con más de un minuto, 3/4 con una anulada, orden, enlace y WhatsApp).
+- **Verificado en el navegador:** una partida real del archivo (0/5 en 21,2 s) entregó a la
+  hoja de compartir exactamente ese texto y el enlace a su desafío; los enlaces a un
+  desafío cerrado, a uno inexistente y «Ir al desafío de hoy» se comportan como arriba.
+- **No verificado:** cómo une texto y enlace cada destino en un teléfono (la hoja de Android
+  o el plugin pueden separarlos con un espacio en lugar de un salto), y que `/jugar/trivia`
+  abra la app instalada: hoy **no es un App Link** (sólo `/sala` y `/titulo`), así que el
+  enlace abre la web. Sumarlo exige cambios nativos y entra en el AAB conjunto.
+
+### 16.3 Torneos dentro de los grupos [DEFINICIÓN DEL DUEÑO PARA LA ETAPA 3 — NO CONSTRUIDO]
+
+Amplía el diseño de grupos (§3.7, §7.3). **Hay que distinguir dos cosas:**
+- **el grupo**, persistente, con sus integrantes, su administrador y sus campeones
+  mensuales (lo ya acordado);
+- **los torneos**, de duración limitada, que se organizan **dentro** de un grupo.
+
+**Definición:** el creador de un grupo podrá organizar un torneo con una duración a elegir:
+- **una semana:** 7 días;
+- **medio mes:** 15 días;
+- **un mes completo.**
+
+**Mensaje de invitación al torneo** (nombre, duración y enlace dinámicos):
+
+```
+¡Hola! Sumate al torneo "[NOMBRE_TORNEO]" que armé en Yump Play. 🏆
+
+Son preguntas rápidas de cine y series, una vez al día por [CANTIDAD_DE_DÍAS] días, y cada segundo cuenta. Respondé rápido y mirá si me pasás en la tabla 👇
+[LINK_INVITACION]
+```
+
+El enlace de invitación **invita al torneo** y es distinto del enlace para compartir un
+desafío (16.2).
+
+**Pendiente de definir antes de implementar la etapa 3** (no se resuelve en silencio):
+1. Si «un mes completo» es el **mes calendario** o una **cantidad fija de días**.
+2. **Fecha de inicio** y tratamiento del **primer y el último día**.
+3. Si cuentan los **resultados anteriores al ingreso** al grupo o al torneo, o sólo los del
+   período del torneo.
+4. Cómo se **inscriben** los integrantes y cómo se **cierra** cada torneo.
+
+⚠️ **La regla anterior de los grupos («al entrar, cuenta el acumulado general del mes en
+curso», §3.7) NO se aplica automáticamente a los torneos.** Tampoco está decidido cómo
+conviven los torneos con el campeón mensual del grupo ni con P-09.
+
+No hay pantallas, tablas ni funciones de torneos. Las tablas de §7.3 se revisarán al
+definir estos puntos.
