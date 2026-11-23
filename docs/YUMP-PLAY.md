@@ -1,0 +1,1562 @@
+# «Yump Play»: diseño funcional, prototipo y plan
+
+Documento del área de entretenimiento **«Yump Play»** (antes «Jugá con Don Tito»; el dueño
+aprobó el diseño del prototipo el 21/11/2026 con ese único cambio de nombre). Don Tito sigue
+como anfitrión y el premio sigue siendo el «Don Tito de Oro». El estado del proyecto
+vive en [`ESTADO.md`](ESTADO.md). Este archivo contiene las reglas, las propuestas y el
+plan de esta funcionalidad.
+
+- **Rama:** `diseno/juga-con-don-tito`, creada desde `origin/main` = `25763cf` (fetch del
+  21/11/2026). Worktree: `wt-juga-don-tito`.
+- **Qué hay:** este documento y un prototipo estático con datos ficticios en
+  [`docs/yump-play/prototipo/`](yump-play/prototipo/).
+- **Qué NO hay:** backend, migraciones, rutas de la app, cambios en `app/`, `components/`,
+  `lib/`, `android/` ni `public/`. Tampoco hubo merge, deploy ni AAB. El prototipo no se
+  incluye en el build de Next porque vive en `docs/`.
+- **Convención:** **[ACORDADO]** son reglas del dueño (pedido del 21/11/2026).
+  **[PROPUESTA P-xx]** y **[DECISIÓN D-xx]** están pendientes de aprobación.
+  **[HALLAZGO]** es algo comprobado en el código o en Git.
+
+---
+
+## 1. Cómo abrir el prototipo
+
+Opción A, sin instalar nada: doble clic en `docs/yump-play/prototipo/index.html`.
+Funciona desde el disco, porque no usa módulos ni `fetch`.
+
+Opción B, con servidor local, sin dependencias:
+
+```powershell
+node "D:\DESARROLLO\stream central\wt-juga-don-tito\docs\yump-play\prototipo\servir.mjs"
+```
+
+Después abrí `http://localhost:3150`. En el Code tab también existe la configuración
+`yump-play-prototipo` en `D:\DESARROLLO\stream central\.claude\launch.json`.
+
+La fuente Plus Jakarta Sans se carga desde Google Fonts. Sin red, el prototipo usa la
+fuente del sistema.
+
+**Barra de revisión** (la franja negra de arriba, que no es parte del diseño):
+
+- Saltar a cualquier pantalla.
+- Cambiar la sesión entre *con tu cuenta*, *con otra cuenta* y *sin sesión (invitado)*.
+  Se puede cambiar en plena partida.
+- Elegir el desafío: *#47 · hoy* o *#48 · mañana*, para comprobar que el bloqueo es por
+  desafío.
+- Elegir si hay tanda o *sin tanda nueva*. «Ya jugado» dejó de ser un selector: sale de
+  jugar de verdad.
+- **Competitiva en otro dispositivo:** simula que tu cuenta ya empezó el desafío en otro
+  teléfono, con 1 de 5 respondida.
+- **Borrar datos del dispositivo:** simula datos locales borrados u otro dispositivo, que
+  es la limitación aceptada. **Reiniciar intentos** vacía el dispositivo y el servidor
+  simulados.
+- Una línea que muestra qué guardan el dispositivo y el servidor simulado.
+- Cambiar el plazo por pregunta: 20 s, que es la propuesta, o 15, 25, 30 y 8 s. El de
+  8 s sirve para provocar el tiempo agotado.
+- Activar los modos *escritorio*, *tema claro* y *movimiento reducido*. El prototipo
+  **abre en modo oscuro**, como la app; el tema claro queda sólo para revisar. El modo de
+  movimiento reducido también respeta la preferencia del sistema.
+
+**Recorrido sugerido:**
+
+1. Home → bajar hasta los banners → «Yump Play», debajo de «Ruleta Yump».
+2. Trivia diaria → Empezar → jugar las 5 preguntas (teclas 1–4 o A–D). Probá dejar correr
+   el reloj en una, y recargar la página en medio de una pregunta: sigue el mismo intento
+   con el mismo reloj.
+2b. Intentos del invitado (sección 11.6): sin sesión → «Jugar como invitado» → en el medio,
+   pasar a «Con tu cuenta» → terminar → volver a la trivia.
+3. Resultado → «Revisar mis respuestas» → ficha → Compartir.
+4. Ranking → Don Tito de Oro → Vitrina.
+5. Mis grupos → Crear grupo → Administrar → Simular invitación recibida.
+6. Panel: calendario → tanda → pregunta.
+
+⚠️ **El reloj del prototipo es local.** Sirve para probar el ritmo de 20 s, no valida nada.
+Las respuestas correctas están en `datos.js` a la vista. En la implementación, el servidor
+fija los plazos y corrige, y la solución nunca viaja antes de responder (sección 7).
+
+---
+
+## 2. Alcance de esta etapa
+
+| Entra en la primera entrega del área | Fuera de esta entrega |
+|---|---|
+| Trivia diaria, ranking general mensual de la trivia, Don Tito de Oro y grupos privados | Mundial por votaciones, juego de imagen por cuadrantes, otros juegos y un motor genérico de juegos |
+| Panel editorial para preguntas y tandas (en esta etapa, sólo boceto) | Banco real de preguntas, automatización e IA. «¿Sabías que?» sigue con carga manual |
+| Diseño compatible con juegos futuros: portada en lista, navegación por juego y grupos reutilizables | Chat, puntuaciones personalizadas, imágenes subidas, premios materiales, monedas y compras |
+
+---
+
+## 3. Reglas acordadas (dueño, 21/11/2026)
+
+### 3.1 Área y accesos [ACORDADO]
+
+- El área se llama «Yump Play». Tiene varios juegos y ayuda a descubrir películas
+  y series.
+- ~~Hay un acceso visible cerca de la parte superior del Home y un acceso permanente desde
+  el menú general.~~ **Corregido por el dueño (21/11/2026, revisión de UI):** el único
+  acceso es un banner **inmediatamente debajo de «Ruleta Yump»**, con la misma línea visual
+  de los tres banners existentes, ícono de joystick, título «Yump Play» y bajada
+  «Trivias, desafíos y mucho más para poner a prueba tu lado cinéfilo.», visible en
+  escritorio y oculta en celular (por tamaño de pantalla, segunda corrección del 21/11). **No hay menú nuevo, ni tarjeta sobre el
+  «6 para hoy», ni otra navegación.** No se agrega un botón al navbar inferior y el resto
+  del Home no se rediseña.
+- La app usa **modo oscuro por defecto** (informado por el dueño); el área se diseña sobre
+  ese tema.
+- Se diseña primero para celular y después se adapta a escritorio. La identidad es la de
+  un concurso de cine, con Don Tito como anfitrión.
+- La portada muestra sólo los juegos disponibles, sin tarjetas bloqueadas ni anuncios sin
+  fecha. Tiene que poder crecer sin rehacerse.
+- Cada juego tiene su propia entrada, instrucciones y recorrido. Los juegos comparten la
+  identidad visual y, cuando corresponda, las cuentas y los grupos. **No comparten
+  puntuación, rankings ni premios.**
+- Las animaciones no consumen tiempo de respuesta. Se respetan el contraste, la navegación
+  por teclado y el movimiento reducido.
+
+### 3.2 Trivia [ACORDADO]
+
+- Hay una tanda diaria de **5 preguntas**, igual para todos. Cada pregunta tiene **4
+  opciones** y **una sola correcta**.
+- El desafío cambia a la **medianoche de Argentina**.
+- Las preguntas se responden de forma consecutiva. Al responder se pasa a la siguiente,
+  **sin revelar si acertó** y sin explicación intermedia. **No se vuelve atrás.**
+- El tiempo incluye **todas** las preguntas, correctas e incorrectas. Las cargas y
+  animaciones entre preguntas quedan fuera del tiempo.
+- El plazo inicial propuesto es de **20 s por pregunta**, todavía sin validar jugando. Si se
+  agota, la pregunta cuenta como incorrecta, suma el plazo completo y se pasa a la
+  siguiente.
+- Equivocarse no elimina al jugador.
+- Cuenta sólo el **primer intento competitivo** de cada desafío. El archivo se puede jugar,
+  pero no suma al ranking.
+- No hay puntos por rachas ni por participar.
+
+### 3.3 Invitado y cuenta [ACORDADO]
+
+- Se puede jugar sin registrarse. Para el ranking y los grupos hay que **iniciar sesión
+  antes de empezar**.
+- Una partida de invitado no se convierte después en competitiva.
+- Antes de empezar se explica qué se guarda y si la partida cuenta.
+- Los resultados de invitado quedan en el dispositivo y no se presentan como verificados.
+
+**Intento diario del invitado (regla confirmada por el dueño el 21/11/2026, reemplaza el
+simple aviso de la versión anterior de P-10):**
+
+- Como invitado hay **un intento diario en ese navegador o instalación**. Con cuenta, un
+  intento competitivo por desafío, controlado por el servidor entre dispositivos.
+- Si una persona empezó la trivia del día como invitado, iniciar sesión después **no le
+  permite comenzar otro intento** de ese mismo desafío. La partida de invitado no se
+  convierte en competitiva.
+- Si inició como invitado y después inicia sesión en ese mismo entorno, puede **continuar
+  ese intento como no competitivo** o consultar el resultado si ya terminó.
+- **El bloqueo se registra al iniciar la partida**, no al terminar, para que no se pueda
+  reiniciar después de ver preguntas.
+- Cerrar, recargar, cerrar sesión o iniciar sesión **no reinicia el intento ni el reloj**
+  de la pregunta en curso. El bloqueo local del invitado se mantiene al cambiar de sesión o
+  de cuenta en ese entorno.
+- Si la cuenta ya tenía una partida competitiva iniciada, **recupera esa partida original**,
+  sin crear otra ni sobrescribirla con la del invitado.
+- El archivo sigue disponible para jugar sin competir.
+- Textos acordados:
+  - Antes de empezar como invitado: «Jugás sin competir. Si empezás como invitado, este
+    desafío no sumará al ranking aunque después inicies sesión.», con dos acciones:
+    «Iniciar sesión y competir» y «Jugar como invitado».
+  - Si ya jugó como invitado y luego inicia sesión: «Ya jugaste este desafío como invitado.
+    Podés revisar tu resultado y competir en el próximo desafío.»
+- **Limitación aceptada:** un invitado que borra los datos locales o usa otro dispositivo
+  no se reconoce. Sin identificación invasiva del dispositivo ni bloqueos por IP. El
+  control local **no es una garantía contra todas las trampas** y no se presenta como tal.
+- **Aprobadas también el 21/11/2026** (las dos que se propusieron como interpretación):
+  - Después de iniciar una partida competitiva en un dispositivo, cerrar sesión no habilita
+    un intento como invitado para ese mismo desafío. Otra cuenta puede competir con su
+    propio intento.
+  - La eliminación de una cuenta no borra el bloqueo local del invitado ni habilita un
+    intento adicional. El registro local contiene únicamente lo necesario para controlar el
+    intento, sin datos personales de la cuenta eliminada.
+
+### 3.4 Resultado [ACORDADO]
+
+- Muestra los aciertos sobre 5 y el tiempo total con las incorrectas incluidas.
+- Muestra la posición mensual si corresponde.
+- Incluye una placa para compartir con un enlace, sin revelar respuestas.
+- Resume las 5 respuestas: acierto, error o tiempo agotado.
+- Se puede desplegar la respuesta correcta y una explicación breve.
+- Incluye enlaces a las fichas.
+- Nada de esto interrumpe la partida.
+
+### 3.5 Ranking general mensual [ACORDADO]
+
+1. Ordena por **más aciertos acumulados** en el mes.
+2. A igualdad, gana el **menor tiempo total acumulado** de las partidas competitivas,
+   incluidas las preguntas incorrectas. No se reemplaza por el tiempo de los aciertos,
+   por promedios ni por bonificaciones.
+
+- Muestra la cantidad de partidas como contexto.
+- Muestra los primeros puestos y la posición propia.
+- Usa el nombre público y el avatar, nunca el correo.
+- Se reinicia cada mes según la hora argentina y conserva los resultados históricos.
+- Un **empate exacto comparte posición y premio**.
+- La racha es un reconocimiento personal por completar desafíos y no afecta el ranking.
+  Los días sin desafío no la cortan.
+
+### 3.6 Don Tito de Oro [ACORDADO]
+
+- Lo recibe el ganador mensual del **ranking general de la trivia**.
+- Incluye un trofeo digital con la ilustración, una insignia permanente con mes y año,
+  un lugar en la vitrina y una tarjeta para compartir.
+- Es permanente. No hay premios materiales, monedas, compras ni ventajas en juego.
+
+### 3.7 Grupos privados [ACORDADO]
+
+- Hay **una sola partida diaria por usuario**, y su resultado cuenta en el ranking general
+  y en todos sus grupos. No se crean partidas por grupo ni se copian resultados.
+- Cada grupo tiene un nombre y un ícono predeterminado. No hay imágenes subidas.
+- Se invita con un **enlace privado renovable**. Hace falta una cuenta de Yump.
+- Límites iniciales:
+  - **50 integrantes** por grupo.
+  - **3 grupos creados** por usuario.
+  - **Pertenencia a 5 grupos** como máximo.
+- El administrador puede renombrar el grupo, cerrar las inscripciones, quitar integrantes
+  y transferir la administración. Cualquier integrante puede abandonar el grupo.
+- Al entrar, cuenta el **acumulado general del mes en curso**, y se explica antes de
+  confirmar el ingreso.
+- Rigen las mismas reglas de aciertos y tiempo.
+- Los grupos permanecen entre meses y conservan a sus campeones.
+- «Campeón de [grupo] · Mes» es un reconocimiento distinto del Don Tito de Oro.
+- No hay chat ni reglas personalizadas.
+
+### 3.8 Contenido [ACORDADO]
+
+- El panel permite cargar las preguntas y sus 4 opciones, marcar la correcta y agregar
+  una explicación y una fuente.
+- Permite vincular películas y series, y preparar, revisar y programar las tandas.
+- Muestra los días sin tanda lista.
+- Si no hay tanda nueva, se informa con honestidad y se ofrece el archivo. **Nunca se
+  presenta contenido repetido como nuevo.**
+
+### 3.9 Restricciones técnicas [ACORDADO]
+
+- Se usan Next.js, Supabase, las cuentas, los avatares y la capacidad de compartir que ya
+  existen.
+- Sin servicios pagos nuevos y sin dependencia nueva de Upstash.
+- Sin actualizaciones constantes de rankings en segundo plano.
+- No se promete costo cero sin medir.
+- El servidor valida las respuestas, los plazos y los puntajes, impide intentos
+  competitivos duplicados y no expone las soluciones pendientes.
+
+---
+
+## 4. Diseño funcional (lo que muestra el prototipo)
+
+### 4.1 Arquitectura del área: tres niveles
+
+```
+Yump Play (portada)              ← navegación del ÁREA: Juegos · Mis grupos · Vitrina
+ ├─ Trivia diaria                ← navegación del JUEGO: Desafío de hoy · Ranking del mes ·
+ │    ├─ previa → partida → resultado        Don Tito de Oro · Archivo · Cómo se juega
+ │    └─ ranking, premio, archivo, reglas
+ ├─ (futuro) Mundial             ← tendría su propia navegación, ranking y premio
+ └─ (futuro) ¿Quién es?
+```
+
+- **La portada es una lista de juegos disponibles** (`D.juegos.filter(disponible)` en el
+  prototipo). Sumar un juego significa sumar un elemento a la lista. La grilla pasa de una
+  columna en celular a `auto-fill` en escritorio, así que no queda atada a dos tarjetas.
+- **La navegación del área es transversal:** Juegos, Mis grupos y Vitrina. La vitrina se
+  agrupa **por juego** («Trivia diaria · Don Tito de Oro»). Un juego futuro agrega su
+  propio bloque, con su propio premio.
+- **Cada juego tiene su navegación interna.** La de la trivia no se reutiliza para el
+  Mundial.
+- **Los grupos son del área, no de la trivia.** En la tarjeta del grupo, la clasificación
+  muestra de qué juego es («Trivia diaria»). Un juego futuro agregaría una pestaña de
+  clasificación por juego dentro del grupo, sin mezclar puntajes (ver 7.5).
+
+### 4.2 Accesos
+
+**Vigente (revisión de UI del 21/11/2026):**
+
+- **[ACORDADO] Un banner debajo de «Ruleta Yump».** En `components/CatalogView.tsx` el
+  orden es `RuletaBanner` («¿No sabés qué ver?»), `CrearSalaEntrada` («Yumpeá») y
+  `DesempateBanner` («Ruleta Yump»), seguidos de `UpcomingSection`. El acceso nuevo va
+  entre `DesempateBanner` y `UpcomingSection`.
+  - Reusa `.dsmp` / `.dsmp-banner` (mismas medidas, padding, gradiente, borde, sombra y
+    botón naranja). Como Yumpeá, es un **enlace** a su pantalla, no un acordeón.
+  - Ícono 🎮. **[HALLAZGO]** Yump **no tiene biblioteca de íconos**: los tres banners usan
+    emoji (🎲, 🍿, 🍀) en `.dsmp-banner-ico`, y los SVG del resto de la app están escritos a
+    mano. El joystick como emoji es el mismo tratamiento.
+  - Texto del botón: «Jugá» con flecha a la derecha **[ACORDADO con el diseño, 21/11]**.
+    Los otros dicen «Probá», «Hacé match» y «Jugátela».
+- **[ACORDADO, corrección del 21/11/2026] La bajada depende del tamaño de pantalla, no de
+  si es navegador o app nativa.** Escritorio: se ve. Celular: se oculta, también en un
+  navegador móvil; se conservan el ícono, el título y el botón.
+  - Es el comportamiento de «¿No sabés qué ver?» y «Ruleta Yump»: `.dsmp-banner-sub` con
+    `@media(max-width:560px){display:none}` en `app/globals.css`, que además baja el padding
+    del banner a 14 px. En la implementación alcanza con un `<span className="dsmp-banner-sub">`
+    **sin** `ES_NATIVO` ni clase especial.
+  - Consecuencia: en la app Android en un teléfono no se ve, por ancho; en una tablet de
+    más de 560 px sí se vería, igual que las bajadas de esos dos banners.
+  - **Regla retirada:** ~~seguir el criterio de Yumpeá (`!ES_NATIVO` + `MEDIA_ESCRITORIO`)~~.
+    Yumpeá no cambia: su bajada sigue con ese criterio propio.
+  - En el prototipo: el marco de celular la oculta y el de escritorio la muestra; además el
+    CSS trae la misma regla `max-width:560px` para cuando se abre en un teléfono real.
+- **[HALLAZGO] Tema por defecto en el código.** `app/layout.tsx` (`THEME_INIT_SCRIPT`) y
+  `components/ThemeContext.tsx` toman lo guardado en `sc:theme` y, si no hay nada, la
+  preferencia del sistema (`prefers-color-scheme`). El dueño informa que la app usa modo
+  oscuro por defecto; el área se diseñó oscura y **funciona en los dos temas**. Forzar
+  oscuro para quien no eligió sería un cambio aparte de esta etapa.
+
+**Retirado (no aprobado por el dueño):**
+
+- ~~[DECISIÓN D-01] Menú general con botón ☰ en la TopBar~~ y su alternativa del casillero
+  en Mi cuenta. No se reemplaza por otra navegación.
+- ~~[DECISIÓN D-02] Tarjeta compacta entre la TopBar y el «6 para hoy»~~.
+- El hallazgo que motivó D-01 sigue siendo cierto (Yump no tiene menú general), pero ya no
+  hay nada que resolver: el acuerdo de un acceso permanente por menú quedó sin efecto.
+
+### 4.3 Pantallas del prototipo
+
+| Pantalla | Qué resuelve |
+|---|---|
+| Home (representación) | Los tres banners existentes y el nuevo debajo de «Ruleta Yump»; el resto del Home queda igual |
+| Portada del área | Hero con Don Tito y el teléfono, tarjeta del juego con su arte, tus grupos y el último Don Tito de Oro |
+| Trivia: entrada | Header de la trivia y una «entrada de cine» con el desafío de hoy (*sin jugar*, *ya jugado*, *sin tanda*); anticipo del ranking, racha y premio en juego |
+| Cómo se juega | Las reglas acordadas en lenguaje de jugador |
+| Previa | Sin sesión: el aviso acordado y «Iniciar sesión y competir» / «Jugar como invitado». Con sesión: qué se guarda y que es el único intento. Si el desafío ya tiene intento en ese entorno o en la cuenta, no hay previa: se ve la partida en curso o el resultado |
+| Partida | Progreso 1/5, reloj circular, enunciado grande y 4 opciones A–D. El entreacto entre preguntas no corre el reloj |
+| Resultado | Aciertos y tiempo como protagonistas (dos marcadores grandes), puntitos por pregunta, posición, racha, confeti y «Revisar mis respuestas», que lleva al resumen desplegable con la correcta, la explicación y la ficha. Grupos donde cuenta |
+| Placa | Aciertos, tiempo y 🟩🟥⬜ en orden, sin respuestas, con enlace al desafío |
+| Ranking | Selector de mes, podio, top 10 con aciertos, tiempo y partidas, empate «=», y tu puesto fijo abajo |
+| Don Tito de Oro | Trofeo, qué incluye, insignia en el perfil y diferencia con la insignia de grupo |
+| Vitrina | Ganadores por mes, agrupados por juego, con el caso de empate |
+| Archivo | Desafíos anteriores en modo práctica, sin ranking, grupos ni racha |
+| Mis grupos | Lista con tu puesto, límites usados, crear grupo e invitación |
+| Crear grupo | Nombre (32 caracteres) y 10 íconos predeterminados |
+| Invitación | Qué pasa al entrar: el acumulado del mes, qué ven los demás y los estados de error del enlace |
+| Clasificación de grupo | Misma tabla y reglas; quien no jugó en el mes aparece sin puesto; campeones del grupo |
+| Administrar grupo | Renombrar, copiar y renovar el enlace, abrir o cerrar inscripciones, quitar, transferir; salir pide transferir antes |
+| Partida interrumpida | La propuesta P-03 hecha pantalla |
+| Panel: calendario, tanda, pregunta | Boceto editorial (sección 6) |
+
+### 4.4 Criterios visuales aplicados (revisión 2, 21/11/2026)
+
+- **Modo oscuro por defecto.** Tokens de `[data-theme="dark"]` de Yump (`--bg #0F0E13`,
+  `--surface #1C1B22`, `--surface-2`, líneas, `--accent`, `--gradient-yump`, radios y
+  Plus Jakarta Sans). Los botones principales usan el gradiente de marca; el **oro** queda
+  para el premio. Los chips activos de la navegación interna son naranjas. El tema claro
+  sigue funcionando.
+- **Las ilustraciones preparadas son la composición** (sección 8): hero de la portada, arte
+  de la tarjeta del juego, header de la trivia, cabeceras con el fondo y Don Tito recortado,
+  trofeo en el premio, la vitrina y el ranking. Nunca hay texto encima del texto que trae
+  una imagen.
+  - **Portada en celular:** fondo + Don Tito con teléfono + título y bajada de la
+    interfaz. **Sin botón** (corrección del 21/11): los juegos tienen su acceso debajo; el
+    botón para iniciar la trivia vive en su tarjeta y en su propio recorrido. El `header juga con don tito` trae su propio texto, que a 375 px quedaría
+    ilegible (≈10 px), así que ahí no se usa.
+  - **Portada en escritorio:** ese header entero (2:1, `object-fit: contain`, sin recorte)
+    y debajo, fuera de la imagen, sólo el título.
+  - **Trivia:** el header de la trivia arriba (celular) o a la izquierda (escritorio), y la
+    entrada de cine con troquel debajo o al lado.
+- **La partida sigue siendo la pantalla más sobria:** sin ilustraciones, enunciado de 22 a
+  29 px, opciones de 62 px de alto como mínimo, progreso en cinco segmentos con «n de 5» y
+  un reloj con número y «seg». Rojo en los últimos 5 s y anuncio único «Quedan 5
+  segundos». Se agregó un botón para salir (en la app pediría confirmación; P-01).
+- El reloj arranca **dos cuadros después de pintar** la pregunta. El entreacto (900 ms, o
+  350 ms con movimiento reducido) y la marca de la opción elegida (180 ms) quedan fuera del
+  tiempo.
+- **Ranking:** podio con escalones oro, plata y bronce, y el **trofeo transparente chico al
+  costado del avatar del primero**, con el recurso y el tratamiento de la vitrina (sin
+  círculo, fondo ni marco extra). Las posiciones van en **círculos de 30×30 px** con
+  medidas explícitas y sin encogerse (`.pos-c`, letra más chica con 2 y 3 cifras), oro,
+  plata y bronce en los tres primeros y naranja en la tuya, en el resumen de la trivia, el
+  ranking del mes y los grupos; el nombre ocupa el espacio y los aciertos van a la derecha; tu fila con borde naranja; tu puesto en una barra fija con
+  el gradiente de marca.
+- **Don Tito de Oro:** el trofeo preparado, grande y con brillo (quieto con movimiento
+  reducido); la insignia del perfil usa el mismo trofeo en miniatura.
+- **Grupos:** las mismas tarjetas oscuras, ícono del grupo en un azulejo violeta, puesto en
+  un recuadro (oro si vas primero), vista previa del grupo mientras se crea e invitación con
+  Don Tito.
+- **Teclado:** opciones como botones reales y teclas 1–4 / A–D; foco al enunciado en cada
+  pregunta y al título en cada pantalla; Escape cierra la placa; el resumen usa
+  `aria-expanded` y `aria-controls`; «Revisar mis respuestas» lleva el foco a la lista.
+- Los emojis quedan donde Yump ya los usa: el ícono del banner, los íconos de grupo y los
+  🟩🟥⬜ del texto para compartir. El resto de los íconos del área son SVG de trazo.
+- **[HALLAZGO] Prueba en navegador** (Chromium del Code tab, 21/11, revisión 2):
+  - Abre en oscuro sin tocar nada (`data-theme="dark"`, fondo `rgb(15, 14, 19)`).
+  - Home: no hay botón ☰ ni tarjeta sobre el hero; el orden de banners es «¿No sabés qué
+    ver?», «Yumpeá», «Ruleta Yump», «Yump Play».
+  - **Correcciones del 21/11 (segunda tanda):** bajada oculta en el marco de celular y en un
+    viewport real de 375 px (también con el marco de escritorio), visible a 1300 px, con
+    ícono, título y botón visibles; hero de la portada sin botones en celular y
+    escritorio; trofeo del podio de 40 px sin fondo, borde ni radio; todas las posiciones
+    miden 30×30 con 1, 2 y 3 cifras («123», la posición propia de los datos de prueba) y el
+    número entra.
+  - Celular (marco de 390 px): 19 pantallas × con y sin cuenta × 3 estados del día, sin
+    desborde horizontal ni imágenes rotas.
+  - Escritorio (viewport de 1300 px): las mismas combinaciones, sin desborde.
+  - Partida completa con teclado: 4/5, resultado y lista de respuestas correctos.
+  - Consola sin errores.
+  - **No probado:** lector de pantalla real, dispositivo Android, Safari y contraste
+    medido con herramienta.
+
+---
+
+## 5. Consecuencias de las reglas y casos sin definir
+
+La fórmula (aciertos y, a igualdad, menor tiempo total) **no se cambia**. Estos son sus
+efectos, para que se decidan con conocimiento:
+
+1. **El ranking premia la constancia.** Quien juega los 30 días acumula más aciertos
+   posibles que quien juega 20. Es coherente con un ranking «del mes», y la columna de
+   partidas lo explica.
+2. **A igualdad de aciertos, jugar más partidas penaliza.** Cada partida suma tiempo. Entre
+   dos jugadores con 90 aciertos, el que los logró en 18 partidas suele tener menos tiempo
+   que el que necesitó 22, y le gana. Es razonable, porque fue más eficiente, pero conviene
+   saberlo: una partida extra con 0 aciertos sólo resta.
+3. **Un abandono no puede abaratar el tiempo.** Si una partida abandonada no sumara tiempo,
+   abandonar al ver una pregunta difícil convendría más que responder mal. P-01 lo cierra.
+4. **El empate exacto depende de la precisión.** Con milisegundos, dos tiempos casi nunca
+   coinciden, salvo en casos degenerados como el de todas agotadas. Hay que definir la
+   unidad de comparación. P-07 propone décimas medidas por el servidor, que es lo que se
+   muestra.
+5. **Invitado → cuenta en el mismo día.** Las respuestas se ven al terminar. Alguien puede
+   jugar como invitado, ver las correctas, iniciar sesión y hacer 5/5 competitivo. Lo mismo
+   pasa si un amigo que ya jugó le pasa las respuestas. **No hay forma técnica de impedir
+   la colusión** sin postergar la revelación de respuestas, y eso contradice lo acordado.
+   **Resuelto en parte el 21/11/2026** (regla de 3.3 y P-10): en el mismo navegador o
+   instalación, quien empezó como invitado ya no puede competir en ese desafío. Siguen
+   abiertos, y aceptados por el dueño, el otro dispositivo o navegador, los datos locales
+   borrados y el amigo que pasa las respuestas.
+6. **Los meses tienen distinto máximo:** 30 o 31 días, menos los días sin tanda. Es igual
+   para todos dentro del mes, así que no afecta la justicia del ranking, pero los
+   históricos no se comparan entre meses.
+7. **Entrar a un grupo a fin de mes con un gran acumulado** puede desplazar a sus campeones
+   de un día para el otro. Es la consecuencia directa de la regla acordada y se explica
+   antes de entrar.
+8. **Racha y días sin tanda.** Se acordó que no la cortan. Falta definir qué pasa con un día
+   con tanda en el que el usuario empezó y abandonó. P-08 lo propone.
+
+---
+
+## 6. Propuestas pendientes de aprobación
+
+> Nada de esta sección está decidido. Cada punto trae una recomendación y su motivo.
+> **La aprobación del diseño visual (21/11/2026) NO aprueba estas propuestas** (lo aclaró el
+> dueño). Las que bloquean la etapa 1 están reunidas, con recomendación y consecuencia, en
+> la sección 11 para resolverlas en una sola revisión.
+
+### P-01 Abandono y partidas incompletas
+
+- **La partida competitiva se consume al entregarse la primera pregunta,** no al tocar
+  «Empezar». Así se evita que alguien mire la pregunta 1 y se arrepienta.
+- **Toda pregunta entregada y sin respuesta vale como tiempo agotado:** incorrecta y con el
+  plazo completo sumado. Una pregunta no entregada (porque abandonó antes) también se
+  cierra como agotada cuando vence la partida.
+- **Efecto mensual:** una partida abandonada suma lo que respondió más los plazos completos
+  de lo que faltó. Cuenta como partida disputada. Así abandonar nunca conviene más que
+  responder.
+- **Vencimiento de la partida:** al cierre del desafío (P-04), las preguntas pendientes se
+  cierran como agotadas y la partida se marca `cerrada_por_plazo`.
+
+### P-02 Desconexiones, respuestas sin confirmación y reintentos — ACTUALIZADA CON P-07 (22/11/2026)
+
+La parte que toca el tiempo y la atomicidad quedó **aprobada** con P-07 (22/11). El resto de
+esta propuesta sigue pendiente como estaba.
+
+- Cada respuesta lleva un **`id_intento`** (uuid) generado por el cliente al tocar la opción.
+  Es el mismo patrón de `versiones_intento_unico` en las reseñas.
+- **La elección y su tiempo se fijan de forma atómica**, con una sola sentencia
+  condicionada (P-07, punto 3).
+  - Un reintento con el mismo id y la misma opción devuelve lo guardado (`recuperada`),
+    también después del vencimiento.
+  - Otro id u otra opción devuelve `ya_respondida` con lo guardado y no cambia nada.
+  - Sin respuesta fijada y fuera de plazo devuelve `fuera_de_plazo` y no registra nada nuevo.
+- **Lo que vale es lo que el servidor fijó.** El cliente reintenta en silencio hasta 3 veces
+  (a los 0,2, 0,5 y 1 s) con el mismo id y la misma opción. **No hay gracia**: si ningún
+  envío empieza a ejecutarse a tiempo, la pregunta queda agotada.
+- **Respuesta enviada sin confirmación:** al reconectar se consulta `trivia_estado(partida)`
+  y se muestra lo que el servidor guardó. Nunca se asume.
+- **La pregunta siguiente no viene en la respuesta.** Se pide con `trivia_entregar` al
+  terminar la pausa, y pedirla de nuevo devuelve la misma con el mismo reloj (P-07,
+  punto 2).
+- Mientras espera la confirmación, la elección queda bloqueada y se ve «Enviando tu
+  respuesta…» (P-07, punto 5).
+
+### P-03 App cerrada o en segundo plano durante una pregunta
+
+- **El plazo corre en el servidor.** Pasar a segundo plano no lo pausa: pausarlo dejaría
+  buscar la respuesta afuera.
+- Al volver dentro del plazo, la pregunta sigue con el **tiempo que le queda**, calculado
+  por el servidor.
+- Al volver con el plazo vencido, la pregunta se cierra como agotada y aparece «Tenés una
+  partida en curso» (pantalla del prototipo), que ofrece seguir con la siguiente. **La
+  siguiente se entrega recién cuando el usuario la pide**, así no se le vence otra mientras
+  la app está cerrada.
+- La pantalla de previa ya lo advierte: «si cerrás la app, el reloj sigue».
+
+### P-04 Cambio de día o de mes durante una partida
+
+- **La partida pertenece al desafío con el que empezó**, aunque termine pasada la
+  medianoche.
+- **El cierre del desafío es a las 00:30 del día siguiente** (hora argentina). Desde ahí no
+  se entregan preguntas de ese desafío y las pendientes se cierran como agotadas. Media hora
+  sobra para una partida de unos 2 minutos.
+- **Una partida empezada el último día del mes cuenta en ese mes** aunque termine el día 1.
+  El mes de una partida es el de la fecha de su desafío, nunca el del reloj al terminar.
+- A partir de las 00:00 la portada ya muestra el desafío nuevo. Quien tenga una partida
+  vieja abierta la ve como «partida en curso del desafío #N» hasta las 00:30.
+
+### P-05 Preguntas incorrectas o anuladas
+
+- Una tanda publicada **no se edita.** Si una pregunta resulta errónea o ambigua, el panel
+  la **anula** con un motivo obligatorio.
+- **Efecto de una pregunta anulada:**
+  - Se excluye para todos de los aciertos y del tiempo. Es neutral: no regala un acierto a
+    quien se equivocó ni castiga a quien acertó.
+  - La partida pasa a tener 4 preguntas válidas, y el resultado muestra «1 pregunta
+    anulada» con el motivo.
+  - Se recalculan los agregados mensuales de los afectados, una sola vez y en una
+    transacción.
+- Si **la respuesta marcada como correcta era otra**, también se anula. No se corrige a
+  posteriori, porque la gente eligió en base a lo que había.
+- **Plazo:** se puede anular hasta el **cierre oficial del mes** (P-06). Después, el mes
+  queda congelado.
+
+### P-06 Cierre mensual y entrega del premio
+
+- **00:00 del día 1 (hora argentina):** empieza el mes nuevo y el anterior queda
+  *provisorio*. El ranking viejo se ve con la marca «en revisión hasta el 2 a las 00:00».
+- **00:00 del día 2:** cierre oficial. Una función idempotente, `trivia_cerrar_mes(mes)`,
+  hace lo siguiente:
+  - Congela el ranking.
+  - Otorga el **Don Tito de Oro** al primero, o a todos si hay empate exacto.
+  - Otorga «Campeón de [grupo]» en cada grupo con al menos 2 integrantes que hayan jugado.
+  - Actualiza la vitrina.
+  - Deja todo listo para que, al abrir la app, el ganador vea su trofeo.
+- **Quién lo dispara:** un job de `pg_cron`. El proyecto ya usa `pg_cron` para el barrido de
+  salas, sin servicio nuevo. Además, la primera lectura del ranking después de la hora de
+  cierre lo dispara de forma perezosa, con candado (`pg_advisory_xact_lock`) si el job no
+  corrió. La función es idempotente, así que correr dos veces no duplica premios.
+- **Sin notificación push**, porque la app no tiene push. El premio se ve al entrar al área
+  y en el perfil.
+
+### P-07 Tiempo competitivo — APROBADA CON CONDICIONES (dueño, 22/11/2026)
+
+**Estado:** el dueño aprobó la base el 22/11/2026:
+- el tiempo lo controla el servidor;
+- no hay descuentos de latencia ni gracia para respuestas nuevas fuera de plazo;
+- **se acepta** que la conexión influya en el tiempo y que una respuesta enviada antes del
+  vencimiento llegue tarde.
+
+Sumó cinco condiciones, incorporadas abajo. Reemplaza la versión anterior, que usaba el
+tiempo declarado por el cliente con 1,5 s de tolerancia y 3 s de gracia y fue rechazada.
+**Fórmula acordada, sin cambios:** más aciertos y, a igualdad, menor tiempo total,
+incluidas las incorrectas y las agotadas.
+
+**Implementación local:** migración `026_trivia_partidas.sql` (sólo local), batería
+`scripts/trivia/pruebas-local.mjs` y núcleos puros `lib/trivia/tiempo-nucleo.ts` y
+`lib/trivia/reloj-nucleo.ts`. Resultados en 11.7.
+
+#### 1. Qué instante registra la base, y qué no
+
+La base **no ve la red**. Lo que puede registrar es el **inicio de ejecución de la función en
+PostgreSQL**, y eso es lo que se llama «recepción» en este documento. Para que una llamada
+de la app llegue a ese instante pasan, en orden:
+1. la subida por la red del jugador;
+2. la recepción en el gateway de Supabase y en PostgREST;
+3. la espera por una conexión libre del pool;
+4. el `BEGIN`, la carga de los claims del token y el `SET ROLE`;
+5. la llamada a la función.
+
+`clock_timestamp()` es **la primera sentencia** de la función. Todo lo anterior (1 a 4)
+**cuenta en el tiempo del jugador**, porque no se puede separar sin confiar en el cliente.
+
+Lo que pasa **después** de ese instante **no cuenta**: validar, esperar un bloqueo de fila
+que tenga otra transacción, escribir y confirmar. La batería lo prueba con una espera forzada
+de varios segundos (caso C3 de 11.7).
+
+#### 2. Entrega de preguntas
+
+- `trivia_entregar(partida, orden)` serializa por partida (`for update` sobre la fila de la
+  partida). En la misma transacción guarda:
+  - `entregada_en = clock_timestamp()`;
+  - `vence_en = entregada_en + plazo`, con el plazo del desafío;
+  - el orden de las opciones que verá el jugador.
+
+  Devuelve el enunciado y las opciones, **sin la correcta**, más `vence_en` y la hora del
+  servidor.
+- **Pedir de nuevo una pregunta ya entregada devuelve la misma**: mismas opciones en el
+  mismo orden, mismo `entregada_en` y mismo `vence_en`. **Nunca reinicia el reloj.**
+- **No se adelantan preguntas futuras.** La siguiente se entrega sólo si la actual está
+  respondida o ya venció. Pedir una más adelante que la siguiente se rechaza.
+- `trivia_responder` **no** devuelve la pregunta siguiente. La app la pide al terminar la
+  pausa, que no corre el reloj porque la pregunta todavía no está en el dispositivo.
+
+#### 3. Primera respuesta: atómica, y lo que vale ante reintentos y concurrencia
+
+- `trivia_responder(partida, orden, opcion, id_intento)` toma `t0 = clock_timestamp()` y
+  fija la elección **con una sola sentencia**:
+  `update … set estado='respondida', opcion_id, recibida_en=t0, id_intento where …
+  estado='entregada' and t0 <= vence_en`.
+
+  La elección y su tiempo quedan juntos o no queda nada. Si dos sentencias compiten por la
+  misma fila, la segunda espera el bloqueo y, al reevaluar la condición después del
+  `commit` de la primera (READ COMMITTED), ya no encuentra `entregada` y no escribe.
+- **Quién gana:** la primera que logra fijarse, con **su propio** `t0`. Si dos llegan casi
+  juntas, gana la que escribe primero, aunque su `t0` sea apenas posterior.
+- **Respuestas posibles**, ninguna dice si se acertó:
+
+  | Respuesta | Cuándo |
+  |---|---|
+  | `aceptada` | Se fijó ahora. |
+  | `recuperada` | Ya estaba fijada con el mismo `id_intento` y la misma opción, aunque el reenvío llegue **después** del vencimiento. Devuelve lo guardado: la opción y `recibida_en`. |
+  | `ya_respondida` | Estaba fijada con otro intento u otra opción. Devuelve la opción guardada y no la cambia. |
+  | `fuera_de_plazo` | No había respuesta fijada y `t0 > vence_en`. No se registra nada nuevo: la pregunta queda agotada. |
+
+- **Cerrar como agotada nunca le gana a una respuesta que empezó a tiempo.** El cierre
+  formal de una pregunta vencida (`estado = 'agotada'`) se hace recién cuando pasó
+  `vence_en + margen de cierre`.
+  - El margen (10 s) es mayor que el `statement_timeout` de `authenticated` en Supabase
+    (8 s): cualquier `trivia_responder` que haya empezado antes del vencimiento ya terminó.
+  - Antes de ese margen, la pregunta vencida y sin respuesta habilita la siguiente, pero no
+    se marca. El resultado final, si la última pregunta venció sin respuesta, espera ese
+    margen: **hasta 10 s**, con «Confirmando resultado…» en pantalla y sin soluciones ni
+    puntaje mientras tanto (12.5, caso R7).
+  - ⚠️ **La garantía depende del límite de ejecución real.** En local está comprobado
+    (8 s); en Producción **no**. Verificarlo es requisito previo a la migración remota
+    (12.4).
+- **Dos dispositivos con la misma cuenta y la misma partida:** las mismas reglas, porque
+  la autoridad es la fila. La entrega se serializa por partida y la respuesta por fila.
+
+#### 4. Precisión y desempate
+
+- Se conservan los **tiempos originales del servidor** (`entregada_en`, `vence_en`,
+  `recibida_en`, con microsegundos).
+- **Tiempo de una pregunta:**
+  - respondida (bien o mal): `recibida_en − entregada_en`;
+  - agotada: el plazo completo, `vence_en − entregada_en`.
+- **Total:** se suman primero los tiempos exactos de todas las preguntas válidas y **recién
+  después** se redondea el total **hacia arriba a décimas**. Ese valor único se usa en el
+  resultado, en la clasificación y en la pantalla.
+- La suma se hace en microsegundos enteros, sin coma flotante. Lo hacen igual la función de
+  la base (`trivia_resultado`) y `lib/trivia/tiempo-nucleo.ts`, con pruebas que los atan.
+- «Válidas» excluirá las preguntas anuladas cuando se apruebe P-05. Hoy no hay anulación.
+
+#### 5. El reloj que se ve
+
+- **No cierra las opciones antes de tiempo** ni usa un margen por latencia.
+- Muestra el **tiempo restante estimado respecto de `vence_en`**:
+  - usa la hora del servidor que viaja con la pregunta;
+  - descuenta media ida y vuelta de esa misma llamada;
+  - sigue contando con el reloj del dispositivo.
+- **Al tocar una opción**, la elección queda bloqueada y se ve «Enviando tu respuesta…»
+  hasta que el servidor responde. Lo que se muestra después es lo que dijo el servidor:
+  - confirmada;
+  - «Llegó fuera de tiempo: cuenta como agotada»;
+  - o, si se perdió la conexión, lo que devuelva la consulta de la partida.
+- **Al llegar a cero la estimación**, las opciones se bloquean y se consulta el estado
+  oficial. Si la estimación fue pesimista y la pregunta sigue abierta, se vuelven a habilitar
+  con el tiempo corregido.
+- **La app no promete** que tocar antes del cero asegure la llegada a tiempo. Texto para
+  «Cómo se juega»: «El tiempo lo mide Yump desde que te envía la pregunta hasta que recibe tu
+  respuesta, con la conexión incluida. El reloj de la pantalla es una estimación: si tocás
+  muy cerca del final, tu respuesta puede llegar tarde.»
+- La estimación local **nunca** modifica el plazo ni el puntaje oficiales: la base no recibe
+  ningún tiempo del cliente.
+
+#### 6. Reintentos (con P-02)
+
+- El cliente reintenta con **el mismo `id_intento` y la misma opción** hasta 3 veces (a los
+  0,2, 0,5 y 1 s). Un reintento puede **recuperar** una respuesta ya aceptada, pero no puede
+  cambiarla ni registrar una nueva fuera de plazo.
+- Si el primer envío nunca llegó, cuenta la llegada del reintento, con su `t0`. Agotados los
+  reintentos, la app consulta `trivia_estado(partida)` y muestra lo que guardó el servidor.
+
+#### 7. Invitado
+
+Mismo criterio con su token (P-10): `emitida_ms` firmada al entregar, llegada medida por el
+servidor que recibe, plazo exacto y sin gracia. Relojes de instancias de Vercel distintas;
+se acepta porque el resultado del invitado no es verificable ni cuenta. **No implementado
+todavía.**
+
+#### 8. Medición: todo lo de costo y experiencia es estimado
+
+Las «unas 12 llamadas y 12 escrituras por partida» y los «1,5 s por partida por la red» son
+**estimaciones sin comprobar**. Antes de sacar conclusiones de consumo o de experiencia se
+mide el flujo real, con reintentos y recuperación, desde un celular con 4G y en Wi-Fi:
+- llamadas y escrituras por partida;
+- ida y vuelta p50 y p95 de `trivia_entregar` y `trivia_responder`;
+- la diferencia entre el tiempo oficial y el toque local;
+- el porcentaje de toques en el último segundo que llega tarde;
+- egress.
+
+La batería local cuenta llamadas y escrituras de un recorrido típico (11.7), pero contra una
+base local, sin red real: no sirve para latencia.
+
+**Qué no resuelve:** buscar la respuesta en otro dispositivo durante el plazo ni que un
+amigo la pase (consecuencia 5).
+
+### P-08 Racha
+
+- Un día con desafío cuenta para la racha si el usuario **tuvo una partida competitiva**
+  ese día, aunque la haya terminado por abandono o vencimiento.
+- Los días sin tanda no cuentan ni cortan. El archivo no suma.
+- **Los invitados tienen racha local**, en el dispositivo, sin verificar. No se migra a la
+  cuenta.
+
+### P-09 Salida o expulsión de un grupo, baja de cuenta e históricos
+
+- **Salir:** el integrante deja de aparecer en la clasificación del grupo, también la del
+  mes en curso. Sus resultados siguen en el ranking general. Puede volver con un enlace
+  vigente si hay lugar e inscripciones abiertas, y vuelve con su acumulado del mes.
+- **Ser quitado:** igual que salir, más un **bloqueo** que impide volver por enlace. Sólo el
+  administrador lo levanta. Si no, «quitar» no tiene efecto práctico.
+- **El administrador no puede salir** sin transferir antes.
+- **Si el administrador elimina su cuenta,** la administración pasa al integrante más
+  antiguo. Un grupo sin integrantes se elimina.
+- **Campeones de grupo:** quedan en el historial aunque la persona salga del grupo.
+- **Baja de cuenta:** se sigue el patrón de la comunidad (`012_comunidad_baja.sql`):
+  - **Mes en curso:** se borran las partidas y la fila de agregados. Desaparece del ranking
+    actual y de los grupos.
+  - **Meses cerrados:** las filas se conservan **desvinculadas** (`user_id = null`, sin
+    nombre), así el orden histórico y los premios ya otorgados siguen siendo coherentes.
+  - **Vitrina:** muestra «Cuenta eliminada» en el mes que ganó, en lugar del nombre y el
+    avatar.
+  - La baja se suma como un paso más en `lib/eliminar-cuenta-flujo.ts`.
+
+### P-10 Invitado y luego cuenta en el mismo día (consecuencia 5) — CERRADA EN REGLAS
+
+**Estado:** la regla la confirmó el dueño el 21/11/2026 (sección 3.3) y **reemplaza** la
+propuesta anterior, que sólo avisaba. El mismo día **aprobó también las dos decisiones
+complementarias** marcadas abajo como «APROBADA». **P-10 queda cerrada en cuanto a reglas.**
+La implementación real y su verificación con el backend siguen pendientes (11.6 y 7.1).
+
+**Precedencia** (la misma función en el cliente real y en el prototipo, para el desafío
+`n`, la sesión actual y el entorno):
+
+1. La cuenta tiene partida competitiva de `n` en el servidor → se recupera **esa**.
+2. El entorno empezó `n` como invitado → ese intento: se sigue sin competir o se ve el
+   resultado. No hay botón de empezar.
+3. Sin sesión, y el entorno ya empezó `n` con una cuenta → el invitado no tiene intento
+   acá: «Iniciá sesión para ver tu resultado, o jugá el archivo». **APROBADA (dueño,
+   21/11/2026):** después de iniciar una competitiva en un dispositivo, cerrar sesión no
+   habilita un intento como invitado para ese mismo desafío. **Otra cuenta** puede competir
+   con su propio intento: eso lo decide el servidor por cuenta.
+4. Libre.
+
+**Registro local del invitado** (sin plugin nuevo y sin servicios nuevos):
+
+- Clave `yump:jugar:intentos` en `localStorage`, que en Android vive dentro de los datos
+  del WebView de Capacitor y en la web en el navegador. Mapa por id de desafío, y **sólo lo
+  necesario para controlar el intento**:
+  - `origen`: `"invitado"` o `"cuenta"`;
+  - `fecha` del desafío, para podar;
+  - sólo en el invitado: `estado`, el último `token` firmado (desafío, índice, ids opacos
+    de opción, décimas y `emitida_ms`) y el `resultado` (aciertos y décimas).
+
+  **Nunca** id de usuario, correo, nombre, alias, avatar ni la sesión: la marca de
+  `"cuenta"` dice que el entorno compitió, no quién. Lo fija una prueba de
+  `intentos-nucleo.test.ts`, que descarta al leer cualquier campo fuera de esa lista.
+- **Se escribe ANTES de pedir la pregunta 1** (estado `iniciando`), con el mismo patrón que
+  `lib/sala/token-store.ts`: persistir antes de la primera solicitud, `try/catch` siempre
+  y memoria de respaldo si el storage falla. Al llegar el token pasa a `en-curso`, y al
+  terminar a `terminada` con el resultado.
+- **No se borra al cerrar sesión ni al cambiar de cuenta**: el cierre de sesión sólo toca
+  las claves de Supabase. Va en `CLAVES_CONSERVADAS` de `lib/limpieza-local.ts`, con su
+  prueba, así tampoco lo borra la eliminación de cuenta. **APROBADA (dueño, 21/11/2026):**
+  la eliminación de una cuenta no borra el bloqueo local del invitado ni habilita un intento
+  adicional. Como el registro no guarda datos de la cuenta, conservarlo no retiene datos
+  personales de la cuenta eliminada.
+- Se podan las entradas de más de 7 días. Un desafío distinto nunca queda bloqueado,
+  porque la clave es el desafío.
+
+**Reloj y reanudación del invitado sin escribir en la base:**
+
+- Cada pregunta viaja con un **token firmado (HMAC-SHA256)** con el desafío, el índice, las
+  respuestas previas (ids opacos y décimas) y `emitida_ms`, **la hora del servidor** en que
+  se entregó. El secreto es una variable de entorno nueva en Vercel
+  (`JUEGOS_INVITADO_SECRETO`, sin valor en la documentación).
+- Al recargar, cerrar o cambiar de sesión, el cliente presenta el último token guardado y
+  el servidor calcula lo que queda con su propio reloj. Así **el reloj no se reinicia**, y
+  la hora no se puede adulterar sin el secreto.
+- Las rutas del invitado no mandan la sesión. Una partida de invitado sigue siendo de
+  invitado aunque en el medio se inicie sesión.
+
+**Inicio competitivo:**
+
+- Antes de llamar a `trivia_empezar`, el cliente consulta `trivia_partida_actual()`. Si hay
+  partida, la retoma (regla 1). Si no la hay y existe el registro local de invitado, **no
+  llama** y muestra el texto acordado (regla 2).
+- `trivia_empezar` es idempotente por `unique (desafio_id, user_id)`: devuelve la partida
+  existente y nunca crea otra ni la pisa con la del invitado.
+- Al empezar, el cliente anota `origen: "cuenta"` en el registro local (regla 3).
+
+**Lo que este control NO garantiza** (limitación aceptada):
+
+- El bloqueo del invitado lo hace el cliente. El servidor no puede saber que en ese
+  dispositivo se jugó como invitado si nadie se lo dice, y mandarle el token tampoco
+  sirve, porque un cliente adulterado simplemente no lo mandaría. Se saltea con:
+  - otro dispositivo o navegador;
+  - datos borrados o la app desinstalada;
+  - un cliente modificado.
+- Un token de invitado viejo se puede reenviar, porque el servidor no guarda nada. Sólo
+  sirve para falsear el resultado del propio invitado, que ya no es verificable ni cuenta.
+- La colusión entre personas sigue abierta (consecuencia 5).
+- No hay huella del dispositivo ni bloqueo por IP, por decisión del dueño.
+
+### P-11 Revisión de lo que ve el jugador antes de empezar
+
+La previa muestra tres datos fijos: que la partida es el único intento, que el reloj sigue
+si se cierra la app y qué se guarda. Ya está en el prototipo. Se aprueba con el texto final.
+
+### Decisiones de diseño
+
+| Id | Decisión | Recomendación |
+|---|---|---|
+| ~~D-01~~ | ~~Menú general~~ | **Retirada** el 21/11/2026: el dueño no la aprobó y no se reemplaza por otra navegación |
+| ~~D-02~~ | ~~Lugar del acceso en el Home~~ | **Retirada:** el acceso es el banner debajo de «Ruleta Yump» (acordado, sección 4.2) |
+| D-03 | **Nombre público** en rankings y grupos | Usar `comunidad.participantes.nombre_comunitario` (2–24 caracteres, validado, con límite de cambios; ver la migración 011). Es el alias público que ya existe. `profiles.display_name` no está pensado para mostrarse a desconocidos. Quien no tenga nombre comunitario lo elige la primera vez que juega una competitiva |
+| D-04 | Placa para compartir | **Etapa 1:** texto con 🟩🟥⬜ y enlace, con `compartir()` (`lib/compartir-accion.ts`: Capacitor Share, Web Share o WhatsApp) y una **imagen OG** del desafío generada con `next/og`, que viene con Next 14 sin servicio nuevo. Compartir la imagen como archivo en Android exige un plugin nativo (`@capacitor/filesystem`) y va al AAB sólo si el dueño lo pide |
+| D-05 | Enlace de invitación | `app.yump.ar/g/<token>` con un token aleatorio de 12 caracteres sin ambigüedad (sin 0/O/1/I) y **sólo su hash en la base**. «Renovar» genera otro e invalida el anterior. Necesita un **App Link nuevo** (`pathPrefix="/g/"`) y una ruta estática con `?t=` para el export nativo: **es un cambio de Android y tiene que viajar en el AAB** |
+| D-06 | Plazo por pregunta | Validar 20 s jugando con 5 a 10 personas. El prototipo permite probar 15, 20, 25 y 30. Hay que medir el % de agotadas por pregunta y la mediana de respuesta |
+| D-07 | Orden de las opciones | Se mezclan por partida en el servidor. La correcta se guarda por identificador de opción, nunca por posición. Así no se pasa «es la B» |
+| D-08 | Ilustraciones | Usar las preparadas por el dueño (sección 8). Faltan las expresiones del resultado, el estado «sin tanda», la insignia chica, la placa y la imagen OG |
+
+---
+
+## 7. Plan técnico por etapas
+
+Todo con Next.js (rutas finas en `app/api/juegos/...` con `conCors`, ver el inventario de
+CORS) y Supabase (Postgres con RLS y funciones `security definer`). Sin Redis, sin servicio
+nuevo y sin trabajo continuo en segundo plano: un job diario y uno mensual de `pg_cron`.
+
+### 7.1 Etapa 1 — Trivia y validación en el servidor
+
+**Datos** (migración `026_trivia.sql`; la 023 y la 024 son de música y la 025 de «¿Sabías
+que?»):
+
+- `trivia_preguntas`: banco.
+  - Campos: `id`, `texto`, `opciones` (jsonb con 4 opciones `{id, texto}`), `correcta_id`,
+    `explicacion`, `fuente_url` (interna), `titulos` (jsonb `[{tipo, tmdb_id}]`), `estado`,
+    autoría y fechas.
+  - **Ni `anon` ni `authenticated` la leen.**
+- `trivia_desafios`: `numero`, `fecha date unique` (día argentino), `estado`
+  (`borrador | revision | programado | publicado`), `preguntas uuid[5]`, `revisado_por`.
+- `trivia_partidas`: `id`, `desafio`, `user_id`, `estado`
+  (`en_curso | terminada | cerrada_por_plazo`), `aciertos`, `tiempo_ms`, `tiempo_ds`, `mes`.
+  - **`unique (desafio, user_id)` es lo que impide un segundo intento competitivo.**
+- `trivia_respuestas`: `partida`, `orden 1..5`, `orden_opciones`, `entregada_en`,
+  `recibida_en`, `opcion_id`, `ms_cliente`, `ms_oficial`, `estado`, `id_intento unique`.
+- **Todas cerradas,** como las salas: RLS sin políticas, `revoke all` a `anon` y
+  `authenticated`, y acceso sólo por funciones `security definer` con `search_path` fijo.
+  Patrón probado en `009_salas.sql` y `lib/salas-migracion.test.ts`.
+
+**Funciones:**
+
+- `trivia_hoy()` devuelve el número, la fecha y si hay tanda, sin preguntas.
+- `trivia_empezar()` (`authenticated`) crea la partida (o devuelve la existente) y entrega
+  **la pregunta en curso sin la correcta**.
+- `trivia_responder(partida, orden, opcion, ms_cliente, id_intento)` valida el plazo
+  (P-07), guarda la respuesta y devuelve la siguiente pregunta o el fin.
+  **Si se aprueba la P-07 corregida:** sin `ms_cliente` para el puntaje, devuelve sólo la
+  confirmación (o el fin), y la pregunta siguiente se pide con `trivia_entregar(partida,
+  orden)`, que guarda `entregada_en`. La partida competitiva llama a estas funciones directo
+  por Supabase.
+  - **No dice si acertó.**
+  - Al terminar, actualiza el agregado mensual (etapa 2) en la misma transacción y
+    devuelve el resumen con las correctas y las explicaciones.
+- `trivia_partida_actual()` sirve para reanudar (P-02 y P-03).
+- **Invitado:** preguntas de a una con un token firmado (HMAC, con `emitida_ms` del
+  servidor, sin escribir en la base) y corrección al final. No toca las tablas de
+  partidas. El bloqueo diario lo lleva el registro local de P-10.
+
+**Panel editorial** (`/admin/trivia`, puerta `adminDeToken` + `is_admin_mfa()` igual que
+`/admin/sabias-que`):
+
+- Banco de preguntas con búsqueda TMDB para vincular títulos.
+- Armado de la tanda de 5, revisión y programación.
+- Calendario con los días sin tanda.
+- Anulación (P-05).
+- **Controles al programar** (función de base, no sólo de la API): exactamente 5 preguntas,
+  todas con explicación y fuente, sin reuso según E-02 (pendiente, sección 12; los «180 días» fueron una recomendación de Codex, no una regla), y revisión hecha.
+- Flujo en el boceto: banco → tanda → revisión → programar → se publica sola a las 00:00 →
+  después queda en el archivo.
+
+**Cliente:**
+
+- `app/jugar/...` con rutas fijas o con `?n=`. El export de Capacitor no enumera
+  parámetros, como pasa con `app/t` y `app/s`.
+- Componentes en `components/juegos/`, CSS en `app/globals.css` con el prefijo `jt-`. Las
+  fichas enlazan a `/titulo/<tipo>/<id>`.
+
+**Pruebas:**
+
+- Batería local con `supabase start`, al estilo de `scripts/sabias-que/pruebas-local.mjs`.
+- Casos:
+  - Doble intento → la misma partida.
+  - Respuesta fuera de plazo → agotada.
+  - Reintento con el mismo `id_intento` → idéntico.
+  - Abandono → plazos completos.
+  - Cruce de medianoche.
+  - Invitado sin escrituras.
+  - Token de invitado adulterado o de otro desafío → rechazado. Plazo vencido según
+    `emitida_ms` → agotada.
+  - `trivia_empezar` repetido con partida existente → la misma, sin pisarla.
+  - `anon` no lee el banco.
+- **Recorridos del invitado (P-10).** Se prueban con el backend real en web y en el AAB de
+  prueba. El prototipo sólo los simula (sección 11.6):
+  1. El invitado inicia, recarga y recupera el mismo intento con el mismo reloj.
+  2. El invitado termina, inicia sesión y no puede comenzar otro intento del desafío.
+  3. El invitado inicia sesión durante la partida y sigue sin que se vuelva competitiva.
+  4. Cerrar sesión no habilita otro intento en ese entorno.
+  5. Una cuenta con partida competitiva existente recupera la original.
+  6. Un desafío distinto no queda bloqueado por el anterior.
+  7. El archivo sigue disponible sin sumar al ranking.
+  - Además, en Android: el bloqueo sobrevive a cerrar la app, a matarla desde recientes y
+    a cerrar sesión, y desaparece con «Borrar datos» (la limitación aceptada).
+  - La pregunta siguiente no viaja antes de responder la actual.
+  - Mezcla de opciones.
+
+**Mediciones antes de habilitar:**
+
+- Pedidos por partida: unos 7 (hoy, empezar, 5 responder).
+- Escrituras por partida: unas 7.
+- Latencia p50/p95 de `entregar` y `responder` desde un celular con 4G y en Wi-Fi. Con la
+  P-07 corregida no calibra ninguna tolerancia: dice cuánto paga cada jugador por su red y
+  fija el margen del reloj visible.
+- Invocaciones de Vercel por partida.
+- Egress de Supabase por partida.
+- Con eso se estima el costo para *N* jugadores diarios. **No se promete costo cero.**
+
+### 7.2 Etapa 2 — Ranking mensual y Don Tito de Oro
+
+- `trivia_mensual (mes, user_id, aciertos, tiempo_ds, partidas, ultima_partida)`. **Se
+  actualiza al cerrar cada partida, en la misma transacción.** No hay recálculo en segundo
+  plano.
+- Índice en `(mes, aciertos desc, tiempo_ds asc)`.
+- `trivia_ranking(mes)` devuelve el top 10 y la posición propia:
+  - La posición propia es
+    `1 + count(*) where aciertos > a or (aciertos = a and tiempo_ds < t)`, con el índice.
+  - Los empates comparten puesto por construcción.
+- **Caché:** la respuesta del top 10 puede llevar un `Cache-Control: s-maxage=60` en la CDN
+  de Vercel, que no es un servicio nuevo. La posición propia va con `no-store`. **No se
+  usa Upstash.**
+- `trivia_premios (mes, juego, tipo, user_id, grupo_id null, otorgado_en)`.
+  - `tipo`: `don_tito_oro | campeon_grupo`.
+  - Las insignias del perfil y la vitrina salen de esta tabla.
+- `trivia_cerrar_mes(mes)` es idempotente (P-06). Va con un job mensual y uno diario de
+  `pg_cron` (cierre de partidas vencidas, P-04) y el respaldo perezoso.
+- La tarjeta para compartir el premio y la del resultado usan la imagen OG (D-04).
+- **Medición:** tiempo de `trivia_ranking` con 1.000 y 10.000 filas sintéticas en el
+  Supabase local, más el plan de la consulta.
+
+### 7.3 Etapa 3 — Grupos
+
+- `grupos`: `id`, `nombre`, `icono`, `admin_id`, `inscripcion_abierta`,
+  `invitacion_hash`, `invitacion_version`, `creado_por`, `creado_en`.
+- `grupo_miembros`: `grupo`, `user_id`, `unido_en`, `primary key (grupo, user_id)`.
+- `grupo_bloqueos`.
+- Funciones con **candado por usuario** (`pg_advisory_xact_lock`, como `sala_crear`) para los
+  límites de 3 creados y 5 de pertenencia, y por grupo para los 50 integrantes.
+  - `grupo_crear`, `grupo_unirse(token)` (devuelve una vista previa sin unir hasta
+    confirmar), `grupo_renombrar`, `grupo_inscripcion`, `grupo_renovar_enlace`,
+    `grupo_quitar`, `grupo_transferir` y `grupo_salir`.
+- **La clasificación de un grupo se calcula al pedirla:**
+  `trivia_mensual join grupo_miembros where mes = ?`. Son a lo sumo 50 filas y no hay
+  copias por grupo, que es justamente lo acordado.
+- Kill switch en la base, como `sala_config`, y en el cliente, con una variable pública.
+  Así se puede apagar sin AAB.
+- **App Link `/g/`** + ruta estática + `metadataInvitacion`-like para la vista previa en
+  WhatsApp (D-05).
+
+### 7.4 Etapa 4 — Integración y salida
+
+- Barrido de CORS y `apiUrl` en las rutas nuevas (el inventario ya tiene 41 rutas y falla si
+  se agrega una sin clasificar).
+- `tsc`, la suite, `npm run build` y el export de Capacitor.
+- Prueba en un Android real.
+- Migraciones aplicadas en Producción con respaldo y verificación por catálogo, como la 025.
+- Deploy web → AAB (sección 9).
+
+### 7.5 Grupos en juegos futuros (evaluado, no construido)
+
+- `grupos` y `grupo_miembros` **no tienen columnas de la trivia.** La pertenencia es del
+  área.
+- Cada juego tiene su propio agregado (`trivia_mensual`, mañana `mundial_...`) y su propio
+  `juego` en `trivia_premios`. Ese nombre tendría que pasar a `juegos_premios` cuando haya
+  un segundo juego, y conviene decidirlo en la migración 026.
+- La clasificación de un grupo es «agregado del juego X ⨝ miembros». Un juego nuevo agrega
+  su pestaña dentro del grupo sin tocar la de la trivia **y sin mezclar puntajes**.
+- Lo que **no** se resuelve ahora: un juego que necesite reglas por grupo, como un Mundial
+  con fixture propio. Eso exigiría tablas del juego, no cambios en los grupos.
+
+### 7.6 Qué se reutiliza y qué no de Yump
+
+| Pieza | ¿Sirve? | Motivo |
+|---|---|---|
+| Salas de Yumpeá (`009_salas.sql`) como grupos | **No** | Son efímeras (lobby de 15 min, vencimiento y purga por `pg_cron` cada minuto). El enlace es el UUID de la sala, **sin rotación ni revocación**. Los participantes pueden ser anónimos, con credencial en `localStorage`. El tope es 6 |
+| Patrón de seguridad de las salas | **Sí** | Tablas cerradas, `security definer` con revoke/grant explícitos, candado por usuario, kill switch en la base y test de migración |
+| `compartir()` y `MensajeCompartir` | **Sí** | Capacitor Share → Web Share → WhatsApp, con detección de cancelación |
+| Vista previa de invitación (`lib/sala/invitacion.ts`) | **Sí, adaptada** | Hoy usa un ícono fijo. La imagen OG por desafío sería nueva (`next/og`) |
+| App Links (`lib/enlaces-app.ts`, manifest) | **Sí, con cambio nativo** | Hay que sumar `/g/` (y, opcionalmente, `/jugar/`) |
+| Nombre comunitario y avatar público | **Sí** (D-03) | `nombre_comunitario` y `avatar_publico(seed)` nunca exponen el correo |
+| Baja de cuenta | **Sí, extendida** | Un paso nuevo en el flujo, con el patrón de desvincular los meses cerrados |
+| Puerta del panel (`adminDeToken` + `is_admin_mfa()`) | **Sí** | La misma de «¿Sabías que?» y del Top |
+| Búsqueda TMDB del panel (`/api/admin-search`) | **Sí** | Para vincular títulos |
+| Upstash | **No se agrega** | Lo pide el acuerdo; tampoco hace falta |
+
+---
+
+## 8. Inventario de ilustraciones y recursos gráficos
+
+**Rasgos fijos de Don Tito:**
+
+- Control remoto negro gastado, con raspones.
+- Cejas grises tupidas, ojos marrones entrecerrados y anteojos dorados de marco fino.
+- Cárdigan gris tejido, mate y termo.
+- Botonera: POWER rojo, SOURCE, FAV, INFO, cruz con OK, GUIDE amarillo, VOL/CH y números.
+
+**Preparadas por el dueño (21/11/2026) y usadas en el prototipo:**
+
+Originales en `wt-juga-don-tito/imagenes/` (PNG, 1,3 a 2,5 MB cada uno, **sin commit**: no
+hace falta subirlos al repositorio). El prototipo usa versiones WebP optimizadas con
+`sharp` en `docs/yump-play/prototipo/img/`, sin deformar ni retocar a Don Tito:
+
+| Id | Original | Versiones | Uso |
+|---|---|---|---|
+| P-1 | `header juga con don tito.png` (1774×887, trae texto: «Juegos de cine y series para poner a prueba tu conocimiento.») | `hero-area-1000/1600.webp` (77/144 KB) | Hero de la portada **sólo en escritorio**, entero |
+| P-2 | `header trivia.png` (1774×887, sin texto) | `hero-trivia-760/1400.webp` (36/96 KB) | Arte de la tarjeta del juego y header de la trivia |
+| P-3 | `Fondo juga con don tito.png` (1774×887, sin texto) | `fondo-760/1400.webp` (60/200 KB) | Fondo de cabeceras, portada en celular, resultado, premio, invitación y placa |
+| P-4 | `Don Tito con teléfono brillante.png` (recorte transparente) | `tito-telefono.webp` (620 px de alto, 81 KB) | Portada en celular, grupos, invitación, resultado con 3 o más aciertos |
+| P-5 | `Don Tito con claqueta de cine.png` (recorte transparente) | `tito-claqueta.webp` (620 px, 48 KB) | Cómo se juega, previa, archivo, partida interrumpida, placa, resultado con menos de 3 |
+| P-6 | `Trofeo Don Tito de oro.png` (recorte transparente, trae «DON TITO DE ORO» en la base) | `trofeo.webp` (900 px, 129 KB) y `trofeo-sm.webp` (360 px, 33 KB) | Premio, vitrina, cabecera del ranking, tarjetas del premio e insignia |
+
+El fondo de 1400 px pesa 200 KB por su textura de puntos y grano; en la app conviene
+servirlo con `next/image` o `srcset`, como en el prototipo. Las imágenes de la revisión
+anterior (avatar de Don Tito, Don Tito con mate y el recorte sentado de Instagram) **ya no
+se usan** y se borraron del prototipo. Nada se copió a `public/`.
+
+**A preparar:**
+
+| Id | Recurso | Para qué | Formato sugerido |
+|---|---|---|---|
+| ~~R-01~~ | **Cubierto en parte por P-4** (señala y muestra el juego). Queda opcional un **Don Tito anfitrión:** de pie, presentando con un brazo extendido y un micrófono de mano o una tarjeta de preguntas; puede llevar un moño sobre el cárdigan | Portada del área, entrada de la trivia, globo de diálogo | PNG transparente, 1600 px de alto, más una versión de medio cuerpo |
+| R-02 | **Sigue faltando.** Hoy el resultado alterna P-4 y P-5. **Cuatro expresiones** con el mismo encuadre de medio cuerpo: festejo (5/5), contento (3–4), alentando (1–2) y «mañana hay revancha» (0) | Resultado | PNG transparente, 900 px |
+| ~~R-03~~ | **Cubierto por P-6.** Falta sólo una **insignia circular** chica (64 y 32 px), porque a ese tamaño el trofeo entero no se lee. Original: **Trofeo Don Tito de Oro:** Don Tito dorado como estatuilla sobre una base con placa. **No debe parecerse a la estatuilla de los Oscar** (marca registrada) | Premio, vitrina, tarjeta para compartir | PNG transparente de 1200 px y versión **insignia circular** de 128, 64 y 32 px |
+| R-04 | Insignia de **campeón de grupo:** plateada, con hueco para el ícono del grupo | Perfil y grupo | SVG; puede resolverse en CSS como en el prototipo |
+| R-05 | **Sigue faltando:** hoy ese estado usa el header de la trivia y texto. **Don Tito «hoy no hay tanda»:** dormido en el sillón, o con el mate y un cartel «vuelvo mañana» | Estado vacío honesto | PNG transparente, 900 px |
+| R-06 | **Plantilla de placa:** marquesina, logo Yump, zona de aciertos, tiempo, 🟩🟥⬜ y número de desafío | Compartir resultado | 1080×1350 y 1080×1920 |
+| R-07 | **Imagen OG** del desafío y de la invitación a un grupo | Vistas previas en WhatsApp | 1200×630, generada con `next/og` sobre R-01 o R-03 |
+| R-08 | Don Tito con **cronómetro o reloj de arena** (opcional) | «Cómo se juega» | PNG transparente, 900 px |
+
+R-04, R-06, R-07 y R-08 siguen igual. No hacen falta ilustraciones para el podio, el troquel
+de la entrada ni los íconos de grupo: están en CSS y emojis del sistema, la misma convención
+de los banners del Home.
+
+---
+
+## 9. Integración en el próximo AAB con «¿Sabías que?» y «Su música»
+
+Comprobado el 21/11/2026 con `git fetch` y `git merge-tree`, en solo lectura.
+
+| Funcionalidad | Estado comprobado | Para el AAB falta |
+|---|---|---|
+| **«¿Sabías que?»** | **En `origin/main`** (merge `7f88d41`, PR #8; docs PR #9 → `25763cf`). Según `ESTADO.md`: deploy de Producción `success` y **migración 025 aplicada** el 20/11. Ninguna curiosidad real cargada | Nada de código. El AAB, desde `main`, la trae sola |
+| **«Su música»** | **No está en `main` ni en GitHub.** Vive en la rama local `feat/su-musica-cp2d` (`496d22a`, 10 commits propios), en los worktrees `wt-su-musica-cp1` y `wt-su-musica-cp2`. `git ls-remote` no muestra ninguna rama de música en `origin`. Está 21 commits atrás de `main`. **`git merge-tree` da 3 conflictos:** `.gitignore`, `app/globals.css` y `components/DetailView.tsx`. Según `docs/SU-MUSICA.md` (sólo en esa rama), las **migraciones 023 y 024 están aplicadas en Producción** (7/11 y 17/11), las tablas musicales están vacías, CP2E está aprobado en un Android real y no hubo deploy | Push de la rama, resolver los 3 conflictos sobre `main` (`DetailView` monta tanto «¿Sabías que?» como «Su música»: definir el orden), PR, Preview, deploy y registrar la funcionalidad en `ESTADO.md` |
+| **«Yump Play»** | Sólo diseño: esta rama, sin código de app | Etapas 1 a 3 de la sección 7, migración 026 o posteriores aplicada **antes** del deploy, y los cambios nativos (App Link `/g/`; el plugin de archivos sólo si se elige D-04 con imagen) |
+
+**[HALLAZGO] Contradicción en `ESTADO.md` de `main`.** La entrada del 06/11 dice «el
+Checkpoint 1 de "Su música" sigue sin aprobar», pero `SU-MUSICA.md` registra el CP1
+aprobado, la 023 aplicada el 7/11 y la 024 el 17/11. `SU-MUSICA.md` explica que no se pasó
+a `ESTADO.md` para no generar conflictos. Hay que registrarlo al integrar música; en esta
+rama queda señalado en la entrada nueva de `ESTADO.md`.
+
+**[HALLAZGO] Checkout principal con trabajo ajeno sin confirmar.** El checkout principal
+(`streamingcentral`) está en `feat/salas` con cambios sin confirmar:
+`android/app/capacitor.build.gradle`, `android/capacitor.settings.gradle`,
+`docs/ESTADO.md` y muchos archivos sin seguimiento. **No se tocó.** El AAB tiene que salir de
+un checkout limpio de `main`, no de ese.
+
+**Orden propuesto para un único AAB:**
+
+1. **Música → `main`.** Es independiente de los juegos: resolver los conflictos, PR, deploy
+   web y verificación de solo lectura. Las migraciones ya están aplicadas.
+2. **Trivia, etapas 1 y 2** (backend, panel y cliente), con su migración aplicada y
+   deployada.
+3. **Grupos, etapa 3,** con el App Link `/g/` en el manifest.
+4. Con todo en `main` y en Producción web: build de Capacitor `--release`. La versión es
+   **MINOR** (`1.4.0`), con `versionCode` ≥ 6 confirmado por el dueño en Play Console
+   (el último publicado es `5 (1.3.0)`). Después, prueba en un Android real de las tres
+   funcionalidades.
+
+**Dependencias y riesgos:**
+
+- **El camino crítico es la trivia con los grupos.** Música y «¿Sabías que?» están listas o
+  casi, y quedan esperando al AAB. Si el dueño quiere acotar el riesgo, la alternativa
+  sería un AAB con trivia y ranking y los grupos detrás de su kill switch. Pero el App Link
+  `/g/` tiene que estar en el manifest desde ese AAB, porque si no, el siguiente AAB es
+  obligatorio. **Es una decisión del dueño.**
+- La web puede recibir cada parte apenas esté lista. Los AAB publicados (vc3–vc5) no llaman
+  a las rutas nuevas, así que no se rompen.
+- Las rutas nuevas tienen que pasar el inventario de CORS (`https://localhost`) para
+  funcionar desde el contenedor.
+
+---
+
+## 10. Qué se verificó y qué no
+
+**Verificado:**
+
+- Lectura de `AGENTS.md`, `CLAUDE.md`, `ESTADO.md` (resumen vigente) y `SU-MUSICA.md` de
+  la rama de música.
+- Estado de las ramas con `git fetch`, `rev-list` y `merge-tree`.
+- Revisión del código de las salas, los perfiles, compartir, la baja de cuenta, la TopBar,
+  la BottomNav, el Home y los avatares.
+- Prototipo en navegador:
+  - 19 pantallas a 375 px sin scroll horizontal, en los estados con y sin cuenta y sin
+    jugar, ya jugado y sin tanda.
+  - Escritorio a 1300 px.
+  - Partida completa con aciertos, error y agotadas.
+  - Teclado: teclas 1–4 y A–D, y Escape.
+  - Previa de invitado (la competitiva queda bloqueada sin sesión), placa sin
+    respuestas, creación de grupo y estado sin tanda.
+  - Consola sin errores.
+  - **Revisión 2 de UI (21/11):** apertura en oscuro, acceso debajo de «Ruleta Yump»,
+    ausencia del menú y de la tarjeta sobre el hero, bajada por tamaño de pantalla, hero
+    sin botón, trofeo al costado del avatar en el podio, posiciones circulares, 19
+    pantallas en celular y escritorio sin desborde ni imágenes rotas, partida con teclado
+    (ver 4.4).
+
+**No verificado:**
+
+- Lector de pantalla real.
+- Contraste medido con herramienta.
+- Dispositivo Android y Safari/iOS.
+- Ritmo de 20 s con jugadores reales (D-06).
+- Cualquier costo o latencia, porque no hay backend.
+
+**Diseño aprobado (21/11/2026)** con el único cambio de nombre a «Yump Play»: incluye la
+revisión 2 de la UI y el texto «Jugá» del botón. **No incluye** las propuestas P-01 a P-11 ni
+las decisiones D-03 a D-08.
+
+**Intento del invitado (21/11/2026):** el dueño confirmó la regla de bloqueo (3.3), que
+resuelve P-10. Ese mensaje **no aprueba** las demás propuestas, incluidas P-07 y E-02. El
+prototipo la implementa con almacenes simulados y sus siete recorridos se verificaron en el
+navegador (11.6). Lo que exige el backend real queda listado en 11.6 y 7.1.
+
+**P-07 y P-02 (22/11/2026):** aprobadas con condiciones. Implementación local y batería en
+11.7 (14 de 14). **Siguiente paso:** el resto de la revisión única de la sección 11
+(decisiones que bloquean la etapa 1, ya sin P-10 ni P-07). Con eso resuelto se escribe el backend de la etapa 1.
+
+---
+
+## 11. Etapa 1 de implementación: trivia diaria y panel editorial (preparación)
+
+**Alcance de la etapa 1:** la trivia diaria (con cuenta y como invitado), el archivo, el
+resultado con su texto para compartir y el panel editorial (banco, tanda, revisión,
+programación, calendario y anulación). El ranking mensual, el Don Tito de Oro y los grupos
+**siguen en el alcance**, en las etapas 2 y 3 (sección 7). Todo sale en el **mismo próximo
+AAB** que «¿Sabías que?» y «Su música» (sección 9). El área tiene que admitir más juegos:
+eso ya lo resuelven la arquitectura de tres niveles (4.1) y el catálogo de 11.4.
+
+### 11.1 Revisión única: decisiones que bloquean la etapa 1
+
+> **Antecedente (21/11).** La lista vigente de decisiones restantes está en la **sección 12**
+> (22/11), que ya no incluye P-10, P-07 ni la parte aprobada de P-02.
+
+Las «E-xx» son nuevas: aparecieron al bajar la etapa 1 a detalle. Las demás repiten las
+propuestas de la sección 6 en una línea. Ninguna está aprobada, salvo **P-10**, que el
+dueño resolvió el 21/11/2026 con la regla de bloqueo de la sección 3.3.
+
+**A. Partida y tiempo**
+
+| Id | Recomendación | Consecuencia si se aprueba |
+|---|---|---|
+| P-01 Abandono | La partida competitiva se consume al entregarse la pregunta 1. Toda pregunta sin responder cuenta como agotada, con el plazo completo, y la partida cuenta como jugada | Abandonar nunca conviene más que responder. Quien pierde la conexión en la pregunta 1 pierde el intento competitivo del día, aunque puede seguir con lo que le queda dentro del plazo |
+| P-02 Reintentos (**parte de tiempo y atomicidad APROBADA con P-07, 22/11**) | Primera respuesta fijada de forma atómica; los reintentos con el mismo `id_intento` recuperan y no cambian; sin gracia; la siguiente pregunta se pide aparte | No hay respuestas duplicadas, cambiadas ni asumidas. Con mala señal, una respuesta tocada puede llegar tarde y quedar agotada (aceptado) |
+| P-03 Segundo plano | El reloj corre en el servidor y no se pausa. Si la pregunta venció, la siguiente se entrega recién cuando el usuario la pide | Cerrar la app cuesta, como mucho, la pregunta en curso |
+| P-04 Cambio de día | La partida pertenece al desafío con el que empezó, cierra a las 00:30 y su mes es el de la fecha del desafío. En la etapa 1 las vencidas se cierran al leer o jugar; el job diario de `pg_cron` llega con el ranking | Entre las 00:00 y las 00:30 conviven el desafío nuevo en la portada y la partida vieja «en curso» |
+| ~~P-07 Tiempo~~ **APROBADA CON CONDICIONES (22/11)** · antes: | Sólo el reloj del servidor: de `entregada_en` (la entrega, en su propia llamada) a `recibida_en` (primera llegada de la respuesta), en décimas hacia arriba. Plazo exacto, sin gracia ni tolerancia; ningún tiempo del cliente cuenta. El reloj visible bloquea un margen antes. Llamadas directas a Supabase | La red cuenta igual para todos: quien tiene peor conexión paga su latencia. Cambia P-02: la pregunta siguiente se pide aparte. Unas 12 llamadas y 12 escrituras por partida, 0 invocaciones de Vercel |
+| D-06 Plazo | Se guarda por desafío (`plazo_s`, 20 por defecto) y sólo cambia entre meses. Antes de habilitar se valida con 5 a 10 personas | Se ajusta sin código ni AAB. Cambiarlo a mitad de mes rompería la comparación del ranking, por eso queda fijo por mes |
+| D-07 Opciones | Se mezclan por partida en el servidor, con ids opacos y aleatorios | No se puede pasar «es la B». El orden del panel no es el que ve el jugador |
+
+**B. Invitado, archivo y previa**
+
+| Id | Recomendación | Consecuencia si se aprueba |
+|---|---|---|
+| ~~P-10 Invitado~~ **CERRADA EN REGLAS (21/11)** | Bloqueo efectivo del intento diario del invitado en ese entorno, registrado al empezar, más las dos decisiones complementarias aprobadas el mismo día. Detalle en 3.3 y P-10 | Hace falta **un secreto nuevo en Vercel** (una variable de entorno, no un servicio). Implementación y verificación con backend pendientes |
+| E-05 Archivo | Entra en la etapa 1, porque la regla acordada «si no hay tanda nueva se ofrece el archivo» lo necesita. Se juegan tandas ya cerradas, sin escribir en la base, con resultado local y sin ranking | Su contenido ya es público, porque las respuestas se ven al terminar. Si E-02 permitiera reutilizar preguntas, el archivo serviría de machete |
+| P-11 Previa | Aprobar los tres datos fijos con el texto del prototipo | Ninguna técnica: es el texto final |
+
+**C. Contenido y panel**
+
+| Id | Recomendación | Consecuencia si se aprueba |
+|---|---|---|
+| E-01 Fuente | Obligatoria en cada pregunta (nombre o URL) y visible en el resultado junto a la explicación. La regla 3.8 pide «una explicación y una fuente»; «¿Sabías que?» la volvió opcional el 20/11 | Cargar cuesta un poco más, a cambio de menos anulaciones y de un respaldo ante reclamos |
+| E-02 Reuso | Una pregunta se usa en **una sola** tanda diaria, nunca más. Codex había recomendado «no usada en los últimos 180 días» (recomendación, nunca aprobada por el dueño), y eso contradice la regla acordada «nunca se presenta contenido repetido como nuevo» | El banco tiene que crecer 5 preguntas por cada día con tanda (unas 150 por mes). Un día sin tanda se informa con honestidad, como está acordado. El núcleo admite una ventana en días si el dueño prefiere permitir el reuso |
+| E-03 Revisión | Un paso explícito, «Marcar revisada», con la vista previa tal como la ve el jugador. Lo puede hacer el mismo admin que cargó | Con un solo editor no hay control de dos personas: la revisión es una lista de chequeo, no una segunda mirada |
+| E-04 Publicación | La tanda programada se publica sola al empezar su día: se deriva de la fecha, sin job. Se puede editar o desprogramar hasta las 23:59 del día anterior. Desde las 00:00 sólo se anula (P-05) | Un error que se descubre con la tanda ya visible sólo se corrige anulando |
+| P-05 Anulación | Como está propuesta: neutral, con motivo obligatorio, hasta el cierre del mes. En la etapa 1 alcanza con marcar la pregunta y excluirla del resultado; el recálculo de los agregados es de la etapa 2 | Una tanda puede quedar con 4 preguntas válidas |
+| E-06 Numeración | «Desafío #N» es el orden de los días publicados. Un día sin tanda no consume número | El número no coincide con el día del año. Nunca se repite, porque una tanda publicada no se borra |
+
+**D. Salida**
+
+| Id | Recomendación | Consecuencia si se aprueba |
+|---|---|---|
+| E-07 Habilitación | El área, banner incluido, queda apagada con un interruptor en la base (`juegos_config`) hasta que el dueño la habilite. El AAB sale con el código y el área se enciende sin un AAB nuevo. Una variable pública de Next no sirve, porque queda congelada dentro del bundle del AAB | El Home suma una lectura liviana y cacheable para decidir si dibuja el banner. Con el interruptor apagado, el área no se ve en ningún lado |
+| P-09 Baja de cuenta (sólo esa parte) | La baja borra las partidas del mes en curso y desvincula las de meses cerrados, con el patrón de `012_comunidad_baja.sql` | El historial queda coherente y sin datos personales. La baja suma un paso en `lib/eliminar-cuenta-flujo.ts` |
+| D-04 Compartir | Etapa 1: texto con 🟩🟥⬜ y enlace con `compartir()`. La imagen OG queda para la etapa 2, junto con el premio | No hace falta un plugin nativo nuevo en el AAB. La vista previa en WhatsApp usa la imagen genérica hasta la etapa 2 |
+
+### 11.2 Lo que NO bloquea la etapa 1
+
+P-06 (cierre mensual y premio), P-08 (racha), D-03 (nombre público), D-05 (enlace de
+invitación), D-08 (ilustraciones faltantes) y el resto de P-09 (grupos). Se deciden antes de
+las etapas 2 y 3. D-03 conviene resolverlo antes de la etapa 2, porque define si la primera
+partida competitiva pide elegir un nombre comunitario.
+
+### 11.3 Decisiones técnicas tomadas (no requieren al dueño)
+
+- **Nombres en la base:** lo de cada juego con su prefijo (`trivia_*`) y lo transversal del
+  área con `juegos_` (`juegos_config` para el interruptor y `juegos_premios` desde la etapa 2).
+  Eso cierra la pregunta abierta de 7.5 a favor de `juegos_premios`.
+- **El catálogo de juegos vive en código** (`lib/juegos/catalogo.ts`), no en la base: un juego
+  nuevo necesita código y AAB igual.
+- **Rutas fijas** `/jugar/trivia...`, porque el export de Capacitor no enumera parámetros.
+- **Número de migración:** `026` o el siguiente libre; se confirma contra `main` al crearla
+  (música usa la 023 y la 024, «¿Sabías que?» la 025).
+- **Sin Upstash ni servicios nuevos.** Lo único nuevo es el secreto del invitado (P-10).
+- **Registro local del invitado** en `localStorage` (`yump:jugar:intentos`), sin plugin
+  nativo nuevo para el AAB, clasificado en `CLAVES_CONSERVADAS`.
+- **Rama:** la implementación va en una rama nueva desde `main` actualizado, no en
+  `diseno/juga-con-don-tito`. Los módulos de 11.4 están sin commit en este worktree y pasan a
+  esa rama.
+
+### 11.4 Hecho mientras tanto (no depende de las decisiones)
+
+- `lib/juegos/catalogo.ts`: nombre del área («Yump Play»), bajada, anfitrión y catálogo de
+  juegos. La portada lista sólo los disponibles (`juegosDisponibles`), sin «próximamente».
+- `lib/trivia/editorial-nucleo.ts`, reglas puras del panel, apto para el cliente:
+  - normalización y validación de una pregunta, como borrador o lista: 4 opciones distintas,
+    una correcta, explicación, URL segura y fichas vinculadas;
+  - ids de opción opacos y aleatorios (D-07);
+  - validación de la tanda: 5 preguntas listas y distintas, revisada y para un día futuro;
+  - calendario de días sin tanda.
+
+  E-01 y E-02 entran como parámetros (`ReglasEditoriales`), con la recomendación como valor
+  por defecto, así ninguna decisión pendiente queda fija en código.
+- `lib/trivia/editorial-nucleo.test.ts`: 10 pruebas con `node --test`, todas pasan.
+  `tsc --strict` sobre los tres archivos: 0 errores, con el TypeScript del checkout principal.
+  **No se corrió** el `tsc` del proyecto completo ni la suite entera, porque este worktree no
+  tiene `node_modules`.
+- `lib/trivia/intentos-nucleo.ts` (21/11, P-10 resuelta): la precedencia de la regla
+  (`decidirIntento`) y el registro local del invitado (`yump:jugar:intentos`): se escribe
+  al empezar, nunca se pisa con una marca de cuenta, un intento terminado no vuelve atrás,
+  lectura defensiva, poda a 7 días y respaldo en memoria si el storage falla.
+  `lib/trivia/intentos-nucleo.test.ts`: 12 pruebas (la 12.ª, del 21/11, fija que el registro no guarda datos de la cuenta), entre ellas los siete recorridos en la
+  parte que decide el cliente. La primera corrida encontró un error real (el respaldo en
+  memoria filtraba un bloqueo hacia un storage vacío) y se corrigió.
+  Suite de `lib/trivia` + curiosidades: **32 de 32**; `tsc --strict` de los cinco
+  archivos: 0 errores.
+- **Nada** de migraciones, rutas, componentes, CSS de la app ni Android.
+
+### 11.5 Orden de trabajo una vez resueltas
+
+1. Migración local: tablas cerradas y funciones `security definer`, con la batería
+   `scripts/trivia/pruebas-local.mjs` contra `supabase start` (los casos de 7.1).
+2. API finas en `app/api/juegos/...` y su clasificación en el inventario de CORS.
+3. Panel `/admin/trivia` sobre `editorial-nucleo.ts`.
+4. Cliente `/jugar/trivia` y banner del Home detrás del interruptor (E-07).
+5. Mediciones de 7.1 (pedidos, escrituras, latencia, egress) antes de habilitar.
+
+Después siguen las etapas 2 y 3, y la integración del AAB (sección 9). Nada de merge,
+deploy, migraciones remotas ni AAB sin autorización del dueño.
+
+### 11.6 Intento diario del invitado: qué simula el prototipo y qué falta comprobar (21/11/2026)
+
+La regla de 3.3 está en el prototipo (`docs/yump-play/prototipo/intentos.js` + `app.js`) y
+la lógica que decide está en `lib/trivia/intentos-nucleo.ts`, con pruebas.
+
+**Recorridos verificados en el prototipo** (navegador del Code tab, `localhost:3150`, sin
+errores de consola, comprobado leyendo la pantalla y los almacenes simulados):
+
+| # | Recorrido | Resultado en el prototipo |
+|---|---|---|
+| 1 | El invitado inicia, recarga y recupera el intento | Mismo intento y **misma hora de inicio** de la pregunta en curso: tras recargar el reloj siguió en 2 s, no volvió a 20 |
+| 2 | El invitado termina, inicia sesión y no puede empezar otro | «Ya jugaste hoy» con el texto acordado; la previa no ofrece empezar; el servidor simulado quedó vacío |
+| 3 | El invitado inicia sesión en plena partida | Sigue con la etiqueta «Invitado», el servidor simulado sigue vacío y la partida termina como invitado |
+| 4 | Cerrar sesión no habilita otro intento | Sin sesión y con la otra cuenta sigue «Ya jugaste hoy». Además, la competitiva empezada acá y la sesión cerrada dan «Este desafío ya se jugó acá», mientras la otra cuenta puede competir (regla 3, aprobada el 21/11) |
+| 5 | La cuenta con competitiva existente recupera la original | Con un invitado en curso en el entorno y la competitiva sembrada «en otro dispositivo», entrar con la cuenta muestra «Tenés una partida en curso» y sigue con la pregunta 2 de **esa** partida. El registro del invitado no se tocó y volver a la previa no crea otra |
+| 6 | Un desafío distinto no queda bloqueado | El #48 ofrece «Empezar» con el #47 bloqueado |
+| 7 | El archivo sigue disponible | El #44 se jugó completo: resultado «Archivo #44 · Práctica», «no suma al ranking» y nada escrito en los almacenes. Con el #47 bloqueado, el #45 abrió en modo práctica |
+
+**Lo que el prototipo SIMULA** (no vale como prueba de seguridad):
+
+- **El «servidor» es otro `localStorage`** del mismo navegador. La unicidad competitiva, la
+  idempotencia de `trivia_empezar` y la recuperación entre dispositivos están imitadas en
+  JavaScript.
+- **El reloj** lo guarda el navegador (`Date.now()`), no el servidor. Recargar no lo
+  reinicia, pero cambiar la hora de la computadora sí lo alteraría.
+- **No hay tokens firmados.** Las respuestas correctas siguen a la vista en `datos.js`.
+- La cuenta y el inicio de sesión son un selector, y el archivo usa las mismas 5 preguntas.
+
+**Lo que hay que comprobar con el backend real** (casos de 7.1):
+
+- La restricción `unique (desafio_id, user_id)` y que dos `trivia_empezar` concurrentes de
+  dos dispositivos devuelvan **la misma** partida.
+- La hora de entrega (`entregada_en` en la competitiva, `emitida_ms` firmada en el
+  invitado): una recarga no la reinicia y un token adulterado se rechaza.
+- Que la siguiente pregunta y las correctas no viajen antes de tiempo. En el invitado, que
+  el token no las lleve.
+- En Android, que el registro local sobreviva a cerrar la app, a matarla y a cerrar sesión,
+  y que lo borre «Borrar datos». En la web, lo mismo con el navegador cerrado.
+- Que el cierre de sesión y la eliminación de cuenta no borren `yump:jugar:intentos`: prueba
+  en `lib/limpieza-local.test.ts`.
+
+**Fuera de esta regla y todavía pendiente:** qué pasa con la pregunta vencida mientras la
+app estaba cerrada (P-03), el abandono (P-01), la fórmula de tiempo (P-07) y el reuso de
+preguntas (E-02). El prototipo muestra la propuesta de P-03 (agotada, y la siguiente
+cuando se pide) sólo para poder recorrer el caso.
+
+### 11.7 Implementación local de P-07 y P-02 (22/11/2026)
+
+**Rama:** `feat/yump-play-etapa1`, creada en este mismo worktree desde `origin/main` =
+`25763cf`, que no se había movido desde la rama de diseño. Los archivos sin commit pasaron
+con ella. **Nada commiteado, nada aplicado fuera de la base local.**
+
+**Qué se hizo:**
+
+- `supabase/migrations/026_trivia_partidas.sql` y su bajada, **sólo local**:
+  - **Tablas cerradas:** preguntas, desafíos, preguntas de cada desafío, partidas y
+    respuestas. Tienen RLS sin políticas y `revoke all` a `anon` y `authenticated`.
+  - **Un trigger** vuelve inmutable toda respuesta que dejó de estar «entregada».
+  - **Funciones `security definer` con `search_path` fijo:** `trivia_empezar`,
+    `trivia_entregar`, `trivia_responder`, `trivia_estado` y `trivia_resultado`. Sólo las
+    puede ejecutar `authenticated`.
+- `scripts/trivia/pruebas-local.mjs`: la batería contra `supabase start`, por PostgREST con
+  la sesión de cada cuenta, el mismo camino que usará la app. Las superposiciones exactas se
+  fuerzan con una segunda sesión de psql.
+- `lib/trivia/tiempo-nucleo.ts`: suma primero y redondea una vez hacia arriba, en
+  aritmética entera, y compara resultados con la fórmula acordada.
+- `lib/trivia/reloj-nucleo.ts`: la estimación del vencimiento y la máquina de envío:
+  bloqueo al tocar, «Enviando…», reintentos con el mismo id y consulta del estado. **Sin
+  margen ni cierre anticipado.**
+- Pruebas: `lib/trivia/tiempo-reloj.test.ts` y `lib/trivia/migracion-026.test.ts`, esta
+  última con lecturas estáticas del SQL.
+- **Prototipo:** al tocar, las opciones se bloquean y se ve «Enviando tu respuesta…»
+  durante una confirmación simulada. «Cómo se juega» suma el texto del reloj estimado.
+
+**Batería local: 14 de 14, en dos corridas seguidas.** Base local `supabase_db_streamingcentral`,
+plazo de prueba de 3 s.
+
+| Caso | Qué prueba | Resultado |
+|---|---|---|
+| E1 | Pedir de nuevo una pregunta entregada | La misma: mismas opciones, mismo orden, mismo `entregada_en` y `vence_en`. Empezar de nuevo devuelve la misma partida |
+| E2 | Preguntas futuras | La 3 con la 1 abierta: `trivia_pregunta_futura`. La 2 con la 1 abierta: `trivia_pregunta_en_curso`. La entrega no trae la correcta ni la explicación |
+| E3 | Dos dispositivos piden la misma pregunta a la vez | Una sola entrega y un solo reloj |
+| R1 | Reintento de la misma respuesta | `recuperada`, con el mismo `recibida_en` |
+| R2 | Tres respuestas distintas simultáneas | Se fija una; las otras reciben `ya_respondida` con la opción fijada |
+| R3 | Dos dispositivos responden distinto a la vez | Gana una; un tercer intento no la cambia |
+| R4 | Respuesta recibida y confirmación perdida | `trivia_estado` la muestra y el reintento la recupera |
+| R5 | Reenvío después del vencimiento de una respuesta guardada a tiempo | `recuperada`. Otra opción da `ya_respondida` y no cambia nada |
+| R6 | Respuesta nueva fuera de plazo | `fuera_de_plazo`, sin opción registrada; habilita la siguiente. Antes del margen la fila sigue «entregada»; después queda `agotada` y ni como `postgres` se puede reescribir |
+| C1 | Espera por bloqueo | Otra transacción retiene la fila hasta después del vencimiento. La respuesta, empezada antes, esperó unos 3 s y quedó **aceptada** con `recibida_en` anterior al vencimiento y anterior a que se soltara el bloqueo. El tiempo registrado no incluye la espera |
+| C2 | Dos sentencias superpuestas sobre la misma fila | La segunda espera, reevalúa y devuelve `ya_respondida` con la opción de la primera |
+| P1 | Precisión | El total de la base coincide con `tiempo-nucleo.ts`. Con 5 tiempos fabricados de 1,01 s, el total es 5,1 s (51 décimas) y no 5,5 s |
+| S1 | Permisos | `anon` no llama; otra cuenta recibe `trivia_partida_inexistente`; un `select` directo falla; una opción inválida o un intento nulo no consumen la pregunta |
+| M1 | Recorrido típico | 12 llamadas sin reintentos y 13 con una confirmación perdida. 11 escrituras de fila (1 partida, 5 entregas, 5 respuestas); el reintento no escribe |
+
+**Lo que M1 NO mide:** la duración por llamada, de 16 ms de mediana, es de esta máquina,
+con la base al lado. **No es latencia de red** y no sirve para concluir nada sobre la
+experiencia en un celular.
+
+**Comprobado en la base local:** `statement_timeout` de `authenticated` = 8 s y
+`lock_timeout` del `authenticator` = 8 s. Por eso el margen de cierre es de 10 s.
+
+**No probado todavía:**
+
+- La app real: no hay cliente `/jugar/trivia` ni panel, y los núcleos no están conectados
+  a ninguna pantalla.
+- El invitado (token HMAC).
+- El comportamiento con Producción: la migración no se aplicó fuera de la base local.
+- La latencia real en 4G y en Wi-Fi.
+- Que el `statement_timeout` de Producción sea el mismo: hay que leerlo antes de aplicar.
+- Las mediciones de egress e invocaciones.
+
+**Decisiones pendientes que esta implementación no fija:**
+
+- D-06: plazo por desafío, 20 s por defecto, sin decidir.
+- D-07: la mezcla de opciones está en una sola función reemplazable.
+- P-01, P-03 en lo que no es entrega, P-04, P-05, P-09 y E-01 a E-07. `user_id` borra en
+  cascada hasta decidir P-09; `empezar` sólo admite el desafío del día argentino.
+
+---
+
+## 12. Decisiones restantes de la etapa 1: entrega única (22/11/2026)
+
+**Reemplaza como lista vigente a 11.1**, que queda como antecedente. No repite lo ya
+aprobado:
+- **P-10**, invitado: cerrada en reglas el 21/11.
+- **P-07**, tiempo, y la parte de tiempo y atomicidad de **P-02**: aprobadas con condiciones
+  el 22/11.
+
+Nada de esta lista está aprobado. Cada decisión lleva qué hay que decidir, mi
+recomendación y una consecuencia concreta.
+
+**Sobre el reuso de preguntas:** «no usada en los últimos 180 días» fue una **recomendación
+de Codex**, nunca aprobada por el dueño. **No es una regla.** El código no la fija: la
+ventana de reuso es un parámetro y nada la aplica todavía.
+
+### 12.1 Bloquean seguir construyendo el backend
+
+Sin estas cuatro no se pueden terminar el cierre de partidas ni el circuito de las tandas.
+
+| Id | Qué hay que decidir | Recomendación | Consecuencia concreta |
+|---|---|---|---|
+| **P-01 Abandono** | Si alguien empieza y no termina, ¿la partida cuenta como jugada?, y ¿qué valen las preguntas que no vio? | Cuenta como jugada desde que recibe la pregunta 1. Las que no respondió, o no llegó a pedir, valen como agotadas, con el plazo completo, al cerrar el desafío | Cerrar la app a mitad de camino nunca conviene: quien abandona en la 2 queda con 3 agotadas y el tiempo máximo. No puede volver a empezar |
+| **P-04 Cambio de día** | Una partida empezada a las 23:58, ¿hasta cuándo se puede seguir? | Sigue siendo del desafío con el que empezó y se puede terminar hasta las 00:30. A esa hora, lo que falte queda agotado. Cuenta en el mes de la fecha del desafío | Entre las 00:00 y las 00:30 el jugador puede ver el desafío nuevo en la portada y, a la vez, terminar el de ayer. Pasadas las 00:30, la partida vieja se ve terminada |
+| **E-03 Revisión** | ¿Quién revisa una tanda antes de publicarla? | Un paso explícito, «Marcar revisada», con la vista previa tal como la ve el jugador. Lo puede hacer el mismo admin que la cargó | Con un solo editor no hay una segunda mirada: la revisión es una lista de chequeo. Se ahorra coordinar con otra persona, a cambio de más riesgo de errores |
+| **E-04 Publicación** | ¿Cómo sale una tanda?, y ¿hasta cuándo se puede corregir? | Se publica sola al empezar su día, porque sale de la fecha, sin tarea programada. Se puede editar o desprogramar hasta las 23:59 del día anterior; desde las 00:00 sólo se anula (P-05) | El editor deja todo listo de antemano y no tiene que estar despierto a las 00:00. Un error que se descubre con la tanda ya visible sólo se corrige anulando la pregunta |
+
+### 12.2 Se pueden decidir más adelante sin rehacer trabajo, pero antes de habilitar el área
+
+El código ya las deja como un parámetro o una pieza reemplazable.
+
+| Id | Qué hay que decidir | Recomendación | Consecuencia concreta |
+|---|---|---|---|
+| **P-03 Segundo plano** | Si el jugador sale de la app con una pregunta abierta, ¿se pausa? | No se pausa: el reloj es del servidor (P-07). Al volver, si venció, cuenta agotada y aparece «Tenés una partida en curso»; la siguiente sale recién cuando la pide. Ya está construido así; falta confirmarlo y fijar el texto | Atender una llamada en medio de una pregunta cuesta esa pregunta, nunca las siguientes |
+| **P-05 Anulación** | Si una pregunta resultó estar mal, ¿qué se hace? | Se anula con motivo obligatorio, hasta el cierre del mes, y queda neutral: no suma acierto ni tiempo a nadie | La tanda de ese día queda con 4 preguntas válidas, igual para todos. Hace falta una columna y excluirla de la suma de «válidas», que ya está prevista |
+| **D-06 Plazo** | ¿Cuántos segundos por pregunta? | 20 s, validados con 5 a 10 personas antes de habilitar. Va por desafío y cambia sólo entre meses | Con 20 s, quien tarda más en leer queda justo. Cambiarlo es un número: no requiere código ni AAB |
+| **D-07 Orden de opciones** | ¿Las opciones salen en el orden del panel o mezcladas? | Mezcladas para cada partida, con ids opacos. Hoy está así, en una sola función reemplazable | Nadie puede pasar «es la B». El editor no tiene que repartir a mano dónde cae la correcta |
+| **E-01 Fuente** | ¿Cada pregunta exige una fuente? | Sí, nombre o enlace, y visible en el resultado junto a la explicación | Cargar una pregunta lleva un minuto más, a cambio de menos reclamos y anulaciones. Hoy es un parámetro del panel |
+| **E-02 Reuso** | ¿Una pregunta ya usada puede volver a salir? | No: una pregunta va en una sola tanda diaria. Encaja con la regla acordada «nunca se presenta contenido repetido como nuevo» | **Carga editorial: 5 preguntas nuevas por cada día con tanda, unas 150 por mes.** Si falta material, ese día no hay tanda y se ofrece el archivo |
+| **E-05 Archivo** | ¿El archivo entra en la primera salida? | Sí, porque la regla «si no hay tanda nueva se ofrece el archivo» lo necesita. Tandas ya cerradas, sin escribir en la base y sin ranking | Un día sin tanda el jugador igual tiene algo para jugar. Sin archivo, ese día el área queda vacía |
+| **E-07 Interruptor** | ¿Cómo se enciende el área en la app ya publicada? | Con un interruptor en la base (`juegos_config`). El AAB sale con el código, pero el área queda apagada hasta que el dueño la habilite | Se puede publicar el AAB antes de tener el banco de preguntas listo. Una variable pública de Next no sirve: queda congelada dentro del AAB |
+
+### 12.3 Se pueden decidir en la etapa 2 sin rehacer trabajo
+
+| Id | Qué hay que decidir | Recomendación | Consecuencia concreta |
+|---|---|---|---|
+| **P-09 Baja de cuenta** (partidas) | ¿Qué pasa con las partidas de quien borra su cuenta? | Etapa 1: se borran con la cuenta. Así funciona hoy, en cascada, y es el camino más simple sin ranking. Etapa 2: borrar el mes en curso y desvincular los meses cerrados | Sin ranking todavía, borrar todo no cambia nada para los demás. Con ranking, desvincular evita que un campeón desaparezca del historial |
+| **E-06 Numeración** | ¿Qué número lleva cada desafío? | «Desafío #N» = el orden de los días publicados. Un día sin tanda no consume número | El número no coincide con el día del año, pero nunca se repite |
+| **P-11 Previa** | El texto final de la previa competitiva | El del prototipo. El del invitado ya está aprobado | Es texto: cambiarlo no toca nada más |
+| **D-04 Compartir** | ¿Texto o imagen para compartir? | Etapa 1, texto con 🟩🟥⬜ y enlace. La imagen, con el premio, en la etapa 2 | La vista previa en WhatsApp usa la imagen genérica de Yump hasta la etapa 2 |
+
+Siguen para las etapas 2 y 3, como estaba acordado: P-06 (cierre del mes y premio), P-08
+(racha), D-03 (nombre público, antes de la etapa 2), D-05 (invitación a grupos), D-08
+(ilustraciones) y la parte de grupos de P-09.
+
+### 12.4 Requisito previo a la migración remota: el límite real de ejecución en Producción
+
+El margen de cierre (10 s) **sólo garantiza** que un cierre no le gana a una respuesta
+empezada a tiempo si **ninguna llamada real puede ejecutarse más que eso**.
+
+- **En local** se leyó `statement_timeout` = 8 s para `authenticated` y `lock_timeout` = 8 s
+  en el `authenticator`.
+- **En Producción NO está comprobado**, y que funcione en local no lo prueba. El panel de
+  Supabase permite cambiar esos límites por rol o por base, y PostgREST puede aplicar otros.
+
+Antes de aplicar 026 en Producción, y sólo con autorización del dueño:
+
+1. Leer, sólo lectura, la configuración de los roles `authenticated`, `authenticator` y
+   `anon` y la de la base:
+   `select rolname, rolconfig from pg_roles …` y `select … from pg_db_role_setting`.
+2. Comprobar con una llamada real por PostgREST, desde la URL de Producción, que una función
+   que duerme más que el límite se corta en el límite. Es una función temporal de prueba:
+   crearla también requiere autorización, porque es un cambio remoto.
+3. Si el límite efectivo es mayor o igual a 10 s, subir `trivia_margen_cierre()` por encima
+   de él, o fijar `statement_timeout` en las funciones de la trivia, antes de aplicar.
+
+**Esto no se hizo:** en esta etapa no hay cambios remotos.
+
+### 12.5 Consecuencia del margen de cierre en la pantalla
+
+Si la **última** pregunta vence sin respuesta, el resultado definitivo tarda **hasta 10 s más**
+(el margen). Mientras tanto, `trivia_resultado` devuelve sólo `listo: false`, cuántas
+preguntas están cerradas y desde cuándo reintentar, **sin soluciones, aciertos ni tiempo**.
+La pantalla real muestra «Confirmando resultado…» y reintenta sola, sin soluciones ni puntaje
+(construido y verificado en el navegador: 9 s en pantalla, ver 13.2). Si la última se
+respondió, el resultado sale en el acto.
+
+Lo prueba el caso **R7** de la batería: última pregunta agotada → resultado pendiente sin
+datos → resultado definitivo a los 10 s, con la agotada sumando el plazo completo.
+
+---
+
+## 13. Pantalla real de la trivia y banco de preguntas (22/11/2026)
+
+Construido **donde no depende de decisiones abiertas**, con la UI aprobada. Sólo corre
+contra la base local; nada se aplicó en Producción.
+
+### 13.1 Qué está conectado al backend y qué no
+
+| Pieza | Estado | Detalle |
+|---|---|---|
+| `/jugar/trivia` (`components/juegos/trivia/TriviaPantalla.tsx`) | **Conectada** | Desafío de hoy (`trivia_hoy`), empezar, entregar, responder con reintentos, reanudar, «Confirmando resultado…» y resultado. Llama a la base **directo por Supabase**, con la sesión (P-07) |
+| Reloj visible | **Estimado** | `reloj-nucleo.ts`: restante respecto de `vence_en`, sin cierre anticipado. Ningún tiempo del cliente viaja |
+| Previa del invitado | Conectada en texto, **jugar como invitado NO conectado** | El texto y las dos acciones son los aprobados. «Jugar como invitado» muestra «No conectado todavía»: falta el servicio del invitado (token firmado, P-10) |
+| Sin desafío | Conectada | «Hoy no hay desafío nuevo». El archivo se indica como **no disponible (E-05 pendiente)** |
+| Número de desafío, archivo, compartir con imagen | **No construidos** | Esperan E-06, E-05 y D-04. Compartir usa texto y enlace con `compartir()` de la app |
+| Acceso desde el Home | **No construido** | Espera el interruptor (E-07). La ruta no está enlazada desde ningún lado |
+| `/admin/trivia` (`components/admin/trivia/BancoPreguntas.tsx`) | **Conectado** | Banco de preguntas: lista, alta, edición, borrador y lista, y vista previa como la ve el jugador. Escribe con la sesión del admin; la base lo permite sólo con `is_admin_mfa()` |
+| Fuente en el panel | **Aviso, no bloqueo** | E-01 pendiente: se avisa «Sin fuente», no se impide marcarla lista |
+| Tandas, revisión, programación y calendario | **No construidos** | Esperan E-03, E-04 y E-02. La base ya impide que una tanda lleve preguntas no listas |
+| Vincular fichas de TMDB | **No construido** | Se hará con `/api/admin-search`, como en «¿Sabías que?» |
+| Guía de prueba con datos falsos | **Simulada** | `docs/yump-play/prototipo/` sigue siendo el prototipo; no es la app |
+
+**Base, sólo local:**
+- **026 ampliada:** el banco admite borradores incompletos; una pregunta «lista» exige
+  enunciado, 4 opciones y la correcta, y la correcta tiene que ser una de las opciones.
+- **Policies del admin con MFA** sobre `trivia_preguntas`; no hay DELETE.
+- **Trigger:** una tanda sólo acepta preguntas listas.
+- **`trivia_hoy()`**, también para `anon`, sin preguntas. ⚠️ Su regla de «hay desafío» es
+  **provisional** hasta decidir E-04.
+
+### 13.2 Verificaciones
+
+**Dependencias:** `npm ci` desde el `package-lock.json` de esta rama, idéntico al de
+`origin/main`. Las corridas anteriores con el `node_modules` del checkout principal fueron
+provisionales y se repitieron todas con estas dependencias.
+
+- **`npx tsc --noEmit`:** 0 errores.
+- **`node --test` del proyecto:** 2669 pruebas, 2653 pasan, 0 fallan, 16 omitidas.
+- **Pruebas de `lib/trivia`:** 41/41. Incluyen el cliente y el flujo de la pantalla
+  (`juego-cliente.test.ts`).
+- **Batería local** `scripts/trivia/pruebas-local.mjs`: **18 de 18**, sola y con la suite
+  entera corriendo en paralelo. Suma B1 (el banco: sólo el admin con MFA, con una cuenta real
+  con dos factores TOTP), B2 (tanda sólo con listas), H1 (`trivia_hoy`) y R7 (resultado
+  pendiente → definitivo).
+  - Una corrida con la máquina cargada **falló en C1 y C2**: la prueba suponía con una espera
+    fija de 500 ms que la otra sesión de psql ya tenía el bloqueo.
+  - Se corrigió la prueba, no el mecanismo: ahora espera a ver esa sesión durmiendo en
+    `pg_stat_activity` y usa un plazo de 6 s sólo en esos dos casos, debajo del
+    `lock_timeout` de 8 s.
+  - C1 además comprueba que la traba se soltó **después** del vencimiento y que la respuesta
+    igual quedó aceptada con su `t0`, anterior al vencimiento.
+- **Navegador** (app local `yump-play-app-local`, puerto 3160, contra la base local):
+  - **Invitado:** previa con el texto aprobado.
+  - **Cuenta:** previa competitiva; preguntas con opciones mezcladas.
+  - **Al tocar:** «Enviando tu respuesta…», opciones bloqueadas y «Respuesta registrada».
+  - **Vencimiento:** con la estimación en cero, «Llegó fuera de tiempo».
+  - **Recarga en plena pregunta:** la misma pregunta con su `entregada_en` original
+    (comprobado en la base).
+  - **Última pregunta agotada:** «Confirmando resultado…» durante 9 s, sin soluciones ni
+    aciertos, y después el resultado (3/5, 1:00,6, con la agotada en 1:00,0).
+  - **Reabrir:** muestra el resultado, no una partida nueva.
+  - **Panel:** borrador, rechazo de una lista incompleta con sus mensajes, guardado como
+    lista y vista previa.
+  - Sin errores de consola de la trivia, a 375 px y en escritorio.
+- **Errores encontrados y corregidos:**
+  - En desarrollo, React monta, desmonta y vuelve a montar (Strict Mode). La pantalla quedaba
+    en «Cargando…» porque el indicador de montaje no se rearmaba.
+  - Las parameter properties de TypeScript no corren con `node --test`, que sólo quita tipos.
+  - El panel no seguía la estructura del CSS del admin.
+
+**Notas del entorno local (no son defectos del código):**
+- `supabase start` no concede SELECT de `profiles` a `authenticated`. Para ver el panel se
+  concedió durante la prueba y se revocó al final, como hace la batería de «¿Sabías que?».
+- Una cuenta nueva con el onboarding incompleto va a `/onboarding`: es el comportamiento
+  actual de la app.
+
+**No verificado:**
+- El AAB y Android.
+- Producción, incluido el límite de ejecución (12.4).
+- El invitado.
+- La latencia real.
+- Un lector de pantalla.
