@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { compartir } from "@/lib/compartir-accion";
 import { ErrorTrivia, type PreguntaEntregada, type ResultadoListo, type ResultadoPregunta } from "@/lib/trivia/cliente";
-import { msHastaReintentar, pasoTrasCerrar, textoCompartir, type Paso } from "@/lib/trivia/juego-nucleo";
+import { mensajeResultado, msHastaReintentar, pasoTrasCerrar, type Paso } from "@/lib/trivia/juego-nucleo";
 import type { Juego, Modo } from "@/lib/trivia/juegos-motor";
 import {
   ABIERTA, REINTENTOS_MS, alConsultar, alFallarRed, alResponder, alVencerEstimacion, anclar, opcionesHabilitadas,
@@ -15,7 +15,6 @@ import {
 } from "@/lib/trivia/reloj-nucleo";
 import { formatearDecimas } from "@/lib/trivia/tiempo-nucleo";
 
-const URL_TRIVIA = "https://app.yump.ar/jugar/trivia";
 const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export const fechaCorta = (iso: string) => { const [, m, d] = iso.split("-"); return `${Number(d)}/${Number(m)}`; };
 const MENSAJE: Record<string, string> = {
@@ -93,7 +92,7 @@ export default function Recorrido({ juego, inicio, extra }: {
       <Marco><div className="jt-entreacto" role="status" aria-live="polite"><div><p className="jt-t">Confirmando resultado…</p>
         <p className="jt-nota">Esperamos a que el servidor cierre la última pregunta. Puede tardar unos segundos.</p></div></div></Marco>);
     case "no-jugada": return <Marco><Boleto kicker="Trivia diaria"><h1>No jugaste este desafío</h1><p className="jt-nota">El intento cuenta recién cuando se entrega la primera pregunta.</p></Boleto></Marco>;
-    case "resultado": return <ResultadoTrivia r={vista.r} modo={juego.modo} extra={extra} />;
+    case "resultado": return <ResultadoTrivia r={vista.r} modo={juego.modo} desafio={juego.desafio} extra={extra} />;
   }
 }
 
@@ -183,7 +182,7 @@ function Pregunta({ juego, p, anclaInicial, alCerrar, alError }: {
 }
 
 // ---------------- Resultado ----------------
-export function ResultadoTrivia({ r, modo, extra }: { r: ResultadoListo; modo: Modo; extra?: { kicker?: string; nota?: React.ReactNode; acciones?: React.ReactNode } }) {
+export function ResultadoTrivia({ r, modo, desafio, extra }: { r: ResultadoListo; modo: Modo; desafio: number | null; extra?: { kicker?: string; nota?: React.ReactNode; acciones?: React.ReactNode } }) {
   const [abiertas, setAbiertas] = useState<Record<number, boolean>>({});
   const tiempo = formatearDecimas(r.total_decimas);
   const frase = r.aciertos >= 5 ? "¡Perfecto! Esto merece un aplauso de pie." : r.aciertos >= 3 ? "¡Muy bien! Se nota que mirás de todo." : r.aciertos >= 1 ? "Nada mal. Mañana hay revancha." : "Hoy no fue. Igual te dejo para ver algo lindo.";
@@ -203,7 +202,7 @@ export function ResultadoTrivia({ r, modo, extra }: { r: ResultadoListo; modo: M
       {r.anuladas > 0 && <p className="jt-nota" style={{ marginTop: 8, color: "var(--jt-on-dim)" }}>{r.anuladas === 1 ? "Una pregunta fue anulada" : `${r.anuladas} preguntas fueron anuladas`}: no suma acierto ni tiempo a nadie.</p>}
       {extra?.nota}
       <div className="jt-fila-btn">
-        <button className="jt-btn jt-btn-vidrio" onClick={() => void compartir({ titulo: "Yump Play", texto: textoCompartir(r, tiempo, null), url: URL_TRIVIA }).catch(() => {})}>Compartir</button>
+        <button className="jt-btn jt-btn-vidrio" onClick={() => void compartir(mensajeResultado(r, desafio)).catch(() => {})}>Compartir</button>
         {extra?.acciones}
       </div>
     </div><img className="jt-res-ilus" src={r.aciertos >= 3 ? "/juegos/trivia/tito-telefono.webp" : "/juegos/trivia/tito-claqueta.webp"} alt="" /></div></section>
@@ -235,7 +234,7 @@ export function Marco({ children }: { children: React.ReactNode }) {
   return <div className="jt"><div className="jt-wrap" style={{ paddingTop: 16, paddingBottom: 24, display: "grid", gap: 12 }}>{children}</div></div>;
 }
 export function Boleto({ kicker, children }: { kicker: string; children: React.ReactNode }) {
-  return (<div className="jt-trivia-top"><div className="jt-trivia-arte"><img src="/juegos/trivia/hero-trivia-760.webp" srcSet="/juegos/trivia/hero-trivia-760.webp 760w, /juegos/trivia/hero-trivia-1400.webp 1400w" sizes="(min-width: 800px) 600px, 360px" alt="" /></div>
+  return (<div className="jt-trivia-top"><div className="jt-trivia-arte"><img src="/juegos/trivia/hero-trivia-v2-800.webp" srcSet="/juegos/trivia/hero-trivia-v2-800.webp 800w, /juegos/trivia/hero-trivia-v2-1500.webp 1500w" sizes="(min-width: 720px) 688px, calc(100vw - 32px)" width={1500} height={500} alt="Trivia Yump" /></div>
     <section className="jt-boleto"><span className="jt-kicker">{kicker}</span>{children}</section></div>);
 }
 function Progreso({ actual }: { actual: number }) {

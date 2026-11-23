@@ -110,5 +110,7 @@ export function mensajeMatch(
  * sólo `title` le deja el cuerpo vacío.
  */
 export function enlaceWhatsapp(m: MensajeCompartir): string {
-  return `https://wa.me/?text=${encodeURIComponent(`${m.texto}\n${m.url}`)}`;
+  // Un texto que ya termina en salto de línea (el de la trivia) no lleva otro.
+  const sep = m.texto.endsWith("\n") ? "" : "\n";
+  return `https://wa.me/?text=${encodeURIComponent(`${m.texto}${sep}${m.url}`)}`;
 }

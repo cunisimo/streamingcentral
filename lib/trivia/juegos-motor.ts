@@ -20,6 +20,8 @@ export type Modo = "competitiva" | "invitado" | "archivo";
 
 export interface Juego {
   modo: Modo;
+  /** Id del desafío, para el enlace de compartir (null si no se conoce). */
+  desafio: number | null;
   entregar(orden: number): Promise<ConMuestra<PreguntaEntregada>>;
   responder(orden: number, opcion: string, idIntento: string): Promise<RespuestaServidor>;
   /** Estado oficial de una pregunta; `restanteMs` es la estimación local (para los modos sin servidor que consultar). */
@@ -30,9 +32,10 @@ export interface Juego {
 const ahora = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 
 // ---------------- Cuenta ----------------
-export function juegoDeCuenta(api: ClienteTrivia, partida: string): Juego {
+export function juegoDeCuenta(api: ClienteTrivia, partida: string, desafio: number | null = null): Juego {
   return {
     modo: "competitiva",
+    desafio,
     entregar: (orden) => api.entregar(partida, orden),
     responder: (orden, opcion, id) => api.responder(partida, orden, opcion, id),
     async fila(orden) {
@@ -62,6 +65,7 @@ export function juegoDeInvitado(api: ClienteTrivia, store: Store | null, desafio
   const guardar = (t: string) => { token = t; actualizarInvitado(store, desafio, { token: t, estado: "en-curso" }); };
   return {
     modo: "invitado",
+    desafio: Number(desafio) || null,
     async entregar(orden) {
       const r = await api.invitadoEntregar(token, orden);
       guardar(r.valor.token);
@@ -132,6 +136,7 @@ export function juegoDeArchivo(t: TandaArchivo, reloj: () => number = Date.now, 
   };
   return {
     modo: "archivo",
+    desafio: t.desafio ?? null,
     async entregar(orden) {
       if (!entregas[orden]) {
         const e = reloj();

@@ -2,7 +2,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ErrorTrivia, clienteTrivia, type EstadoPartida, type FilaEstado, type Resultado, type Rpc } from "./cliente.ts";
-import { cuadros, msHastaReintentar, pasoAlReanudar, pasoTrasCerrar, textoCompartir } from "./juego-nucleo.ts";
+import { cuadros, desafioPedido, mensajeResultado, msHastaReintentar, pasoAlReanudar, pasoTrasCerrar, urlDesafio } from "./juego-nucleo.ts";
+import { enlaceWhatsapp } from "../compartir.ts";
 
 const fila = (orden: number, estado: FilaEstado["estado"]): FilaEstado => ({ orden, estado, opcion: estado === "respondida" ? "x" : null, entregada_en: "", vence_en: "", recibida_en: null });
 const est = (...f: FilaEstado[]): EstadoPartida => ({ partida: "p", preguntas: f, servidor_ahora: "", terminada: false, fecha: "2026-11-23", cierre: "", cerrada: false });
@@ -35,12 +36,52 @@ test("resultado pendiente: espera hasta reintentar_desde según el reloj del ser
   assert.equal(msHastaReintentar({ listo: true, fecha: "2026-11-23", aciertos: 0, total_us: 0, total_decimas: 0, no_entregadas: 0, anuladas: 0, preguntas: [] }), null);
 });
 
-test("compartir: cuadros en orden, sin respuestas", () => {
-  const r = { listo: true as const, fecha: "2026-11-23", no_entregadas: 0, anuladas: 0, aciertos: 2, total_us: 1, total_decimas: 1, preguntas: (["correcta", "incorrecta", "agotada", "correcta", "incorrecta"] as const).map((estado, i) => ({ orden: i + 1, texto: "", estado, opcion: null, correcta: "c", opciones: [], explicacion: "", fuente_nombre: null, fuente_url: null, entregada: true, titulos: [], motivo_anulacion: null, us: 1 })) };
-  assert.equal(cuadros(r), "🟩🟥⬜🟩🟥");
-  const t = textoCompartir(r, "7,3 s", null);
-  assert.match(t, /^Hice 2\/5 en 7,3 s en la trivia de hoy de Yump Play 🟩🟥⬜🟩🟥/);
-  assert.doesNotMatch(t, /"c"|correcta/);
+// Mensaje para compartir (estructura del dueño, 23/11/2026).
+type Est = "correcta" | "incorrecta" | "agotada" | "anulada";
+const resultado = (estados: Est[], decimas: number, orden?: number[]) => {
+  const preguntas = estados.map((estado, i) => ({ orden: orden ? orden[i] : i + 1, texto: "", estado, opcion: null, correcta: "c", opciones: [], explicacion: "",
+    fuente_nombre: null, fuente_url: null, entregada: true, titulos: [], motivo_anulacion: estado === "anulada" ? "error" : null, us: estado === "anulada" ? null : 1 }));
+  const aciertos = estados.filter((e) => e === "correcta").length;
+  return { listo: true as const, fecha: "2026-11-23", no_entregadas: 0, anuladas: estados.filter((e) => e === "anulada").length, aciertos, total_us: 1, total_decimas: decimas, preguntas };
+};
+
+test("compartir: cuadros en orden; rojo para incorrecta o agotada, blanco para anulada", () => {
+  assert.equal(cuadros(resultado(["correcta", "incorrecta", "agotada", "correcta", "anulada"], 1)), "🟩🟥🟥🟩⬜");
+  // El orden es el de las preguntas, aunque lleguen desordenadas.
+  assert.equal(cuadros(resultado(["incorrecta", "correcta", "correcta", "correcta", "correcta"], 1, [5, 1, 2, 3, 4])), "🟩🟩🟩🟩🟥");
+});
+
+test("compartir: el mensaje exacto, con aciertos y tiempo del resultado", () => {
+  const m = mensajeResultado(resultado(["correcta", "correcta", "correcta", "correcta", "correcta"], 247), 12);
+  assert.equal(m.texto, [
+    "🎬 Trivia Yump — Desafío diario",
+    "🟩🟩🟩🟩🟩 (5/5 en 24,7 s)",
+    "",
+    "¿Qué tanto sabés de pelis y series? Superá mi tiempo en Yump Play 👇",
+    "",
+  ].join("\n"));
+  assert.equal(m.url, "https://app.yump.ar/jugar/trivia?desafio=12");
+  // WhatsApp: el enlace en su propio renglón, sin uno vacío de más.
+  assert.equal(decodeURIComponent(enlaceWhatsapp(m).split("?text=")[1]), m.texto + m.url);
+  assert.ok(!m.texto.includes("*"), "sin Markdown");
+});
+
+test("compartir: distintos aciertos y tiempos, y anuladas fuera del denominador", () => {
+  const linea = (estados: Est[], decimas: number) => mensajeResultado(resultado(estados, decimas), 3).texto.split("\n")[1];
+  assert.equal(linea(["correcta", "incorrecta", "agotada", "correcta", "incorrecta"], 73), "🟩🟥🟥🟩🟥 (2/5 en 7,3 s)");
+  assert.equal(linea(["agotada", "agotada", "agotada", "agotada", "agotada"], 1000), "🟥🟥🟥🟥🟥 (0/5 en 1:40,0)");
+  assert.equal(linea(["correcta", "anulada", "correcta", "incorrecta", "correcta"], 198), "🟩⬜🟩🟥🟩 (3/4 en 19,8 s)");
+  // Sin revelar respuestas.
+  assert.doesNotMatch(mensajeResultado(resultado(["correcta", "incorrecta", "agotada", "correcta", "incorrecta"], 73), 3).texto, /"c"|correcta/);
+});
+
+test("compartir: el enlace apunta al desafío exacto y se lee de vuelta", () => {
+  assert.equal(urlDesafio(null), "https://app.yump.ar/jugar/trivia");
+  assert.equal(desafioPedido(new URL(urlDesafio(41)).search), 41);
+  assert.equal(desafioPedido("?desafio=0"), null);
+  assert.equal(desafioPedido("?desafio=abc"), null);
+  assert.equal(desafioPedido("?desafio=-3"), null);
+  assert.equal(desafioPedido(""), null);
 });
 
 test("cliente: llama a las funciones de la base con los argumentos y mide la entrega", async () => {

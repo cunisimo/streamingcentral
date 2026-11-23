@@ -9,13 +9,17 @@
 // Precedencia (P-10): 1) la competitiva de la cuenta; 2) el intento de invitado de
 // este dispositivo; 3) sin sesión, si el dispositivo ya compitió, no hay intento de
 // invitado; 4) libre. El recorrido de la partida vive en Recorrido.tsx.
+// Enlace compartido (`?desafio=<id>`, 23/11/2026): si es el desafío vigente, se
+// decide como siempre (nunca da un segundo intento); si ya cerró, sólo se ofrece
+// jugarlo como práctica en el archivo; si no está disponible, se dice y se ofrece
+// el de hoy.
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/AuthContext";
 import { supabaseBrowser } from "@/lib/supabase";
 import { clienteTrivia, type Hoy } from "@/lib/trivia/cliente";
 import { decidirIntento, leerIntentos, marcarInicioCuenta, registrarInicioInvitado, type Store } from "@/lib/trivia/intentos-nucleo";
-import { pasoAlReanudar, type Paso } from "@/lib/trivia/juego-nucleo";
+import { desafioPedido, pasoAlReanudar, type Paso } from "@/lib/trivia/juego-nucleo";
 import { juegoDeCuenta, juegoDeInvitado, pasoInvitado, type Juego } from "@/lib/trivia/juegos-motor";
 import Recorrido, { Boleto, DonTito, Marco, fechaCorta, mensajeDe } from "./Recorrido";
 
@@ -27,7 +31,9 @@ type Vista =
   | { tipo: "error"; mensaje: string }
   | { tipo: "apagada" }
   | { tipo: "sin-desafio" }
-  | { tipo: "aviso-anterior"; partida: string; fecha: string }
+  | { tipo: "aviso-anterior"; partida: string; desafio: number; fecha: string }
+  | { tipo: "compartido-cerrado"; desafio: number; fecha: string }
+  | { tipo: "compartido-no-disponible" }
   | { tipo: "previa-invitado"; hoy: Hoy }
   | { tipo: "previa"; hoy: Hoy }
   | { tipo: "invitado-con-sesion"; hoy: Hoy; terminada: boolean }   // P-10: empezó como invitado e inició sesión
@@ -41,9 +47,9 @@ export default function TriviaPantalla() {
   const api = useMemo(() => clienteTrivia({ rpc: (fn, args) => supabaseBrowser().rpc(fn, args) }), []);
   const [vista, setVista] = useState<Vista>({ tipo: "cargando" });
 
-  const jugarCuenta = useCallback(async (partida: string, extra?: Extra) => {
+  const jugarCuenta = useCallback(async (partida: string, desafio: number | null, extra?: Extra) => {
     const estado = await api.estado(partida);
-    setVista({ tipo: "jugando", juego: juegoDeCuenta(api, partida), inicio: pasoAlReanudar(estado), extra });
+    setVista({ tipo: "jugando", juego: juegoDeCuenta(api, partida, desafio), inicio: pasoAlReanudar(estado), extra });
   }, [api]);
 
   const jugarInvitado = useCallback((hoy: Hoy, conSesion: boolean) => {
@@ -59,11 +65,17 @@ export default function TriviaPantalla() {
     try {
       const hoy = await api.hoy();
       // P-04: la partida empezada ayer se ofrece primero, hasta las 00:30.
-      if (user && hoy.anterior) return setVista({ tipo: "aviso-anterior", partida: hoy.anterior.partida, fecha: hoy.anterior.fecha });
+      if (user && hoy.anterior) return setVista({ tipo: "aviso-anterior", partida: hoy.anterior.partida, desafio: hoy.anterior.desafio, fecha: hoy.anterior.fecha });
+      // Enlace compartido a OTRO desafío que el vigente: nunca se compite en él.
+      const pedido = desafioPedido(location.search);
+      if (pedido && pedido !== hoy.desafio && hoy.activa) {
+        const cerrado = (await api.archivoLista()).find((t) => t.desafio === pedido);
+        return setVista(cerrado ? { tipo: "compartido-cerrado", desafio: cerrado.desafio, fecha: cerrado.fecha } : { tipo: "compartido-no-disponible" });
+      }
       if (!hoy.hay_desafio) return setVista(hoy.activa ? { tipo: "sin-desafio" } : { tipo: "apagada" });
       const local = leerIntentos(almacen())[String(hoy.desafio)] ?? null;
       const d = decidirIntento({ conSesion: !!user, competitiva: hoy.partida ? { terminada: false } : null, local });
-      if (d === "retomar-competitiva" || d === "ver-competitiva") return await jugarCuenta(hoy.partida!);
+      if (d === "retomar-competitiva" || d === "ver-competitiva") return await jugarCuenta(hoy.partida!, hoy.desafio ?? null);
       if (d === "seguir-invitado") return user ? setVista({ tipo: "invitado-con-sesion", hoy, terminada: false }) : jugarInvitado(hoy, false);
       if (d === "ver-invitado") return user ? setVista({ tipo: "invitado-con-sesion", hoy, terminada: true }) : jugarInvitado(hoy, false);
       if (d === "usado-por-cuenta") return setVista({ tipo: "usado-por-cuenta" });
@@ -80,9 +92,16 @@ export default function TriviaPantalla() {
       const { partida } = await api.empezar(hoy.desafio!);
       // P-10: este dispositivo ya usó el desafío con una cuenta (sin guardar cuál).
       marcarInicioCuenta(almacen(), String(hoy.desafio), hoy.fecha, hoy.fecha);
-      await jugarCuenta(partida);
+      await jugarCuenta(partida, hoy.desafio ?? null);
     } catch (e) { setVista({ tipo: "error", mensaje: mensajeDe(e) }); }
   }, [api, jugarCuenta]);
+
+  // Sale del enlace compartido sin recargar: la misma ruta, sin `?desafio=`.
+  const irAHoy = useCallback(() => {
+    history.replaceState(history.state, "", location.pathname);
+    setVista({ tipo: "cargando" });
+    void decidir();
+  }, [decidir]);
 
   const empezarInvitado = useCallback((hoy: Hoy) => {
     // P-10: el bloqueo se registra ANTES de pedir la pregunta 1.
@@ -101,11 +120,20 @@ export default function TriviaPantalla() {
     case "aviso-anterior": return (
       <Marco><Boleto kicker={`Desafío del ${fechaCorta(vista.fecha)}`}><h1>Tenés un desafío sin terminar</h1>
         <p className="jt-nota">Lo empezaste ayer. Podés terminarlo hasta las 00:30; después, lo que falte cuenta como agotado.</p>
-        <div className="jt-fila-btn"><button className="jt-btn jt-btn-yump jt-btn-full" onClick={() => jugarCuenta(vista.partida, {
+        <div className="jt-fila-btn"><button className="jt-btn jt-btn-yump jt-btn-full" onClick={() => jugarCuenta(vista.partida, vista.desafio, {
           kicker: `Desafío del ${fechaCorta(vista.fecha)} · Competitiva`,
           acciones: <button className="jt-btn jt-btn-yump" onClick={() => location.reload()}>Ir al desafío de hoy</button>,
         }).catch((e) => setVista({ tipo: "error", mensaje: mensajeDe(e) }))}>Seguir</button></div>
       </Boleto></Marco>);
+    case "compartido-cerrado": return (
+      <Marco><Boleto kicker={`Desafío del ${fechaCorta(vista.fecha)}`}><h1>Este desafío ya cerró</h1>
+        <p className="jt-nota">Podés jugarlo como práctica: no suma al ranking, a los grupos ni a la racha.</p>
+        <div className="jt-fila-btn"><Link className="jt-btn jt-btn-yump" href={`/jugar/trivia/archivo?desafio=${vista.desafio}`}>Jugar como práctica</Link>
+          <button className="jt-btn jt-btn-vidrio" onClick={irAHoy}>Ir al desafío de hoy</button></div></Boleto></Marco>);
+    case "compartido-no-disponible": return (
+      <Marco><Boleto kicker="Trivia diaria"><h1>Ese desafío no está disponible</h1>
+        <p className="jt-nota">El enlace es de un desafío que ya no admite partidas nuevas o que todavía no se puede jugar.</p>
+        <div className="jt-fila-btn"><button className="jt-btn jt-btn-yump" onClick={irAHoy}>Ir al desafío de hoy</button></div></Boleto></Marco>);
     case "previa-invitado": return (
       <Marco>
         <div className="jt-aviso">Jugás sin competir. Si empezás como invitado, este desafío no sumará al ranking aunque después inicies sesión.</div>

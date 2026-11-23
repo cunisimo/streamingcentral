@@ -11,6 +11,8 @@
 //     del día siguiente) va directo al resultado; lo que falte lo cierra la base.
 
 import type { EstadoPartida, FilaEstado, Resultado } from "./cliente.ts";
+import { SITIO_PUBLICO, type MensajeCompartir } from "../compartir.ts";
+import { formatearDecimas } from "./tiempo-nucleo.ts";
 
 export const PREGUNTAS = 5;
 
@@ -47,14 +49,42 @@ export function msHastaReintentar(r: Resultado): number | null {
   return Math.min(15_000, Math.max(500, Number.isFinite(ms) ? ms : 1000));
 }
 
-/** Los cuadrados del texto para compartir, sin revelar respuestas. */
+/** Los cuadrados del mensaje, en el orden de las preguntas y sin revelar respuestas
+ *  (decisión del dueño, 23/11/2026): verde = correcta; rojo = incorrecta o agotada
+ *  (también la nunca entregada, que cuenta como agotada, P-01); blanco = anulada (P-05). */
 export function cuadros(r: Extract<Resultado, { listo: true }>): string {
-  return r.preguntas.map((p) => (p.estado === "correcta" ? "🟩" : p.estado === "incorrecta" ? "🟥" : "⬜")).join("");
+  return [...r.preguntas].sort((a, b) => a.orden - b.orden)
+    .map((p) => (p.estado === "correcta" ? "🟩" : p.estado === "anulada" ? "⬜" : "🟥")).join("");
 }
 
-/** Texto para compartir de la etapa 1 (D-04 pendiente: hoy texto + enlace). */
-/** Sin la url: `compartir()` (lib/compartir-accion.ts) la manda en su propio campo. */
-export function textoCompartir(r: Extract<Resultado, { listo: true }>, tiempo: string, numero: number | null): string {
-  const cual = numero ? `la trivia #${numero}` : "la trivia de hoy";
-  return `Hice ${r.aciertos}/5 en ${tiempo} en ${cual} de Yump Play ${cuadros(r)} ¿Te animás?`;
+/** Enlace al desafío EXACTO que se comparte, siempre en el dominio canónico (también
+ *  dentro del contenedor Android). Abrirlo NO da otro intento: la pantalla decide con
+ *  las mismas reglas de siempre y, si el desafío ya cerró, sólo ofrece la práctica. */
+export function urlDesafio(desafio: number | null): string {
+  return desafio ? `${SITIO_PUBLICO}/jugar/trivia?desafio=${desafio}` : `${SITIO_PUBLICO}/jugar/trivia`;
+}
+
+/** Mensaje para compartir un resultado (estructura fijada por el dueño, 23/11/2026).
+ *  Texto plano, sin Markdown. Aciertos sobre las preguntas VÁLIDAS y el mismo tiempo
+ *  que muestra el resultado, con coma decimal. El texto termina en salto de línea
+ *  para que el enlace quede en su propio renglón: la url viaja aparte (`url`) y la
+ *  pega el destino (WhatsApp o la hoja del sistema). */
+export function mensajeResultado(r: Extract<Resultado, { listo: true }>, desafio: number | null): MensajeCompartir {
+  const validas = r.preguntas.filter((p) => p.estado !== "anulada").length;
+  // Renglones unidos con "\n" explícito: un template con saltos reales tomaría los
+  // finales de línea del archivo (CRLF en un checkout de Windows).
+  const texto = [
+    "🎬 Trivia Yump — Desafío diario",
+    `${cuadros(r)} (${r.aciertos}/${validas} en ${formatearDecimas(r.total_decimas)})`,
+    "",
+    "¿Qué tanto sabés de pelis y series? Superá mi tiempo en Yump Play 👇",
+    "",
+  ].join("\n");
+  return { titulo: "Trivia Yump", texto, url: urlDesafio(desafio) };
+}
+
+/** `?desafio=<id>` de un enlace compartido; null si falta o no es un id válido. */
+export function desafioPedido(search: string): number | null {
+  const v = new URLSearchParams(search).get("desafio");
+  return v && /^[1-9][0-9]{0,15}$/.test(v) ? Number(v) : null;
 }

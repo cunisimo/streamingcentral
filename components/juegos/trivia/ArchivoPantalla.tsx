@@ -4,9 +4,10 @@
 // escribir en la base y sin sumar al ranking. CONECTADO: la lista y las tandas
 // salen de la base (trivia_archivo_lista / trivia_archivo_tanda).
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase";
 import { clienteTrivia } from "@/lib/trivia/cliente";
+import { desafioPedido } from "@/lib/trivia/juego-nucleo";
 import { juegoDeArchivo, type Juego } from "@/lib/trivia/juegos-motor";
 import Recorrido, { Boleto, Marco, fechaCorta, mensajeDe } from "./Recorrido";
 
@@ -18,14 +19,21 @@ export default function ArchivoPantalla() {
   const [error, setError] = useState<string | null>(null);
   const [juego, setJuego] = useState<Juego | null>(null);
 
-  useEffect(() => { api.archivoLista().then(setLista).catch((e) => setError(mensajeDe(e))); }, [api]);
-
-  const jugar = async (desafio: number) => {
+  const jugar = useCallback(async (desafio: number) => {
     try { setJuego(juegoDeArchivo(await api.archivoTanda(desafio))); }
     catch (e) { setError(mensajeDe(e)); }
-  };
+  }, [api]);
 
-  if (juego) return <Recorrido juego={juego} inicio={INICIO} extra={{ acciones: <button className="jt-btn jt-btn-yump" onClick={() => setJuego(null)}>Volver al archivo</button> }} />;
+  // `?desafio=<id>`: viene de «Jugar como práctica» de un enlace compartido. Se
+  // juega esa tanda (la base sólo la entrega si ya cerró); una sola vez por montaje.
+  const pedido = useRef(false);
+  useEffect(() => {
+    api.archivoLista().then(setLista).catch((e) => setError(mensajeDe(e)));
+    const d = desafioPedido(location.search);
+    if (d && !pedido.current) { pedido.current = true; void jugar(d); }
+  }, [api, jugar]);
+
+  if (juego) return <Recorrido juego={juego} inicio={INICIO} extra={{ acciones: <button className="jt-btn jt-btn-yump" onClick={() => { history.replaceState(history.state, "", location.pathname); setJuego(null); }}>Volver al archivo</button> }} />;
   return (
     <Marco>
       <Boleto kicker="Trivia diaria"><h1>Archivo</h1>
