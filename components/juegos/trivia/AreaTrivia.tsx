@@ -9,6 +9,31 @@ import { useAuth } from "@/components/AuthContext";
 import { compartir } from "@/lib/compartir-accion";
 import { mensajePremio, mesLargo, nombreVisible, premiosSinPresentar, tiempoMes, type MesVitrina, type PremioPropio, type Ranking } from "@/lib/trivia/ranking-nucleo";
 import { PosC, TROFEO, TROFEO_CHICO, avatarSrc, useClienteTrivia } from "./RankingPiezas";
+import { leerIntentos, type Store } from "@/lib/trivia/intentos-nucleo";
+import { rachaInvitado, textoRacha } from "@/lib/trivia/racha-nucleo";
+
+const almacen = (): Store | null => { try { return typeof window !== "undefined" ? window.localStorage : null; } catch { return null; } };
+
+/** Racha: con cuenta, la de la base; sin sesión, la local del dispositivo. */
+export function Racha() {
+  const api = useClienteTrivia();
+  const { user, ready } = useAuth();
+  const [r, setR] = useState<{ dias: number; local: boolean } | null>(null);
+  useEffect(() => {
+    if (!ready) return;
+    let vivo = true;
+    if (user) api.racha().then((x) => { if (vivo) setR({ dias: x.dias, local: false }); }).catch(() => { if (vivo) setR(null); });
+    else Promise.all([api.hoy(), api.archivoLista()]).then(([h, lista]) => {
+      const dias = lista.map((t) => ({ fecha: t.fecha, cerrado: true }));
+      if (h.hay_desafio) dias.push({ fecha: h.fecha, cerrado: false });
+      if (vivo) setR({ dias: rachaInvitado(leerIntentos(almacen()), dias), local: true });
+    }).catch(() => { if (vivo) setR(null); });
+    return () => { vivo = false; };
+  }, [api, ready, user]);
+  if (!r || r.dias < 1) return null;
+  return (<div className="jt-racha"><span aria-hidden="true">🔥</span><span><b>{textoRacha(r.dias)}{r.local ? " en este dispositivo" : ""}</b>
+    <small>{r.local ? "Reconocimiento personal: no suma puntos y no se transfiere a una cuenta." : "Reconocimiento personal: no suma puntos."}</small></span></div>);
+}
 
 export function PresentacionPremio() {
   const api = useClienteTrivia();
@@ -55,7 +80,8 @@ export default function AreaTrivia() {
         : <p className="jt-nota" style={{ margin: "12px 0 0" }}>Jugando como invitado no aparecés en el ranking.</p>}
     </section>)}
     <div>
-      <Link className="jt-premio-mini" href="/jugar/trivia/premio"><img src={TROFEO_CHICO} alt="" />
+      <Racha />
+      <Link className="jt-premio-mini" href="/jugar/trivia/premio" style={{ marginTop: 12 }}><img src={TROFEO_CHICO} alt="" />
         {ganador ? <span><span className="jt-kicker">{ganador.ganadores.length > 1 ? "Campeones" : "Campeón"} de {mesLargo(ganador.mes).split(" ")[0]}</span><b>{ganador.ganadores.map((g) => nombreVisible(g)).join(" y ")}</b><small>El premio mensual de la trivia diaria</small></span>
           : <span><span className="jt-kicker">En juego este mes</span><b>Don Tito de Oro</b><small>Para quien termine primero {r ? mesLargo(r.mes) : "el mes"}</small></span>}
       </Link>

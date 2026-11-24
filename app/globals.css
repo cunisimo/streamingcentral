@@ -1963,6 +1963,10 @@ body.tde-arrastrando{user-select:none;-webkit-user-select:none}
 .jt-vit .jt-nom{font-weight:800;font-size:14.5px;font-family:var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .jt-vit small{color:var(--dim);font-size:12px;display:block}
 .jt-res-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.jt-racha{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:linear-gradient(90deg,rgba(245,134,52,.18),rgba(237,47,89,.08));border:1px solid rgba(245,134,52,.35)}
+.jt-racha>span:first-child{font-size:24px;line-height:1}
+.jt-racha b{font-family:var(--display);font-size:16px;display:block}
+.jt-racha small{display:block;color:var(--dim);font-size:12.5px}
 /* Celular: la tabla entra entera (posición, jugador, aciertos, tiempo y partidas) sin desplazar. */
 @media (max-width:479px){.jt-tabla{font-size:13px}.jt-tabla th,.jt-tabla td{padding:8px 3px}.jt-tabla th{font-size:10px;letter-spacing:.03em}.jt-tabla .jt-pos{width:34px}.jt-tabla .jt-quien{gap:6px}.jt-tabla .jt-quien img{width:26px;height:26px}.jt-tabla .jt-quien span{max-width:92px}.jt-tabla-card{padding:4px 8px 10px}}
 @media (min-width:900px){

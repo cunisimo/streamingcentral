@@ -53,9 +53,9 @@ export default function RankingPantalla() {
               {r.meses.map((m) => <option key={m} value={m}>{mesTitulo(m)}{m === r.mes ? (r.estado === "en_curso" ? " (en curso)" : r.estado === "en_revision" ? " (en revisión)" : " (cerrado)") : ""}</option>)}
             </select></label>
           <span className="jt-pill">{r.estado === "en_curso" ? `Se reinicia el 1/${Number(mesSiguiente(r.mes).slice(5))} a las 00:00`
-            : r.estado === "en_revision" ? "En revisión: todavía puede cambiar" : "Cerrado: resultado definitivo"}</span>
+            : r.estado === "en_revision" ? `En revisión hasta el 2/${Number(mesSiguiente(r.mes).slice(5))} a las 00:00` : "Cerrado: resultado definitivo"}</span>
         </div>
-        {r.estado === "en_revision" && <div className="jt-aviso jt-sec">Las partidas del último día y las anulaciones de preguntas todavía pueden mover este ranking. El Don Tito de Oro se entrega cuando el mes queda cerrado.</div>}
+        {r.estado === "en_revision" && <div className="jt-aviso jt-sec">En revisión: hasta el cierre del 2/{Number(mesSiguiente(r.mes).slice(5))} a las 00:00 una pregunta todavía puede anularse y mover este ranking. El Don Tito de Oro se entrega cuando el mes queda cerrado.</div>}
         {r.filas.length === 0 ? <p className="jt-nota jt-sec">Todavía nadie terminó una partida competitiva en {mesLargo(r.mes)}.</p> : (
           <div className="jt-rank-top jt-sec">
             <section className="jt-podio-card" aria-label="Podio">
@@ -71,7 +71,7 @@ export default function RankingPantalla() {
               <tbody>{r.filas.map((f, i) => <FilaTabla key={i} f={f} cerrado={cerrado} />)}
                 {r.yo && !yoEnFilas(r) && (<><tr className="jt-corte" aria-hidden="true"><td colSpan={5}>···</td></tr><FilaTabla f={{ ...r.yo, yo: true }} cerrado={cerrado} /></>)}</tbody></table></section>
           </div>)}
-        <p className="jt-nota" style={{ margin: "12px 2px 0" }}>Orden: más aciertos del mes; a igualdad, menos tiempo total acumulado (incluye incorrectas y agotadas). «=» marca un empate exacto: comparten puesto y premio. Las partidas son contexto y no puntúan. Sólo cuenta el primer intento competitivo de cada desafío; invitados y archivo no suman.</p>
+        <p className="jt-nota" style={{ margin: "12px 2px 0" }}>Orden: más aciertos del mes; a igualdad, menos tiempo total acumulado (incluye incorrectas y agotadas). «=» marca un empate exacto: comparten puesto y premio. Las partidas son contexto y no puntúan. Sólo cuenta el primer intento competitivo de cada desafío; invitados y archivo no suman, y la racha no da puntos. El tiempo del mes suma los tiempos exactos de cada respuesta y se redondea una sola vez, al final: por eso puede diferir en algunas décimas de sumar los tiempos diarios ya redondeados.</p>
         {r.con_sesion ? (r.yo
           ? <div className="jt-mi-pos" role="status"><img src={avatarSrc(r.yo.avatar)} alt="" /><span className="jt-t">Tu puesto<small>{r.yo.aciertos} aciertos · {tiempoMes(r.yo.decimas)}</small></span><b>#{r.yo.pos}</b></div>
           : <p className="jt-aviso jt-sec">Todavía no tenés partidas competitivas terminadas en {mesLargo(r.mes)}.</p>)

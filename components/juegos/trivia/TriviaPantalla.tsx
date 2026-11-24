@@ -166,7 +166,7 @@ function PreviaCompetitiva({ plazoMs, alEmpezar }: { plazoMs: number; alEmpezar:
   const [yendo, setYendo] = useState(false);
   return (<Marco>
     <div className="jt-opcion-modo jt-activa"><h3>Partida competitiva</h3>
-      <ul><li>Cuenta para el ranking del mes.</li><li>Se guardan tus respuestas y tus tiempos en tu cuenta.</li><li>Es tu único intento de este desafío, en cualquier dispositivo: si cerrás la app, el reloj sigue.</li>
+      <ul><li>Cuenta para el ranking del mes. En el ranking se ven el nombre de tu perfil y tu avatar (nunca tu correo).</li><li>Se guardan tus respuestas y tus tiempos en tu cuenta.</li><li>Es tu único intento de este desafío, en cualquier dispositivo: si cerrás la app, el reloj sigue.</li>
         <li>El tiempo lo mide Yump desde que te envía la pregunta hasta que recibe tu respuesta, con la conexión incluida. El reloj de la pantalla es una estimación: si tocás muy cerca del final, tu respuesta puede llegar tarde.</li></ul></div>
     <DonTito plazoS={Math.round(plazoMs / 1000)} />
     <button className="jt-btn jt-btn-yump jt-btn-full" disabled={yendo} onClick={() => { setYendo(true); alEmpezar(); }}>¡Que empiece la función!</button>

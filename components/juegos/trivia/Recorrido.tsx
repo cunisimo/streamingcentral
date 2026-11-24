@@ -15,6 +15,7 @@ import {
 } from "@/lib/trivia/reloj-nucleo";
 import { formatearDecimas } from "@/lib/trivia/tiempo-nucleo";
 import { useClienteTrivia } from "./RankingPiezas";
+import { textoRacha } from "@/lib/trivia/racha-nucleo";
 
 const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export const fechaCorta = (iso: string) => { const [, m, d] = iso.split("-"); return `${Number(d)}/${Number(m)}`; };
@@ -237,13 +238,16 @@ export function ResultadoTrivia({ r, modo, desafio, extra }: { r: ResultadoListo
 function PosicionDelMes({ mes }: { mes: string }) {
   const api = useClienteTrivia();
   const [pos, setPos] = useState<{ pos: number; aciertos: number } | null | undefined>(undefined);
+  const [racha, setRacha] = useState(0);
   useEffect(() => {
     let vivo = true;
     api.ranking(mes, 1).then((x) => { if (vivo) setPos(x.yo ? { pos: x.yo.pos, aciertos: x.yo.aciertos } : null); }).catch(() => { if (vivo) setPos(null); });
+    api.racha().then((x) => { if (vivo) setRacha(x.dias); }).catch(() => {});
     return () => { vivo = false; };
   }, [api, mes]);
   return (<div className="jt-res-chips">
     {pos && <span className="jt-pill jt-oro">🏆 #{pos.pos} del mes · {pos.aciertos} aciertos</span>}
+    {racha > 0 && <span className="jt-pill">🔥 {textoRacha(racha)}</span>}
     <Link className="jt-pill" href="/jugar/trivia/ranking">Ver ranking del mes</Link>
   </div>);
 }
