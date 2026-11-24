@@ -2371,3 +2371,67 @@ Pasos:
 
 El estado «En revisión hasta el 2/12» sólo se ve entre el 1 y el 2 de cada mes. En local lo
 prueba la batería (RV1).
+
+## 19. Prueba manual de la etapa 2 y tres ajustes visuales (24/11/2026)
+
+**Informado por el dueño:** hizo la prueba manual de la etapa 2 con el recorrido de §18.4 y el
+resto quedó **OK**, salvo tres ajustes visuales. **Los tres están construidos en local y
+quedan pendientes de su comprobación final**; la etapa 2 no se da todavía por aprobada sin
+pendientes. Las reglas no cambiaron.
+
+### 19.1 Ajustes [CONSTRUIDO EN LOCAL]
+
+1. **Reglas del ranking en un acordeón** (`RankingPantalla.tsx` → `ReglasRanking`):
+   - título «Cómo funciona el ranking», **cerrado por defecto**, con la flecha que gira al
+     abrir;
+   - reutiliza las clases del acordeón de reseñas de la ficha (`.resenas`,
+     `.resenas-cab`, `.resenas-chev`), sin la ventana con scroll propio;
+   - abierto, las mismas reglas que el texto anterior, en cinco puntos breves: orden,
+     empates, partidas, qué cuenta (incluida la racha sin puntos) y el tiempo del mes con el
+     redondeo único al final.
+2. **Llamita del líder provisional** (`RankingPiezas.tsx` → `Llamita`):
+   - en el podio de un mes **en curso o en revisión**, una llamita SVG chica al costado del
+     avatar de cada fila con puesto 1, así que en un empate la tienen todos los líderes;
+   - debajo de los aciertos, el texto «Líder provisional»; en la tabla, el mismo texto para
+     lectores de pantalla;
+   - no tapa el avatar: medido en 375 px, la llamita empieza 4 px a la derecha del círculo;
+   - el trofeo sigue reservado a los meses **cerrados**, y la llamita no aparece en ellos.
+3. **Respuestas desplegables del resumen final** (`Recorrido.tsx`):
+   - cada respuesta es un `<button type="button">` con `aria-expanded` y `aria-controls`
+     apuntando al detalle; funciona con Enter y Espacio, y tiene foco visible;
+   - a la derecha, el texto y la flecha: «Ver respuesta correcta» en incorrectas, agotadas y no
+     llegadas, que se despliegan igual; al abrir cambia a «Ocultar respuesta»;
+   - las correctas dicen «Ver explicación» / «Ocultar explicación» y las anuladas «Ver motivo»
+     / «Ocultar motivo», porque su detalle no es una respuesta corregida;
+   - en celular (< 480 px) la indicación pasa a una segunda fila alineada a la derecha, para no
+     comprimir el enunciado; el texto no se corta (`white-space: nowrap`) y el enunciado
+     puede partir palabras largas.
+
+### 19.2 Verificación
+
+- **Navegador local, 375 px y 1366 px:**
+  - noviembre (en curso): llamita y «Líder provisional» en el puesto 1, sin trofeo;
+  - octubre (cerrado, con empate en el primer puesto): dos trofeos, ninguna llamita;
+  - acordeón cerrado al entrar; abierto, la flecha gira y aparecen los cinco puntos;
+  - resumen final de una práctica del archivo jugada como invitado, con incorrectas, una
+    correcta y una agotada: indicaciones correctas, Enter abre («Ocultar respuesta», con la
+    solución y la explicación), Espacio cierra;
+  - en 320 px y 375 px, sin desborde horizontal; la indicación ocupa una sola línea.
+- **Tests:** `ranking.test.ts` fija el acordeón cerrado por defecto, la llamita sólo en meses
+  no cerrados y el botón accesible de las respuestas. La suite completa no tiene fallos y
+  `tsc` pasa.
+- **No verificado:**
+  - la llamita en un **empate en el primer puesto de un mes abierto**, porque el recorrido no
+    tiene ese dato; la condición es la misma que la del trofeo (`pos === 1`), que sí se vio
+    con el empate de octubre;
+  - el mes **en revisión** en pantalla, que sólo existe entre el 1 y el 2;
+  - lector de pantalla real, Android y el AAB.
+
+### 19.3 Comprobación del dueño
+
+Con el entorno del recorrido de §18.4, que sigue preparado:
+1. `/jugar/trivia/ranking`: «Cómo funciona el ranking» cerrado; abrirlo y cerrarlo.
+2. Noviembre: la llamita y «Líder provisional» junto a Martina R.; octubre: los trofeos sin
+   llamita.
+3. Terminar una partida (la de hoy con un jugador o una del archivo) y desplegar una
+   incorrecta y una agotada desde «Ver respuesta correcta».

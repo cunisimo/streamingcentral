@@ -395,8 +395,27 @@ pendiente.**
   unitarios); Android, el AAB y Producción.
 - **Entorno:** el Supabase local se cayó con el cambio de día y se volvió a levantar.
 
-**Siguiente:** la prueba manual del dueño de la etapa 2 con el recorrido de §18.4. Sin push,
-merge, deploy, migraciones remotas ni AAB.
+**24/11 (noche): el dueño HIZO la prueba manual de la etapa 2** (informado por el dueño;
+`YUMP-PLAY.md` §19): el resto del recorrido quedó **OK** y pidió **tres ajustes visuales**,
+ya **CONSTRUIDOS EN LOCAL** y **pendientes de su comprobación final**. Las reglas no cambian.
+- **Reglas del ranking:** acordeón «Cómo funciona el ranking», cerrado por defecto, con el
+  estilo de los acordeones de Yump y las reglas en puntos breves.
+- **Líder provisional:** llamita chica al costado del avatar del puesto 1 (de todos los
+  empatados) en meses en curso o en revisión, con el texto «Líder provisional»; el trofeo
+  sigue sólo en meses cerrados.
+- **Resumen final:** las respuestas son botones con `aria-expanded`, con «Ver respuesta
+  correcta» y flecha a la derecha, que pasan a «Ocultar respuesta» al abrirse; las agotadas
+  igual. En celular la indicación baja a una segunda fila.
+- **Verificado:** navegador local en 320, 375 y 1366 px (noviembre con la llamita, octubre con
+  trofeos y sin llamita, el acordeón, el resumen con teclado); test nuevo en
+  `ranking.test.ts`; suite completa sin fallos y `tsc`.
+- **No verificado:** la llamita con un empate en un mes abierto, porque no hay dato en el
+  recorrido; el mes en revisión en pantalla; lector de pantalla real, Android y el AAB.
+- **Entorno:** el recorrido de §18.4 sigue preparado en `localhost:3160`.
+
+**Siguiente:** la comprobación final del dueño de los tres ajustes (§19.3). Después, la
+etapa 3, grupos y torneos, con sus preguntas abiertas (§16.3). Todo va en el mismo próximo AAB
+que «¿Sabías que?» y «Su música». Sin push, merge, deploy, migraciones remotas ni AAB.
 
 **«¿Sabías que…?» (19–20/11/2026; PR #8, rama `feat/sabias-que`; prueba manual APROBADA por el
 dueño el 20/11; INTEGRADO Y DESPLEGADO el 20/11/2026, merge `7f88d41`, autorizado por el
