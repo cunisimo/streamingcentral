@@ -2211,6 +2211,11 @@ https://app.yump.ar/jugar/vitrina
 
 ### 17.5 Decisiones que faltan (revisadas P-06, P-08, P-09, D-03, E-06, P-11 y D-04)
 
+> **APROBADAS el 24/11/2026 con cambios: ver §18.** En particular, el nombre público es el
+> del perfil de registro (no el comunitario), la baja borra también el mes en revisión y la
+> racha no se mantiene con una partida abandonada. Lo que sigue es la propuesta tal como se
+> presentó.
+
 **Ya resueltas por instrucciones posteriores; no se vuelven a pedir:**
 - **Racha:** no suma puntos (17.2).
 - **Compartir el resultado** (D-04, primera parte): estructura aprobada en §16.
@@ -2230,6 +2235,8 @@ https://app.yump.ar/jugar/vitrina
 | P-11 | **Texto de la previa competitiva** | Aprobar el texto actual (el del prototipo, ya construido) | Ninguna técnica |
 
 ### 17.6 Recorrido local para la próxima prueba
+
+> Reemplazado por §18.4 (nombres de perfil y racha).
 
 `scripts/trivia/recorrido-local.mjs preparar` arma, además de lo de la etapa 1:
 - **13 participantes ficticios**, con nombre comunitario y avatar; uno queda sin nombre.
@@ -2259,3 +2266,108 @@ Pasos:
 
 Siguen para la etapa 3, sin cambios: los torneos de 7 días, 15 días o un mes completo dentro
 del grupo persistente, con sus puntos abiertos (§16.3). No se implementó nada de grupos.
+
+## 18. Decisiones de la etapa 2 aprobadas y aplicadas (24/11/2026)
+
+**Aprobadas por el dueño el 24/11/2026** como reglas definitivas. Reemplazan a las
+recomendaciones de §17.5 donde difieren. **La prueba manual de la etapa 2 sigue pendiente.**
+
+### 18.1 Reglas
+
+1. **Nombre público (D-03):**
+   - En el ranking va el **nombre del perfil de registro** de Yump (`profiles.display_name`)
+     y el avatar.
+   - Sin alias adicional y sin depender del nombre comunitario ni de los términos de
+     reseñas.
+   - **Nunca el correo.**
+   - La previa competitiva avisa que ese nombre y el avatar se ven en el ranking.
+   - Los invitados juegan pero no suman ni aparecen.
+2. **Cierre mensual (P-06):** **00:00 del día 2**, hora argentina. Hasta entonces el mes
+   anterior está «En revisión», admite anulaciones y no entrega premios.
+3. **Baja de cuenta (P-09):**
+   - Se borra la participación en **todos los meses abiertos**, incluido el anterior
+     mientras está en revisión.
+   - En los meses **cerrados**, los puestos y los premios quedan como «Cuenta eliminada»,
+     sin nombre, avatar ni vínculo.
+   - Un premio entregado no se reasigna.
+4. **Compartir el premio (D-04):** texto y enlace a la vitrina, con las capacidades
+   existentes de compartir.
+5. **Racha (P-08):**
+   - Cuenta desafíos diarios **completados**, aunque tengan errores o agotadas.
+   - Una partida **cerrada por abandono no la mantiene**.
+   - Los días sin tanda no la cortan y el archivo no suma.
+   - Sin puntos ni efecto en las posiciones.
+   - La del invitado es local y no se transfiere a una cuenta.
+6. **Numeración (E-06):** «Desafío diario», sin número visible; el enlace sigue apuntando al
+   desafío exacto.
+7. **Previa (P-11):** el texto aprobado, más la aclaración del nombre y el avatar públicos.
+8. **Tiempo del ranking:** se suman los tiempos exactos del mes y se redondea una sola vez al
+   final. Las reglas de la pantalla lo explican, porque puede diferir de sumar los tiempos
+   diarios ya redondeados.
+
+### 18.2 Qué cambió [CONSTRUIDO EN LOCAL]
+
+- **026:** `trivia_cierre_mensual` pasa a las **00:00 del día 2**. Esa misma función limita
+  las anulaciones (P-05), así que se puede anular hasta ese momento.
+- **027:**
+  - `trivia_mes_definitivo_desde` es exactamente ese instante;
+  - `trivia_persona` toma `profiles.display_name`, con espacios recortados y un máximo de 40
+    caracteres; un nombre vacío o con «@» se devuelve vacío y la pantalla muestra «Jugador
+    de Yump»; ya no lee el nombre comunitario;
+  - nueva `trivia_racha()`, sólo con sesión. Un desafío cuenta si tiene sus 5 preguntas
+    entregadas y cerradas. El de hoy no corta mientras sigue abierto; un desafío cerrado sin
+    completar (sin jugar o abandonado) la corta.
+- **Baja de cuenta:** ya se comportaba así (borrado en cascada de partidas, totales y
+  agregado; desvinculación en meses cerrados). Ahora lo prueba también el mes en revisión.
+- **Invitado:**
+  - el registro local guarda si el resultado fue **completo** (las 5 entregadas);
+  - se conservan 40 días de registros, en lugar de 7, para la racha local
+    (`lib/trivia/racha-nucleo.ts`);
+  - los días publicados salen de la tanda de hoy y del archivo.
+- **Pantallas:**
+  - **Previa:** «En el ranking se ven el nombre de tu perfil y tu avatar (nunca tu correo)».
+  - **Ranking:** «En revisión hasta el 2/12 a las 00:00» y la explicación del tiempo en las
+    reglas.
+  - **Racha:** «🔥 Racha de N días» en la portada (con el aviso de que no suma puntos; para
+    el invitado, «en este dispositivo» y que no se transfiere) y en el resultado competitivo.
+  - Sin número de desafío visible.
+- **Recorrido local:** los nombres ficticios son nombres de perfil. El jugador B tiene una
+  racha de 6 días; el jugador A, ninguna hasta jugar la tanda de hoy.
+
+### 18.3 Verificación
+
+- **Batería de la etapa 2:** 16 casos. Además de los de §17.4:
+  - **D1:** el nombre del perfil; uno con «@» y un nombre comunitario no aparecen nunca.
+  - **RV1:** mes anterior en revisión: no se cierra, no hay premio, se puede anular y la baja
+    lo borra sin dejar fila.
+  - **RC1:** racha de 3 con errores y una agotada; un abandono la corta; el día sin tanda y
+    el de hoy abierto no la cortan; sin sesión no hay racha.
+- **Tests:** `racha.test.ts` cubre la racha local, y `ranking.test.ts` fija en el SQL el
+  cierre del día 2 y el nombre del perfil.
+- Resultados de esta ronda: ver `docs/ESTADO.md`.
+
+### 18.4 Recorrido local para la prueba de la etapa 2 (reemplaza a §17.6)
+
+`scripts/trivia/recorrido-local.mjs preparar` (los nombres son **nombres de perfil**):
+- **Septiembre** (cerrado): gana el **jugador A**, con la presentación del premio pendiente.
+- **Octubre** (cerrado): **empate exacto** en el primer puesto (Martina R. y Lucho) y una
+  **cuenta eliminada** en el tercero.
+- **Noviembre** (en curso): una pregunta anulada; el **jugador B** está 14.º, fuera del top
+  10, con **racha de 6 días**; un participante sin nombre de perfil aparece como «Jugador de
+  Yump».
+
+Pasos:
+1. **Jugador A** → `/jugar`: «¡Ganaste el Don Tito de Oro!». Probar «Compartir» y cerrarla.
+2. **Previa competitiva** (`/jugar/trivia`): el aviso de que el nombre de perfil y el avatar
+   se ven en el ranking. Jugar la tanda: al terminar, «#N del mes» y «Racha de 1 día».
+3. **Ranking:** tu fila separada debajo del top 10 y la barra fija; las reglas explican el
+   redondeo del tiempo. **Octubre:** «1=» con trofeo para los dos y «Cuenta eliminada».
+4. **Don Tito de Oro y vitrina:** el premio, tus insignias, «Compartir mi Don Tito de Oro de
+   septiembre 2026» y los dos campeones de octubre.
+5. **Mi cuenta:** la insignia «Don Tito de Oro · Sep 2026».
+6. **Jugador B** (en una ventana privada): puesto 14 y «Racha de 6 días» en la portada.
+7. **Invitado** (en otra ventana privada): jugar la tanda como invitado. No aparece en el
+   ranking, y en la portada se ve «Racha de 1 día en este dispositivo».
+
+El estado «En revisión hasta el 2/12» sólo se ve entre el 1 y el 2 de cada mes. En local lo
+prueba la batería (RV1).

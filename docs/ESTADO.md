@@ -368,7 +368,34 @@ remota con el requisito de §12.4 y el AAB conjunto.
   ficticios.
 - **Grupos y torneos:** siguen para la etapa 3, sin cambios (§16.3).
 
-**Siguiente:** las decisiones de §17.5 y la prueba manual del dueño de la etapa 2. Sin push,
+**24/11 (más tarde): decisiones de la etapa 2 APROBADAS por el dueño y APLICADAS EN LOCAL**
+(`YUMP-PLAY.md` §18). Son aprobaciones de reglas: **la prueba manual de la etapa 2 sigue
+pendiente.**
+- **Nombre público:** el del **perfil de registro** (`profiles.display_name`), nunca el
+  correo (vacío o con «@» → «Jugador de Yump»), sin alias ni nombre comunitario. La previa
+  competitiva lo avisa.
+- **Cierre mensual:** **00:00 del día 2** (026). Hasta entonces, «En revisión», con
+  anulaciones y sin premio.
+- **Baja:** borra la participación en los meses abiertos, también el anterior en revisión;
+  en los cerrados, «Cuenta eliminada» sin vínculo, y los premios no se reasignan.
+- **Premio:** se comparte con texto y enlace a la vitrina.
+- **Racha:** cuenta desafíos completados, aunque tengan errores o agotadas; un abandono la
+  corta y los días sin tanda no; sin puntos. La del invitado es local, se guardan 40 días de
+  registros y no se transfiere.
+- **Numeración:** «Desafío diario», sin número visible.
+- **Tiempo:** se suma exacto y se redondea al final; las reglas de la pantalla lo explican.
+- **Verificado:**
+  - batería de la etapa 2 **16 de 16** (nombre de perfil, mes en revisión con baja, racha) y
+    de la etapa 1 **27 de 27**;
+  - suite completa sin fallos y `tsc`;
+  - navegador con el jugador B (racha de 6 días, puesto 14, previa con el aviso, reglas del
+    tiempo).
+- **No verificado:** el estado «En revisión» en pantalla con una fecha real entre el 1 y el
+  2 (lo prueba la batería); la racha del invitado en el navegador (la cubren tests
+  unitarios); Android, el AAB y Producción.
+- **Entorno:** el Supabase local se cayó con el cambio de día y se volvió a levantar.
+
+**Siguiente:** la prueba manual del dueño de la etapa 2 con el recorrido de §18.4. Sin push,
 merge, deploy, migraciones remotas ni AAB.
 
 **«¿Sabías que…?» (19–20/11/2026; PR #8, rama `feat/sabias-que`; prueba manual APROBADA por el
