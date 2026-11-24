@@ -33,9 +33,19 @@ export function Insignia({ mes }: { mes: string }) {
 }
 
 /** Avatar con el trofeo chico al costado (podio de un mes cerrado y vitrina). */
-export function AvatarConTrofeo({ avatar, trofeo, eliminada = false }: { avatar: string | null; trofeo: boolean; eliminada?: boolean }) {
+/** Llamita del LÍDER PROVISIONAL (mes en curso o en revisión): no es un premio; el trofeo
+ *  queda reservado al ganador de un mes cerrado. Va al costado del avatar, sin taparlo. */
+export function Llamita() {
+  return (<svg className="jt-llama" viewBox="0 0 24 24" role="img" aria-label="Líder provisional"><title>Líder provisional</title>
+    <defs><linearGradient id="jt-llama-g" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#ed2f59" /><stop offset=".55" stopColor="#f58634" /><stop offset="1" stopColor="#f5c04a" /></linearGradient></defs>
+    <path fill="url(#jt-llama-g)" d="M12 2.5c.6 3-1.6 4.6-3.2 6.6C7.3 11 6.5 12.8 6.5 14.8A5.5 5.5 0 0 0 12 20.5a5.5 5.5 0 0 0 5.5-5.7c0-2.3-1.1-3.9-2.2-5.2-.2 1.3-.8 2.3-1.8 2.8.3-3.4-.4-7.1-1.5-9.9Z" />
+    <path fill="#fff4d6" d="M12 13.2c-1.3 1.3-2.2 2.4-2.2 3.7a2.2 2.2 0 0 0 4.4 0c0-1.2-.8-2.3-2.2-3.7Z" /></svg>);
+}
+
+export function AvatarConTrofeo({ avatar, trofeo, eliminada = false, lider = false }: { avatar: string | null; trofeo: boolean; eliminada?: boolean; lider?: boolean }) {
   return (<div className="jt-av"><img className="jt-a" src={avatarSrc(avatar, eliminada)} alt="" width={76} height={76} />
-    {trofeo && <img className="jt-t" src={TROFEO_CHICO} alt="Don Tito de Oro" />}</div>);
+    {trofeo && <img className="jt-t" src={TROFEO_CHICO} alt="Don Tito de Oro" />}
+    {!trofeo && lider && <Llamita />}</div>);
 }
 
 export function Cabecera({ migas, kicker, titulo, bajada }: { migas?: { href: string; texto: string }; kicker?: string; titulo: string; bajada?: string }) {

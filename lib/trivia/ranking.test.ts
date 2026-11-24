@@ -95,3 +95,18 @@ test("migración 027: reglas y permisos fijados en el SQL", () => {
   const down = readFileSync(new URL("../../supabase/migrations/027_trivia_ranking_down.sql", import.meta.url), "utf8");
   for (const t of ["trivia_premios", "trivia_ranking_final", "trivia_meses", "trivia_mensual", "trivia_desafios_totalizados", "trivia_partida_totales"]) assert.ok(down.includes(`drop table if exists ${t};`), t);
 });
+
+test("ajustes visuales de la etapa 2: reglas en acordeón, llamita del líder provisional y respuestas desplegables", () => {
+  const leer = (p: string) => readFileSync(new URL(`../../components/juegos/trivia/${p}`, import.meta.url), "utf8");
+  const ranking = leer("RankingPantalla.tsx");
+  // Reglas: acordeón cerrado por defecto, con aria-expanded, conservando la explicación del tiempo.
+  assert.match(ranking, /function ReglasRanking\(\)[\s\S]*useState\(false\)[\s\S]*aria-expanded=\{abierto\}[\s\S]*Cómo funciona el ranking/);
+  assert.ok(ranking.includes("se redondea una sola vez, al final"));
+  // Llamita sólo en meses no cerrados (en curso o en revisión); el trofeo sólo en cerrados.
+  assert.ok(ranking.includes("trofeo={cerrado && fila.pos === 1} lider={!cerrado && fila.pos === 1}"));
+  assert.match(leer("RankingPiezas.tsx"), /\{!trofeo && lider && <Llamita \/>\}/);
+  // Respuestas: botón con aria-expanded/aria-controls y la indicación que cambia al abrir.
+  const recorrido = leer("Recorrido.tsx");
+  assert.match(recorrido, /<button type="button" aria-expanded=\{ab\} aria-controls=\{det\}/);
+  assert.ok(recorrido.includes(`"Ver respuesta correcta"`) && recorrido.includes(`"Ocultar respuesta"`));
+});

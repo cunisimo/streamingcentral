@@ -5,18 +5,39 @@
 // recién cuando el mes es definitivo (no puede cambiar por partidas pendientes ni
 // por anulaciones permitidas).
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useAuth } from "@/components/AuthContext";
 import { mesLargo, mesSiguiente, mesTitulo, nombreVisible, podio, tiempoMes, yoEnFilas, type FilaRanking, type Ranking } from "@/lib/trivia/ranking-nucleo";
 import { mensajeDe } from "./Recorrido";
 import { AvatarConTrofeo, Cabecera, PosC, SubnavTrivia, avatarSrc, useClienteTrivia } from "./RankingPiezas";
+
+/** Reglas del ranking: acordeón cerrado por defecto, con el estilo de los acordeones de Yump. */
+function ReglasRanking() {
+  const [abierto, setAbierto] = useState(false);
+  const panel = useId();
+  return (<section className={`resenas jt-reglas${abierto ? " abierto" : ""}`}>
+    <button type="button" className="resenas-cab" aria-expanded={abierto} aria-controls={panel} onClick={() => setAbierto((a) => !a)}>
+      <span className="resenas-t">Cómo funciona el ranking</span>
+      <svg className="resenas-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+    </button>
+    {abierto && (<div id={panel} className="jt-reglas-cuerpo" role="region" aria-label="Cómo funciona el ranking">
+      <ul>
+        <li><b>Orden:</b> más aciertos del mes; a igualdad, menos tiempo total acumulado (incluye incorrectas y agotadas).</li>
+        <li><b>Empates:</b> «=» marca un empate exacto: comparten puesto y premio.</li>
+        <li><b>Partidas:</b> son contexto y no puntúan.</li>
+        <li><b>Qué cuenta:</b> sólo el primer intento competitivo de cada desafío; invitados y archivo no suman, y la racha no da puntos.</li>
+        <li><b>Tiempo del mes:</b> suma los tiempos exactos de cada respuesta y se redondea una sola vez, al final. Por eso puede diferir en algunas décimas de sumar los tiempos diarios ya redondeados.</li>
+      </ul>
+    </div>)}
+  </section>);
+}
 
 function FilaTabla({ f, cerrado }: { f: FilaRanking; cerrado: boolean }) {
   const clase = f.yo ? "jt-yo" : f.pos <= 3 ? `jt-o${f.pos}` : "";
   return (<tr className={f.yo ? "jt-yo" : ""}>
     <td className="jt-pos"><PosC n={f.pos} clase={clase} />{f.empate && <abbr className="jt-empate-m" title="Empate exacto">=</abbr>}</td>
     <td><span className="jt-quien"><img src={avatarSrc(f.avatar, f.eliminada)} alt="" width={30} height={30} /><span>{nombreVisible(f)}{f.yo ? " (vos)" : ""}</span>
-      {cerrado && f.pos === 1 && <span className="sr"> · Don Tito de Oro</span>}</span></td>
+      {f.pos === 1 && <span className="sr">{cerrado ? " · Don Tito de Oro" : " · Líder provisional"}</span>}</span></td>
     <td className="jt-num">{f.aciertos}</td>
     <td className="jt-num">{tiempoMes(f.decimas)}</td>
     <td className="jt-num">{f.partidas}</td>
@@ -62,8 +83,9 @@ export default function RankingPantalla() {
               <span className="jt-kicker">{cerrado ? `Podio de ${mesLargo(r.mes)}` : `Así va ${mesLargo(r.mes)}`}</span>
               <div className="jt-podio">{podio(r.filas).map(({ fila, lugar }) => (
                 <div key={`${lugar}-${fila.pos}`} className={`jt-escalon jt-p${lugar}`}>
-                  <AvatarConTrofeo avatar={fila.avatar} eliminada={fila.eliminada} trofeo={cerrado && fila.pos === 1} />
+                  <AvatarConTrofeo avatar={fila.avatar} eliminada={fila.eliminada} trofeo={cerrado && fila.pos === 1} lider={!cerrado && fila.pos === 1} />
                   <div className="jt-nom">{nombreVisible(fila)}</div><div className="jt-pts">{fila.aciertos} aciertos</div>
+                  {!cerrado && fila.pos === 1 && <div className="jt-lider-txt">Líder provisional</div>}
                   <div className="jt-bloque">{fila.pos}</div></div>))}</div>
             </section>
             <section className="jt-card jt-tabla-card"><table className="jt-tabla"><caption className="sr">Primeros puestos del ranking mensual de la trivia</caption>
@@ -71,7 +93,7 @@ export default function RankingPantalla() {
               <tbody>{r.filas.map((f, i) => <FilaTabla key={i} f={f} cerrado={cerrado} />)}
                 {r.yo && !yoEnFilas(r) && (<><tr className="jt-corte" aria-hidden="true"><td colSpan={5}>···</td></tr><FilaTabla f={{ ...r.yo, yo: true }} cerrado={cerrado} /></>)}</tbody></table></section>
           </div>)}
-        <p className="jt-nota" style={{ margin: "12px 2px 0" }}>Orden: más aciertos del mes; a igualdad, menos tiempo total acumulado (incluye incorrectas y agotadas). «=» marca un empate exacto: comparten puesto y premio. Las partidas son contexto y no puntúan. Sólo cuenta el primer intento competitivo de cada desafío; invitados y archivo no suman, y la racha no da puntos. El tiempo del mes suma los tiempos exactos de cada respuesta y se redondea una sola vez, al final: por eso puede diferir en algunas décimas de sumar los tiempos diarios ya redondeados.</p>
+        <ReglasRanking />
         {r.con_sesion ? (r.yo
           ? <div className="jt-mi-pos" role="status"><img src={avatarSrc(r.yo.avatar)} alt="" /><span className="jt-t">Tu puesto<small>{r.yo.aciertos} aciertos · {tiempoMes(r.yo.decimas)}</small></span><b>#{r.yo.pos}</b></div>
           : <p className="jt-aviso jt-sec">Todavía no tenés partidas competitivas terminadas en {mesLargo(r.mes)}.</p>)

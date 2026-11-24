@@ -214,11 +214,15 @@ export function ResultadoTrivia({ r, modo, desafio, extra }: { r: ResultadoListo
       <ol className="jt-resumen">{r.preguntas.map((p) => {
         const cls = p.estado === "correcta" ? "jt-ok" : p.estado === "incorrecta" ? "jt-mal" : "jt-agot", ab = !!abiertas[p.orden];
         const etiqueta = p.estado === "correcta" ? "Acertaste" : p.estado === "incorrecta" ? "Incorrecta" : p.estado === "anulada" ? "Anulada" : p.entregada ? "Tiempo agotado" : "No llegaste a esta pregunta";
+        const ver = p.estado === "correcta" ? "Ver explicación" : p.estado === "anulada" ? "Ver motivo" : "Ver respuesta correcta";
+        const ocultar = p.estado === "correcta" ? "Ocultar explicación" : p.estado === "anulada" ? "Ocultar motivo" : "Ocultar respuesta";
+        const det = `jt-r-det-${p.orden}`;
         return (<li key={p.orden} className={`jt-r-item ${cls} ${ab ? "jt-abierto" : ""}`}>
-          <button aria-expanded={ab} onClick={() => setAbiertas((a) => ({ ...a, [p.orden]: !a[p.orden] }))}>
+          <button type="button" aria-expanded={ab} aria-controls={det} onClick={() => setAbiertas((a) => ({ ...a, [p.orden]: !a[p.orden] }))}>
             <span className={`jt-r-ico ${cls}`} aria-hidden="true">{p.estado === "correcta" ? "✓" : p.estado === "incorrecta" ? "✕" : p.estado === "anulada" ? "—" : "⏱"}</span>
-            <span className="jt-r-txt">{p.orden}. {p.texto}<small>{etiqueta}{p.us != null ? ` · ${formatearDecimas(Math.ceil(p.us / 100_000))}` : ""}</small></span></button>
-          {ab && <div className="jt-r-det">
+            <span className="jt-r-txt">{p.orden}. {p.texto}<small>{etiqueta}{p.us != null ? ` · ${formatearDecimas(Math.ceil(p.us / 100_000))}` : ""}</small></span>
+            <span className="jt-r-ver">{ab ? ocultar : ver}<svg className="jt-r-flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></span></button>
+          {ab && <div className="jt-r-det" id={det}>
             {p.estado === "anulada" && <p>Anulada: {p.motivo_anulacion}. No suma acierto ni tiempo a nadie.</p>}
             {p.estado === "incorrecta" && <p className="jt-elegiste">Elegiste: {texto(p, p.opcion)}</p>}
             <p className="jt-correcta">Respuesta correcta: {texto(p, p.correcta)}</p>
