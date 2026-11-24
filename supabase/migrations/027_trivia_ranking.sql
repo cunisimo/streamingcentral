@@ -31,26 +31,43 @@
 -- y mismas décimas) = mismo puesto (`rank()`) y mismo premio. Sin puntos extra.
 --
 -- ============================================================================
--- CIERRE DEFINITIVO Y PREMIO (P-06: el instante es una decisión PENDIENTE)
+-- CIERRE DEFINITIVO Y PREMIO (P-06, aprobada el 24/11/2026)
 -- ============================================================================
 -- `trivia_cerrar_mes(mes)` congela el ranking en `trivia_ranking_final`, otorga el
 -- Don Tito de Oro a quien quede primero (a todos, si hay empate exacto) y marca el
--- mes en `trivia_meses`. Sólo corre a partir de `trivia_cierre_mensual(mes)` + el
--- margen: hasta entonces se puede anular (026) y las partidas del último día
--- pueden seguir hasta las 00:30 (más el margen de las respuestas en vuelo). Hoy
--- ese instante es el PROVISIONAL de 026 (00:30 del día 1); si el dueño elige otro
--- (P-06), cambia esa sola función y todo lo de acá lo sigue.
+-- mes en `trivia_meses`. Sólo corre desde `trivia_cierre_mensual(mes)` (026):
+-- las 00:00 del día 2 del mes siguiente, hora argentina. Hasta entonces el mes
+-- anterior está «en revisión»: se puede anular (026), no hay premio y las
+-- partidas del último día ya terminaron a las 00:30 del día 1.
 -- Tolera reintentos: candado por mes + `trivia_meses` como marca + claves únicas.
 -- Lo dispara la primera lectura (ranking, vitrina, premios propios) posterior al
 -- cierre. Sin pg_cron ni servicios nuevos.
 --
 -- ============================================================================
--- BAJA DE CUENTA (P-09: PENDIENTE; esto es lo recomendado)
+-- BAJA DE CUENTA (P-09, aprobada el 24/11/2026)
 -- ============================================================================
--- Mes abierto: las partidas se borran en cascada con la cuenta (026) y la persona
--- sale del ranking. Meses cerrados y premios: la fila queda DESVINCULADA
--- (`user_id = null`): el orden histórico se conserva y se muestra «Cuenta
--- eliminada», sin nombre ni avatar.
+-- Meses abiertos (el en curso y el anterior mientras está en revisión): las
+-- partidas, sus totales y el agregado se borran en cascada con la cuenta y la
+-- persona sale del ranking. Meses CERRADOS y premios: la fila queda DESVINCULADA
+-- (`user_id = null`): el puesto se conserva como «Cuenta eliminada», sin nombre,
+-- avatar ni vínculo. Un premio entregado no se reasigna.
+--
+-- ============================================================================
+-- NOMBRE PÚBLICO (D-03, aprobada el 24/11/2026)
+-- ============================================================================
+-- El nombre del PERFIL de registro (`profiles.display_name`) y el avatar del
+-- catálogo. Sin alias aparte, sin el nombre comunitario y sin exigir los términos
+-- de reseñas. Nunca el correo: un nombre vacío o con «@» se muestra como
+-- «Jugador de Yump».
+--
+-- ============================================================================
+-- RACHA (P-08, aprobada el 24/11/2026)
+-- ============================================================================
+-- `trivia_racha()`: desafíos diarios COMPLETADOS seguidos (las 5 preguntas
+-- entregadas y cerradas, aunque haya errores o agotadas). Una partida cerrada por
+-- abandono (alguna nunca entregada) la corta. Los días sin tanda no la cortan; el
+-- desafío de hoy, mientras sigue abierto, tampoco. El archivo no suma. No da
+-- puntos ni toca el ranking. La del invitado es local (lib/trivia/racha-nucleo.ts).
 
 -- ---------------------------------------------------------------------------
 -- Tablas
@@ -135,9 +152,9 @@ revoke all on trivia_partida_totales, trivia_mensual, trivia_desafios_totalizado
 create or replace function trivia_mes_de(p_fecha date) returns date
 language sql immutable as $$ select date_trunc('month', p_fecha)::date $$;
 
--- Desde cuándo el mes es definitivo (P-06: hoy el instante provisional de 026).
+-- Desde cuándo el mes es definitivo (P-06): 00:00 del día 2 del mes siguiente.
 create or replace function trivia_mes_definitivo_desde(p_mes date) returns timestamptz
-language sql stable as $$ select trivia_cierre_mensual(p_mes) + trivia_margen_cierre() $$;
+language sql stable as $$ select trivia_cierre_mensual(p_mes) $$;
 
 create or replace function trivia_totalizar(p_mes date) returns int
 language sql security definer set search_path = public, pg_temp as $$
@@ -256,14 +273,15 @@ create trigger trivia_totales_anulacion after update of anulada_en on trivia_des
   for each row execute function trivia_totales_anulacion();
 
 
--- Nombre público y avatar (D-03: el nombre comunitario existente; PENDIENTE qué
--- se hace con quien no lo eligió). Nunca el correo ni la semilla del avatar.
+-- Nombre público (D-03): el del perfil de registro; vacío o con «@» → null (la
+-- interfaz muestra «Jugador de Yump»). Avatar del catálogo, nunca la semilla.
 create or replace function trivia_persona(p_uid uuid) returns jsonb
 language sql stable security definer set search_path = public, pg_temp as $$
   select case when p_uid is null
     then jsonb_build_object('nombre', null, 'avatar', null, 'eliminada', true)
     else jsonb_build_object(
-      'nombre', (select pa.nombre_comunitario from comunidad.participantes pa where pa.user_id = p_uid),
+      'nombre', (select case when n is null or n = '' or position('@' in n) > 0 then null else left(n, 40) end
+                   from (select btrim(pr.display_name) as n from public.profiles pr where pr.id = p_uid) x),
       'avatar', (select comunidad.avatar_publico(pr.avatar_seed) from public.profiles pr where pr.id = p_uid),
       'eliminada', false) end;
 $$;
@@ -410,6 +428,29 @@ language sql security definer set search_path = public, pg_temp as $$
    where user_id = auth.uid() and mes = trivia_mes_de(p_mes) and visto_en is null;
 $$;
 
+-- Racha propia (P-08).
+create or replace function trivia_racha() returns jsonb
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare yo uuid := auth.uid(); n int := 0; ahora timestamptz := clock_timestamp(); r record;
+begin
+  if yo is null then raise exception 'trivia_sin_sesion' using errcode = '42501'; end if;
+  for r in
+    select d.fecha, ahora > trivia_cierre(d.fecha) + trivia_margen_cierre() as cerrado,
+           (select count(*) from trivia_partidas p join trivia_respuestas x on x.partida_id = p.id
+             where p.desafio_id = d.id and p.user_id = yo
+               and (x.estado <> 'entregada' or x.vence_en + trivia_margen_cierre() < ahora)) as cerradas
+      from trivia_desafios d
+     where d.estado = 'programada' and d.fecha <= trivia_hoy_ar()
+     order by d.fecha desc
+  loop
+    if r.cerradas = 5 then n := n + 1;
+    elsif not r.cerrado then continue;   -- todavía se puede jugar: no corta
+    else exit;                            -- no jugado o abandonado: corta
+    end if;
+  end loop;
+  return jsonb_build_object('dias', n);
+end $$;
+
 -- ---------------------------------------------------------------------------
 -- Permisos: sólo las lecturas. El cierre no se llama desde afuera.
 -- ---------------------------------------------------------------------------
@@ -429,3 +470,5 @@ grant execute on function trivia_ranking(date, int) to anon, authenticated;
 grant execute on function trivia_vitrina() to anon, authenticated;
 grant execute on function trivia_mis_premios() to authenticated;
 grant execute on function trivia_premio_visto(date) to authenticated;
+revoke all on function trivia_racha() from public, anon;
+grant execute on function trivia_racha() to authenticated;

@@ -72,6 +72,18 @@ test("migración 027: reglas y permisos fijados en el SQL", () => {
   // El cierre espera el instante definitivo y usa candado.
   assert.match(sql, /pg_advisory_xact_lock/);
   assert.match(sql, /trivia_mes_definitivo_desde\(p_mes\)\) then raise exception 'trivia_mes_abierto'|clock_timestamp\(\) < trivia_mes_definitivo_desde\(p_mes\)/);
+  // P-06: definitivo a las 00:00 del día 2 (026), sin margen extra.
+  assert.match(sql, /trivia_mes_definitivo_desde\(p_mes date\)[\s\S]*?select trivia_cierre_mensual\(p_mes\) \$\$/);
+  const s26 = readFileSync(new URL("../../supabase/migrations/026_trivia_partidas.sql", import.meta.url), "utf8");
+  assert.match(s26, /trivia_cierre_mensual\(p_fecha date\)[\s\S]*?interval '1 month'\)::date \+ 1\)::timestamp at time zone 'America\/Argentina\/Buenos_Aires'/);
+  // D-03: el nombre del perfil, sin el nombre comunitario; vacío o con «@» → null.
+  const ini = sql.indexOf("create or replace function trivia_persona");
+  const persona = sql.slice(ini, sql.indexOf("$$;", ini));
+  assert.match(persona, /pr\.display_name/);
+  assert.match(persona, /position\('@' in n\) > 0 then null/);
+  assert.doesNotMatch(persona, /nombre_comunitario|email/);
+  // P-08: la racha es sólo de la cuenta.
+  assert.match(sql, /grant execute on function trivia_racha\(\) to authenticated;/);
   // Premio idempotente y desvinculado al borrar la cuenta.
   assert.match(sql, /unique \(mes, juego, tipo, user_id\)/);
   assert.match(sql, /trivia_premios[\s\S]*user_id uuid references auth\.users \(id\) on delete set null/);

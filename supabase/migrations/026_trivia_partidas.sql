@@ -74,8 +74,8 @@
 -- - P-03: el reloj no se pausa; la siguiente espera a que el jugador continúe.
 -- - P-05: anulación con motivo obligatorio antes del cierre mensual
 --   (`trivia_admin_anular`). Excluye su acierto y su tiempo para todos y el
---   resultado la muestra como anulada. Cierre mensual PROVISIONAL hasta P-06:
---   el cierre del último desafío del mes (00:30 del día 1 siguiente).
+--   resultado la muestra como anulada. Cierre mensual (P-06, aprobada el
+--   24/11/2026): 00:00 del día 2 del mes siguiente, hora argentina.
 -- - D-06: 20 s por pregunta; el plazo no cambia dentro de un mes (se valida al
 --   programar).
 -- - D-07: opciones mezcladas por partida; recuperar una pregunta conserva su orden.
@@ -221,9 +221,12 @@ language sql stable as $$ select (now() at time zone 'America/Argentina/Buenos_A
 create or replace function trivia_cierre(p_fecha date) returns timestamptz
 language sql stable as $$ select ((p_fecha + 1)::timestamp + interval '30 minutes') at time zone 'America/Argentina/Buenos_Aires' $$;
 
--- P-05 (cierre mensual PROVISIONAL hasta P-06): el cierre del último desafío del mes.
+-- P-06 (aprobada por el dueño el 24/11/2026): el mes de una fecha queda DEFINITIVO
+-- a las 00:00 del día 2 del mes siguiente, hora argentina. Hasta entonces se puede
+-- anular (P-05) y el ranking de ese mes está «en revisión», sin premio. Las
+-- partidas del último día ya cerraron a las 00:30 del día 1 (P-04).
 create or replace function trivia_cierre_mensual(p_fecha date) returns timestamptz
-language sql stable as $$ select trivia_cierre((date_trunc('month', p_fecha) + interval '1 month - 1 day')::date) $$;
+language sql stable as $$ select ((date_trunc('month', p_fecha) + interval '1 month')::date + 1)::timestamp at time zone 'America/Argentina/Buenos_Aires' $$;
 
 -- E-07
 create or replace function juegos_area_activa() returns boolean

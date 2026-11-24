@@ -161,6 +161,8 @@ export function clienteTrivia(sb: Rpc, ahora: () => number = () => performance.n
     vitrina: () => llamar<MesVitrina[]>(sb, "trivia_vitrina"),
     misPremios: () => llamar<PremioPropio[]>(sb, "trivia_mis_premios"),
     premioVisto: (mes: string) => llamar<null>(sb, "trivia_premio_visto", { p_mes: `${mes}-01` }),
+    // Racha propia (P-08): desafíos diarios completados seguidos. Sin puntos.
+    racha: () => llamar<{ dias: number }>(sb, "trivia_racha"),
   };
 }
 

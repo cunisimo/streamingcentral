@@ -49,9 +49,8 @@ async function cuenta(et, nombre) {
   if (error) throw error;
   const uid = data.user.id;
   cuentas.push(uid);
-  if (nombre) sqlOk(`insert into comunidad.participantes (user_id, nombre_comunitario) values (${lit(uid)}, ${lit(nombre)})
-                      on conflict (user_id) do update set nombre_comunitario = excluded.nombre_comunitario`);
-  sqlOk(`update public.profiles set avatar_seed = 'popcorn' where id = ${lit(uid)}`);
+  // D-03: el nombre público es el del PERFIL de registro.
+  sqlOk(`update public.profiles set avatar_seed = 'popcorn', display_name = ${nombre ? lit(nombre) : "null"} where id = ${lit(uid)}`);
   const cli = createClient(URL_API, ANON, opc);
   const s = await cli.auth.signInWithPassword({ email, password });
   if (s.error) throw s.error;
@@ -101,9 +100,9 @@ const diaPasado = sqlOk(`select greatest(date_trunc('month', trivia_hoy_ar())::d
 
 function limpiar() {
   sqlOk(`set session_replication_role = replica;
-delete from trivia_premios where mes in ('2025-01-01', '2025-02-01');
-delete from trivia_ranking_final where mes in ('2025-01-01', '2025-02-01');
-delete from trivia_meses where mes in ('2025-01-01', '2025-02-01');
+delete from trivia_premios where mes in ('2025-01-01', '2025-02-01', '2025-03-01', '2025-04-01');
+delete from trivia_ranking_final where mes in ('2025-01-01', '2025-02-01', '2025-03-01', '2025-04-01');
+delete from trivia_meses where mes in ('2025-01-01', '2025-02-01', '2025-03-01', '2025-04-01');
 -- En modo réplica no corren las cascadas: se borra cada tabla explícitamente.
 create temp table des_prueba as
   select distinct dp.desafio_id as id from trivia_desafio_preguntas dp join trivia_preguntas q on q.id = dp.pregunta_id where q.texto like ${lit(MARCA + "%")};
@@ -121,7 +120,7 @@ async function main() {
   aplicarArchivo("supabase/migrations/027_trivia_ranking.sql");
   limpiar();
   if (sqlOk(`select count(*) from trivia_desafios where fecha = trivia_hoy_ar()`) !== "0") throw new Error("Hay un desafío de hoy: terminá el recorrido local antes de correr esta batería.");
-  if (sqlOk(`select count(*) from trivia_meses where mes in ('2025-01-01','2025-02-01')`) !== "0") throw new Error("Quedaron meses de prueba cerrados");
+  if (sqlOk(`select count(*) from trivia_meses where mes in ('2025-01-01','2025-02-01','2025-03-01','2025-04-01')`) !== "0") throw new Error("Quedaron meses de prueba cerrados");
 
   const ana = await cuenta("ana", "Ana Prueba");
   const beto = await cuenta("beto", "Beto Prueba");
@@ -204,6 +203,47 @@ async function main() {
     assert.equal((await rpc(beto.cli, "trivia_mis_premios", {})).length, 0);
   });
 
+  await prueba("D1 · nombre público: el del perfil; nunca el nombre comunitario ni algo con «@»", async () => {
+    const nadie = await cuenta("arroba", "alguien@correo.com");
+    sqlOk(`insert into comunidad.participantes (user_id, nombre_comunitario) values (${lit(sinNombre.uid)}, 'Alias Comunitario') on conflict (user_id) do update set nombre_comunitario = excluded.nombre_comunitario`);
+    const f2 = desafio("2025-04-05");
+    partida(nadie.uid, f2, todas("a", 2), "2025-04-05 15:00-03");
+    partida(sinNombre.uid, f2, todas("a", 3), "2025-04-05 16:00-03");
+    const r = await rpc(anon, "trivia_ranking", { p_mes: "2025-04-01", p_limite: 10 });
+    assert.deepEqual(r.filas.map((x) => x.nombre), [null, null]);
+    assert.ok(!JSON.stringify(r).includes("@") && !JSON.stringify(r).includes("Alias Comunitario"));
+    assert.equal((await rpc(anon, "trivia_ranking", { p_mes: "2025-01-01", p_limite: 1 })).filas[0].nombre, "Caro Prueba");
+  });
+
+  await prueba("RV1 · mes anterior EN REVISIÓN hasta el día 2: sin premio, no cierra y la baja lo borra", async () => {
+    // Se simula que marzo de 2025 todavía no llegó a su cierre (las 00:00 del día 2 siguiente).
+    sqlOk(`create or replace function trivia_cierre_mensual(p_fecha date) returns timestamptz language sql stable as $f$
+      select case when date_trunc('month', p_fecha)::date = '2025-03-01' then clock_timestamp() + interval '1 day'
+                  else ((date_trunc('month', p_fecha) + interval '1 month')::date + 1)::timestamp at time zone 'America/Argentina/Buenos_Aires' end $f$`);
+    try {
+      const fran = await cuenta("fran", "Fran Prueba");
+      const f3 = desafio("2025-03-12");
+      partida(fran.uid, f3, todas("a", 1), "2025-03-12 15:00-03");
+      const r = await rpc(anon, "trivia_ranking", { p_mes: "2025-03-01", p_limite: 10 });
+      assert.equal(r.estado, "en_revision");
+      assert.equal(r.filas[0].nombre, "Fran Prueba");
+      assert.equal(sqlOk("select count(*) from trivia_meses where mes = '2025-03-01'"), "0");
+      assert.equal(sqlOk("select count(*) from trivia_premios where mes = '2025-03-01'"), "0");
+      await assert.rejects(psqlAsync("select trivia_cerrar_mes('2025-03-01')").then((x) => { if (x.status) throw new Error(x.stderr); }), /trivia_mes_abierto/);
+      // Las anulaciones siguen permitidas hasta el cierre.
+      assert.equal(sqlOk("select clock_timestamp() < trivia_cierre_mensual('2025-03-12')"), "t");
+      // Baja: sale del mes en revisión, sin dejar fila.
+      const { error } = await srv.auth.admin.deleteUser(fran.uid);
+      if (error) throw error;
+      cuentas.splice(cuentas.indexOf(fran.uid), 1);
+      const r2 = await rpc(anon, "trivia_ranking", { p_mes: "2025-03-01", p_limite: 10 });
+      assert.ok(!r2.filas.some((x) => x.nombre === "Fran Prueba" || x.eliminada));
+      assert.equal(r2.filas.length, 0);
+    } finally {
+      aplicarArchivo("supabase/migrations/026_trivia_partidas.sql");   // restaura el cierre real
+    }
+  });
+
   // --- Mes en curso: cálculo en vivo, anulación y partida sin terminar.
   const d1 = desafio(diaPasado);
   const dHoy = desafio(hoy);
@@ -260,6 +300,21 @@ select p.id, 1, dp.pregunta_id, array['a','b','c','d'], now() - interval '3 seco
       full join trivia_mensual m using (mes, user_id)
       where m.user_id is null or t.user_id is null or m.aciertos <> t.a or m.us <> t.u or m.partidas <> t.n`);
     assert.equal(dif, "0");
+  });
+
+  await prueba("RC1 · racha: completados seguidos; el abandono corta; el día sin tanda y el de hoy abierto no", async () => {
+    const rafa = await cuenta("rafa", "Rafa Prueba");
+    const sofi = await cuenta("sofi", "Sofi Prueba");
+    // Publicados hasta hoy, del más reciente al más viejo: hoy (abierto), el del mes en curso y los de 2025.
+    const [, ...previos] = sqlOk("select string_agg(id::text, ',' order by fecha desc) from trivia_desafios where estado = 'programada' and fecha <= trivia_hoy_ar()").split(",").map(Number);
+    for (const id of previos.slice(0, 3)) partida(rafa.uid, id, [["a", S(2)], ["b", S(3)], [null, 0], ["a", S(2)], ["b", S(4)]], "2025-01-01 12:00-03");
+    assert.equal((await rpc(rafa.cli, "trivia_racha", {})).dias, 3);
+    // Sofi: el más reciente lo abandona (2 entregadas) y el anterior lo completa: racha 0.
+    partida(sofi.uid, previos[0], [["a", S(2)], ["a", S(2)], ["-", 0], ["-", 0], ["-", 0]], "2025-01-01 12:00-03");
+    partida(sofi.uid, previos[1], todas("a", 2), "2025-01-01 12:00-03");
+    assert.equal((await rpc(sofi.cli, "trivia_racha", {})).dias, 0);
+    // Sin sesión no hay racha de cuenta.
+    await assert.rejects(rpc(anon, "trivia_racha", {}));
   });
 
   await prueba("B1 · baja de cuenta: sale del mes abierto; en los cerrados y la vitrina queda «Cuenta eliminada»", async () => {

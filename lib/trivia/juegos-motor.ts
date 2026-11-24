@@ -87,7 +87,7 @@ export function juegoDeInvitado(api: ClienteTrivia, store: Store | null, desafio
     async resultado() {
       if (!token) throw new Error("sin token");
       const r = await api.invitadoResultado(token);
-      if (r.listo) actualizarInvitado(store, desafio, { estado: "terminada", resultado: { aciertos: r.aciertos, decimas: r.total_decimas } });
+      if (r.listo) actualizarInvitado(store, desafio, { estado: "terminada", resultado: { aciertos: r.aciertos, decimas: r.total_decimas, completa: r.no_entregadas === 0 } });
       return r;
     },
   };

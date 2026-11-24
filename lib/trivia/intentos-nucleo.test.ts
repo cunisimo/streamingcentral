@@ -117,7 +117,7 @@ test("un intento terminado no vuelve atrás y el origen no cambia", () => {
   assert.equal(actualizarInvitado(s, "50", { estado: "en-curso" }), false, "sin registro no se crea uno");
 });
 
-test("poda: se conservan los últimos 7 días", () => {
-  const r = { "40": { origen: "invitado" as const, fecha: "2026-11-13", estado: "terminada" as const }, "41": { origen: "cuenta" as const, fecha: "2026-11-14" } };
+test("poda: se conservan los últimos 40 días (racha local del invitado)", () => {
+  const r = { "40": { origen: "invitado" as const, fecha: "2026-10-11", estado: "terminada" as const }, "41": { origen: "cuenta" as const, fecha: "2026-10-12" } };
   assert.deepEqual(Object.keys(podar(r, HOY)), ["41"]);
 });

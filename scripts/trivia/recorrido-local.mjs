@@ -19,7 +19,7 @@
 //     futuros) y una tanda de hace 3 días (para el archivo, E-05);
 //   - deja preguntas listas libres para que el dueño arme, revise y programe la
 //     tanda de mañana desde el panel;
-//   - ETAPA 2 (027): participantes ficticios con nombre comunitario y avatar, y
+//   - ETAPA 2 (027): participantes ficticios con nombre de perfil y avatar, y
 //     partidas en dos meses CERRADOS (en uno gana el jugador A, con la
 //     presentación del premio pendiente; en el otro hay empate exacto en el
 //     primer puesto y una cuenta eliminada) y en el mes EN CURSO (con una
@@ -131,13 +131,13 @@ function rehacerTrivia() {
 const FICTICIOS = [
   ["Martina R.", "lola"], ["Lucho", "pocho"], ["Cami Cinéfila", "claqueta"], ["Fede", "rocket"], ["Sol", "moon"],
   ["Nico", "astronauta"], ["Vale", "crown"], ["Tomi", "monster"], ["Juli", "cat"], ["Agus", "coco"],
-  ["Pili", "fini"], ["Rocío", "popcorn"], [null, "juanpalomo"],   // sin nombre comunitario (D-03)
+  ["Pili", "fini"], ["Rocío", "popcorn"], [null, "juanpalomo"],   // sin nombre de perfil: «Jugador de Yump» (D-03)
 ];
 // Generador determinístico, para que el recorrido sea siempre igual.
 function azar(semilla) { let x = semilla >>> 0; return () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 2 ** 32; }; }
 function nombrar(uid, nombre, avatar) {
-  if (nombre) sqlOk(`insert into comunidad.participantes (user_id, nombre_comunitario) values (${lit(uid)}, ${lit(nombre)}) on conflict (user_id) do update set nombre_comunitario = excluded.nombre_comunitario`);
-  sqlOk(`update public.profiles set avatar_seed = ${lit(avatar)} where id = ${lit(uid)}`);
+  // D-03: el nombre público es el del PERFIL de registro (display_name).
+  sqlOk(`update public.profiles set avatar_seed = ${lit(avatar)}, display_name = ${nombre ? lit(nombre) : "null"} where id = ${lit(uid)}`);
 }
 /** 5 respuestas: "ok", "mal", "agotada" o "-" (nunca entregada), con microsegundos. */
 function jugar(desafio, uid, fecha, spec, hora = "15:00") {

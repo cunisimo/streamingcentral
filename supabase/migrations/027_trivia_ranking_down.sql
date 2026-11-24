@@ -1,5 +1,6 @@
 -- Revierte 027_trivia_ranking.sql. Borra rankings cerrados y premios otorgados:
 -- sólo para la base local o con autorización del dueño.
+drop function if exists trivia_racha();
 drop function if exists trivia_premio_visto(date);
 drop function if exists trivia_mis_premios();
 drop function if exists trivia_vitrina();

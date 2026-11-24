@@ -21,8 +21,9 @@ import { diasEntre } from "./editorial-nucleo.ts";
 /** Clave del registro. Dato del DISPOSITIVO, no de la cuenta: no se borra al
  *  cerrar sesión ni con la baja (va en CLAVES_CONSERVADAS de limpieza-local). */
 export const CLAVE_INTENTOS = "yump:jugar:intentos";
-/** Las entradas de desafíos más viejos que esto se podan al escribir. */
-export const DIAS_CONSERVADOS = 7;
+/** Las entradas de desafíos más viejos que esto se podan al escribir. 40 días
+ *  alcanzan para la racha local del invitado (P-08) y siguen siendo pocos bytes. */
+export const DIAS_CONSERVADOS = 40;
 
 export interface Store {
   getItem(k: string): string | null;
@@ -40,7 +41,8 @@ export interface RegistroIntento {
   estado?: EstadoIntento;
   /** Último token firmado del invitado: con él se retoma sin reiniciar el reloj. */
   token?: string;
-  resultado?: { aciertos: number; decimas: number };
+  /** `completa`: las 5 entregadas (para la racha local, P-08); sin ella, abandono. */
+  resultado?: { aciertos: number; decimas: number; completa?: boolean };
 }
 
 export type Registros = Record<string, RegistroIntento>;
@@ -97,7 +99,10 @@ function sanear(x: unknown): Registros {
     if (typeof r.estado === "string" && ESTADOS.includes(r.estado)) reg.estado = r.estado as EstadoIntento;
     if (typeof r.token === "string" && r.token.length <= 4096) reg.token = r.token;
     const res = r.resultado as Record<string, unknown> | undefined;
-    if (res && Number.isInteger(res.aciertos) && Number.isFinite(res.decimas)) reg.resultado = { aciertos: res.aciertos as number, decimas: res.decimas as number };
+    if (res && Number.isInteger(res.aciertos) && Number.isFinite(res.decimas)) {
+      reg.resultado = { aciertos: res.aciertos as number, decimas: res.decimas as number };
+      if (typeof res.completa === "boolean") reg.resultado.completa = res.completa;
+    }
     // Un invitado sin estado se trata como en curso: nunca como libre.
     if (reg.origen === "invitado" && !reg.estado) reg.estado = "en-curso";
     out[id] = reg;
