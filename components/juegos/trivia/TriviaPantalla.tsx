@@ -142,11 +142,9 @@ export default function TriviaPantalla() {
         <div className="jt-fila-btn"><button className="jt-btn jt-btn-yump" onClick={irAHoy}>Ir al desafío de hoy</button></div></Boleto></Marco>);
     case "previa-invitado": return (
       <Portada>
-        <div className="jt-aviso">Jugás sin competir. Si empezás como invitado, este desafío no sumará al ranking aunque después inicies sesión.</div>
-        <DonTito plazoS={Math.round((vista.hoy.plazo_ms ?? 20000) / 1000)} />
+        <PreviaInvitado plazoS={Math.round((vista.hoy.plazo_ms ?? 20000) / 1000)} />
         <Link className="jt-btn jt-btn-yump jt-btn-full" href="/cuenta">Iniciar sesión y competir</Link>
-        <button className="jt-btn jt-btn-sec jt-btn-full" onClick={() => empezarInvitado(vista.hoy)}>Jugar como invitado</button>
-        <p className="jt-nota" style={{ textAlign: "center" }}>Como invitado, el intento de hoy queda guardado en este dispositivo apenas empezás. El resultado queda sólo acá.</p>
+        <button className="jt-btn jt-btn-sec jt-btn-full" onClick={() => empezarInvitado(vista.hoy)}>Jugar sin iniciar sesión</button>
       </Portada>);
     case "previa": return <PreviaCompetitiva plazoMs={vista.hoy.plazo_ms ?? 20000} alEmpezar={() => empezarCompetitiva(vista.hoy)} />;
     case "invitado-con-sesion": return (
@@ -176,6 +174,21 @@ export default function TriviaPantalla() {
  *  del inicio y, debajo, la competencia del juego. */
 function Portada({ children }: { children: React.ReactNode }) {
   return <Marco><PresentacionPremio />{children}<CompetenciaTrivia /></Marco>;
+}
+
+/** Previa del invitado (ajuste del 25/11): el plazo como título, con Don Tito a la derecha
+ *  (sin globo), y debajo las dos aclaraciones agrupadas. El plazo sale del desafío. */
+function PreviaInvitado({ plazoS }: { plazoS: number }) {
+  return (<>
+    <div className="jt-previa-inv">
+      <h2 className="jt-previa-inv-t">{plazoS} segundos por pregunta, cinco preguntas y sin volver atrás. Pensá rápido, pero sin apuro.</h2>
+      <img src="/juegos/trivia/tito-claqueta.webp" alt="" />
+    </div>
+    <div className="jt-aclaraciones">
+      <section><h3>Jugás sin competir</h3><p>Si empezás sin iniciar sesión, este desafío no sumará al ranking aunque después inicies sesión.</p></section>
+      <section><h3>Tu partida queda en este dispositivo</h3><p>Al empezar se guarda tu intento de hoy. Podés retomarlo acá, pero no empezar otro. El resultado queda en este navegador o instalación y no se transfiere a tu cuenta.</p></section>
+    </div>
+  </>);
 }
 
 function PreviaCompetitiva({ plazoMs, alEmpezar }: { plazoMs: number; alEmpezar: () => void }) {

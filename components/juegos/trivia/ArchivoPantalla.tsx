@@ -36,6 +36,7 @@ export default function ArchivoPantalla() {
   if (juego) return <Recorrido juego={juego} inicio={INICIO} extra={{ acciones: <button className="jt-btn jt-btn-yump" onClick={() => { history.replaceState(history.state, "", location.pathname); setJuego(null); }}>Volver al archivo</button> }} />;
   return (
     <Marco>
+      <Link className="jt-btn jt-btn-sec jt-btn-ch jt-volver-hoy" href="/jugar/trivia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>Volver a la trivia de hoy</Link>
       <Boleto kicker="Trivia Yump"><h1>Archivo</h1>
         <p className="jt-nota">Desafíos anteriores. Se juegan por gusto: no suman al ranking, a los grupos ni a la racha.</p></Boleto>
       {error && <div className="jt-aviso" role="alert">{error}</div>}
@@ -47,6 +48,5 @@ export default function ArchivoPantalla() {
             <span className="jt-n">▶</span><span className="jt-q"><b>Desafío del {fechaCorta(t.fecha)}</b><small>Práctica · 5 preguntas</small></span>
           </button>))}
       </div>
-      <p className="jt-nota"><Link href="/jugar/trivia">Volver a la trivia de hoy</Link></p>
     </Marco>);
 }

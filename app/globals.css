@@ -1701,6 +1701,17 @@ body.tde-arrastrando{user-select:none;-webkit-user-select:none}
 .jt-opcion-modo li{margin:3px 0}
 .jt-tito-previa{display:flex;align-items:flex-end;gap:12px;margin-top:4px}
 .jt-tito-previa img{height:120px;width:auto;flex-shrink:0;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+/* Previa del invitado: el plazo como título y Don Tito a la derecha. */
+.jt-previa-inv{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px;margin-top:4px}
+.jt-previa-inv-t{font-family:var(--display);font-weight:800;font-size:22px;line-height:1.15;letter-spacing:-.01em;margin:0 0 8px;color:var(--text);overflow-wrap:anywhere}
+.jt-previa-inv img{height:118px;width:auto;max-width:34vw;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+@media (min-width:640px){.jt-previa-inv-t{font-size:28px}.jt-previa-inv img{height:150px}}
+.jt-aclaraciones{display:grid;gap:10px;margin:0 0 4px}
+.jt-aclaraciones section{border-radius:14px;padding:12px 14px;background:var(--surface-2);border:1px solid var(--line-2)}
+.jt-aclaraciones h3{margin:0 0 4px;font-family:var(--display);font-size:15.5px;font-weight:800}
+.jt-aclaraciones p{margin:0;font-size:13.5px;line-height:1.45;color:var(--dim)}
+@media (min-width:640px){.jt-aclaraciones{grid-template-columns:1fr 1fr}}
+.jt-volver-hoy{justify-self:start}
 .jt-globo{position:relative;background:var(--surface-2);color:var(--text);border-radius:16px;padding:10px 14px;font-size:14px;margin-bottom:22px;border:1px solid var(--line-2)}
 .jt-globo::before{content:"";position:absolute;left:-8px;bottom:14px;border:8px solid transparent;border-left:0;border-right-color:var(--surface-2)}
 .jt-globo b{color:var(--accent)}
@@ -1919,8 +1930,9 @@ body.tde-arrastrando{user-select:none;-webkit-user-select:none}
 /* Trofeo chico al costado del avatar: mismo recurso transparente y tratamiento que la vitrina. */
 .jt-escalon .jt-av img.jt-t,.jt-vit .jt-av img.jt-t{position:absolute;right:-14px;bottom:-6px;height:38px;width:auto;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
 /* Llamita del líder provisional (mes abierto o en revisión): al costado, sin tapar el avatar. */
-.jt-escalon .jt-av .jt-llama{position:absolute;right:-26px;bottom:0;width:24px;height:24px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
-.jt-escalon.jt-p1 .jt-av .jt-llama{right:-32px;width:28px;height:28px}
+/* Superpuesta al borde inferior derecho del círculo, anclada a .jt-av (25/11). */
+.jt-escalon .jt-av .jt-llama{position:absolute;right:-7px;bottom:-5px;width:24px;height:24px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.jt-escalon.jt-p1 .jt-av .jt-llama{right:-6px;bottom:-5px;width:28px;height:28px}
 .jt-lider-txt{font-size:11.5px;font-weight:700;color:var(--jt-gold-2);margin-top:2px;line-height:1.25}
 .jt-escalon.jt-p1 .jt-av{width:76px;height:76px}
 .jt-escalon.jt-p1 .jt-av img.jt-a{border-color:var(--jt-gold);box-shadow:0 0 0 4px rgba(245,192,74,.2),0 0 24px rgba(245,192,74,.4)}
