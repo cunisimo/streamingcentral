@@ -13,6 +13,10 @@
 // decide como siempre (nunca da un segundo intento); si ya cerró, sólo se ofrece
 // jugarlo como práctica en el archivo; si no está disponible, se dice y se ofrece
 // el de hoy.
+// Portada de Trivia Yump (25/11/2026): cada juego contiene su propia competencia.
+// Arriba, la celebración del Don Tito de Oro (una sola vez); el inicio de la
+// partida conserva el protagonismo, y DEBAJO van el ranking del mes con el podio y
+// tu puesto, la racha, los campeones, el Don Tito de Oro y la vitrina.
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/AuthContext";
@@ -22,6 +26,7 @@ import { decidirIntento, leerIntentos, marcarInicioCuenta, registrarInicioInvita
 import { desafioPedido, pasoAlReanudar, type Paso } from "@/lib/trivia/juego-nucleo";
 import { juegoDeCuenta, juegoDeInvitado, pasoInvitado, type Juego } from "@/lib/trivia/juegos-motor";
 import Recorrido, { Boleto, DonTito, Marco, fechaCorta, mensajeDe } from "./Recorrido";
+import CompetenciaTrivia, { PresentacionPremio } from "./CompetenciaTrivia";
 
 const almacen = (): Store | null => { try { return typeof window !== "undefined" ? window.localStorage : null; } catch { return null; } };
 
@@ -38,7 +43,7 @@ type Vista =
   | { tipo: "previa"; hoy: Hoy }
   | { tipo: "invitado-con-sesion"; hoy: Hoy; terminada: boolean }   // P-10: empezó como invitado e inició sesión
   | { tipo: "usado-por-cuenta" }
-  | { tipo: "jugando"; juego: Juego; inicio: Paso; extra?: Extra };
+  | { tipo: "jugando"; juego: Juego; inicio: Paso; extra?: Extra; portada?: boolean };   // portada: al entrar, la partida ya estaba terminada (se ve su resultado)
 
 export default function TriviaPantalla() {
   const { user, ready } = useAuth();
@@ -47,18 +52,19 @@ export default function TriviaPantalla() {
   const api = useMemo(() => clienteTrivia({ rpc: (fn, args) => supabaseBrowser().rpc(fn, args) }), []);
   const [vista, setVista] = useState<Vista>({ tipo: "cargando" });
 
-  const jugarCuenta = useCallback(async (partida: string, desafio: number | null, extra?: Extra) => {
+  const jugarCuenta = useCallback(async (partida: string, desafio: number | null, extra?: Extra, portada = false) => {
     const estado = await api.estado(partida);
-    setVista({ tipo: "jugando", juego: juegoDeCuenta(api, partida, desafio), inicio: pasoAlReanudar(estado), extra });
+    const inicio = pasoAlReanudar(estado);
+    setVista({ tipo: "jugando", juego: juegoDeCuenta(api, partida, desafio), inicio, extra, portada: portada && inicio.tipo === "resultado" });
   }, [api]);
 
-  const jugarInvitado = useCallback((hoy: Hoy, conSesion: boolean) => {
+  const jugarInvitado = useCallback((hoy: Hoy, conSesion: boolean, portada = false) => {
     const id = String(hoy.desafio);
     const token = leerIntentos(almacen())[id]?.token;
     const extra: Extra | undefined = conSesion
       ? { nota: <p className="jt-nota" style={{ marginTop: 8, color: "var(--jt-on-dim)" }}>Ya jugaste este desafío como invitado. Podés revisar tu resultado y competir en el próximo desafío.</p> }
       : undefined;
-    setVista({ tipo: "jugando", juego: juegoDeInvitado(api, almacen(), id), inicio: pasoInvitado(token), extra });
+    setVista({ tipo: "jugando", juego: juegoDeInvitado(api, almacen(), id), inicio: pasoInvitado(token), extra, portada: portada && pasoInvitado(token).tipo === "resultado" });
   }, [api]);
 
   const decidir = useCallback(async () => {
@@ -75,9 +81,9 @@ export default function TriviaPantalla() {
       if (!hoy.hay_desafio) return setVista(hoy.activa ? { tipo: "sin-desafio" } : { tipo: "apagada" });
       const local = leerIntentos(almacen())[String(hoy.desafio)] ?? null;
       const d = decidirIntento({ conSesion: !!user, competitiva: hoy.partida ? { terminada: false } : null, local });
-      if (d === "retomar-competitiva" || d === "ver-competitiva") return await jugarCuenta(hoy.partida!, hoy.desafio ?? null);
-      if (d === "seguir-invitado") return user ? setVista({ tipo: "invitado-con-sesion", hoy, terminada: false }) : jugarInvitado(hoy, false);
-      if (d === "ver-invitado") return user ? setVista({ tipo: "invitado-con-sesion", hoy, terminada: true }) : jugarInvitado(hoy, false);
+      if (d === "retomar-competitiva" || d === "ver-competitiva") return await jugarCuenta(hoy.partida!, hoy.desafio ?? null, undefined, true);
+      if (d === "seguir-invitado") return user ? setVista({ tipo: "invitado-con-sesion", hoy, terminada: false }) : jugarInvitado(hoy, false, true);
+      if (d === "ver-invitado") return user ? setVista({ tipo: "invitado-con-sesion", hoy, terminada: true }) : jugarInvitado(hoy, false, true);
       if (d === "usado-por-cuenta") return setVista({ tipo: "usado-por-cuenta" });
       // Libre. E-07: con el área apagada no empieza ningún intento nuevo.
       if (!hoy.activa) return setVista({ tipo: "apagada" });
@@ -114,9 +120,9 @@ export default function TriviaPantalla() {
     case "error": return <Marco><div className="jt-aviso" role="alert">{vista.mensaje}</div><button className="jt-btn jt-btn-sec" onClick={() => location.reload()}>Reintentar</button></Marco>;
     case "apagada": return <Marco><Boleto kicker="Yump Play"><h1>Yump Play no está disponible</h1><p className="jt-nota">Volvé más tarde.</p></Boleto></Marco>;
     case "sin-desafio": return (
-      <Marco><Boleto kicker="Hoy"><h1>Hoy no hay desafío nuevo</h1><h2>Don Tito se tomó el día.</h2>
+      <Portada><Boleto kicker="Hoy"><h1>Hoy no hay desafío nuevo</h1><h2>Don Tito se tomó el día.</h2>
         <p className="jt-nota">No te vamos a reciclar preguntas como si fueran nuevas. Mientras tanto, podés jugar el archivo.</p>
-        <div className="jt-fila-btn"><Link className="jt-btn jt-btn-yump" href="/jugar/trivia/archivo">Jugar el archivo</Link></div></Boleto></Marco>);
+        <div className="jt-fila-btn"><Link className="jt-btn jt-btn-yump" href="/jugar/trivia/archivo">Jugar el archivo</Link></div></Boleto></Portada>);
     case "aviso-anterior": return (
       <Marco><Boleto kicker={`Desafío del ${fechaCorta(vista.fecha)}`}><h1>Tenés un desafío sin terminar</h1>
         <p className="jt-nota">Lo empezaste ayer. Podés terminarlo hasta las 00:30; después, lo que falte cuenta como agotado.</p>
@@ -131,20 +137,20 @@ export default function TriviaPantalla() {
         <div className="jt-fila-btn"><Link className="jt-btn jt-btn-yump" href={`/jugar/trivia/archivo?desafio=${vista.desafio}`}>Jugar como práctica</Link>
           <button className="jt-btn jt-btn-vidrio" onClick={irAHoy}>Ir al desafío de hoy</button></div></Boleto></Marco>);
     case "compartido-no-disponible": return (
-      <Marco><Boleto kicker="Trivia diaria"><h1>Ese desafío no está disponible</h1>
+      <Marco><Boleto kicker="Trivia Yump"><h1>Ese desafío no está disponible</h1>
         <p className="jt-nota">El enlace es de un desafío que ya no admite partidas nuevas o que todavía no se puede jugar.</p>
         <div className="jt-fila-btn"><button className="jt-btn jt-btn-yump" onClick={irAHoy}>Ir al desafío de hoy</button></div></Boleto></Marco>);
     case "previa-invitado": return (
-      <Marco>
+      <Portada>
         <div className="jt-aviso">Jugás sin competir. Si empezás como invitado, este desafío no sumará al ranking aunque después inicies sesión.</div>
         <DonTito plazoS={Math.round((vista.hoy.plazo_ms ?? 20000) / 1000)} />
         <Link className="jt-btn jt-btn-yump jt-btn-full" href="/cuenta">Iniciar sesión y competir</Link>
         <button className="jt-btn jt-btn-sec jt-btn-full" onClick={() => empezarInvitado(vista.hoy)}>Jugar como invitado</button>
         <p className="jt-nota" style={{ textAlign: "center" }}>Como invitado, el intento de hoy queda guardado en este dispositivo apenas empezás. El resultado queda sólo acá.</p>
-      </Marco>);
+      </Portada>);
     case "previa": return <PreviaCompetitiva plazoMs={vista.hoy.plazo_ms ?? 20000} alEmpezar={() => empezarCompetitiva(vista.hoy)} />;
     case "invitado-con-sesion": return (
-      <Marco><Boleto kicker={`Desafío del ${fechaCorta(vista.hoy.fecha)}`}>
+      <Portada><Boleto kicker={`Desafío del ${fechaCorta(vista.hoy.fecha)}`}>
         <h1>{vista.terminada ? "Ya jugaste hoy" : "Tenés una partida de invitado"}</h1>
         <p className="jt-aviso" style={{ marginTop: 10 }}>{vista.terminada
           ? "Ya jugaste este desafío como invitado. Podés revisar tu resultado y competir en el próximo desafío."
@@ -152,23 +158,33 @@ export default function TriviaPantalla() {
         <div className="jt-fila-btn">
           <button className="jt-btn jt-btn-yump" onClick={() => jugarInvitado(vista.hoy, true)}>{vista.terminada ? "Ver mi resultado" : "Seguir como invitado"}</button>
           <Link className="jt-btn jt-btn-vidrio" href="/jugar/trivia/archivo">Archivo</Link>
-        </div></Boleto></Marco>);
+        </div></Boleto></Portada>);
     case "usado-por-cuenta": return (
-      <Marco><Boleto kicker="Trivia diaria"><h1>Este desafío ya se jugó acá</h1>
+      <Portada><Boleto kicker="Trivia Yump"><h1>Este desafío ya se jugó acá</h1>
         <p className="jt-nota">En este dispositivo ya se empezó el desafío de hoy con una cuenta. Iniciá sesión para ver tu resultado, o jugá el archivo sin competir.</p>
         <div className="jt-fila-btn"><Link className="jt-btn jt-btn-yump" href="/cuenta">Iniciar sesión</Link><Link className="jt-btn jt-btn-vidrio" href="/jugar/trivia/archivo">Archivo</Link></div>
-      </Boleto></Marco>);
-    case "jugando": return <Recorrido juego={vista.juego} inicio={vista.inicio} extra={vista.extra} />;
+      </Boleto></Portada>);
+    case "jugando": return vista.portada
+      ? (<><div className="jt"><div className="jt-wrap"><PresentacionPremio /></div></div>
+        <Recorrido juego={vista.juego} inicio={vista.inicio} extra={vista.extra} />
+        <div className="jt"><div className="jt-wrap" style={{ paddingBottom: 24 }}><CompetenciaTrivia /></div></div></>)
+      : <Recorrido juego={vista.juego} inicio={vista.inicio} extra={vista.extra} />;
   }
+}
+
+/** Portada de la trivia: celebración (si hay un premio sin presentar), el contenido
+ *  del inicio y, debajo, la competencia del juego. */
+function Portada({ children }: { children: React.ReactNode }) {
+  return <Marco><PresentacionPremio />{children}<CompetenciaTrivia /></Marco>;
 }
 
 function PreviaCompetitiva({ plazoMs, alEmpezar }: { plazoMs: number; alEmpezar: () => void }) {
   const [yendo, setYendo] = useState(false);
-  return (<Marco>
+  return (<Portada>
     <div className="jt-opcion-modo jt-activa"><h3>Partida competitiva</h3>
       <ul><li>Cuenta para el ranking del mes. En el ranking se ven el nombre de tu perfil y tu avatar (nunca tu correo).</li><li>Se guardan tus respuestas y tus tiempos en tu cuenta.</li><li>Es tu único intento de este desafío, en cualquier dispositivo: si cerrás la app, el reloj sigue.</li>
         <li>El tiempo lo mide Yump desde que te envía la pregunta hasta que recibe tu respuesta, con la conexión incluida. El reloj de la pantalla es una estimación: si tocás muy cerca del final, tu respuesta puede llegar tarde.</li></ul></div>
     <DonTito plazoS={Math.round(plazoMs / 1000)} />
     <button className="jt-btn jt-btn-yump jt-btn-full" disabled={yendo} onClick={() => { setYendo(true); alEmpezar(); }}>¡Que empiece la función!</button>
-  </Marco>);
+  </Portada>);
 }

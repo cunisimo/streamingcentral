@@ -26,7 +26,7 @@ export default function PremioPantalla() {
   const ultimo = vitrina?.[0];
   const propio = mios[0];
   return (<div className="jt">
-    <div className="jt-wrap" style={{ maxWidth: 1100, paddingTop: 14 }}><nav className="jt-migas" aria-label="Volver"><Link href="/jugar/trivia" className="jt-btn jt-btn-sec" style={{ minHeight: 34, padding: "0 12px" }}>‹ Trivia diaria</Link></nav></div>
+    <div className="jt-wrap" style={{ maxWidth: 1100, paddingTop: 14 }}><nav className="jt-migas" aria-label="Volver"><Link href="/jugar/trivia" className="jt-btn jt-btn-sec" style={{ minHeight: 34, padding: "0 12px" }}>‹ Trivia Yump</Link></nav></div>
     <SubnavTrivia actual="premio" />
     <div className="jt-wrap" style={{ maxWidth: 1100, paddingBottom: 24 }}>
       {error && <div className="jt-aviso jt-sec" role="alert">{error}</div>}
@@ -34,7 +34,7 @@ export default function PremioPantalla() {
         <section className="jt-escenario-premio" aria-labelledby="tit-premio">
           <img className="jt-cab-fondo" src="/juegos/trivia/fondo-760.webp" srcSet="/juegos/trivia/fondo-760.webp 760w, /juegos/trivia/fondo-1400.webp 1400w" sizes="(min-width: 900px) 560px, 100vw" alt="" />
           <div className="jt-in">
-            <span className="jt-kicker">El premio de la trivia diaria</span>
+            <span className="jt-kicker">El premio de Trivia Yump</span>
             <h1 id="tit-premio" tabIndex={-1} className="sr">Don Tito de Oro</h1>
             <img className="jt-trofeo" src={TROFEO} alt="Trofeo Don Tito de Oro: Don Tito dorado sosteniendo un rollo de película y una estrella, sobre una base que dice Don Tito de Oro." />
             {ultimo ? (<>
@@ -63,7 +63,7 @@ export default function PremioPantalla() {
                   <div className="jt-insignias" style={{ marginTop: 6 }}><Insignia mes={ultimo.mes} /></div></div></div></>)
               : <p className="jt-nota">La insignia lleva el mes y el año en que se ganó, y queda para siempre.</p>}
           </div>
-          <Link className="jt-btn jt-btn-sec jt-btn-full" style={{ marginTop: 14 }} href="/jugar/vitrina">Ver la vitrina completa</Link>
+          <Link className="jt-btn jt-btn-sec jt-btn-full" style={{ marginTop: 14 }} href="/jugar/trivia/vitrina">Ver la vitrina completa</Link>
         </section>
       </div>
     </div></div>);

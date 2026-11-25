@@ -7,7 +7,7 @@ import { useMemo } from "react";
 import { rutaAvatar } from "@/lib/avatares";
 import { supabaseBrowser } from "@/lib/supabase";
 import { clienteTrivia } from "@/lib/trivia/cliente";
-import { textoInsignia } from "@/lib/trivia/ranking-nucleo";
+import { mesLargo, nombreVisible, podio, textoInsignia, type Ranking } from "@/lib/trivia/ranking-nucleo";
 
 export const TROFEO = "/juegos/trivia/trofeo.webp";
 export const TROFEO_CHICO = "/juegos/trivia/trofeo-sm.webp";
@@ -61,17 +61,25 @@ export function Cabecera({ migas, kicker, titulo, bajada }: { migas?: { href: st
     </div></header>);
 }
 
-type Seccion = "hoy" | "ranking" | "premio" | "archivo";
-export function SubnavTrivia({ actual }: { actual: Seccion }) {
-  const items: [Seccion, string, string][] = [["hoy", "/jugar/trivia", "Desafío de hoy"], ["ranking", "/jugar/trivia/ranking", "Ranking del mes"], ["premio", "/jugar/trivia/premio", "Don Tito de Oro"], ["archivo", "/jugar/trivia/archivo", "Archivo"]];
-  return (<nav className="jt-subnav" aria-label="Secciones de la trivia">
-    {items.map(([id, href, texto]) => <Link key={id} href={href} aria-current={actual === id ? "page" : undefined}>{texto}</Link>)}
-  </nav>);
+/** Podio aprobado (2.º, 1.º, 3.º): trofeo sólo en un mes cerrado; en curso o en
+ *  revisión, la llamita del líder provisional. Lo usan el ranking y la portada. */
+export function Podio({ r }: { r: Ranking }) {
+  const cerrado = r.estado === "cerrado";
+  return (<section className="jt-podio-card" aria-label="Podio">
+    <span className="jt-kicker">{cerrado ? `Podio de ${mesLargo(r.mes)}` : `Así va ${mesLargo(r.mes)}`}</span>
+    <div className="jt-podio">{podio(r.filas).map(({ fila, lugar }) => (
+      <div key={`${lugar}-${fila.pos}`} className={`jt-escalon jt-p${lugar}`}>
+        <AvatarConTrofeo avatar={fila.avatar} eliminada={fila.eliminada} trofeo={cerrado && fila.pos === 1} lider={!cerrado && fila.pos === 1} />
+        <div className="jt-nom">{nombreVisible(fila)}</div><div className="jt-pts">{fila.aciertos} aciertos</div>
+        {!cerrado && fila.pos === 1 && <div className="jt-lider-txt">Líder provisional</div>}
+        <div className="jt-bloque">{fila.pos}</div></div>))}</div>
+  </section>);
 }
 
-export function SubnavArea({ actual }: { actual: "juegos" | "vitrina" }) {
-  return (<nav className="jt-subnav" aria-label="Secciones del área">
-    <Link href="/jugar" aria-current={actual === "juegos" ? "page" : undefined}>Juegos</Link>
-    <Link href="/jugar/vitrina" aria-current={actual === "vitrina" ? "page" : undefined}>Vitrina</Link>
+type Seccion = "hoy" | "ranking" | "premio" | "vitrina" | "archivo";
+export function SubnavTrivia({ actual }: { actual: Seccion }) {
+  const items: [Seccion, string, string][] = [["hoy", "/jugar/trivia", "Desafío de hoy"], ["ranking", "/jugar/trivia/ranking", "Ranking del mes"], ["premio", "/jugar/trivia/premio", "Don Tito de Oro"], ["vitrina", "/jugar/trivia/vitrina", "Vitrina"], ["archivo", "/jugar/trivia/archivo", "Archivo"]];
+  return (<nav className="jt-subnav" aria-label="Secciones de Trivia Yump">
+    {items.map(([id, href, texto]) => <Link key={id} href={href} aria-current={actual === id ? "page" : undefined}>{texto}</Link>)}
   </nav>);
 }

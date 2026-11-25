@@ -82,7 +82,7 @@ export default function Recorrido({ juego, inicio, extra }: {
     case "cargando": return <Marco><p className="jt-nota" role="status">Cargando…</p></Marco>;
     case "error": return <Marco><div className="jt-aviso" role="alert">{vista.mensaje}</div><button className="jt-btn jt-btn-sec" onClick={() => location.reload()}>Reintentar</button></Marco>;
     case "seguir": return (
-      <Marco><Boleto kicker={extra?.kicker ?? "Trivia diaria"}><h1>Tenés una partida en curso</h1>
+      <Marco><Boleto kicker={extra?.kicker ?? "Trivia Yump"}><h1>Tenés una partida en curso</h1>
         <p className="jt-nota">El reloj de cada pregunta no se pausa. La siguiente sale cuando la pedís.</p>
         <div className="jt-fila-btn"><button className="jt-btn jt-btn-yump jt-btn-full" onClick={() => seguirPaso({ tipo: "entregar", orden: vista.orden, reanuda: false })}>Seguir con la pregunta {vista.orden}</button></div>
       </Boleto></Marco>);
@@ -93,7 +93,7 @@ export default function Recorrido({ juego, inicio, extra }: {
     case "confirmando": return (
       <Marco><div className="jt-entreacto" role="status" aria-live="polite"><div><p className="jt-t">Confirmando resultado…</p>
         <p className="jt-nota">Esperamos a que el servidor cierre la última pregunta. Puede tardar unos segundos.</p></div></div></Marco>);
-    case "no-jugada": return <Marco><Boleto kicker="Trivia diaria"><h1>No jugaste este desafío</h1><p className="jt-nota">El intento cuenta recién cuando se entrega la primera pregunta.</p></Boleto></Marco>;
+    case "no-jugada": return <Marco><Boleto kicker="Trivia Yump"><h1>No jugaste este desafío</h1><p className="jt-nota">El intento cuenta recién cuando se entrega la primera pregunta.</p></Boleto></Marco>;
     case "resultado": return <ResultadoTrivia r={vista.r} modo={juego.modo} desafio={juego.desafio} extra={extra} />;
   }
 }
@@ -190,7 +190,7 @@ export function ResultadoTrivia({ r, modo, desafio, extra }: { r: ResultadoListo
   const frase = r.aciertos >= 5 ? "¡Perfecto! Esto merece un aplauso de pie." : r.aciertos >= 3 ? "¡Muy bien! Se nota que mirás de todo." : r.aciertos >= 1 ? "Nada mal. Mañana hay revancha." : "Hoy no fue. Igual te dejo para ver algo lindo.";
   const texto = (p: ResultadoPregunta, id: string | null) => p.opciones.find((o) => o.id === id)?.texto ?? "";
   const validas = 5 - r.anuladas;
-  const kicker = extra?.kicker ?? (modo === "archivo" ? `Archivo · ${fechaCorta(r.fecha)} · Práctica` : modo === "invitado" ? "Trivia diaria · Invitado" : "Trivia diaria · Competitiva");
+  const kicker = extra?.kicker ?? (modo === "archivo" ? `Archivo · ${fechaCorta(r.fecha)} · Práctica` : modo === "invitado" ? "Trivia Yump · Invitado" : "Trivia Yump · Competitiva");
   return (<div className="jt">
     <section className="jt-res-hero"><div className="jt-res-in"><div className="jt-res-txt">
       <span className="jt-kicker">{kicker}</span><h1 tabIndex={-1}>{frase}</h1>
@@ -252,7 +252,7 @@ function PosicionDelMes({ mes }: { mes: string }) {
   return (<div className="jt-res-chips">
     {pos && <span className="jt-pill jt-oro">🏆 #{pos.pos} del mes · {pos.aciertos} aciertos</span>}
     {racha > 0 && <span className="jt-pill">🔥 {textoRacha(racha)}</span>}
-    <Link className="jt-pill" href="/jugar/trivia/ranking">Ver ranking del mes</Link>
+    <Link className="jt-pill" href="/jugar/trivia/ranking">Ver ranking de la trivia</Link>
   </div>);
 }
 

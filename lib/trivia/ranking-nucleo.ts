@@ -87,7 +87,7 @@ export function nombreVisible(f: { nombre: string | null; eliminada: boolean }):
 
 /** Texto de la insignia permanente. */
 export function textoInsignia(mes: string): string {
-  return `Don Tito de Oro · ${mesCorto(mes)}`;
+  return `Trivia Yump · Don Tito de Oro · ${mesCorto(mes)}`;
 }
 
 /** Podio en el orden visual del prototipo: 2.º, 1.º, 3.º (los que haya). */
@@ -103,7 +103,8 @@ export function yoEnFilas(r: Ranking): boolean {
 }
 
 /** Enlace público a la vitrina (siempre canónico). */
-export const URL_VITRINA = `${SITIO_PUBLICO}/jugar/vitrina`;
+/** Vitrina de la TRIVIA (25/11/2026). `/jugar/vitrina` sigue funcionando como alias. */
+export const URL_VITRINA = `${SITIO_PUBLICO}/jugar/trivia/vitrina`;
 
 /** Mensaje para compartir el premio (D-04: forma final PENDIENTE; esto es texto y
  *  enlace, la opción recomendada). Texto plano, mismos caminos que el resultado. */

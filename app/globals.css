@@ -1964,7 +1964,9 @@ body.tde-arrastrando{user-select:none;-webkit-user-select:none}
 .jt-recibe li{display:flex;gap:12px;align-items:flex-start;font-size:14px;color:var(--dim)}
 .jt-recibe li b{color:var(--text);display:block}
 .jt-recibe .jt-ic{width:36px;height:36px;border-radius:12px;background:rgba(245,192,74,.14);color:var(--jt-gold);display:grid;place-items:center;flex-shrink:0;font-size:18px}
-.jt-insignia{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:999px;background:linear-gradient(90deg,var(--jt-gold),var(--jt-gold-2));color:var(--jt-gold-ink);font-weight:800;font-size:13px}
+.jt-insignia{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:999px;background:linear-gradient(90deg,var(--jt-gold),var(--jt-gold-2));color:var(--jt-gold-ink);font-weight:800;font-size:13px;max-width:100%;line-height:1.25}
+/* Competencia en la portada de Trivia Yump: debajo del inicio de la partida. */
+.jt-comp{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
 .jt-insignia .jt-i{width:28px;height:28px;border-radius:50%;background:#1a1029;display:grid;place-items:center;overflow:hidden;flex-shrink:0}
 .jt-insignia .jt-i img{height:24px;width:auto}
 .jt-insignias{display:flex;gap:6px;flex-wrap:wrap}

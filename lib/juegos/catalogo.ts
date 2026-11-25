@@ -37,7 +37,7 @@ export interface Juego {
 export const JUEGOS: readonly Juego[] = [
   {
     id: "trivia",
-    nombre: "Trivia diaria",
+    nombre: "Trivia Yump",
     descripcion: "Cinco preguntas de cine y series. Una tanda nueva cada día.",
     ruta: "/jugar/trivia",
     disponible: true,

@@ -48,11 +48,11 @@ test("ranking: ¿la posición propia ya se ve?", () => {
 });
 
 test("premio: insignia con mes y año, mensaje en texto plano y enlace a la vitrina", () => {
-  assert.equal(textoInsignia("2026-10"), "Don Tito de Oro · Oct 2026");
+  assert.equal(textoInsignia("2026-10"), "Trivia Yump · Don Tito de Oro · Oct 2026");
   const m = mensajePremio({ mes: "2026-10", aciertos: 87, decimas: 43234, partidas: 22, compartido: false, visto: false });
   assert.equal(m.texto.split("\n")[0], "🏆 Gané el Don Tito de Oro de octubre 2026 en la Trivia Yump.");
   assert.equal(m.texto.split("\n")[1], "87 aciertos en 1:12:03,4, en 22 partidas.");
-  assert.equal(m.url, "https://app.yump.ar/jugar/vitrina");
+  assert.equal(m.url, "https://app.yump.ar/jugar/trivia/vitrina");
   assert.ok(!m.texto.includes("*"));
   assert.equal(decodeURIComponent(enlaceWhatsapp(m).split("?text=")[1]), m.texto + m.url);
   assert.match(mensajePremio({ mes: "2026-10", aciertos: 5, decimas: 50, partidas: 1, compartido: true, visto: false }).texto, /empate exacto.*\n5 aciertos en 5,0 s, en 1 partida\./);
@@ -103,10 +103,24 @@ test("ajustes visuales de la etapa 2: reglas en acordeón, llamita del líder pr
   assert.match(ranking, /function ReglasRanking\(\)[\s\S]*useState\(false\)[\s\S]*aria-expanded=\{abierto\}[\s\S]*Cómo funciona el ranking/);
   assert.ok(ranking.includes("se redondea una sola vez, al final"));
   // Llamita sólo en meses no cerrados (en curso o en revisión); el trofeo sólo en cerrados.
-  assert.ok(ranking.includes("trofeo={cerrado && fila.pos === 1} lider={!cerrado && fila.pos === 1}"));
+  assert.ok(leer("RankingPiezas.tsx").includes("trofeo={cerrado && fila.pos === 1} lider={!cerrado && fila.pos === 1}"));
+  assert.ok(ranking.includes("<Podio r={r} />"));
   assert.match(leer("RankingPiezas.tsx"), /\{!trofeo && lider && <Llamita \/>\}/);
   // Respuestas: botón con aria-expanded/aria-controls y la indicación que cambia al abrir.
   const recorrido = leer("Recorrido.tsx");
   assert.match(recorrido, /<button type="button" aria-expanded=\{ab\} aria-controls=\{det\}/);
   assert.ok(recorrido.includes(`"Ver respuesta correcta"`) && recorrido.includes(`"Ocultar respuesta"`));
+});
+
+test("cada juego contiene su competencia: la portada general no muestra ni consulta la de la trivia", () => {
+  const leer = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
+  const area = leer("components/juegos/AreaPantalla.tsx");
+  for (const x of ["CompetenciaTrivia", "PresentacionPremio", "AreaTrivia", ".ranking(", ".misPremios(", ".vitrina(", ".racha(", "premioVisto"]) assert.ok(!area.includes(x), x);
+  // La portada de la trivia reúne la celebración y la competencia.
+  const trivia = leer("components/juegos/trivia/TriviaPantalla.tsx");
+  assert.match(trivia, /function Portada\([\s\S]*<PresentacionPremio \/>\{children\}<CompetenciaTrivia \/>/);
+  // La vitrina es de la trivia; /jugar/vitrina queda como alias.
+  assert.ok(leer("app/jugar/trivia/vitrina/page.tsx").includes("VitrinaPantalla"));
+  assert.ok(leer("app/jugar/vitrina/page.tsx").includes("VitrinaPantalla"));
+  assert.ok(!leer("components/juegos/trivia/CompetenciaTrivia.tsx").includes(`href="/jugar/vitrina"`));
 });

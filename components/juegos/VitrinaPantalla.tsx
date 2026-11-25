@@ -1,10 +1,12 @@
 "use client";
-// «Yump Play» · VITRINA de campeones del Don Tito de Oro (etapa 2). Sólo meses
-// cerrados; un empate exacto muestra a todos los ganadores de ese mes.
+// «Yump Play» · VITRINA de campeones del Don Tito de Oro de TRIVIA YUMP (etapa 2).
+// Sólo meses cerrados; un empate exacto muestra a todos los ganadores de ese mes.
+// Ruta propia de la trivia (/jugar/trivia/vitrina, 25/11/2026); /jugar/vitrina
+// queda como alias para no romper enlaces.
 import { useEffect, useState } from "react";
 import { mesTitulo, nombreVisible, tiempoMes, type MesVitrina } from "@/lib/trivia/ranking-nucleo";
 import { mensajeDe } from "./trivia/Recorrido";
-import { AvatarConTrofeo, Cabecera, SubnavArea, useClienteTrivia } from "./trivia/RankingPiezas";
+import { AvatarConTrofeo, Cabecera, SubnavTrivia, useClienteTrivia } from "./trivia/RankingPiezas";
 
 export default function VitrinaPantalla() {
   const api = useClienteTrivia();
@@ -13,8 +15,8 @@ export default function VitrinaPantalla() {
   useEffect(() => { api.vitrina().then(setV).catch((e) => setError(mensajeDe(e))); }, [api]);
 
   return (<div className="jt">
-    <Cabecera migas={{ href: "/jugar", texto: "Yump Play" }} kicker="Don Tito de Oro · Trivia diaria" titulo="Vitrina de campeones" bajada="Cada mes, quien terminó primero." />
-    <SubnavArea actual="vitrina" />
+    <Cabecera migas={{ href: "/jugar/trivia", texto: "Trivia Yump" }} kicker="Don Tito de Oro · Trivia Yump" titulo="Vitrina de campeones" bajada="Cada mes, quien terminó primero en Trivia Yump." />
+    <SubnavTrivia actual="vitrina" />
     <div className="jt-wrap jt-sec" style={{ maxWidth: 1100, paddingBottom: 24 }}>
       {error && <div className="jt-aviso" role="alert">{error}</div>}
       {!v && !error && <p className="jt-nota" role="status">Cargando…</p>}
@@ -27,6 +29,6 @@ export default function VitrinaPantalla() {
           <small>{g.aciertos} aciertos · {tiempoMes(g.decimas)}</small>
           {m.ganadores.length > 1 && <small>Empate exacto: premio compartido</small>}
         </div>)))}</div>}
-      <p className="jt-nota" style={{ marginTop: 12 }}>Cada juego tendrá su propia vitrina y su propio premio. Los resultados de juegos distintos no se mezclan.</p>
+      <p className="jt-nota" style={{ marginTop: 12 }}>Esta es la vitrina de Trivia Yump. Cada juego tiene su propia vitrina y su propio premio: los resultados de juegos distintos no se mezclan.</p>
     </div></div>);
 }

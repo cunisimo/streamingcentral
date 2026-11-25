@@ -7,9 +7,9 @@
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { useAuth } from "@/components/AuthContext";
-import { mesLargo, mesSiguiente, mesTitulo, nombreVisible, podio, tiempoMes, yoEnFilas, type FilaRanking, type Ranking } from "@/lib/trivia/ranking-nucleo";
+import { mesLargo, mesSiguiente, mesTitulo, nombreVisible, tiempoMes, yoEnFilas, type FilaRanking, type Ranking } from "@/lib/trivia/ranking-nucleo";
 import { mensajeDe } from "./Recorrido";
-import { AvatarConTrofeo, Cabecera, PosC, SubnavTrivia, avatarSrc, useClienteTrivia } from "./RankingPiezas";
+import { Cabecera, Podio, PosC, SubnavTrivia, avatarSrc, useClienteTrivia } from "./RankingPiezas";
 
 /** Reglas del ranking: acordeón cerrado por defecto, con el estilo de los acordeones de Yump. */
 function ReglasRanking() {
@@ -62,7 +62,7 @@ export default function RankingPantalla() {
   const cerrado = r?.estado === "cerrado";
   const bajada = r ? `${mesTitulo(r.mes)} · ${r.participantes.toLocaleString("es-AR")} ${r.participantes === 1 ? "participante" : "participantes"}` : "";
   return (<div className="jt">
-    <Cabecera migas={{ href: "/jugar/trivia", texto: "Trivia diaria" }} kicker="Trivia diaria" titulo="Ranking del mes" bajada={bajada} />
+    <Cabecera migas={{ href: "/jugar/trivia", texto: "Trivia Yump" }} kicker="Trivia Yump" titulo="Ranking del mes" bajada={bajada} />
     <SubnavTrivia actual="ranking" />
     <div className="jt-wrap" style={{ maxWidth: 1100, paddingBottom: 24 }}>
       {error && <div className="jt-aviso jt-sec" role="alert">{error}</div>}
@@ -79,15 +79,7 @@ export default function RankingPantalla() {
         {r.estado === "en_revision" && <div className="jt-aviso jt-sec">En revisión: hasta el cierre del 2/{Number(mesSiguiente(r.mes).slice(5))} a las 00:00 una pregunta todavía puede anularse y mover este ranking. El Don Tito de Oro se entrega cuando el mes queda cerrado.</div>}
         {r.filas.length === 0 ? <p className="jt-nota jt-sec">Todavía nadie terminó una partida competitiva en {mesLargo(r.mes)}.</p> : (
           <div className="jt-rank-top jt-sec">
-            <section className="jt-podio-card" aria-label="Podio">
-              <span className="jt-kicker">{cerrado ? `Podio de ${mesLargo(r.mes)}` : `Así va ${mesLargo(r.mes)}`}</span>
-              <div className="jt-podio">{podio(r.filas).map(({ fila, lugar }) => (
-                <div key={`${lugar}-${fila.pos}`} className={`jt-escalon jt-p${lugar}`}>
-                  <AvatarConTrofeo avatar={fila.avatar} eliminada={fila.eliminada} trofeo={cerrado && fila.pos === 1} lider={!cerrado && fila.pos === 1} />
-                  <div className="jt-nom">{nombreVisible(fila)}</div><div className="jt-pts">{fila.aciertos} aciertos</div>
-                  {!cerrado && fila.pos === 1 && <div className="jt-lider-txt">Líder provisional</div>}
-                  <div className="jt-bloque">{fila.pos}</div></div>))}</div>
-            </section>
+            <Podio r={r} />
             <section className="jt-card jt-tabla-card"><table className="jt-tabla"><caption className="sr">Primeros puestos del ranking mensual de la trivia</caption>
               <thead><tr><th>#</th><th>Jugador</th><th className="jt-num">Aciertos</th><th className="jt-num">Tiempo</th><th className="jt-num" title="Partidas jugadas">Part.</th></tr></thead>
               <tbody>{r.filas.map((f, i) => <FilaTabla key={i} f={f} cerrado={cerrado} />)}
