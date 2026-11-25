@@ -431,10 +431,20 @@ resultados, premios ni datos.
 - **Entorno:** Docker y el Supabase local se volvieron a levantar, y el recorrido se rearmó para
   la comprobación.
 
-**Siguiente:** la comprobación final de la etapa 2 por el dueño (§20.3, que incluye los ajustes
-de §19.3). Después, la etapa 3, grupos y torneos, con sus preguntas abiertas (§16.3). Todo va
-en el mismo próximo AAB que «¿Sabías que?» y «Su música». Sin push, merge, deploy, migraciones
-remotas ni AAB.
+**25/11 (noche): prueba manual de la etapa 2 con el resto OK** (informado por el dueño;
+`YUMP-PLAY.md` §21). Quedaron tres ajustes visuales, **CONSTRUIDOS EN LOCAL**, y son lo único
+que espera su comprobación final:
+- **Llamita:** superpuesta al borde inferior derecho del avatar y anclada a él.
+- **Previa del invitado:** el plazo del desafío como título, con Don Tito a la derecha y sin
+  globo; debajo, las aclaraciones «Jugás sin competir» y «Tu partida queda en este dispositivo»;
+  después, «Iniciar sesión y competir» y «Jugar sin iniciar sesión».
+- **Archivo:** «Volver a la trivia de hoy» es un botón arriba, antes del listado.
+- **Verificado:** navegador local en 375 y 1366 px; test nuevo; suite sin otros fallos y `tsc`.
+- **No verificado:** lector de pantalla, Android y el AAB.
+
+**Siguiente:** la comprobación final del dueño de estos tres ajustes (§21.3). Después, la etapa 3,
+grupos y torneos, con sus preguntas abiertas (§16.3). Todo va en el mismo próximo AAB que
+«¿Sabías que?» y «Su música». Sin push, merge, deploy, migraciones remotas ni AAB.
 
 **«¿Sabías que…?» (19–20/11/2026; PR #8, rama `feat/sabias-que`; prueba manual APROBADA por el
 dueño el 20/11; INTEGRADO Y DESPLEGADO el 20/11/2026, merge `7f88d41`, autorizado por el

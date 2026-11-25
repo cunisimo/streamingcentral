@@ -2522,3 +2522,64 @@ Con el recorrido de §18.4, rearmado:
 4. **Jugador B**: puesto 14 y racha en la portada de la trivia; jugar y ver «Ver ranking de la
    trivia» en el resultado.
 5. Los tres ajustes de §19.3: el acordeón de reglas, la llamita y las respuestas desplegables.
+
+## 21. Prueba manual: tres ajustes finales de la etapa 2 (25/11/2026)
+
+**Informado por el dueño:** repitió la prueba manual y **el resto del recorrido está OK**.
+Quedaron tres ajustes visuales, **construidos en local**. **Únicamente estos tres esperan su
+comprobación final.** No cambian reglas, cálculos, resultados, premios ni datos.
+
+### 21.1 Ajustes [CONSTRUIDO EN LOCAL]
+
+1. **Llamita sobre el borde del avatar** (`globals.css`, `.jt-llama`):
+   - superpuesta al borde inferior derecho del círculo;
+   - anclada a `.jt-av` con posición absoluta, así que se mantiene igual en celular y
+     escritorio;
+   - medido en 375 px: se monta unos 6 px sobre el aro, sin tapar la cara;
+   - mismas reglas: puesto 1 de un mes no cerrado, todos los empatados, y nunca junto al trofeo.
+2. **Previa del invitado** (`TriviaPantalla.tsx` → `PreviaInvitado`):
+   - el encabezado es el plazo como título: «{plazo} segundos por pregunta, cinco preguntas y sin
+     volver atrás. Pensá rápido, pero sin apuro.»;
+     - tipografía display, 22 px en celular y 28 px desde 640 px;
+     - sin globo y sin «Don Tito:», con Don Tito a la derecha del título;
+     - el plazo sale de `plazo_ms` del desafío, no hay un 20 fijo;
+   - debajo, dos aclaraciones con título: «Jugás sin competir» y «Tu partida queda en este
+     dispositivo», con los textos del dueño; en escritorio van en dos columnas;
+   - después las acciones: «Iniciar sesión y competir» como principal y «Jugar sin iniciar
+     sesión» como secundaria, que antes decía «Jugar como invitado»;
+   - se quitó la nota que repetía la aclaración debajo de los botones;
+   - el bloqueo de invitados y las reglas no cambian;
+   - la previa competitiva conserva su Don Tito con globo, porque el ajuste fue sólo para el
+     invitado.
+3. **Volver desde el archivo** (`ArchivoPantalla.tsx`):
+   - «Volver a la trivia de hoy» es ahora un botón secundario con flecha a la izquierda, arriba,
+     antes del encabezado y del listado;
+   - mismo destino, `/jugar/trivia`;
+   - se quitó el enlace del final.
+
+### 21.2 Verificación
+
+- **Navegador local, 375 px y 1366 px:**
+  - podio de noviembre con la llamita sobre el aro de Martina R. en los dos anchos;
+  - previa del invitado sin sesión: título, Don Tito a la derecha sin recortes, aclaraciones y
+    acciones en ese orden;
+  - archivo con el botón arriba, que lleva a `/jugar/trivia`;
+  - sin desborde horizontal.
+- **Tests:** `ranking.test.ts` fija:
+  - la llamita sobre el borde;
+  - el título con el plazo del desafío, sin globo, Don Tito después del título, las
+    aclaraciones y el orden de las acciones, sin nota repetida;
+  - el botón del archivo antes del listado y sin duplicado.
+
+  La suite completa no tiene otros fallos, y `tsc` pasa.
+- **Entorno:** para ver la previa del invitado se borró la marca local de intentos del
+  navegador del panel (`yump:jugar:intentos`). La base no se tocó, y el recorrido de §18.4
+  sigue preparado.
+- **No verificado:** lector de pantalla real, Android y el AAB.
+
+### 21.3 Comprobación del dueño
+
+1. **Sin sesión** → `/jugar/trivia`: la previa nueva. Si el navegador ya empezó el desafío de
+   hoy, se ve «Este desafío ya se jugó acá»; para ver la previa, abrir una ventana privada.
+2. El podio, en la portada o en el ranking: la llamita sobre el borde del avatar.
+3. `/jugar/trivia/archivo`: «Volver a la trivia de hoy» arriba.
