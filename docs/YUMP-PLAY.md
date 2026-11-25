@@ -2435,3 +2435,90 @@ Con el entorno del recorrido de §18.4, que sigue preparado:
    llamita.
 3. Terminar una partida (la de hoy con un jugador o una del archivo) y desplegar una
    incorrecta y una agotada desde «Ver respuesta correcta».
+
+## 20. Cada juego contiene su propia competencia (25/11/2026)
+
+**Decisión del dueño (25/11/2026):** el ranking de la trivia no debe parecer un ranking
+general de Yump Play. Cada juego contiene su competencia. Es un cambio de **organización y
+presentación**: no cambian reglas, cálculos, resultados, premios ni datos históricos.
+
+### 20.1 Qué cambió [CONSTRUIDO EN LOCAL]
+
+- **Portada de Yump Play (`/jugar`):**
+  - sólo el hero aprobado y las tarjetas de los juegos disponibles;
+  - se retiraron el ranking, el podio, la racha, los campeones y la celebración del premio;
+  - **no consulta nada de la trivia**: la única llamada es `juegos_estado`, la del interruptor
+    del área (medido en el navegador);
+  - no hay área general de rankings, ni un acceso a «Mis grupos» sin funcionamiento: «Mis
+    grupos» podrá sumarse acá como acceso transversal en la etapa 3.
+- **Portada de Trivia Yump (`/jugar/trivia`):**
+  - arriba, la **celebración del Don Tito de Oro** si hay un premio sin presentar;
+  - en el medio, el inicio de la partida como hasta ahora, con su protagonismo;
+  - debajo, la **competencia** (`CompetenciaTrivia.tsx`, antes `AreaTrivia.tsx`):
+    - el ranking del mes con el **podio aprobado**: posiciones circulares, la llamita del líder
+      provisional y el trofeo sólo para campeones confirmados (el podio pasó a la pieza
+      compartida `Podio`, la misma del ranking);
+    - tu puesto y «Ver tu fila»;
+    - la racha;
+    - los campeones del último mes cerrado, con acceso al Don Tito de Oro y a la vitrina;
+  - el desafío diario y el archivo siguen igual;
+  - la competencia se ve también al **entrar con la partida de hoy ya terminada**: debajo del
+    resultado, con la celebración arriba si corresponde. Mientras se juega no se muestra.
+- **Premio:**
+  - la celebración se presenta una sola vez, como antes: se marca vista al compartir, ver el
+    premio o cerrar;
+  - la portada general ya no la muestra, así que no puede consumirla;
+  - la insignia dice «**Trivia Yump · Don Tito de Oro · Sep 2026**» en «Mi cuenta», en el
+    premio y en la vista previa del perfil;
+  - al compartir, el enlace lleva a la **vitrina de la trivia**.
+- **Vitrina:**
+  - ruta propia, `/jugar/trivia/vitrina`, con migas «‹ Trivia Yump» y la subnavegación de la
+    trivia, que suma «Vitrina»;
+  - **`/jugar/vitrina` se conserva como alias** y muestra la misma pantalla, para no romper
+    enlaces: el export estático no permite redirigir desde el servidor;
+  - `URL_VITRINA` (mensaje del premio) apunta a la ruta nueva.
+- **Nombre del juego: «Trivia Yump»**, como la cabecera aprobada y el mensaje de compartir.
+  Cambió en la tarjeta del catálogo, las migas, los kickers y los títulos de página.
+  «Desafío diario» se conserva, y el panel editorial no cambió.
+- **Resultado de la partida:** sigue mostrando el puesto del mes y la racha; el enlace dice «Ver
+  ranking de la trivia».
+- **Rutas:** no se renombró ninguna; sólo se sumó `/jugar/trivia/vitrina`.
+
+### 20.2 Verificación
+
+- **Navegador local, 375 px y 1366 px**, con el recorrido de §18.4:
+  - `/jugar`: hero y tarjeta «Trivia Yump», sin clasificación; sólo `juegos_estado`, también
+    con la sesión del jugador A, que tenía un premio sin presentar;
+  - `/jugar/trivia` con A: la celebración arriba, el inicio y debajo la competencia; después de
+    «Cerrar» y recargar, la celebración no vuelve;
+  - «Mi cuenta» con A: «Trivia Yump · Don Tito de Oro · Sep 2026», sin desborde a 375 px, con
+    enlace al premio;
+  - vitrina nueva y alias con los mismos tres campeones; premio con «‹ Trivia Yump» y la
+    vitrina nueva;
+  - jugador B: puesto 14 y racha de 6 días en la portada de la trivia; jugó la tanda de hoy y el
+    resultado mostró «#11 del mes», «Racha de 7 días» y «Ver ranking de la trivia»; al recargar,
+    el resultado con la competencia debajo;
+  - ranking: migas y kicker «Trivia Yump», subnavegación con «Vitrina», podio compartido con la
+    llamita;
+  - sin desborde horizontal en ninguna pantalla revisada.
+- **Tests:** `ranking.test.ts` fija que la portada general no muestra ni consulta la
+  competencia, que la portada de la trivia la reúne, la vitrina nueva con su alias y la insignia
+  con el juego. La suite completa no tiene fallos; `tsc` y `next build` pasan, con todas las
+  rutas `/jugar` estáticas.
+- **Entorno:**
+  - Docker y el Supabase local se cayeron con el cambio de día y se volvieron a levantar;
+  - el recorrido se rearmó con `terminar` + `preparar`, porque la tanda de hoy cambia con la
+    fecha y la verificación jugó con B y presentó el premio de A;
+  - queda limpio para la comprobación.
+- **No verificado:** lector de pantalla real, Android y el AAB.
+
+### 20.3 Comprobación final del dueño (etapa 2)
+
+Con el recorrido de §18.4, rearmado:
+1. `/jugar`: sólo el hero y la tarjeta «Trivia Yump».
+2. **Jugador A** → `/jugar/trivia`: la celebración arriba, el inicio y la competencia debajo;
+   «Cerrar» y recargar: no vuelve. «Mi cuenta»: la insignia con «Trivia Yump».
+3. Compartir el premio: el enlace va a `/jugar/trivia/vitrina`.
+4. **Jugador B**: puesto 14 y racha en la portada de la trivia; jugar y ver «Ver ranking de la
+   trivia» en el resultado.
+5. Los tres ajustes de §19.3: el acordeón de reglas, la llamita y las respuestas desplegables.

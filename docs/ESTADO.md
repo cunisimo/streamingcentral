@@ -413,9 +413,28 @@ ya **CONSTRUIDOS EN LOCAL** y **pendientes de su comprobación final**. Las regl
   recorrido; el mes en revisión en pantalla; lector de pantalla real, Android y el AAB.
 - **Entorno:** el recorrido de §18.4 sigue preparado en `localhost:3160`.
 
-**Siguiente:** la comprobación final del dueño de los tres ajustes (§19.3). Después, la
-etapa 3, grupos y torneos, con sus preguntas abiertas (§16.3). Todo va en el mismo próximo AAB
-que «¿Sabías que?» y «Su música». Sin push, merge, deploy, migraciones remotas ni AAB.
+**25/11: cada juego contiene su propia competencia** (decisión del dueño; `YUMP-PLAY.md` §20,
+**CONSTRUIDO EN LOCAL**). Es organización y presentación: no cambian reglas, cálculos,
+resultados, premios ni datos.
+- **Yump Play (`/jugar`):** hero y juegos, sin nada de la trivia; ya no consulta su ranking ni
+  sus premios.
+- **Trivia Yump (`/jugar/trivia`):** la celebración del Don Tito de Oro arriba (una sola vez),
+  el inicio de la partida y debajo el ranking del mes con el podio aprobado, tu puesto, la
+  racha, los campeones, el premio y la vitrina.
+- **Vitrina:** `/jugar/trivia/vitrina`, con `/jugar/vitrina` como alias; compartir el premio
+  lleva ahí.
+- **Insignia:** «Trivia Yump · Don Tito de Oro · Sep 2026».
+- **Nombre del juego:** «Trivia Yump» en la tarjeta, las migas, los kickers y los títulos.
+- **Verificado:** navegador local en 375 y 1366 px con A y B; test nuevo; suite sin fallos,
+  `tsc` y `next build`.
+- **No verificado:** lector de pantalla, Android y el AAB.
+- **Entorno:** Docker y el Supabase local se volvieron a levantar, y el recorrido se rearmó para
+  la comprobación.
+
+**Siguiente:** la comprobación final de la etapa 2 por el dueño (§20.3, que incluye los ajustes
+de §19.3). Después, la etapa 3, grupos y torneos, con sus preguntas abiertas (§16.3). Todo va
+en el mismo próximo AAB que «¿Sabías que?» y «Su música». Sin push, merge, deploy, migraciones
+remotas ni AAB.
 
 **«¿Sabías que…?» (19–20/11/2026; PR #8, rama `feat/sabias-que`; prueba manual APROBADA por el
 dueño el 20/11; INTEGRADO Y DESPLEGADO el 20/11/2026, merge `7f88d41`, autorizado por el
