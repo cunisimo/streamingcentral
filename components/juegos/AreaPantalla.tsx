@@ -8,8 +8,8 @@
 // Con el interruptor apagado (E-07) el área no se muestra.
 // Cada juego contiene su propia competencia (decisión del dueño, 25/11/2026): la
 // portada general NO muestra ni consulta el ranking, la racha, los campeones ni el
-// premio de la trivia; todo eso vive en la portada de Trivia Yump. «Mis grupos»
-// podrá sumarse acá como acceso transversal recién cuando exista (etapa 3).
+// premio de la trivia; todo eso vive en la portada de Trivia Yump. «Mis torneos»
+// (etapa 3) también vive dentro de Trivia Yump: esta portada sigue siendo catálogo.
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase";

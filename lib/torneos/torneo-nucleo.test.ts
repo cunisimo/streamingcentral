@@ -1,9 +1,10 @@
-// Etapa 3 · núcleo de torneos (PROPUESTA, docs/YUMP-PLAY-ETAPA3.md §3).
+// Etapa 3 · núcleo de torneos independientes (PROPUESTA, docs/YUMP-PLAY-ETAPA3.md §3).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   campeones, clasificar, definitivoDesde, desafioCuenta, diaDelTorneo, estadoTorneo, iniciosPosibles,
-  mensajeComoTexto, mensajeInvitacionTorneo, mesSiguienteCompleto, periodoTorneo, seSuperpone, textoPeriodo, urlInvitacion,
+  abrirWhatsapp, destinoTrasLogin, inscripcionAbierta, mensajeComoTexto, mensajeInvitacionTorneo, mesSiguienteCompleto, periodoTorneo,
+  puedeCrear, rutaInvitacion, textoPeriodo, urlInvitacion,
 } from "./torneo-nucleo.ts";
 
 test("duraciones: 7 y 15 días consecutivos desde mañana, extremos incluidos", () => {
@@ -51,7 +52,7 @@ test("mensaje de invitación: la estructura exacta del dueño con datos dinámic
   assert.equal(mensajeComoTexto(m),
     "¡Hola! Sumate al torneo \"Semana de cine\" que armé en Yump Play. 🏆\n\n" +
     "Son preguntas rápidas de cine y series, una vez al día por 7 días, y cada segundo cuenta. Respondé rápido y mirá si me pasás en la tabla 👇\n" +
-    "https://app.yump.ar/g/Ab3_x");
+    "https://app.yump.ar/torneo/Ab3_x");
 });
 
 test("clasificación: aciertos, luego menos tiempo; empate exacto comparte puesto; sin partidas, sin puesto", () => {
@@ -67,8 +68,39 @@ test("clasificación: aciertos, luego menos tiempo; empate exacto comparte puest
   assert.deepEqual(campeones(clasificar([{ id: "a", nombre: "A", avatar: null, aciertos: 3, decimas: 10, partidas: 1 }])), []);
 });
 
-test("los torneos de un grupo no se superponen", () => {
-  const actual = { inicio: "2026-11-23", fin: "2026-11-29", dias: 7 };
-  assert.equal(seSuperpone({ inicio: "2026-11-29", fin: "2026-12-05", dias: 7 }, [actual]), true);
-  assert.equal(seSuperpone({ inicio: "2026-11-30", fin: "2026-12-06", dias: 7 }, [actual]), false);
+test("inscripción: desde que se crea hasta el último día, salvo que el organizador la cierre", () => {
+  const p = { inicio: "2026-11-27", fin: "2026-12-03", dias: 7 };
+  assert.equal(inscripcionAbierta(p, "2026-11-26T18:30", true), true);
+  assert.equal(inscripcionAbierta(p, "2026-12-03T23:59", true), true);
+  assert.equal(inscripcionAbierta(p, "2026-12-04T00:05", true), false);
+  assert.equal(inscripcionAbierta(p, "2026-11-30T10:00", false), false);
+});
+
+test("límites por persona, no por grupo", () => {
+  assert.equal(puedeCrear(2, 9), true);
+  assert.equal(puedeCrear(3, 3), false);
+  assert.equal(puedeCrear(0, 10), false);
+});
+
+test("destino después de iniciar sesión: sólo una invitación a torneo bien formada", () => {
+  assert.equal(destinoTrasLogin("/jugar/torneos/invitacion/?c=Cv6tH3mZq9Lr"), "/jugar/torneos/invitacion/?c=Cv6tH3mZq9Lr");
+  assert.equal(destinoTrasLogin("/jugar/torneos/invitacion?c=Cv6tH3mZq9Lr"), rutaInvitacion("Cv6tH3mZq9Lr"));
+  for (const malo of [null, "", "/admin", "https://evil.example/jugar/torneos/invitacion/?c=Cv6tH3mZq9Lr", "//evil.example",
+    "/jugar/torneos/invitacion/?c=a", "/jugar/torneos/invitacion/?c=Cv6tH3mZq9Lr&x=1", "/jugar/torneos/invitacion/?c=%3Cscript%3E", "javascript:alert(1)"]) {
+    assert.equal(destinoTrasLogin(malo), null, String(malo));
+  }
+});
+
+test("WhatsApp: abre wa.me con el mensaje entero; un bloqueo se informa, nunca se da por enviado", () => {
+  const m = mensajeInvitacionTorneo("Semana de cine", 7, urlInvitacion("Ab3_xYz9"));
+  let abierta = "";
+  const ventana = { opener: {} as unknown };
+  assert.equal(abrirWhatsapp(m, { abrirVentana: (u) => { abierta = u; return ventana; } }), "abierto");
+  assert.equal(abierta, `https://wa.me/?text=${encodeURIComponent(mensajeComoTexto(m))}`);
+  assert.equal(ventana.opener, null);
+  assert.equal(abrirWhatsapp(m, { abrirVentana: () => null }), "bloqueado");
+  assert.equal(abrirWhatsapp(m, { abrirVentana: () => { throw new Error("x"); } }), "bloqueado");
+  let navegada = "";
+  assert.equal(abrirWhatsapp(m, { esNativo: true, navegar: (u) => { navegada = u; } }), "abierto");
+  assert.equal(navegada, abierta);
 });

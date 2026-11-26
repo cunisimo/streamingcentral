@@ -1,11 +1,15 @@
-// «Yump Play» · etapa 3: grupos y torneos privados. PURO y apto para el cliente.
+// «Yump Play» · etapa 3: torneos privados de Trivia Yump. PURO y apto para el cliente.
 //
-// 🔴 PROPUESTA, NO REGLA APROBADA. Las funciones de período, estado y alcance
-// de este módulo modelan las RECOMENDACIONES de docs/YUMP-PLAY-ETAPA3.md §3,
+// Diseño vigente (dueño, 26/11 noche): el usuario crea directamente un TORNEO e
+// invita a ESE torneo. No hay grupos permanentes, ni como paso implícito: cada
+// torneo tiene sus participantes, su invitación, su administración, su
+// clasificación y su campeón. Entrar a un torneo no inscribe en ningún otro.
+//
+// 🔴 PROPUESTA, NO REGLA APROBADA. Las funciones de período, inscripción, estado,
+// límites y destino modelan las RECOMENDACIONES de docs/YUMP-PLAY-ETAPA3.md §3,
 // que el dueño todavía no aprobó. Hoy sólo las usa el prototipo navegable
-// (`/revision-local/grupos`) para mostrar fechas coherentes. No hay backend que
-// las aplique: cuando el dueño decida, la autoridad será la base (como en 026 y
-// 027) y esto se ajusta a lo aprobado.
+// (`/revision-local/torneos`). No hay backend que las aplique: cuando el dueño
+// decida, la autoridad será la base (como en 026 y 027) y esto se ajusta.
 //
 // Lo que SÍ está definido por el dueño y se modela tal cual:
 //   - duraciones: una semana (7 días), medio mes (15 días) o un mes completo;
@@ -14,7 +18,7 @@
 //
 // Fechas: siempre `YYYY-MM-DD` del DÍA ARGENTINO (CLAUDE.md, convenciones). La
 // aritmética usa UTC sólo como calendario, nunca para decidir qué día es hoy.
-import { SITIO_PUBLICO, type MensajeCompartir } from "../compartir.ts";
+import { SITIO_PUBLICO, enlaceWhatsapp, type MensajeCompartir } from "../compartir.ts";
 
 export type Duracion = "semana" | "quincena" | "mes";
 export type EstadoTorneo = "pendiente" | "activo" | "en_revision" | "terminado";
@@ -26,7 +30,16 @@ export const NOMBRE_JUEGO: Record<JuegoTorneo, string> = { trivia: "Trivia Yump"
 
 export interface Periodo { inicio: string; fin: string; dias: number }
 
-export const LIMITES = Object.freeze({ integrantes: 50, creados: 3, pertenencia: 5, nombre: 32 });
+/** PROPUESTA §3.6: límites POR TORNEO y POR PERSONA. No son los de los grupos descartados. */
+export const LIMITES = Object.freeze({
+  /** Participantes de un torneo, organizador incluido. */
+  participantes: 50,
+  /** Torneos sin terminar (programados, en juego o en revisión) que una persona organiza a la vez. */
+  organizados: 3,
+  /** Torneos sin terminar en los que una persona participa a la vez, organizados incluidos. */
+  participaciones: 10,
+  nombre: 32,
+});
 
 const ISO = /^(\d{4})-(\d{2})-(\d{2})$/;
 function aUtc(iso: string): number {
@@ -81,7 +94,7 @@ export function periodoTorneo(duracion: Duracion, hoy: string, inicio?: string):
   return { inicio: desde, fin: sumarDias(desde, dias - 1), dias };
 }
 
-/** PROPUESTA §3.5. `ahora` es el instante en hora argentina como `YYYY-MM-DDTHH:MM`.
+/** PROPUESTA §3.4. `ahora` es el instante en hora argentina como `YYYY-MM-DDTHH:MM`.
  *  - pendiente: antes de las 00:00 del primer día;
  *  - activo: desde las 00:00 del primer día hasta las 00:00 del día siguiente al último;
  *  - en revisión: 24 h más (partidas del último día que terminan hasta las 00:30 y
@@ -96,13 +109,22 @@ export function estadoTorneo(p: Periodo, ahora: string): EstadoTorneo {
   return "terminado";
 }
 
-/** Cuándo pasa a terminado: las 00:00 del segundo día posterior al último (PROPUESTA §3.5). */
+/** Cuándo pasa a terminado: las 00:00 del segundo día posterior al último (PROPUESTA §3.4). */
 export function definitivoDesde(p: Periodo): string {
   return sumarDias(p.fin, 2);
 }
 
-/** PROPUESTA §3.4: cuenta un desafío si y sólo si su FECHA (día argentino del desafío,
- *  no de la partida) cae dentro del período. Nunca el acumulado del mes. */
+/** PROPUESTA §3.2: se puede entrar desde que se crea hasta el último día del torneo, si
+ *  el organizador no cerró las inscripciones. En revisión o terminado, ya no. */
+export function inscripcionAbierta(p: Periodo, ahora: string, abiertaPorOrganizador: boolean): boolean {
+  if (!abiertaPorOrganizador) return false;
+  const e = estadoTorneo(p, ahora);
+  return e === "pendiente" || e === "activo";
+}
+
+/** Cuenta un desafío si y sólo si su FECHA (día argentino del desafío, no de la partida)
+ *  cae dentro del período. Nunca el acumulado del mes. PROPUESTA §3.3: también los
+ *  desafíos de esas fechas jugados ANTES de entrar (es la misma partida diaria). */
 export function desafioCuenta(p: Periodo, fechaDesafio: string): boolean {
   aUtc(fechaDesafio);
   return fechaDesafio >= p.inicio && fechaDesafio <= p.fin;
@@ -139,13 +161,42 @@ export function nombreMes(p: Periodo): string {
   return `${n[0].toUpperCase()}${n.slice(1)} ${d.getUTCFullYear()}`;
 }
 
-/** El enlace de invitación del grupo (renovable). Ruta propuesta: `/g/<token>`. */
+/** PROPUESTA §3.6: ¿puede esta persona crear otro torneo? Sólo cuentan los que organiza
+ *  y todavía no terminaron. */
+export function puedeCrear(organizadosSinTerminar: number, participacionesSinTerminar: number): boolean {
+  return organizadosSinTerminar < LIMITES.organizados && participacionesSinTerminar < LIMITES.participaciones;
+}
+
+// ------------------------------------------------------------------ Invitación
+
+/** Token de invitación: 12 caracteres url-safe (lo genera la base; acá sólo se valida). */
+export const TOKEN_INVITACION = /^[A-Za-z0-9_-]{8,32}$/;
+
+/** El enlace público de invitación de UN torneo (renovable). Ruta propuesta: `/torneo/<token>`. */
 export function urlInvitacion(token: string): string {
-  return `${SITIO_PUBLICO}/g/${token}`;
+  return `${SITIO_PUBLICO}/torneo/${token}`;
+}
+
+/** La ruta interna de la invitación (fija, apta para el export de Capacitor). */
+export function rutaInvitacion(token: string): string {
+  return `/jugar/torneos/invitacion/?c=${encodeURIComponent(token)}`;
+}
+
+/** PROPUESTA §7 (Android y enlaces): a dónde vuelve `/cuenta?volver=…` después de iniciar
+ *  sesión o de confirmar el correo. SÓLO una invitación a torneo con un token bien
+ *  formado; cualquier otra cosa (otra ruta, otro host, `//`, esquemas) → null y se usa
+ *  el destino de siempre. Es una lista blanca, no una lista negra. */
+export function destinoTrasLogin(volver: string | null | undefined): string | null {
+  if (!volver) return null;
+  const m = /^\/jugar\/torneos\/invitacion\/?\?c=([^&#]+)$/.exec(volver);
+  if (!m) return null;
+  let token: string;
+  try { token = decodeURIComponent(m[1]); } catch { return null; }
+  return TOKEN_INVITACION.test(token) ? rutaInvitacion(token) : null;
 }
 
 /** Mensaje de invitación al torneo, con la ESTRUCTURA DEFINIDA POR EL DUEÑO (23/11 y 26/11).
- *  El texto va sin la url: `compartir()` la pone en su campo y WhatsApp la agrega al final. */
+ *  Texto plano. El cuerpo va sin la url; `mensajeComoTexto` y WhatsApp la agregan al final. */
 export function mensajeInvitacionTorneo(nombreTorneo: string, dias: number, url: string): MensajeCompartir {
   const nombre = nombreTorneo.trim();
   return {
@@ -155,10 +206,51 @@ export function mensajeInvitacionTorneo(nombreTorneo: string, dias: number, url:
   };
 }
 
-/** El mensaje completo tal como se ve pegado (texto + salto + enlace). */
+/** El mensaje completo tal como llega (texto + salto + enlace). */
 export function mensajeComoTexto(m: MensajeCompartir): string {
   return `${m.texto}\n${m.url}`;
 }
+
+export type ResultadoWhatsapp = "abierto" | "bloqueado";
+
+export interface DepsWhatsapp {
+  /** Contenedor Android: el WebView entrega la navegación a Android (Intent VIEW). */
+  esNativo?: boolean;
+  /** `window.open` (web). Devuelve null si el navegador bloqueó la ventana. */
+  abrirVentana?: (url: string) => { opener: unknown } | null;
+  /** `location.assign` (nativo). */
+  navegar?: (url: string) => void;
+}
+
+/** «Enviar por WhatsApp»: abre WhatsApp con el mensaje COMPLETO y el enlace preparados
+ *  (`wa.me/?text=`, sin destinatario: la persona elige a quién y confirma en WhatsApp).
+ *
+ *  Devuelve sólo si se PUDO ABRIR, nunca si se envió: Yump no se entera de a quién ni
+ *  de si se mandó, y no marca nada como enviado.
+ *  - Web: `window.open` SIN `noopener` (con `noopener` devuelve null siempre y no se
+ *    podría distinguir un bloqueo); se corta el `opener` después. null o excepción →
+ *    "bloqueado", y la pantalla ofrece otras formas de compartir.
+ *  - Contenedor Android: se navega a `wa.me`; el WebView de Capacitor no la carga y la
+ *    entrega a Android, que abre WhatsApp o el navegador. ⚠️ No verificado en teléfono;
+ *    si no hay ninguna app que la abra, Capacitor descarta el error sin avisar, así que
+ *    la pantalla muestra SIEMPRE las alternativas, no sólo ante un "bloqueado". */
+export function abrirWhatsapp(m: MensajeCompartir, deps: DepsWhatsapp = {}): ResultadoWhatsapp {
+  const url = enlaceWhatsapp(m);
+  try {
+    if (deps.esNativo) {
+      (deps.navegar ?? ((u: string) => window.location.assign(u)))(url);
+      return "abierto";
+    }
+    const w = (deps.abrirVentana ?? ((u: string) => window.open(u, "_blank")))(url);
+    if (!w) return "bloqueado";
+    try { w.opener = null; } catch { /* ventana de otro origen: ya está aislada */ }
+    return "abierto";
+  } catch {
+    return "bloqueado";
+  }
+}
+
+// ------------------------------------------------------------------ Clasificación
 
 export interface TotalJugador {
   id: string;
@@ -193,14 +285,9 @@ export function clasificar(js: readonly TotalJugador[]): FilaTorneo[] {
   return [...filas, ...sin.map((j) => ({ ...j, pos: null, empate: false }))];
 }
 
-/** PROPUESTA §3.5: hay campeón si al menos DOS integrantes jugaron algún desafío del
+/** PROPUESTA §3.4: hay campeón si al menos DOS participantes jugaron algún desafío del
  *  período. Empate exacto en el primer puesto = campeones compartidos. */
 export function campeones(filas: readonly FilaTorneo[]): FilaTorneo[] {
   if (filas.filter((f) => f.pos !== null).length < 2) return [];
   return filas.filter((f) => f.pos === 1);
-}
-
-/** PROPUESTA §3.7: los torneos de un grupo no se superponen. ¿Choca `p` con alguno? */
-export function seSuperpone(p: Periodo, otros: readonly Periodo[]): boolean {
-  return otros.some((o) => p.inicio <= o.fin && o.inicio <= p.fin);
 }

@@ -206,6 +206,11 @@ simple aviso de la versión anterior de P-10):**
 
 ### 3.7 Grupos privados [ACORDADO]
 
+> 🔴 **REEMPLAZADO (dueño, 26/11/2026 noche):** los grupos permanentes quedan **fuera** de la
+> etapa 3. Se crea directamente un **torneo** y se invita a ese torneo. Lo vigente está en
+> [`YUMP-PLAY-ETAPA3.md`](YUMP-PLAY-ETAPA3.md) y en §24. Esta sección queda como antecedente.
+
+
 - Hay **una sola partida diaria por usuario**, y su resultado cuenta en el ranking general
   y en todos sus grupos. No se crean partidas por grupo ni se copian resultados.
 - Cada grupo tiene un nombre y un ícono predeterminado. No hay imágenes subidas.
@@ -706,6 +711,11 @@ amigo la pase (consecuencia 5).
 
 ### P-09 Salida o expulsión de un grupo, baja de cuenta e históricos
 
+> 🔴 **REEMPLAZADO (dueño, 26/11/2026 noche):** los grupos permanentes quedan **fuera** de la
+> etapa 3. Se crea directamente un **torneo** y se invita a ese torneo. Lo vigente está en
+> [`YUMP-PLAY-ETAPA3.md`](YUMP-PLAY-ETAPA3.md) y en §24. Esta sección queda como antecedente.
+
+
 - **Salir:** el integrante deja de aparecer en la clasificación del grupo, también la del
   mes en curso. Sus resultados siguen en el ranking general. Puede volver con un enlace
   vigente si hay lugar e inscripciones abiertas, y vuelve con su acumulado del mes.
@@ -958,6 +968,11 @@ que?»):
 
 ### 7.3 Etapa 3 — Grupos
 
+> 🔴 **REEMPLAZADO (dueño, 26/11/2026 noche):** los grupos permanentes quedan **fuera** de la
+> etapa 3. Se crea directamente un **torneo** y se invita a ese torneo. Lo vigente está en
+> [`YUMP-PLAY-ETAPA3.md`](YUMP-PLAY-ETAPA3.md) y en §24. Esta sección queda como antecedente.
+
+
 > Ampliado el 23/11/2026 con los **torneos** de duración limitada dentro del grupo (§16.3):
 > lo de abajo es el diseño previo del grupo persistente y se revisará al definirlos.
 
@@ -988,6 +1003,11 @@ que?»):
 - Deploy web → AAB (sección 9).
 
 ### 7.5 Grupos en juegos futuros (evaluado, no construido)
+
+> 🔴 **REEMPLAZADO (dueño, 26/11/2026 noche):** los grupos permanentes quedan **fuera** de la
+> etapa 3. Se crea directamente un **torneo** y se invita a ese torneo. Lo vigente está en
+> [`YUMP-PLAY-ETAPA3.md`](YUMP-PLAY-ETAPA3.md) y en §24. Esta sección queda como antecedente.
+
 
 - `grupos` y `grupo_miembros` **no tienen columnas de la trivia.** La pertenencia es del
   área.
@@ -2041,6 +2061,11 @@ https://app.yump.ar/jugar/trivia?desafio=<id>
 
 ### 16.3 Torneos dentro de los grupos [DEFINICIÓN DEL DUEÑO PARA LA ETAPA 3 — NO CONSTRUIDO]
 
+> 🔴 **REEMPLAZADO (dueño, 26/11/2026 noche):** los grupos permanentes quedan **fuera** de la
+> etapa 3. Se crea directamente un **torneo** y se invita a ese torneo. Lo vigente está en
+> [`YUMP-PLAY-ETAPA3.md`](YUMP-PLAY-ETAPA3.md) y en §24. Esta sección queda como antecedente.
+
+
 Amplía el diseño de grupos (§3.7, §7.3). **Hay que distinguir dos cosas:**
 - **el grupo**, persistente, con sus integrantes, su administrador y sus campeones
   mensuales (lo ya acordado);
@@ -2642,18 +2667,21 @@ Tito de Oro, vitrina, competencia dentro de Trivia Yump y los ajustes visuales.
 - **Siguiente:** etapa 3, grupos y torneos privados. Primero, una propuesta funcional y un
   prototipo navegable, en una rama aparte (ver `docs/YUMP-PLAY-ETAPA3.md`).
 
-## 24. Etapa 3: propuesta y prototipo de grupos y torneos (26/11/2026)
+## 24. Etapa 3: torneos privados de Trivia Yump (26/11/2026)
 
-**Rama `feat/yump-play-etapa3-grupos`** (desde `f0993b5`). La propuesta funcional, las siete
-decisiones pendientes con su recomendación y ejemplo, los recorridos, la reutilización sin
-duplicar partidas y los cambios de enlaces para Android están en
-[`YUMP-PLAY-ETAPA3.md`](YUMP-PLAY-ETAPA3.md). Prototipo navegable con datos ficticios en
-`/revision-local/grupos`, sólo en `next dev`. **Las recomendaciones no son reglas aprobadas.**
-No hay backend ni migraciones de grupos.
+**Rama `feat/yump-play-etapa3-torneos`** (desde `f0993b5`; antes se llamaba
+`feat/yump-play-etapa3-grupos`). Propuesta, decisiones abiertas, recorridos, invitación por
+WhatsApp, reutilización sin duplicar partidas y cambios de enlaces para Android:
+[`YUMP-PLAY-ETAPA3.md`](YUMP-PLAY-ETAPA3.md). Prototipo con datos ficticios en
+`/revision-local/torneos`, sólo en `next dev`. **Las recomendaciones no son reglas aprobadas.**
+No hay backend ni migraciones.
 
-La base del dueño del 26/11 (torneos de una semana, medio mes o un mes completo; reconocimiento
-propio, distinto del Don Tito de Oro) **amplía y reemplaza en parte** §3.7, §7.3 y §16.3. En
-particular, la propuesta recomienda que el grupo **no tenga clasificación mensual propia**
-(sin «acumulado del mes» ni «Campeón de [grupo] · Mes»), pendiente de confirmación
-(`YUMP-PLAY-ETAPA3.md` §3.4).
+**Cambio de diseño del dueño (26/11, noche):** el usuario crea directamente un **torneo** e
+invita a ese torneo; los grupos permanentes quedan fuera de esta funcionalidad (podrán servir
+para otro proyecto). Cada torneo tiene sus participantes, invitación, administración,
+clasificación y campeón, y entrar a uno no inscribe en torneos futuros. La invitación principal
+es **«Enviar por WhatsApp»**. Esto **reemplaza** la primera versión de la propuesta (grupos con
+torneos adentro, commit `890fa02`) y deja como antecedente §3.7, §7.3, §7.5, §16.3 y P-09, que
+llevan una nota. Los límites de grupos (50 / 3 / 5) no se trasladan: los de torneos están en
+`YUMP-PLAY-ETAPA3.md` §3.6.
 

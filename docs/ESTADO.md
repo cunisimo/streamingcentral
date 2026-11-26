@@ -20,7 +20,9 @@ el dueño), **Producción** (comprobado contra `app.yump.ar`).
 implementación (21/11/2026; rama `diseno/juga-con-don-tito` desde
 `origin/main` = `25763cf`, worktree `wt-juga-don-tito`; SIN código de app, SIN backend, SIN
 migraciones, SIN merge, deploy ni AAB, por pedido del dueño).** Pedido: área de entretenimiento
-con trivia diaria, ranking mensual de la trivia, premio «Don Tito de Oro» y grupos privados,
+con trivia diaria, ranking mensual de la trivia, premio «Don Tito de Oro» y grupos privados
+(🔴 desde el 26/11 noche los grupos quedan fuera: la etapa 3 son torneos privados, ver la
+entrada «26/11 (noche)»),
 que debe salir en el MISMO próximo AAB que «¿Sabías que?» y «Su música». Entregado en la
 rama (archivos sin commit hasta la revisión del dueño): documento funcional [`YUMP-PLAY.md`](YUMP-PLAY.md)
 (reglas acordadas separadas de las propuestas P-01…P-11 y decisiones D-03…D-08, consecuencias
@@ -366,7 +368,7 @@ remota con el requisito de §12.4 y el AAB conjunto.
   enlace, aplicado), P-08 (racha, no construida), E-06 (no numerar) y P-11 (texto actual).
 - **Recorrido local** para la próxima prueba en §17.6, con participantes y resultados
   ficticios.
-- **Grupos y torneos:** siguen para la etapa 3, sin cambios (§16.3).
+- **Grupos y torneos:** siguen para la etapa 3, sin cambios (§16.3). *(Antecedente: el 26/11 noche el dueño reemplazó los grupos por torneos independientes.)*
 
 **24/11 (más tarde): decisiones de la etapa 2 APROBADAS por el dueño y APLICADAS EN LOCAL**
 (`YUMP-PLAY.md` §18). Son aprobaciones de reglas: **la prueba manual de la etapa 2 sigue
@@ -458,27 +460,41 @@ comprobación final:
 las últimas correcciones, círculo de la llamita incluido, y dio por aprobada la prueba manual.
 Sigue sólo en local (migraciones 026 y 027 sin aplicar en Producción).
 
-**26/11 (noche): ETAPA 3, PROPUESTA Y PROTOTIPO de grupos y torneos privados** (rama local
-`feat/yump-play-etapa3-grupos`, desde `f0993b5`; `YUMP-PLAY-ETAPA3.md`; `YUMP-PLAY.md` §24).
-- **Entregado:**
-  - propuesta funcional con las siete decisiones pendientes (duración, inicio, inscripción,
-    resultados, cierre, administración y continuidad), cada una con recomendación, ejemplo y
-    alternativa;
-  - prototipo navegable con datos ficticios en `/revision-local/grupos` (sólo `next dev`, 404
-    en producción, fuera del artefacto Android);
-  - inventario de lo que se reutiliza sin duplicar partidas y de los cambios de enlaces que
-    viajan en el AAB: App Link `/g/`, `lib/enlaces-app.ts`, rutas fijas y volver al destino
-    tras iniciar sesión.
-- **No construido:** backend, migraciones, rutas reales y App Link. **Las recomendaciones no
-  son reglas aprobadas.**
-- **Verificado:** navegador local en 375 y 1366 px (17 pantallas, sin desborde), recorridos
-  con clics, tests nuevos (14), suite sin fallos y `tsc`.
-- **No verificado:** lector de pantalla, Android y compartir en un teléfono.
+**26/11 (noche): ETAPA 3, TORNEOS PRIVADOS DE TRIVIA YUMP: propuesta y prototipo, versión 2**
+(rama local `feat/yump-play-etapa3-torneos`, desde `f0993b5`; `YUMP-PLAY-ETAPA3.md`;
+`YUMP-PLAY.md` §24).
+- **Cambio de diseño del dueño (informado por el dueño, 26/11 noche):** se crea directamente un
+  **torneo** y se invita a ese torneo; **los grupos quedan fuera** de esta funcionalidad. Cada
+  torneo tiene sus participantes, invitación, administración, clasificación y campeón; entrar
+  no inscribe en torneos futuros. La invitación principal es «Enviar por WhatsApp».
+- **Reemplaza** la versión 1 de la misma noche (grupos con torneos adentro, commit `890fa02`,
+  ruta `/revision-local/grupos`, siete decisiones). Sus recomendaciones no fueron aprobadas y ya
+  no rigen; las secciones de grupos de `YUMP-PLAY.md` quedan como antecedente con una nota.
+- **Entregado (comprobado en código/Git):**
+  - propuesta con las seis decisiones que siguen abiertas (mes completo, inicio y cierre de
+    inscripciones, resultados previos al ingreso, cierre y anulaciones, salida/expulsión/
+    organización/baja, límites por persona), cada una con recomendación, ejemplo y alternativa;
+  - prototipo navegable en `/revision-local/torneos` (sólo `next dev`, 404 en producción, fuera
+    del artefacto Android): Mis torneos, crear, ver el creado, Enviar por WhatsApp con
+    alternativas, invitación sin sesión con vuelta al destino, confirmar, competir, campeón y
+    administrar;
+  - `lib/torneos/torneo-nucleo.ts` puro con `abrirWhatsapp` y `destinoTrasLogin` (lista
+    blanca), con tests;
+  - cambios de enlaces para el AAB: App Link `/torneo/`, `lib/enlaces-app.ts`, rutas fijas,
+    `/cuenta?volver=` y la Redirect URL de Supabase.
+- **No construido:** backend, migraciones, rutas reales, App Link.
+- **Verificado (navegador local):** 375 y 1366 px sin desborde; crear → enviar por WhatsApp (el
+  navegador pidió el `wa.me` exacto; el panel bloqueó la ventana y se mostró el aviso con
+  alternativas); invitación sin sesión → iniciar sesión → el destino sobrevivió a una recarga →
+  confirmar → «Tu puesto #5»; renovar el enlace. Tests nuevos (20), suite completa 2717 tests con 0 fallos y
+  `tsc`.
+- **No verificado:** WhatsApp abriéndose de verdad (teléfono, WhatsApp Web, app Android), la hoja
+  «Compartir con otra app», lector de pantalla y Android.
 
-**Siguiente:** el dueño revisa el prototipo y decide `YUMP-PLAY-ETAPA3.md` §3.1–§3.7. Después,
-la migración local de grupos y torneos y las pantallas reales. Todo en el mismo próximo AAB que
-«¿Sabías que?» y «Su música»; sin push, merge, deploy, migraciones remotas ni AAB. Todo va en el mismo próximo AAB que
-«¿Sabías que?» y «Su música». Sin push, merge, deploy, migraciones remotas ni AAB.
+**Siguiente:** el dueño revisa el prototipo y decide `YUMP-PLAY-ETAPA3.md` §3.1–§3.6. Después,
+la migración local de torneos, las pantallas reales y la prueba de WhatsApp en un teléfono. Todo
+va en el mismo próximo AAB que «¿Sabías que?» y «Su música». Sin push, merge, deploy,
+migraciones remotas ni AAB.
 
 **«¿Sabías que…?» (19–20/11/2026; PR #8, rama `feat/sabias-que`; prueba manual APROBADA por el
 dueño el 20/11; INTEGRADO Y DESPLEGADO el 20/11/2026, merge `7f88d41`, autorizado por el
