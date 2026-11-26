@@ -2595,7 +2595,8 @@ No cambian reglas, cálculos, resultados, premios ni datos.
 1. **Llamita en un círculo negro** (`RankingPiezas.tsx` → `Llamita`; `globals.css`):
    - la llama va centrada dentro de un círculo negro con un borde sutil (blanco al 28 %) y
      espacio alrededor, así que se distingue del aro dorado;
-   - el círculo mide 26 px (30 px en el puesto 1) y la llama 16 px (18 px);
+   - el círculo mide 21 px (23 px en el puesto 1) y la llama 16 px (18 px): ajustado al ícono
+     tras la revisión del dueño del 26/11, que vio el primer círculo (26/30 px) demasiado grande;
    - conserva la posición de §21: superpuesta al borde inferior derecho del avatar y anclada a
      él;
    - accesibilidad: el círculo lleva `role="img"` y la etiqueta «Líder provisional»;

@@ -446,6 +446,8 @@ que espera su comprobación final:
 `YUMP-PLAY.md` §22). Quedan dos detalles, **CONSTRUIDOS EN LOCAL**, que esperan su
 comprobación final:
 - **Llamita:** dentro de un círculo negro con borde sutil, centrada y sobre el borde del avatar.
+  El dueño vio el círculo demasiado grande y se achicó a 21 px (23 px en el puesto 1) con la
+  llama del mismo tamaño (16/18 px); verificado otra vez en 375 y 1366 px.
 - **Previa del invitado:** se quitó el bloque «Tu partida queda en este dispositivo». Es un
   cambio sólo visual: el guardado local y el bloqueo de intentos siguen igual.
 - **Verificado:** navegador local en 375 y 1366 px; tests; suite sin fallos y `tsc`.
