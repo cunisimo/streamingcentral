@@ -458,8 +458,26 @@ comprobación final:
 las últimas correcciones, círculo de la llamita incluido, y dio por aprobada la prueba manual.
 Sigue sólo en local (migraciones 026 y 027 sin aplicar en Producción).
 
-**Siguiente:** la etapa 3, grupos y torneos privados: primero propuesta funcional y prototipo
-(`YUMP-PLAY-ETAPA3.md`), con las decisiones pendientes para el dueño. Todo va en el mismo próximo AAB que
+**26/11 (noche): ETAPA 3, PROPUESTA Y PROTOTIPO de grupos y torneos privados** (rama local
+`feat/yump-play-etapa3-grupos`, desde `f0993b5`; `YUMP-PLAY-ETAPA3.md`; `YUMP-PLAY.md` §24).
+- **Entregado:**
+  - propuesta funcional con las siete decisiones pendientes (duración, inicio, inscripción,
+    resultados, cierre, administración y continuidad), cada una con recomendación, ejemplo y
+    alternativa;
+  - prototipo navegable con datos ficticios en `/revision-local/grupos` (sólo `next dev`, 404
+    en producción, fuera del artefacto Android);
+  - inventario de lo que se reutiliza sin duplicar partidas y de los cambios de enlaces que
+    viajan en el AAB: App Link `/g/`, `lib/enlaces-app.ts`, rutas fijas y volver al destino
+    tras iniciar sesión.
+- **No construido:** backend, migraciones, rutas reales y App Link. **Las recomendaciones no
+  son reglas aprobadas.**
+- **Verificado:** navegador local en 375 y 1366 px (17 pantallas, sin desborde), recorridos
+  con clics, tests nuevos (14), suite sin fallos y `tsc`.
+- **No verificado:** lector de pantalla, Android y compartir en un teléfono.
+
+**Siguiente:** el dueño revisa el prototipo y decide `YUMP-PLAY-ETAPA3.md` §3.1–§3.7. Después,
+la migración local de grupos y torneos y las pantallas reales. Todo en el mismo próximo AAB que
+«¿Sabías que?» y «Su música»; sin push, merge, deploy, migraciones remotas ni AAB. Todo va en el mismo próximo AAB que
 «¿Sabías que?» y «Su música». Sin push, merge, deploy, migraciones remotas ni AAB.
 
 **«¿Sabías que…?» (19–20/11/2026; PR #8, rama `feat/sabias-que`; prueba manual APROBADA por el

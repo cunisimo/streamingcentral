@@ -2012,3 +2012,150 @@ body.tde-arrastrando{user-select:none;-webkit-user-select:none}
   .jt-vitrina{grid-template-columns:repeat(4,minmax(0,1fr))}
   .jt-dos-col.jt-premio-cols{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
 }
+
+/* «Yump Play» · etapa 3 · PROTOTIPO de grupos y torneos (/revision-local/grupos).
+   Reusa las piezas aprobadas de la trivia y suma sólo lo propio de los grupos: azulejo
+   violeta del ícono, puesto en recuadro, medalla e insignia PLATEADAS del torneo (el oro
+   queda para el Don Tito de Oro) y los controles del prototipo. */
+.jt-gr-barra{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 16px;background:repeating-linear-gradient(135deg,rgba(245,192,74,.16) 0 12px,rgba(245,192,74,.08) 12px 24px);border-bottom:1px solid rgba(245,192,74,.4);font-size:12.5px}
+.jt-gr-barra-t{flex:1 1 220px}
+.jt-gr-barra-sel{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.jt-gr-barra-sel select{height:34px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);padding:0 8px;max-width:62vw;font-family:inherit}
+.jt-gr-wrap{padding-bottom:28px}
+.jt-gr-cab-tito{filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}
+.jt-gr-prop{display:inline-flex;align-items:center;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:rgba(124,92,255,.18);color:#b9a6ff;border:1px dashed rgba(185,166,255,.6);vertical-align:middle;margin-left:4px;white-space:nowrap}
+.jt-gr-h1{font-family:var(--display);font-size:24px;margin:6px 0 12px}
+.jt-gr-h2{font-family:var(--display);font-size:17px;margin:0 0 10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.jt-gr-sub{color:var(--dim);font-size:13.5px;margin:6px 0 0;line-height:1.45}
+.jt-gr-dos{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.jt-gr-lista{display:grid;gap:12px}
+.jt-gr-grupo{display:flex;align-items:center;gap:14px;padding:14px;border-radius:20px;background:var(--surface);border:1px solid var(--line-2);box-shadow:var(--sh);color:var(--text);text-decoration:none;transition:border-color .15s}
+.jt-gr-grupo:hover{border-color:rgba(245,134,52,.55)}
+.jt-gr-ic{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-size:28px;background:radial-gradient(circle at 30% 20%,var(--jt-plum),var(--jt-violet));flex-shrink:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.jt-gr-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.jt-gr-info b{font-family:var(--display);font-size:16px}
+.jt-gr-info small{color:var(--dim);font-size:12.5px}
+.jt-gr-info .jt-gr-linea{color:var(--text);font-weight:600}
+.jt-gr-lugar{text-align:center;min-width:58px;padding:6px 8px;border-radius:14px;background:var(--surface-2)}
+.jt-gr-lugar b{display:block;font-family:var(--display);font-weight:800;font-size:20px;line-height:1.1}
+.jt-gr-lugar small{font-size:10.5px;color:var(--dim);font-weight:600}
+.jt-gr-lugar.jt-gr-oro{background:rgba(245,192,74,.18)}
+.jt-gr-lugar.jt-gr-oro b{color:var(--jt-gold)}
+.jt-gr-limites{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.jt-gr-reglas{margin:0;padding-left:18px;display:grid;gap:8px;font-size:13.5px;line-height:1.45;color:var(--dim)}
+.jt-gr-reglas b{color:var(--text)}
+.jt-gr-vacio{text-align:center;padding:22px 16px}
+.jt-gr-vacio img{height:150px;width:auto}
+.jt-gr-vacio h2{font-family:var(--display);margin:8px 0 6px;font-size:19px}
+.jt-gr-vacio p{color:var(--dim);margin:6px auto;max-width:440px;font-size:14px}
+.jt-gr-campo{display:flex;flex-direction:column;gap:6px;margin:16px 0 0;border:0;padding:0;min-width:0}
+.jt-gr-campo label,.jt-gr-campo legend{font-weight:700;font-size:14px;padding:0;margin-bottom:2px}
+.jt-gr-campo input,.jt-gr-campo select{height:48px;border-radius:14px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);padding:0 14px;font-size:15px;font-family:inherit;width:100%;box-sizing:border-box}
+.jt-gr-campo input:focus-visible,.jt-gr-campo select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.jt-gr-campo small{color:var(--dim);font-size:12.5px}
+.jt-gr-iconos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.jt-gr-icono{height:52px;border-radius:14px;border:1px solid var(--line-2);background:var(--surface-2);font-size:24px;cursor:pointer}
+.jt-gr-icono[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset;background:rgba(245,134,52,.12)}
+.jt-gr-previa{display:flex;align-items:center;gap:14px;padding:14px;border-radius:20px;background:linear-gradient(160deg,var(--jt-violet-2),#1a1029);color:var(--jt-on)}
+.jt-gr-previa>span:last-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+.jt-gr-previa b{font-family:var(--display);font-size:18px;overflow-wrap:anywhere}
+.jt-gr-previa small{color:var(--jt-on-dim)}
+.jt-gr-acciones{display:flex;gap:8px;flex-wrap:wrap}
+.jt-gr-torneo{display:block;color:var(--text);text-decoration:none}
+.jt-gr-torneo:hover{border-color:rgba(245,134,52,.55)}
+.jt-gr-torneo h3{font-family:var(--display);font-size:20px;margin:10px 0 2px}
+.jt-gr-torneo-cab{display:flex;gap:6px;flex-wrap:wrap}
+.jt-gr-ver{display:inline-block;margin-top:10px;color:var(--accent);font-weight:700;font-size:13.5px}
+.jt-gr-juego{background:rgba(124,92,255,.16);color:#c9bbff}
+.jt-gr-e-activo{background:rgba(52,199,89,.16);color:#7be0a0}
+.jt-gr-e-pendiente{background:rgba(245,192,74,.16);color:var(--jt-gold)}
+.jt-gr-e-en_revision{background:rgba(245,134,52,.16);color:#ffb37a}
+.jt-gr-e-terminado{background:var(--surface-2);color:var(--dim)}
+.jt-gr-prog{position:relative;height:30px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin-top:12px}
+.jt-gr-prog span{position:absolute;inset:0 auto 0 0;background:var(--gradient-yump);opacity:.85}
+.jt-gr-prog b{position:relative;display:flex;align-items:center;height:100%;padding:0 14px;font-size:13px;color:#fff}
+.jt-gr-personas{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.jt-gr-personas li{display:flex;align-items:center;gap:10px;min-height:38px}
+.jt-gr-personas img{border-radius:50%;flex-shrink:0}
+.jt-gr-personas li>span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jt-gr-salir{margin-top:14px}
+.jt-gr-confirma{margin-top:12px}
+.jt-gr-confirma p{margin:0}
+.jt-gr-confirma .jt-fila-btn{margin-top:10px}
+.jt-gr-historial{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.jt-gr-historial a{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:var(--surface);border:1px solid var(--line);color:var(--text);text-decoration:none}
+.jt-gr-historial a:hover{border-color:rgba(245,134,52,.55)}
+.jt-gr-opciones{display:grid;gap:8px}
+.jt-gr-opcion{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;border:1px solid var(--line-2);background:var(--surface-2);cursor:pointer}
+.jt-gr-opcion:has(input:checked){border-color:var(--accent);background:rgba(245,134,52,.1)}
+.jt-gr-opcion input{accent-color:var(--accent);width:18px;height:18px;margin:0;flex-shrink:0}
+.jt-gr-opcion span{display:flex;flex-direction:column;gap:2px}
+.jt-gr-opcion small{color:var(--dim);font-size:12.5px}
+.jt-gr-resumen .jt-pill{margin-bottom:4px}
+.jt-gr-dl{margin:10px 0 0;display:grid;gap:12px}
+.jt-gr-dl div{display:grid;gap:2px}
+.jt-gr-dl dt{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:var(--dim);display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.jt-gr-dl dd{margin:0;font-size:14px;line-height:1.45}
+.jt-gr-burbuja{margin-top:10px;padding:12px 14px;border-radius:16px 16px 16px 4px;background:#0b3d33;color:#e9f6f1;font-size:14.5px;line-height:1.5;white-space:pre-line;max-width:520px}
+.jt-gr-burbuja p{margin:0}
+.jt-gr-burbuja .jt-gr-burbuja-url{color:#7fd3ff;text-decoration:underline;overflow-wrap:anywhere;margin-top:2px}
+.jt-gr-enlace{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.jt-gr-enlace code{flex:1 1 220px;min-width:0;overflow-wrap:anywhere;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:13px}
+.jt-gr-migas-sueltas{margin:14px 0 10px}
+.jt-gr-migas-sueltas a{display:inline-flex;align-items:center;height:32px;padding:0 12px 0 8px;border-radius:999px;background:var(--surface);border:1px solid var(--line-2);color:var(--text);font-size:13px;text-decoration:none}
+.jt-gr-invitacion{position:relative;border-radius:26px;overflow:hidden;color:var(--jt-on);background:var(--jt-violet)}
+.jt-gr-inv-fondo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.jt-gr-invitacion::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,10,36,.92),rgba(20,10,36,.55) 70%,rgba(20,10,36,.2))}
+.jt-gr-inv-in{position:relative;z-index:1;display:flex;align-items:flex-end;gap:10px;padding:18px 0 0 18px}
+.jt-gr-inv-txt{flex:1;min-width:0;padding-bottom:18px;display:flex;flex-direction:column;gap:4px}
+.jt-gr-inv-txt .jt-gr-ic{margin-bottom:6px}
+.jt-gr-inv-txt h1{font-family:var(--display);margin:2px 0;font-size:26px;line-height:1.1}
+.jt-gr-inv-txt p{margin:0;color:var(--jt-on-dim);font-size:13.5px}
+.jt-gr-inv-tito{height:160px;width:auto;flex-shrink:0;margin-right:-6px;filter:drop-shadow(0 10px 16px rgba(0,0,0,.5))}
+.jt-gr-pila{display:grid;gap:10px;margin-top:16px}
+.jt-gr-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.jt-gr-chips .jt-pill{text-decoration:none;font-size:12.5px;padding:6px 12px;border:1px solid var(--line-2)}
+.jt-gr-chips .jt-pill[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.jt-gr-revision{border-style:dashed}
+.jt-gr-desafios{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+.jt-gr-desafios li{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:12px;background:var(--surface-2);font-size:13.5px}
+.jt-gr-desafios em{color:var(--dim);font-style:normal;text-align:right}
+.jt-gr-desafios .jt-gr-hoy{border:1px solid rgba(245,134,52,.55)}
+.jt-gr-estado-card .jt-gr-h2{margin-top:10px}
+.jt-gr-dias{display:flex;gap:6px;flex-wrap:wrap}
+.jt-gr-dias span{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:700;background:var(--surface-2);color:var(--dim);border:1px solid var(--line-2)}
+.jt-gr-dias .jt-gr-d-pasado{background:rgba(124,92,255,.22);color:var(--text);border-color:transparent}
+.jt-gr-dias .jt-gr-d-hoy{background:var(--accent);color:#fff;border-color:var(--accent)}
+.jt-gr-dias .jt-gr-d-mas{width:auto;padding:0 10px;border-radius:999px}
+.jt-gr-sinpuesto td{color:var(--dim)}
+.jt-gr-guion{display:inline-block;width:30px;text-align:center;color:var(--dim)}
+.jt-gr-av-medalla{position:relative;display:inline-block}
+/* Medalla del torneo: disco PLATEADO con el ícono del grupo y aro violeta. Nunca dorada. */
+.jt-gr-medalla{position:relative;flex-shrink:0;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:radial-gradient(circle at 35% 30%,#ffffff,#d9dee7 45%,#9aa3b2);box-shadow:0 0 0 3px rgba(124,92,255,.75),0 6px 16px rgba(0,0,0,.45)}
+.jt-gr-medalla::before{content:"";position:absolute;inset:6px;border-radius:50%;border:1px solid rgba(38,48,63,.25)}
+.jt-gr-medalla-ch{width:42px;height:42px;font-size:20px;box-shadow:0 0 0 2px rgba(124,92,255,.75),0 3px 8px rgba(0,0,0,.4)}
+.jt-gr-medalla-ch::before{inset:4px}
+.jt-gr-medalla-av{position:absolute;right:-8px;bottom:-6px;width:30px;height:30px;font-size:15px;box-shadow:0 0 0 2px rgba(124,92,255,.85),0 2px 6px rgba(0,0,0,.55)}
+.jt-gr-medalla-av::before{inset:3px}
+.jt-gr-campeon{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px;border-radius:22px;background:linear-gradient(160deg,var(--jt-violet-2),#1a1029);color:var(--jt-on);border:1px solid rgba(201,208,222,.35)}
+.jt-gr-campeon>div{flex:1 1 200px;min-width:0}
+.jt-gr-campeon .jt-kicker{color:#d9dee7}
+.jt-gr-campeon h2{font-family:var(--display);margin:2px 0;font-size:22px}
+.jt-gr-campeon p{margin:0;color:var(--jt-on-dim);font-size:13.5px}
+.jt-gr-celebra{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.jt-gr-celebra .jt-gr-medalla{width:110px;height:110px;font-size:52px;margin-bottom:8px}
+.jt-gr-celebra .jt-gr-medalla::before{inset:9px}
+.jt-gr-celebra .jt-kicker{color:#c9d0de}
+.jt-gr-celebra h2{font-family:var(--display);margin:4px 0 0;font-size:26px}
+.jt-gr-insignias{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.jt-gr-insignia{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:999px;background:linear-gradient(90deg,#cfd6e2,#eef1f6);color:#26303f;font-weight:800;font-size:12.5px}
+.jt-gr-insignia>span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#fff;font-size:15px}
+.jt-gr-switch{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;cursor:pointer}
+.jt-gr-switch input{width:20px;height:20px;accent-color:var(--accent)}
+.jt-gr-toast{position:fixed;left:50%;bottom:calc(var(--nav-total, 64px) + 18px);transform:translateX(-50%);z-index:60;max-width:calc(100% - 32px);padding:12px 18px;border-radius:999px;background:#26232f;color:#fff;font-weight:700;font-size:13.5px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+@media (min-width:720px){
+  .jt-gr-dos{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}
+  .jt-gr-opciones{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .jt-gr-opcion{align-items:flex-start}
+  .jt-gr-inv-tito{height:200px}
+}

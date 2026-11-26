@@ -2641,3 +2641,19 @@ Tito de Oro, vitrina, competencia dentro de Trivia Yump y los ajustes visuales.
 - **Sale en el mismo próximo AAB** que «¿Sabías que?», «Su música» y la etapa 3.
 - **Siguiente:** etapa 3, grupos y torneos privados. Primero, una propuesta funcional y un
   prototipo navegable, en una rama aparte (ver `docs/YUMP-PLAY-ETAPA3.md`).
+
+## 24. Etapa 3: propuesta y prototipo de grupos y torneos (26/11/2026)
+
+**Rama `feat/yump-play-etapa3-grupos`** (desde `f0993b5`). La propuesta funcional, las siete
+decisiones pendientes con su recomendación y ejemplo, los recorridos, la reutilización sin
+duplicar partidas y los cambios de enlaces para Android están en
+[`YUMP-PLAY-ETAPA3.md`](YUMP-PLAY-ETAPA3.md). Prototipo navegable con datos ficticios en
+`/revision-local/grupos`, sólo en `next dev`. **Las recomendaciones no son reglas aprobadas.**
+No hay backend ni migraciones de grupos.
+
+La base del dueño del 26/11 (torneos de una semana, medio mes o un mes completo; reconocimiento
+propio, distinto del Don Tito de Oro) **amplía y reemplaza en parte** §3.7, §7.3 y §16.3. En
+particular, la propuesta recomienda que el grupo **no tenga clasificación mensual propia**
+(sin «acumulado del mes» ni «Campeón de [grupo] · Mes»), pendiente de confirmación
+(`YUMP-PLAY-ETAPA3.md` §3.4).
+
