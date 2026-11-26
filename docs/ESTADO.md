@@ -442,7 +442,17 @@ que espera su comprobación final:
 - **Verificado:** navegador local en 375 y 1366 px; test nuevo; suite sin otros fallos y `tsc`.
 - **No verificado:** lector de pantalla, Android y el AAB.
 
-**Siguiente:** la comprobación final del dueño de estos tres ajustes (§21.3). Después, la etapa 3,
+**26/11: el resto de la prueba manual de la etapa 2 está APROBADO** (informado por el dueño;
+`YUMP-PLAY.md` §22). Quedan dos detalles, **CONSTRUIDOS EN LOCAL**, que esperan su
+comprobación final:
+- **Llamita:** dentro de un círculo negro con borde sutil, centrada y sobre el borde del avatar.
+- **Previa del invitado:** se quitó el bloque «Tu partida queda en este dispositivo». Es un
+  cambio sólo visual: el guardado local y el bloqueo de intentos siguen igual.
+- **Verificado:** navegador local en 375 y 1366 px; tests; suite sin fallos y `tsc`.
+- **No verificado:** lector de pantalla, Android y el AAB.
+- **Entorno:** Docker y el Supabase local se volvieron a levantar, y el recorrido se rearmó.
+
+**Siguiente:** la comprobación final del dueño de estos dos detalles (§22.3). Después, la etapa 3,
 grupos y torneos, con sus preguntas abiertas (§16.3). Todo va en el mismo próximo AAB que
 «¿Sabías que?» y «Su música». Sin push, merge, deploy, migraciones remotas ni AAB.
 

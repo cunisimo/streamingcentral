@@ -2583,3 +2583,47 @@ comprobación final.** No cambian reglas, cálculos, resultados, premios ni dato
    hoy, se ve «Este desafío ya se jugó acá»; para ver la previa, abrir una ventana privada.
 2. El podio, en la portada o en el ranking: la llamita sobre el borde del avatar.
 3. `/jugar/trivia/archivo`: «Volver a la trivia de hoy» arriba.
+
+## 22. Prueba manual: dos detalles finales de la etapa 2 (26/11/2026)
+
+**Informado por el dueño:** revisó los ajustes de §21 y **el resto de la prueba manual está
+aprobado**. Quedan dos detalles, **construidos en local**, que **esperan su comprobación final**.
+No cambian reglas, cálculos, resultados, premios ni datos.
+
+### 22.1 Ajustes [CONSTRUIDO EN LOCAL]
+
+1. **Llamita en un círculo negro** (`RankingPiezas.tsx` → `Llamita`; `globals.css`):
+   - la llama va centrada dentro de un círculo negro con un borde sutil (blanco al 28 %) y
+     espacio alrededor, así que se distingue del aro dorado;
+   - el círculo mide 26 px (30 px en el puesto 1) y la llama 16 px (18 px);
+   - conserva la posición de §21: superpuesta al borde inferior derecho del avatar y anclada a
+     él;
+   - accesibilidad: el círculo lleva `role="img"` y la etiqueta «Líder provisional»;
+   - mismas reglas de líder provisional y empates.
+2. **Se quitó la aclaración «Tu partida queda en este dispositivo»** de la previa del invitado,
+   con su párrafo y sin reemplazo:
+   - «Jugás sin competir» queda sola, a todo el ancho, seguida de los botones, sin hueco;
+   - se retiró también la regla de dos columnas;
+   - es un cambio sólo visual: el guardado local del intento y el bloqueo de intentos no se
+     tocaron.
+
+### 22.2 Verificación
+
+- **Navegador local, 375 px y 1366 px:**
+  - podio de noviembre, en la portada y en el ranking: círculo negro con la llama centrada
+    (desvío 0 px), sobre el borde del avatar y separada del aro;
+  - previa del invitado: una sola aclaración y 16 px hasta el primer botón;
+  - sin desborde horizontal.
+- **Tests:** `ranking.test.ts` fija el círculo (fondo negro, borde, centrado), el `role="img"`
+  y que el bloque quitado no vuelva. Suite completa sin fallos y `tsc` pasa.
+- **Entorno:**
+  - Docker y el Supabase local se cayeron con el cambio de día y se volvieron a levantar;
+  - el recorrido se rearmó con `terminar` + `preparar` para tener la tanda de hoy;
+  - se borró la marca local de intentos del navegador del panel.
+- **No verificado:** lector de pantalla real, Android y el AAB.
+
+### 22.3 Comprobación del dueño
+
+1. El podio, en `/jugar/trivia` o en `/jugar/trivia/ranking`: la llamita en su círculo negro.
+2. **Sin sesión** → `/jugar/trivia`: sólo «Jugás sin competir» y los botones. Si el navegador
+   ya empezó el desafío de hoy, usar una ventana privada.
