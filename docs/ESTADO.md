@@ -454,8 +454,12 @@ comprobación final:
 - **No verificado:** lector de pantalla, Android y el AAB.
 - **Entorno:** Docker y el Supabase local se volvieron a levantar, y el recorrido se rearmó.
 
-**Siguiente:** la comprobación final del dueño de estos dos detalles (§22.3). Después, la etapa 3,
-grupos y torneos, con sus preguntas abiertas (§16.3). Todo va en el mismo próximo AAB que
+**26/11 (tarde): la ETAPA 2 está APROBADA** (informado por el dueño; `YUMP-PLAY.md` §23): probó
+las últimas correcciones, círculo de la llamita incluido, y dio por aprobada la prueba manual.
+Sigue sólo en local (migraciones 026 y 027 sin aplicar en Producción).
+
+**Siguiente:** la etapa 3, grupos y torneos privados: primero propuesta funcional y prototipo
+(`YUMP-PLAY-ETAPA3.md`), con las decisiones pendientes para el dueño. Todo va en el mismo próximo AAB que
 «¿Sabías que?» y «Su música». Sin push, merge, deploy, migraciones remotas ni AAB.
 
 **«¿Sabías que…?» (19–20/11/2026; PR #8, rama `feat/sabias-que`; prueba manual APROBADA por el

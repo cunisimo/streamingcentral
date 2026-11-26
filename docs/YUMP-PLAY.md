@@ -2628,3 +2628,16 @@ No cambian reglas, cálculos, resultados, premios ni datos.
 1. El podio, en `/jugar/trivia` o en `/jugar/trivia/ranking`: la llamita en su círculo negro.
 2. **Sin sesión** → `/jugar/trivia`: sólo «Jugás sin competir» y los botones. Si el navegador
    ya empezó el desafío de hoy, usar una ventana privada.
+
+## 23. Etapa 2 aprobada (26/11/2026)
+
+**El dueño probó las últimas correcciones (§22, con el círculo de la llamita ya achicado a
+21/23 px) y dio por APROBADA la prueba manual de la etapa 2** (informado por el dueño,
+26/11/2026). Queda aprobado todo lo construido en local en §17–§22: ranking mensual, Don
+Tito de Oro, vitrina, competencia dentro de Trivia Yump y los ajustes visuales.
+
+- **Sigue sólo en local:** migraciones 026 y 027 sin aplicar en Producción; sin push, merge,
+  deploy ni AAB.
+- **Sale en el mismo próximo AAB** que «¿Sabías que?», «Su música» y la etapa 3.
+- **Siguiente:** etapa 3, grupos y torneos privados. Primero, una propuesta funcional y un
+  prototipo navegable, en una rama aparte (ver `docs/YUMP-PLAY-ETAPA3.md`).
