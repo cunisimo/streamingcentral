@@ -118,13 +118,18 @@ test("ajustes finales de la etapa 2: llamita sobre el borde, previa del invitado
   const css = leer("app/globals.css");
   const llama = /\.jt-escalon \.jt-av \.jt-llama\{position:absolute;right:(-?\d+)px;bottom:(-?\d+)px/.exec(css);
   assert.ok(llama && Number(llama[1]) >= -10 && Number(llama[2]) >= -8, "llamita sobre el borde");
+  // 26/11: dentro de un círculo negro con borde sutil, la llama centrada.
+  assert.match(css, /\.jt-escalon \.jt-av \.jt-llama\{[^}]*border-radius:50%;background:#000;border:1px solid [^;]+;display:grid;place-items:center/);
+  assert.match(leer("components/juegos/trivia/RankingPiezas.tsx"), /<span className="jt-llama" role="img" aria-label="Líder provisional"/);
   // Previa del invitado: título con el plazo del desafío (no un 20 fijo), sin globo ni «Don Tito:».
   const trivia = leer("components/juegos/trivia/TriviaPantalla.tsx");
   const previa = trivia.slice(trivia.indexOf("function PreviaInvitado"), trivia.indexOf("function PreviaCompetitiva"));
   assert.match(previa, /<h2 className="jt-previa-inv-t">\{plazoS\} segundos por pregunta/);
   assert.ok(!previa.includes("Don Tito:") && !previa.includes("jt-globo") && !previa.includes("20 segundos"));
   assert.ok(previa.indexOf("</h2>") < previa.indexOf("tito-claqueta"), "Don Tito a la derecha del título");
-  for (const t of ["Jugás sin competir", "Tu partida queda en este dispositivo", "no se transfiere a tu cuenta"]) assert.ok(previa.includes(t), t);
+  assert.ok(previa.includes("Jugás sin competir"));
+  // 26/11: el bloque «Tu partida queda en este dispositivo» se quitó (sólo visual).
+  assert.ok(!previa.includes("Tu partida queda en este dispositivo") && !previa.includes("no se transfiere a tu cuenta"));
   const caso = trivia.slice(trivia.indexOf(`case "previa-invitado"`), trivia.indexOf(`case "previa":`));
   assert.ok(caso.indexOf("<PreviaInvitado") < caso.indexOf("Iniciar sesión y competir") && caso.indexOf("Iniciar sesión y competir") < caso.indexOf("Jugar sin iniciar sesión"));
   assert.ok(!caso.includes("jt-nota"), "sin aclaraciones repetidas debajo de los botones");

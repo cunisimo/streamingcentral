@@ -177,7 +177,7 @@ function Portada({ children }: { children: React.ReactNode }) {
 }
 
 /** Previa del invitado (ajuste del 25/11): el plazo como título, con Don Tito a la derecha
- *  (sin globo), y debajo las dos aclaraciones agrupadas. El plazo sale del desafío. */
+ *  (sin globo), y debajo la aclaración «Jugás sin competir». El plazo sale del desafío. */
 function PreviaInvitado({ plazoS }: { plazoS: number }) {
   return (<>
     <div className="jt-previa-inv">
@@ -186,7 +186,6 @@ function PreviaInvitado({ plazoS }: { plazoS: number }) {
     </div>
     <div className="jt-aclaraciones">
       <section><h3>Jugás sin competir</h3><p>Si empezás sin iniciar sesión, este desafío no sumará al ranking aunque después inicies sesión.</p></section>
-      <section><h3>Tu partida queda en este dispositivo</h3><p>Al empezar se guarda tu intento de hoy. Podés retomarlo acá, pero no empezar otro. El resultado queda en este navegador o instalación y no se transfiere a tu cuenta.</p></section>
     </div>
   </>);
 }
