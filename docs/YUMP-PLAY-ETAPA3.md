@@ -40,6 +40,8 @@
   - Responde 404 en un build de producción y no viaja en el artefacto Android (`revision-local`
     está en `APP_FUERA`). Lo fija `components/juegos/torneos/prototipo/prototipo.test.ts`.
   - La ruta anterior, `/revision-local/grupos`, ya no existe.
+  - El mismo prototipo tiene también **«Mi vitrina»** (Mi cuenta → Mi vitrina → el juego), con
+    su propia selección de persona en la barra (`YUMP-PLAY.md` §25).
 - **Archivos:**
   - `lib/torneos/torneo-nucleo.ts` (+ test): fechas, estados, inscripción, límites, enlace,
     mensaje, apertura de WhatsApp, destino después de iniciar sesión y clasificación. Puros.
@@ -97,9 +99,11 @@ Los límites de la versión anterior (50 integrantes, 3 grupos creados, pertenen
   - `/jugar/torneos/torneo?id=…`: la pantalla principal del torneo (§2.1);
   - `/jugar/torneos/invitacion?c=…`: abrir una invitación;
   - `/torneo/<token>`: el enlace público que se comparte (§7).
-- **Reconocimiento del torneo:** una **medalla plateada con la claqueta 🎬** y aro violeta. En
-  el perfil, la insignia plateada dice «Campeón · [torneo] · Nov 2026». No usa el trofeo ni el
-  dorado, que siguen siendo sólo del Don Tito de Oro.
+- **Reconocimiento del torneo:** una **medalla plateada con la claqueta 🎬** y aro violeta. No
+  usa el trofeo ni el dorado, que siguen siendo sólo del Don Tito de Oro. **No se agrega una
+  insignia por torneo al perfil** (dueño, 27/11): cada torneo ganado se guarda en **«Mi
+  vitrina»**, dentro del grupo «Torneos ganados» de Trivia Yump, con su nombre y su fecha
+  (`YUMP-PLAY.md` §25).
 
 ### 2.1 Pantalla principal del torneo (simplificación del 27/11)
 
@@ -463,6 +467,7 @@ Verificación de la simplificación del 27/11, en el navegador local:
   `tsc` pasa.
 - **No verificado:** WhatsApp abriéndose de verdad (teléfono, WhatsApp Web, app Android), la
   hoja «Otra app», lector de pantalla real y Android.
+- **«Mi vitrina» (27/11):** verificada aparte; ver `YUMP-PLAY.md` §25.
 
 ## 9. Siguiente paso
 

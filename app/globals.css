@@ -2187,3 +2187,48 @@ body.tde-arrastrando{user-select:none;-webkit-user-select:none}
 .jt-to-pie{display:flex;justify-content:center;margin:22px 0 8px}
 .jt-to-salir{color:var(--dim);font-weight:600}
 .jt-to-barra-prop{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+
+/* «Yump Play» · «Mi vitrina» (prototipo, dueño 27/11/2026): colección personal de premios de
+   todos los juegos. Un acceso en Mi cuenta → tarjetas por juego → grupos por tipo (×N). El
+   oro sigue siendo sólo del Don Tito de Oro; la medalla plateada, de los torneos. */
+.jt-to-barra-chk{display:inline-flex;align-items:center;gap:6px;font-weight:600;max-width:100%}
+.jt-to-barra-chk input{width:18px;height:18px;flex-shrink:0;accent-color:var(--jt-gold)}
+.jt-vi-hub{padding:20px 0 16px}
+.jt-vi-hub-av{width:64px;height:64px;border-radius:50%;object-fit:cover;background:var(--surface-2);flex-shrink:0}
+.jt-vi-acceso,.jt-vi-juego{display:flex;align-items:center;gap:14px;min-height:64px;padding:12px 14px;border-radius:20px;background:var(--surface);border:1px solid var(--line-2);box-shadow:var(--sh);color:var(--text);text-decoration:none;transition:border-color .15s,transform .15s}
+.jt-vi-acceso:hover,.jt-vi-juego:hover{border-color:rgba(245,134,52,.6)}
+.jt-vi-acceso:focus-visible,.jt-vi-juego:focus-visible,.jt-vi-grupo-cab:focus-visible{outline:2px solid var(--jt-gold);outline-offset:2px}
+.jt-vi-acceso-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(124,92,255,.18);color:#c9bcff;flex-shrink:0}
+.jt-vi-acceso-t,.jt-vi-juego-t{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.jt-vi-acceso-t b,.jt-vi-juego-t b{font-size:16px}
+.jt-vi-acceso-t small,.jt-vi-juego-t small{color:var(--dim);font-size:13px}
+.jt-vi-chev{color:var(--dim);flex-shrink:0}
+.jt-vi-resto{display:flex;flex-direction:column;gap:8px;margin-top:18px;opacity:.45}
+.jt-vi-resto span{padding:12px 14px;border-radius:14px;border:1px dashed var(--line-2);font-size:14px;color:var(--dim)}
+.jt-vi-juegos{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+/* Tarjeta del juego: el arte entero arriba (como en la portada de Yump Play), nombre y total abajo. */
+.jt-vi-juego{flex-wrap:wrap;padding:0;overflow:hidden;gap:0}
+.jt-vi-juego-arte{flex:0 0 100%;aspect-ratio:3/1;background:var(--jt-violet);display:grid;place-items:center;font-size:44px}
+.jt-vi-juego-arte img{display:block;width:100%;height:100%;object-fit:contain}
+.jt-vi-juego-t{padding:12px 4px 14px 16px}
+.jt-vi-juego .jt-vi-chev{margin-right:14px}
+@media (min-width:720px){.jt-vi-juegos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.jt-vi-grupos{display:grid;gap:10px}
+.jt-vi-grupo{border-radius:18px;background:var(--surface);border:1px solid var(--line-2);overflow:hidden}
+.jt-vi-grupo-cab{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 14px;background:none;border:0;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.jt-vi-grupo-t{flex:1;min-width:0;font-weight:800;font-size:15.5px}
+.jt-vi-cant{font-family:var(--display);font-weight:800;font-size:18px;color:var(--text)}
+.jt-vi-grupo .resenas-chev{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;color:var(--dim);overflow:visible;transition:transform .2s;flex-shrink:0}
+.jt-vi-grupo.abierto .resenas-chev{transform:rotate(180deg)}
+.jt-vi-ic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex-shrink:0}
+.jt-vi-ic-oro{background:radial-gradient(circle at 35% 30%,#3a2a05,#1a1029);box-shadow:0 0 0 2px var(--jt-gold)}
+.jt-vi-ic-oro img{height:34px;width:auto}
+.jt-vi-ic-gen{background:var(--surface-2);color:var(--dim);font-size:18px}
+.jt-vi-victorias{list-style:none;margin:0;padding:0 14px 8px 68px;border-top:1px solid var(--line-2)}
+.jt-vi-victorias li{display:flex;flex-direction:column;gap:2px;padding:10px 0;border-bottom:1px solid var(--line-2)}
+.jt-vi-victorias li:last-child{border-bottom:0}
+.jt-vi-victorias b{font-size:14.5px;font-weight:700}
+.jt-vi-victorias small{color:var(--dim);font-size:12.5px}
+@media (max-width:420px){.jt-vi-victorias{padding-left:16px}}
+@media (prefers-reduced-motion:reduce){.jt-vi-grupo .resenas-chev{transition:none}}
+.jt-vi-juegos+.jt-nota,.jt-to-vacio+.jt-nota{margin-top:12px}

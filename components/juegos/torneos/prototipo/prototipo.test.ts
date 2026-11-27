@@ -118,3 +118,48 @@ test("ingreso: el destino después de iniciar sesión pasa por la lista blanca",
   assert.match(proto, /destinoTrasLogin\(leerSesion\(CLAVE_VOLVER\)\)/);
   assert.match(proto, /escribirSesion\(CLAVE_VOLVER, rutaInvitacion\(t\.token\)\)/);
 });
+
+// ---------------------------------------------------------------- «Mi vitrina» (dueño, 27/11)
+const vitrina = sinComentarios(leer("components/juegos/torneos/prototipo/PrototipoVitrina.tsx"));
+const vitrinaDatos = leer("components/juegos/torneos/prototipo/vitrina-datos.ts");
+
+test("Mi vitrina: un único acceso en Mi cuenta y ninguna insignia por victoria", () => {
+  assert.equal((vitrina.match(/<b>Mi vitrina<\/b>/g) ?? []).length, 1);
+  assert.match(vitrina, /href="#vitrina"/);
+  assert.doesNotMatch(vitrina, /Insignia|jt-insignia|InsigniasCuenta/);
+});
+
+test("Mi vitrina: recorrido Mi vitrina → juego → premios, con regreso visible", () => {
+  assert.match(vitrina, /migas=\{\["#cuenta", "Mi cuenta"\]\}/);
+  assert.match(vitrina, /migas=\{\["#vitrina", "Mi vitrina"\]\}/);
+  assert.match(vitrina, /‹ Volver a Mi vitrina/);
+  assert.match(vitrina, /href=\{`#vitrina-juego\/\$\{juego\.id\}`\}/);
+  assert.match(vitrina, /tarjetasVitrina\(f\.victorias, f\.juegos\)/);
+  assert.match(vitrina, /coleccionDeJuego\(f\.victorias, juego\.id, f\.tipos\)/);
+  assert.match(vitrina, /aria-expanded=\{abierto\}/);
+});
+
+test("Mi vitrina: estado sin premios con el texto aprobado", () => {
+  assert.match(vitrina, /<h2>Tu primer premio te espera<\/h2>/);
+  assert.match(vitrina, /href="\/jugar">Explorar Yump Play</);
+});
+
+test("Mi vitrina: el oro es sólo del Don Tito de Oro y la medalla, de los torneos", () => {
+  assert.match(vitrina, /tipo\.distincion === "oro"\) return <span className="jt-vi-ic jt-vi-ic-oro"><img src="\/juegos\/trivia\/trofeo-sm\.webp"/);
+  assert.match(vitrina, /tipo\.distincion === "medalla"\) return <span className="jt-to-medalla/);
+});
+
+test("Mi vitrina: el juego ficticio se identifica sólo en la barra de revisión", () => {
+  assert.doesNotMatch(vitrina, /Juego B|ficticio|FICTICIO|ejemplo/i);
+  assert.doesNotMatch(producto, /Juego B|premio FICTICIOS/);
+  assert.match(proto, /Sumar «Juego B»: juego y premio FICTICIOS/);
+  assert.match(vitrinaDatos, /JUEGO_FICTICIO/);
+  for (const src of [vitrina, vitrinaDatos]) assert.doesNotMatch(src, /supabase|\.rpc\(|clienteTrivia|useClienteTrivia|fetch\(/);
+});
+
+test("Mi vitrina: reemplaza «Insignia permanente» y la vitrina pública de campeones no cambia", () => {
+  assert.doesNotMatch(vitrina, /Insignia permanente|En su perfil/);
+  assert.match(vitrina, /<b>En su vitrina personal<\/b>Cada Don Tito de Oro se guarda en Mi vitrina, con el mes y el año\./);
+  assert.match(vitrina, /Sólo vos ves tu vitrina\./);
+  assert.match(leer("components/juegos/VitrinaPantalla.tsx"), /Esta es la vitrina de Trivia Yump\./);
+});

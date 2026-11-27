@@ -2699,3 +2699,116 @@ sumaba resultados anteriores al ingreso. El acordeón «Cómo funciona el torneo
 dueño, sin la referencia a medianoche ni las 24 horas de revisión
 (`YUMP-PLAY-ETAPA3.md` §2.1, §3.2 y §3.3).
 
+## 25. «Mi vitrina»: la colección personal de premios de Yump Play (27/11/2026)
+
+**Aprobado por el dueño (27/11):** una vitrina **personal** que reúne los premios de **todos
+los juegos** de Yump Play, no sólo de la trivia. Por ahora es **prototipo y documentación**:
+no hay backend, tablas ni pantallas reales nuevas (rama local `feat/yump-play-etapa3-torneos`).
+
+### 25.1 Organización
+
+1. **Acceso:** en «Mi cuenta», **un único acceso «Mi vitrina»**. El perfil deja de acumular una
+   insignia por cada victoria.
+2. **Mi vitrina:** una tarjeta por **juego con premios** (imagen o ícono, nombre y cantidad
+   total de premios). Los juegos sin premios no aparecen. En celular, una columna; desde
+   720 px, dos.
+3. **Premios de un juego:** al tocar la tarjeta se abre la colección del juego, **agrupada por
+   tipo de premio** («Don Tito de Oro ×3», «Torneos ganados ×5»), sin una tarjeta grande por
+   victoria. Cada grupo se despliega y lista sus victorias, la más reciente primero:
+   - premio mensual: **mes y año** («Octubre de 2026»);
+   - torneo: **nombre y fecha** («Semana de terror · 8 de noviembre de 2026»);
+   - un empate exacto dice «Compartido», y sigue siendo una victoria propia.
+
+   **Agrupar es sólo presentación:** cada victoria se conserva individualmente en el historial;
+   nada se combina ni se elimina. El recorrido es **Mi vitrina → juego → premios**, con regreso
+   visible arriba («‹ Mi cuenta», «‹ Mi vitrina») y al pie («‹ Volver a Mi vitrina»).
+4. **Preparada para otros juegos:** cada juego declara sus propios tipos de premio
+   (`TIPOS_PREMIO` en `lib/vitrina/vitrina-nucleo.ts`). Sumar un juego con premios es sumar
+   entradas, sin rediseñar la vitrina. Una victoria de un tipo que el catálogo no conoce se
+   muestra igual («Otros premios»): nunca se pierde. **No hay premios ni reglas para juegos
+   futuros.**
+5. **Sin premios:** «Tu primer premio te espera» y el botón «Explorar Yump Play» (`/jugar`).
+6. **Dos vitrinas distintas:** la **vitrina pública de campeones** de Trivia Yump
+   (`/jugar/trivia/vitrina`) conserva su función actual. **«Mi vitrina» es la colección
+   personal** y, por ahora, **sólo la ve su dueño** (la pantalla lo dice: «Sólo vos ves tu
+   vitrina.»).
+7. **Identidad visual:** se conservan los estilos de Yump Play y el modo oscuro. El **trofeo
+   dorado** es sólo del Don Tito de Oro; la **medalla plateada con la claqueta**, de los
+   torneos. Los premios **se siguen asignando automáticamente**: la vitrina sólo organiza cómo
+   se presentan.
+
+### 25.2 El texto que reemplaza «Insignia permanente en su perfil»
+
+En «Qué recibe quien gana» del Don Tito de Oro (texto propuesto, visible en el prototipo en
+«Don Tito de Oro (texto nuevo)»):
+
+| Antes | Propuesto |
+|---|---|
+| **Insignia permanente** · En su perfil, con el mes y el año. | **En su vitrina personal** · Cada Don Tito de Oro se guarda en Mi vitrina, con el mes y el año. |
+| **Lugar en la vitrina** · Junto a los campeones anteriores. | **Lugar en la vitrina de campeones** · Junto a los campeones anteriores. |
+| **Para compartir** · Un mensaje con el resultado y el enlace a la vitrina. | **Para compartir** · Un mensaje con el resultado y el enlace a la vitrina de campeones. |
+| «Tus insignias» (lista de insignias) | «En tu vitrina» · «Tenés N Don Tito de Oro.» · «Ver en Mi vitrina» |
+| «La insignia lleva el mes y el año en que se ganó, y queda para siempre.» / «Así se ve en el perfil» | «Cada Don Tito de Oro queda en la vitrina personal de quien lo gana, con el mes y el año.» |
+
+«Vitrina» a secas pasa a decir «vitrina de campeones» donde puede confundirse con la personal.
+
+**Referencias del producto real que cambian JUNTO con la implementación** (hoy siguen como
+están, porque «Mi vitrina» todavía no existe y cambiarlas antes prometería una pantalla que no
+hay):
+- `components/juegos/trivia/PremioPantalla.tsx`: los textos de la tabla de arriba.
+- `components/juegos/trivia/CompetenciaTrivia.tsx`: «Ya está en la vitrina y en tus insignias»
+  → «Ya está en la vitrina de campeones y en tu vitrina personal».
+- `components/juegos/trivia/InsigniasCuenta.tsx` (montado en `components/UserHub.tsx` debajo
+  del saludo): se reemplaza por el acceso «Mi vitrina». El mosaico «Mis emblemas ·
+  Próximamente» del mismo hub queda cubierto por «Mi vitrina» y se retira.
+- `YUMP-PLAY-ETAPA3.md` §2: el torneo ya no agrega una insignia al perfil (corregido).
+- Las descripciones de la etapa 2 en este documento (§17 a §23: «insignia permanente», «la
+  insignia en Mi cuenta») describen el **comportamiento real actual** y quedan como
+  antecedente; no se reescriben.
+
+### 25.3 Modelo (puro, sin backend)
+
+`lib/vitrina/vitrina-nucleo.ts` (+ test, 6 casos): `Victoria` (un reconocimiento: juego, tipo,
+fecha, mes o evento, compartido), `TipoPremio` (juego, nombre del grupo, distinción `oro` /
+`medalla` / `generica`, forma `mes` / `evento`), `tarjetasVitrina` (sólo juegos con premios, en
+el orden del catálogo), `coleccionDeJuego` (grupos por tipo, todas las victorias, la más
+reciente primero) y los textos («Octubre de 2026», «8 de noviembre de 2026», «8 premios»).
+Hoy sólo lo usa el prototipo.
+
+**Para el backend (pendiente, sin implementar):** la vitrina **no necesita tabla propia**:
+lee los reconocimientos que cada juego ya guarda (en la trivia, los Don Tito de Oro de la
+migración 027 y los campeones de torneo de `torneo_campeones`, §6 de la etapa 3) a través de
+una función que devuelva sólo los de la cuenta que pregunta. Queda abierto con el resto de la
+implementación.
+
+### 25.4 Prototipo
+
+En `/revision-local/torneos` (mismas guardas: 404 en producción, fuera del artefacto Android):
+pantallas «Mi cuenta», «Mi vitrina», «Mi vitrina · Trivia Yump» y «Don Tito de Oro (texto
+nuevo)». La barra de revisión elige la **persona** (con muchas victorias: 3 Don Tito de Oro y
+5 torneos; con un solo premio; sin premios) y puede **sumar «Juego B»**, un juego y un premio
+**ficticios** para comprobar que entra otro juego sin rediseñar. Ese ejemplo se identifica
+**sólo en la barra**; no es un juego ni un premio anunciado. Archivos:
+`components/juegos/torneos/prototipo/PrototipoVitrina.tsx` y `vitrina-datos.ts`; estilos
+`.jt-vi-*` al final de `app/globals.css`.
+
+### 25.5 Verificación
+
+- **Navegador local, 375 px:** Mi cuenta con un solo acceso «Mi vitrina» → Mi vitrina con la
+  tarjeta de Trivia Yump (arte entero, «8 premios») → la colección con «Don Tito de Oro ×3» y
+  «Torneos ganados ×5», cada grupo desplegable con sus victorias (meses con «Compartido»;
+  torneos con nombre y fecha). Persona sin premios: «Tu primer premio te espera» y «Explorar
+  Yump Play». Sin desborde horizontal.
+- **1366 px:** con «Juego B» activado, dos tarjetas en dos columnas («Trivia Yump · 8 premios»,
+  «Juego B · 2 premios»); la colección de «Juego B» muestra su propio tipo; «Don Tito de Oro
+  (texto nuevo)» con los textos de §25.2 y «Tenés 3 Don Tito de Oro». Sin desborde.
+- **Tests:** `vitrina-nucleo.test.ts` (6) y 6 casos nuevos en `prototipo.test.ts` (acceso
+  único sin insignias, recorrido con regreso, estado vacío, oro sólo para el Don Tito de Oro,
+  juego ficticio sólo en la barra, texto nuevo y vitrina pública intacta). Suite completa:
+  2736 tests, 2720 pasan, 0 fallan (16 omitidos); `tsc` pasa.
+- **No verificado:** lector de pantalla real y Android. No hay backend que probar.
+
+**Siguiente paso:** el dueño revisa el recorrido. La implementación real (función de lectura,
+pantalla en `/cuenta`, cambio de los textos de §25.2) va con la de la etapa 3, en local y sin
+push, merge, deploy, migraciones remotas ni AAB hasta su autorización. Las demás decisiones
+pendientes de la etapa 3 siguen abiertas.

@@ -460,6 +460,25 @@ comprobación final:
 las últimas correcciones, círculo de la llamita incluido, y dio por aprobada la prueba manual.
 Sigue sólo en local (migraciones 026 y 027 sin aplicar en Producción).
 
+**27/11 (noche): «MI VITRINA», COLECCIÓN PERSONAL DE PREMIOS DE YUMP PLAY (PROTOTIPO)** (rama
+local `feat/yump-play-etapa3-torneos`; `YUMP-PLAY.md` §25).
+- **Decisión del dueño (informada por el dueño, 27/11):** una vitrina personal para los premios
+  de **todos** los juegos, con un único acceso «Mi vitrina» en Mi cuenta (sin una insignia por
+  victoria en el perfil): tarjetas por juego con premios → colección agrupada por tipo (×N) →
+  victorias individuales. Sin premios: «Tu primer premio te espera» / «Explorar Yump Play».
+  La vitrina pública de campeones no cambia; «Mi vitrina» sólo la ve su dueño. **Sin backend
+  por ahora.** Las demás decisiones pendientes siguen abiertas.
+- **Hecho (comprobado en código/Git):** modelo puro `lib/vitrina/vitrina-nucleo.ts` (+ test);
+  pantallas del prototipo («Mi cuenta», «Mi vitrina», el juego y el texto nuevo del Don Tito de
+  Oro) con persona y juego ficticio elegibles sólo en la barra; texto que reemplaza «Insignia
+  permanente en su perfil» y lista de referencias reales que cambian con la implementación
+  (`PremioPantalla`, `CompetenciaTrivia`, `InsigniasCuenta`/`UserHub`, mosaico «Mis
+  emblemas»). El producto real **no se tocó**.
+- **Verificado (navegador local, 375 y 1366 px):** recorrido completo con muchas victorias, un
+  premio y sin premios; dos juegos con «Juego B»; sin desbordes. Suite completa: 2736 tests, 2720 pasan, 0 fallan (16 omitidos);
+  `tsc` pasa.
+- **No verificado:** lector de pantalla real y Android.
+
 **27/11 (tarde): ETAPA 3, INSCRIPCIÓN HASTA EL INICIO Y REGLAS DEL TORNEO** (rama local
 `feat/yump-play-etapa3-torneos`; `YUMP-PLAY-ETAPA3.md` §1, §2.1, §3.2, §3.3, §8).
 - **Decisión del dueño (informada por el dueño, 27/11):** la inscripción **cierra cuando

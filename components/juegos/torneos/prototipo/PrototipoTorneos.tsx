@@ -36,13 +36,19 @@ import {
 import type { MensajeCompartir } from "@/lib/compartir";
 import { AvatarConTrofeo, PosC, avatarSrc } from "@/components/juegos/trivia/RankingPiezas";
 import { HOY, ID_INVITACION, TORNEOS, YO, sinMi, type Persona, type TorneoProto } from "./datos";
+import { MiCuenta, MiVitrina, PremioTexto, VitrinaJuego, type FuenteVitrina } from "./PrototipoVitrina";
+import { TIPOS_PREMIO } from "@/lib/vitrina/vitrina-nucleo";
+import {
+  AVATAR_PERSONA, FICTICIAS_JUEGO_B, JUEGOS_VITRINA, JUEGO_FICTICIO, NOMBRE_PERSONA, TIPOS_FICTICIOS, VICTORIAS_POR_PERSONA,
+  type PersonaVitrina,
+} from "./vitrina-datos";
 
-type Pantalla = "mis-torneos" | "crear" | "torneo" | "invitacion" | "login" | "confirmar";
+type Pantalla = "mis-torneos" | "crear" | "torneo" | "invitacion" | "login" | "confirmar" | "cuenta" | "vitrina" | "vitrina-juego" | "premio";
 interface Ruta { p: Pantalla; arg: string }
 type ModoWa = "real" | "bloqueado";
 type Rol = "ejemplo" | "organizador" | "participante";
 
-const VALIDAS: Pantalla[] = ["mis-torneos", "crear", "torneo", "invitacion", "login", "confirmar"];
+const VALIDAS: Pantalla[] = ["mis-torneos", "crear", "torneo", "invitacion", "login", "confirmar", "cuenta", "vitrina", "vitrina-juego", "premio"];
 function leerRuta(): Ruta {
   const h = typeof location === "undefined" ? "" : decodeURIComponent(location.hash.replace(/^#/, ""));
   const [p, ...resto] = h.split("/");
@@ -65,7 +71,10 @@ const DURACION_TXT: Record<Duracion, string> = { semana: "Una semana", quincena:
  *  muestran SÓLO en la barra de revisión, nunca en la interfaz del producto. */
 const PROPUESTAS: Record<Pantalla, number[]> = {
   "mis-torneos": [6], crear: [1, 2, 6], torneo: [2, 4, 5], invitacion: [2, 6], login: [], confirmar: [6],
+  cuenta: [], vitrina: [], "vitrina-juego": [], premio: [],
 };
+/** «Mi vitrina» (dueño, 27/11): pantallas de la colección personal de premios. */
+const PANTALLAS_VITRINA: Pantalla[] = ["cuenta", "vitrina", "vitrina-juego", "premio"];
 
 /** Torneos de ejemplo para la barra de revisión. */
 const EJEMPLOS: [string, string][] = [
@@ -105,6 +114,8 @@ export default function PrototipoTorneos() {
   const [cerrados, setCerrados] = useState<string[]>([]);
   const [medallas, setMedallas] = useState<MedallaTorneo[]>([]);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [persona, setPersona] = useState<PersonaVitrina>("muchas");
+  const [conFicticio, setConFicticio] = useState(false);
 
   useEffect(() => {
     const leer = () => { setRuta(leerRuta()); window.scrollTo(0, 0); };
@@ -138,6 +149,14 @@ export default function PrototipoTorneos() {
     setAviso(nuevas.length ? "Cierre automático: Yump asignó el campeón" : "Cierre automático: sin campeón");
   };
 
+  // «Mi vitrina»: la persona de ejemplo y el juego ficticio salen de la barra de revisión.
+  const fuente: FuenteVitrina = {
+    nombre: NOMBRE_PERSONA[persona], avatar: AVATAR_PERSONA[persona],
+    victorias: [...VICTORIAS_POR_PERSONA[persona], ...(conFicticio && persona !== "ninguna" ? FICTICIAS_JUEGO_B : [])],
+    juegos: conFicticio ? [...JUEGOS_VITRINA, JUEGO_FICTICIO] : JUEGOS_VITRINA,
+    tipos: conFicticio ? [...TIPOS_PREMIO, ...TIPOS_FICTICIOS] : [...TIPOS_PREMIO],
+  };
+
   let cuerpo: React.ReactNode;
   switch (ruta.p) {
     case "crear": cuerpo = <CrearTorneo lista={lista} onCrear={(x) => { setNuevo(x); escribirSesion(CLAVE_NUEVO, JSON.stringify(x)); setAviso(`Creaste «${x.nombre}»`); ir(`torneo/${x.id}`); }} />; break;
@@ -153,13 +172,17 @@ export default function PrototipoTorneos() {
     case "confirmar": cuerpo = !sesion ? <Invitacion estado="ok" sesion={false} t={porId(ID_INVITACION)} />
       : entre ? <Invitacion estado="ya-estas" sesion t={porId(ID_INVITACION)} />
       : <Confirmar t={porId(ID_INVITACION)} lista={lista} onEntrar={() => { setEntre(true); setAviso("Ya participás en «Maratón de series»"); ir(`torneo/${ID_INVITACION}`); }} />; break;
+    case "cuenta": cuerpo = <MiCuenta f={fuente} />; break;
+    case "vitrina": cuerpo = <MiVitrina f={fuente} />; break;
+    case "vitrina-juego": cuerpo = <VitrinaJuego key={ruta.arg} f={fuente} id={ruta.arg} />; break;
+    case "premio": cuerpo = <PremioTexto f={fuente} />; break;
     default: cuerpo = <MisTorneos sesion={sesion} lista={lista} />;
   }
 
   return (<div className="jt">
     <BarraRevision ruta={ruta} sesion={sesion} setSesion={setSesion} modoWa={modoWa} setModoWa={setModoWa}
       rol={rol} setRol={setRol} estadoEnlace={estadoEnlace} setEstadoEnlace={setEstadoEnlace} nuevo={nuevo}
-      torneo={torneoActual} onCierre={simularCierre} />
+      torneo={torneoActual} onCierre={simularCierre} persona={persona} setPersona={setPersona} conFicticio={conFicticio} setConFicticio={setConFicticio} />
     {cuerpo}
     {aviso && <div className="jt-to-toast" role="status">{aviso}</div>}
   </div>);
@@ -170,9 +193,10 @@ function BarraRevision(p: {
   ruta: Ruta; sesion: boolean; setSesion: (s: boolean) => void; modoWa: ModoWa; setModoWa: (m: ModoWa) => void;
   rol: Rol; setRol: (r: Rol) => void; estadoEnlace: string; setEstadoEnlace: (e: string) => void;
   nuevo: TorneoProto | null; torneo: TorneoProto | null; onCierre: (x: TorneoProto) => void;
+  persona: PersonaVitrina; setPersona: (x: PersonaVitrina) => void; conFicticio: boolean; setConFicticio: (b: boolean) => void;
 }) {
-  const pantallas: [string, string][] = [["mis-torneos", "Mis torneos"], ["crear", "Crear torneo"], ["torneo/semana-cine", "Pantalla del torneo"], ["invitacion/sin-sesion", "Invitación sin sesión"], ["confirmar", "Confirmar participación"]];
-  const actualPantalla = p.ruta.p === "torneo" ? "torneo/semana-cine" : p.ruta.p === "invitacion" ? "invitacion/sin-sesion" : p.ruta.p;
+  const pantallas: [string, string][] = [["mis-torneos", "Mis torneos"], ["crear", "Crear torneo"], ["torneo/semana-cine", "Pantalla del torneo"], ["invitacion/sin-sesion", "Invitación sin sesión"], ["confirmar", "Confirmar participación"], ["cuenta", "Mi cuenta"], ["vitrina", "Mi vitrina"], ["vitrina-juego/trivia", "Mi vitrina · Trivia Yump"], ["premio", "Don Tito de Oro (texto nuevo)"]];
+  const actualPantalla = p.ruta.p === "torneo" ? "torneo/semana-cine" : p.ruta.p === "invitacion" ? "invitacion/sin-sesion" : p.ruta.p === "vitrina-juego" ? "vitrina-juego/trivia" : p.ruta.p;
   const ejemplos: [string, string][] = p.nuevo ? [[p.nuevo.id, `Programado · ${p.nuevo.nombre} (recién creado)`], ...EJEMPLOS] : EJEMPLOS;
   const props = PROPUESTAS[p.ruta.p];
   return (<div className="jt-to-barra" role="region" aria-label="Revisión del prototipo (no es parte del producto)">
@@ -198,17 +222,25 @@ function BarraRevision(p: {
         <select value={p.estadoEnlace} onChange={(e) => { p.setEstadoEnlace(e.target.value); ir("invitacion/estado"); }}>
           {[["ok", "Vigente"], ["empezado", "Ya empezó"], ["renovado", "Renovado"], ["cerradas", "Inscripciones cerradas"], ["lleno", "Completo"], ["limite", "Límite de participaciones"], ["bloqueado", "Bloqueado"], ["terminado", "Torneo terminado"]].map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select></label>)}
-    <label className="jt-to-barra-sel">WhatsApp
+    {PANTALLAS_VITRINA.includes(p.ruta.p) && (<>
+      <label className="jt-to-barra-sel">Persona
+        <select value={p.persona} onChange={(e) => p.setPersona(e.target.value as PersonaVitrina)}>
+          <option value="muchas">Con muchas victorias</option><option value="una">Con un solo premio</option><option value="ninguna">Sin premios</option>
+        </select></label>
+      <label className="jt-to-barra-chk"><input type="checkbox" checked={p.conFicticio} onChange={(e) => p.setConFicticio(e.target.checked)} />
+        Sumar «Juego B»: juego y premio FICTICIOS, sólo para comprobar que entra otro juego (no es un juego ni un premio anunciado)</label>
+    </>)}
+    {!PANTALLAS_VITRINA.includes(p.ruta.p) && <label className="jt-to-barra-sel">WhatsApp
       <select value={p.modoWa} onChange={(e) => p.setModoWa(e.target.value as ModoWa)}>
         <option value="real">Abrir de verdad</option><option value="bloqueado">Simular bloqueo</option>
-      </select></label>
+      </select></label>}
     <button type="button" className="jt-btn jt-btn-sec jt-btn-ch" aria-pressed={p.sesion} onClick={() => p.setSesion(!p.sesion)}>{p.sesion ? "Con sesión" : "Sin sesión"}</button>
     {props.length > 0 && <span className="jt-to-barra-prop">Decisiones pendientes en esta pantalla: {props.map((n) => <span key={n} className="jt-to-prop">§3.{n}</span>)}</span>}
   </div>);
 }
 
 // ---------------------------------------------------------------- Piezas
-function Cabecera({ migas, kicker, titulo, bajada, meta, ilus = "telefono" }: { migas?: [string, string]; kicker?: string; titulo: string; bajada?: string; meta?: React.ReactNode; ilus?: "telefono" | "claqueta" | "ninguna" }) {
+export function Cabecera({ migas, kicker, titulo, bajada, meta, ilus = "telefono" }: { migas?: [string, string]; kicker?: string; titulo: string; bajada?: string; meta?: React.ReactNode; ilus?: "telefono" | "claqueta" | "ninguna" }) {
   return (<header className="jt-cab">
     <img className="jt-cab-fondo" src="/juegos/trivia/fondo-760.webp" srcSet="/juegos/trivia/fondo-760.webp 760w, /juegos/trivia/fondo-1400.webp 1400w" sizes="100vw" alt="" />
     <div className="jt-cab-in">
@@ -232,7 +264,7 @@ function Subnav() {
   </nav>);
 }
 
-function Envoltura({ children, ancho = 720 }: { children: React.ReactNode; ancho?: number }) {
+export function Envoltura({ children, ancho = 720 }: { children: React.ReactNode; ancho?: number }) {
   return <div className="jt-wrap jt-to-wrap" style={{ maxWidth: ancho }}>{children}</div>;
 }
 /** Etiqueta NO interactiva con el estado real del torneo. */
