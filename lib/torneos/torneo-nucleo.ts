@@ -114,17 +114,18 @@ export function definitivoDesde(p: Periodo): string {
   return sumarDias(p.fin, 2);
 }
 
-/** PROPUESTA §3.2: se puede entrar desde que se crea hasta el último día del torneo, si
- *  el organizador no cerró las inscripciones. En revisión o terminado, ya no. */
+/** DEFINIDO POR EL DUEÑO (27/11): la inscripción CIERRA CUANDO EMPIEZA el torneo (00:00 del
+ *  primer día). Hay que sumarse antes; una vez comenzado no entra nadie nuevo. Antes del
+ *  inicio, además, el organizador puede tenerla cerrada (eso sigue siendo propuesta §3.2). */
 export function inscripcionAbierta(p: Periodo, ahora: string, abiertaPorOrganizador: boolean): boolean {
   if (!abiertaPorOrganizador) return false;
-  const e = estadoTorneo(p, ahora);
-  return e === "pendiente" || e === "activo";
+  return estadoTorneo(p, ahora) === "pendiente";
 }
 
 /** Cuenta un desafío si y sólo si su FECHA (día argentino del desafío, no de la partida)
- *  cae dentro del período. Nunca el acumulado del mes. PROPUESTA §3.3: también los
- *  desafíos de esas fechas jugados ANTES de entrar (es la misma partida diaria). */
+ *  cae dentro del período. Nunca el acumulado del mes. Como la inscripción cierra al
+ *  empezar (27/11), todo participante está anotado desde el primer día: no existe el caso
+ *  de resultados anteriores al ingreso. */
 export function desafioCuenta(p: Periodo, fechaDesafio: string): boolean {
   aUtc(fechaDesafio);
   return fechaDesafio >= p.inicio && fechaDesafio <= p.fin;

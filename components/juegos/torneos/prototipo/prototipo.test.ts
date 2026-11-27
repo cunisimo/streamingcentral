@@ -54,7 +54,9 @@ test("revisión separada del producto: estados y decisiones pendientes sólo en 
   assert.doesNotMatch(producto, /href=\{`#torneo\/\$\{e\}`\}/, "el estado volvió a ser un selector");
   assert.match(proto, /aria-label="Revisión del prototipo \(no es parte del producto\)"/);
   const props = /const PROPUESTAS[^=]*=\s*\{([\s\S]*?)\};/.exec(proto)?.[1] ?? "";
-  for (const n of [1, 2, 3, 4, 5, 6]) assert.match(props, new RegExp(`\\b${n}\\b`), `falta la decisión ${n}`);
+  const numeros = new Set((props.match(/\d+/g) ?? []).map(Number));
+  for (const n of [1, 2, 4, 5, 6]) assert.ok(numeros.has(n), `falta la decisión ${n}`);
+  assert.ok(!numeros.has(3), "la decisión 3 (resultados previos al ingreso) ya no existe");
 });
 
 test("estado como etiqueta; «en revisión» se presenta como «Finalizando» con resultados provisionales", () => {
@@ -74,10 +76,25 @@ test("invitación compacta y en un solo lugar; alternativas sólo si falla", () 
   assert.doesNotMatch(producto, /[Ee]nviad[ao]s? por WhatsApp/);
 });
 
-test("reglas en un solo acordeón y sin la fila de días", () => {
+test("reglas: el texto del dueño (27/11), en un solo acordeón y en una sola pantalla", () => {
   assert.equal((producto.match(/Cómo funciona el torneo<\/span>/g) ?? []).length, 1);
-  assert.equal((producto.match(/después de medianoche/g) ?? []).length, 1);
-  assert.doesNotMatch(producto, /Cuentan sólo estos desafíos|jt-to-dias|function Dias/);
+  assert.equal((producto.match(/<ReglasTorneo /g) ?? []).length, 1, "el acordeón se usa en una sola pantalla");
+  for (const regla of [
+    "Sumate antes del inicio. Las inscripciones cierran cuando empieza el torneo.",
+    "jugá la trivia diaria con tu cuenta. No tenés que jugar otra partida: tu resultado suma en este torneo y en el ranking general de la trivia.",
+    "Gana quien acumule más respuestas correctas. Si hay empate, gana quien haya tardado menos en total, incluyendo las respuestas incorrectas y las preguntas sin responder.",
+    "Si también empatan en tiempo, comparten el puesto. Si quedan primeros, comparten la medalla.",
+    "Cuando se confirman los resultados finales, Yump anuncia automáticamente al campeón.",
+    "Jugar sin iniciar sesión y las partidas del archivo no suman.",
+  ]) assert.equal(producto.split(regla).length - 1, 1, `regla ausente o repetida: ${regla.slice(0, 40)}`);
+  assert.match(producto, /<li>Del \{fechaCorta\(t\.periodo\.inicio\)\} al \{fechaCorta\(t\.periodo\.fin\)\}, jugá/);
+  assert.doesNotMatch(producto, /medianoche|24 horas|24 h|Cuentan sólo estos desafíos|jt-to-dias|function Dias/);
+});
+
+test("inscripción: cierra al empezar; sin resultados anteriores al ingreso", () => {
+  assert.match(proto, /const puedeInscribirse = \(x: TorneoProto\) => x\.inscripcionAbierta && x\.estado === "pendiente";/);
+  assert.doesNotMatch(producto, /Entrás con|ya jugaste|MIAS_INVITACION/);
+  assert.match(datos, /id: "maraton"[\s\S]*?estado: "pendiente"/);
 });
 
 test("salir: sólo un botón secundario, sin tarjeta ni título", () => {

@@ -71,6 +71,9 @@ Del 26/11 (tarde) y del cambio de diseño del 26/11 (noche):
 - La competencia **permanece dentro de Trivia Yump**; Yump Play sigue como catálogo.
 - Cada torneo y cada clasificación **identifica su juego**. No se construye nada para juegos
   futuros.
+- **La inscripción cierra cuando empieza el torneo** (27/11). Hay que sumarse antes del
+  inicio; una vez comenzado no entran participantes nuevos. Por eso no existe la regla de
+  sumar resultados anteriores al ingreso (§3.3).
 - **El campeón lo determina Yump, automáticamente** (27/11). Ni el organizador ni un
   administrador lo eligen ni lo modifican. Al cierre definitivo y con las partidas pendientes
   resueltas: más aciertos; a igualdad, menor tiempo total (incluidas incorrectas y agotadas);
@@ -110,21 +113,35 @@ Una sola pantalla por torneo, con esta jerarquía:
    - en juego: el avance («Día 4 de 7») y «Jugar el desafío de hoy»;
    - finalizando: «Resultados finales el [fecha] a las [hora]»;
    - terminado: el campeón con su medalla (o «Este torneo terminó sin campeón»).
-4. **Invitación** (sólo quien organiza y sólo mientras se pueda inscribir, §3.2): una fila
-   «Invitá a alguien» + «Enviar por WhatsApp» (§5).
+4. **Invitación** (sólo quien organiza y sólo antes de que empiece, porque la inscripción cierra
+   al empezar): una fila «Invitá a alguien» + «Enviar por WhatsApp» (§5).
 5. **Clasificación y tu puesto**: «Clasificación provisional» mientras se juega o finaliza
    (sin campeón ni medalla), «Clasificación final» al terminar. En programado, la lista de
    anotados.
-6. **«Cómo funciona el torneo»**: el único acordeón con las reglas, cerrado por defecto, en
-   lenguaje simple (fechas, medianoche, ingreso tardío, desempate, revisión de 24 h,
-   campeón automático, invitados y archivo).
+6. **«Cómo funciona el torneo»**: el único acordeón con las reglas, cerrado por defecto, sólo
+   en esta pantalla. Texto del dueño (27/11), con las fechas reales de cada torneo:
+   - Sumate antes del inicio. Las inscripciones cierran cuando empieza el torneo.
+   - Del [fecha de inicio] al [fecha de fin], jugá la trivia diaria con tu cuenta. No tenés que
+     jugar otra partida: tu resultado suma en este torneo y en el ranking general de la
+     trivia.
+   - Gana quien acumule más respuestas correctas. Si hay empate, gana quien haya tardado menos
+     en total, incluyendo las respuestas incorrectas y las preguntas sin responder.
+   - Si también empatan en tiempo, comparten el puesto. Si quedan primeros, comparten la
+     medalla.
+   - Cuando se confirman los resultados finales, Yump anuncia automáticamente al campeón.
+   - Jugar sin iniciar sesión y las partidas del archivo no suman.
+
+   Estas reglas no se repiten fuera del acordeón. Se quitaron la referencia a las partidas que
+   terminan después de medianoche y la afirmación de que la revisión dura exactamente 24 horas:
+   el estado «Finalizando» sólo muestra «Resultados finales el [fecha] a las [hora]», según el
+   plazo que se acuerde (§3.4).
 7. **Acciones secundarias al final**: «Salir del torneo», un botón discreto sin tarjeta ni
    título, con una confirmación breve. A quien organiza le pide pasar la organización antes.
    No se muestra mientras el torneo finaliza ni cuando terminó.
 
 **«Opciones del torneo»** (botón ⋯ junto al estado, sólo para quien organiza, con ese nombre
-accesible) agrupa lo administrativo: cambiar el nombre (si no empezó), abrir o cerrar
-inscripciones, renovar el enlace, participantes (quitar con bloqueo y desbloquear), pasar la
+accesible) agrupa lo administrativo: cambiar el nombre, abrir o cerrar inscripciones y renovar
+el enlace (las tres, sólo antes de que empiece), participantes (quitar con bloqueo y desbloquear), pasar la
 organización y cancelar (si no empezó). Las acciones peligrosas se confirman al ejecutarlas,
 con el foco inicial en «Volver». **No hay ninguna acción para elegir, coronar ni confirmar un
 campeón.**
@@ -155,42 +172,31 @@ independiente y nada impide que una persona juegue dos a la vez, dentro de los l
 - **Alternativa:** 30 días fijos desde el día de inicio elegido. Se explica fácil, pero queda
   desfasado del mes del ranking y del Don Tito de Oro.
 
-### 3.2 Inicio y cierre de inscripciones
+### 3.2 Inicio del torneo e inscripciones antes del inicio
+
+**Decidido por el dueño (27/11):** la inscripción **cierra cuando empieza el torneo**. Ya no es
+parte de esta decisión. Siguen abiertos el día de inicio y el manejo de las inscripciones
+antes de empezar.
 
 - **Recomendación:**
   - **Inicio del torneo:** nunca el día en que se crea. Arranca a las **00:00 de un día
     siguiente**: por defecto mañana, o el día que elija quien organiza dentro de los próximos
-    14. El de un mes completo empieza el día 1.
-  - **Inscripciones abiertas desde que se crea** el torneo, así se puede invitar antes de que
-    empiece.
-  - **Se cierran solas al terminar el último día** (23:59). En revisión o terminado, el enlace
-    muestra «El torneo ya terminó».
+    14. El de un mes completo empieza el día 1. Así siempre hay un tiempo para invitar.
+  - **Inscripciones abiertas desde que se crea** el torneo hasta que empieza.
   - **Quien organiza puede cerrarlas antes** y volver a abrirlas. Cerrarlas no saca a nadie.
   - Sólo quien organiza envía la invitación (el mensaje dice «que armé»). Un participante
     puede reenviar el mismo enlace, pero la pantalla no se lo ofrece.
 - **Ejemplo:** Alex crea «Copa del sillón» hoy a las 18:30, medio mes desde el lun 30/11.
-  - Hoy mismo la manda por WhatsApp; Martina entra el sábado, con el torneo todavía programado.
-  - Lucho recibe el enlace el lun 14/12, último día: todavía puede entrar.
-  - El mar 15/12 el enlace ya no suma gente.
-- **Alternativa:** cerrar las inscripciones al empezar. Todos arrancan juntos, pero quien
-  recibe tarde el mensaje queda afuera de un torneo que dura hasta un mes.
+  - Hoy mismo la manda por WhatsApp; Martina entra el sábado.
+  - El lun 30/11 a las 00:00 el torneo empieza y el enlace muestra «El torneo ya empezó».
+- **Alternativa:** que empiece cuando quien organiza lo decida («Empezar ahora»). Más
+  flexible, pero puede arrancar a mitad de un día y dejar la partida de ese día a medias.
 
-### 3.3 Resultados previos al ingreso
+### 3.3 Resultados previos al ingreso: YA NO APLICA
 
-- **Recomendación:**
-  - Al entrar, **cuentan todos los desafíos del período, también los que esa persona ya jugó
-    antes de entrar**. Es su misma partida de la trivia diaria: no se juega de nuevo ni se
-    copia, y entrar tarde no castiga a nadie.
-  - Lo jugado **antes del primer día del torneo nunca cuenta**, y tampoco el acumulado del mes.
-  - Cuenta un desafío si y sólo si **su fecha** (la del desafío, no la de la partida) cae dentro
-    del torneo. Una partida que termina después de medianoche cuenta para su desafío (P-04).
-  - Antes de confirmar se muestra exactamente qué partidas suman y en qué puesto quedaría.
-- **Ejemplo:** Alex entra hoy, día 7, a «Maratón de noviembre» (vie 20/11 al vie 4/12).
-  - Cuentan sus partidas del 20, 22, 23 y 25/11: 16 aciertos en 4 partidas, 5.º de 12.
-  - El 21 y el 24 no jugó: no suman. La de hoy contará cuando la juegue.
-- **Alternativa:** contar sólo lo jugado desde el ingreso. Parece más justo, pero castiga a
-  quien recibe tarde el enlace, y el resultado previo ya fue competitivo: no hay ventaja que
-  evitar.
+Como la inscripción cierra al empezar (§3.2), nadie entra con el torneo en marcha: todos los
+participantes están anotados desde el primer día. El dueño pidió eliminar la regla que
+sumaba resultados anteriores al ingreso, y el prototipo ya no la muestra.
 
 ### 3.4 Cierre definitivo y anulaciones posteriores
 
@@ -200,13 +206,14 @@ participantes. En pantalla, el período de revisión se presenta como **«Finali
 «Resultados finales el [fecha] a las [hora]» y la clasificación provisional; es presentación y
 no fija el horario.
 
-- **Recomendación** (la misma que antes, aplicada a cada torneo):
+- **Recomendación** (aplicada a cada torneo; el plazo exacto es lo que falta acordar):
   - **En juego** desde las 00:00 del primer día hasta las 00:00 del día siguiente al último.
-  - **En revisión** durante 24 h más, el mismo margen que el cierre del ranking mensual: las
-    partidas del último día terminan hasta las 00:30, una pregunta todavía puede anularse, la
-    tabla puede moverse y no hay campeón.
-  - **Terminado** desde las 00:00 del segundo día posterior al último: la tabla final se
-    congela y Yump otorga la medalla al primero (a todos, si hay empate exacto).
+  - **Finalizando** después, durante un plazo de revisión: se terminan las partidas del último
+    día, una pregunta todavía puede anularse, la tabla puede moverse y no hay campeón. La
+    recomendación es usar el mismo margen que el cierre del ranking mensual, con resultados
+    finales a las 00:00 del segundo día posterior al último (es lo que muestra el prototipo).
+  - **Terminado** al confirmarse los resultados finales: la tabla final se congela y Yump
+    otorga la medalla al primero (a todos, si hay empate exacto).
   - **Una anulación posterior no cambia** la tabla final ni la medalla del torneo, igual que con
     el Don Tito de Oro. El ranking general sigue sus propias reglas, que no se tocan.
   - Hay campeón sólo si **al menos dos participantes jugaron** algún desafío del período. Si
@@ -278,8 +285,8 @@ no fija el horario.
 | Opciones del torneo | Botón ⋯ junto al estado | Menú con las acciones administrativas y sus confirmaciones |
 | Salir del torneo | Al final de la pantalla del torneo | Confirmación breve; a quien organiza le pide pasar la organización |
 | Cierre automático | Barra: «Simular el cierre automático» en un torneo finalizando | Pasa a «Terminado» y aparecen el campeón y su medalla, sin ninguna acción del organizador |
-| Invitación sin sesión | Barra: «Invitación sin sesión» | Quién invita, el torneo y sus fechas, «Iniciar sesión para participar», vuelta a la invitación y «Participar en este torneo» |
-| Estados del enlace | Barra: «Enlace» | Renovado, inscripciones cerradas, completo, límite de participaciones, bloqueado, terminado, ya participás |
+| Invitación sin sesión | Barra: «Invitación sin sesión» | «Maratón de series» (programado): quién invita, fechas, cuándo empieza y cuántos anotados; «Iniciar sesión para participar», vuelta a la invitación y «Participar en este torneo» |
+| Estados del enlace | Barra: «Enlace» | Ya empezó, renovado, inscripciones cerradas, completo, límite de participaciones, bloqueado, terminado, ya participás |
 
 ## 5. Invitación por WhatsApp
 
@@ -298,7 +305,7 @@ https://app.yump.ar/torneo/Hk2v9QpLx7cT
 ### 5.2 Comportamiento propuesto
 
 - **Un solo lugar:** la pantalla principal del torneo, sólo para quien organiza y sólo
-  mientras todavía se pueda inscribir (según la regla que se apruebe, §3.2). Una fila: **«Invitá
+  antes de que empiece (la inscripción cierra al empezar). Una fila: **«Invitá
   a alguien» + «Enviar por WhatsApp»**. Al crear un torneo se llega a esa pantalla, sin otra
   sección de invitación.
 - **El mensaje no se muestra:** el botón lleva el texto completo aprobado, con nombre,
@@ -435,24 +442,33 @@ Verificación de la simplificación del 27/11, en el navegador local:
   participación».
 - **Crear:** «Copa del sillón», medio mes, lleva a la pantalla del torneo programado con la
   invitación y el mensaje «por 15 días», sin un segundo bloque de invitación.
-- **Invitación sin sesión:** «Iniciar sesión para participar» guardó el destino, que sobrevivió
-  a recargar la pantalla de inicio de sesión. Al entrar: «Entrás con 16 aciertos en 4
-  partidas… 5.º de 12», «Participar en este torneo» y «Maratón de noviembre» con «Jugar el
-  desafío de hoy» y «Tu puesto provisional #5», sin invitación ni opciones (no organiza).
+- **Invitación sin sesión** (repetida tras el cambio de inscripción del 27/11):
+  «Iniciar sesión para participar» guardó el destino, que sobrevivió a recargar la pantalla
+  de inicio de sesión. Al entrar: «Empieza el lun 30/11 a las 00:00. Ya hay 10 anotados»,
+  «Participar en este torneo» y «Maratón de series» programado, con los 11 participantes,
+  sin invitación ni opciones (no organiza); aparece en «Participás». Con el enlace en «Ya
+  empezó»: «El torneo ya empezó · Las inscripciones cerraron cuando empezó».
+- **Inscripción y reglas (27/11):** el acordeón muestra las seis reglas del dueño con las
+  fechas del torneo («Del lun 23/11 al dom 29/11…»); en un torneo en juego, el organizador ya
+  no ve la invitación y sus opciones son sólo «Participantes» y «Pasar la organización»; en
+  uno programado ve la invitación y las seis opciones; no aparecen «medianoche», «24 h» ni
+  resultados anteriores al ingreso.
 - **375 y 1366 px:** 13 pantallas y variantes sin desborde horizontal ni imágenes rotas, sin
   marcas de propuesta fuera de la barra y sin menciones a grupos; el menú de opciones entra en
   pantalla en los dos anchos.
 - **Tests:** `torneo-nucleo.test.ts` (12, con el campeón automático idempotente) y
   `prototipo.test.ts` (14, con la simplificación: revisión separada, estado como etiqueta,
   «Finalizando», invitación única, reglas únicas, salir sin tarjeta, sin coronación, opciones
-  discretas). Suite completa: 2723 tests, 2707 pasan, 0 fallan (16 omitidos); `tsc` pasa.
+  discretas, texto del acordeón, inscripción hasta el inicio). Suite completa: 2724 tests, 2708 pasan, 0 fallan (16 omitidos);
+  `tsc` pasa.
 - **No verificado:** WhatsApp abriéndose de verdad (teléfono, WhatsApp Web, app Android), la
   hoja «Otra app», lector de pantalla real y Android.
 
 ## 9. Siguiente paso
 
 1. El dueño revisa el prototipo simplificado y decide §3.1 a §3.6 (en §3.4, sin la elección
-   del campeón, que ya es automática) y, si quiere, el punto opcional de §7.7.
+   del campeón, que ya es automática; §3.2 sin el cierre de inscripción, que ya está decidido;
+   §3.3 ya no aplica) y, si quiere, el punto opcional de §7.7.
 2. Con eso: migración 028 local (torneos), funciones con candados, pantallas reales en las
    rutas de §2, el App Link `/torneo/`, la vuelta tras iniciar sesión y la prueba de WhatsApp
    en un teléfono.

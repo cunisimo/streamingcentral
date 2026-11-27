@@ -63,11 +63,12 @@ export const TORNEOS: TorneoProto[] = [
     bloqueados: [],
   },
   {
-    id: "maraton", juego: "trivia", nombre: "Maratón de noviembre", duracion: "quincena",
-    periodo: { inicio: "2026-11-20", fin: "2026-12-04", dias: 15 }, estado: "activo",
+    // El torneo de la invitación: todavía no empezó, porque la inscripción cierra al empezar.
+    id: "maraton", juego: "trivia", nombre: "Maratón de series", duracion: "quincena",
+    periodo: { inicio: "2026-11-30", fin: "2026-12-14", dias: 15 }, estado: "pendiente",
     organizador: MARTINA, token: "Cv6tH3mZq9Lr", inscripcionAbierta: true,
-    totales: [t(MARTINA, 25, 2410, 6), t(LUCHO, 22, 2650, 6), t(CAMI, 19, 1980, 5), t(SOL, 17, 2101, 5), t(YO, 16, 1632, 4),
-      t(FEDE, 15, 2470, 6), t(NICO, 12, 1301, 3), t(PILI, 11, 1720, 4), t(VALE, 8, 990, 2), t(JULI, 6, 1102, 3), t(TOMI, 0, 0, 0), t(BRUNO, 0, 0, 0)],
+    totales: [t(MARTINA, 0, 0, 0), t(LUCHO, 0, 0, 0), t(CAMI, 0, 0, 0), t(SOL, 0, 0, 0), t(YO, 0, 0, 0),
+      t(FEDE, 0, 0, 0), t(NICO, 0, 0, 0), t(PILI, 0, 0, 0), t(VALE, 0, 0, 0), t(JULI, 0, 0, 0), t(TOMI, 0, 0, 0)],
     bloqueados: [],
   },
   {
@@ -105,17 +106,6 @@ export const TORNEOS: TorneoProto[] = [
 
 /** El torneo de la invitación que recibe «vos» (todavía no participás). */
 export const ID_INVITACION = "maraton";
-
-/** Tus partidas de la trivia diaria en las fechas del torneo invitado (las mismas del
- *  ranking general: no se juegan de nuevo ni se copian). */
-export const MIAS_INVITACION: { fecha: string; aciertos: number | null; decimas: number | null }[] = [
-  { fecha: "2026-11-20", aciertos: 4, decimas: 384 },
-  { fecha: "2026-11-21", aciertos: null, decimas: null },
-  { fecha: "2026-11-22", aciertos: 3, decimas: 510 },
-  { fecha: "2026-11-23", aciertos: 5, decimas: 297 },
-  { fecha: "2026-11-24", aciertos: null, decimas: null },
-  { fecha: "2026-11-25", aciertos: 4, decimas: 441 },
-];
 
 export function torneo(id: string): TorneoProto {
   return TORNEOS.find((x) => x.id === id) ?? TORNEOS[0];

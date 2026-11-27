@@ -35,7 +35,7 @@ import {
 } from "@/lib/torneos/torneo-nucleo";
 import type { MensajeCompartir } from "@/lib/compartir";
 import { AvatarConTrofeo, PosC, avatarSrc } from "@/components/juegos/trivia/RankingPiezas";
-import { HOY, ID_INVITACION, MIAS_INVITACION, TORNEOS, YO, sinMi, type Persona, type TorneoProto } from "./datos";
+import { HOY, ID_INVITACION, TORNEOS, YO, sinMi, type Persona, type TorneoProto } from "./datos";
 
 type Pantalla = "mis-torneos" | "crear" | "torneo" | "invitacion" | "login" | "confirmar";
 interface Ruta { p: Pantalla; arg: string }
@@ -64,14 +64,14 @@ const DURACION_TXT: Record<Duracion, string> = { semana: "Una semana", quincena:
 /** Decisiones pendientes (docs/YUMP-PLAY-ETAPA3.md §3.N) que afectan cada pantalla. Se
  *  muestran SÓLO en la barra de revisión, nunca en la interfaz del producto. */
 const PROPUESTAS: Record<Pantalla, number[]> = {
-  "mis-torneos": [6], crear: [1, 2, 6], torneo: [2, 4, 5], invitacion: [2, 6], login: [], confirmar: [3, 6],
+  "mis-torneos": [6], crear: [1, 2, 6], torneo: [2, 4, 5], invitacion: [2, 6], login: [], confirmar: [6],
 };
 
 /** Torneos de ejemplo para la barra de revisión. */
 const EJEMPLOS: [string, string][] = [
   ["diciembre-series", "Programado · Diciembre de series"],
   ["semana-cine", "En juego · Semana de cine"],
-  ["maraton", "En juego · Maratón de noviembre (la invitación)"],
+  ["maraton", "Programado · Maratón de series (la invitación)"],
   ["quincena-estrenos", "Finalizando · Quincena de estrenos"],
   ["semana-terror", "Terminado · Semana de terror"],
   ["octubre-fondo", "Terminado con empate · Octubre a fondo"],
@@ -81,7 +81,8 @@ const EJEMPLOS: [string, string][] = [
 const soyOrganizador = (x: TorneoProto) => !!x.organizador.yo;
 const participo = (x: TorneoProto) => x.totales.some((j) => j.yo);
 const sinTerminar = (x: TorneoProto) => x.estado !== "terminado";
-const puedeInscribirse = (x: TorneoProto) => x.inscripcionAbierta && (x.estado === "pendiente" || x.estado === "activo");
+/** Regla del dueño (27/11): la inscripción cierra cuando empieza el torneo. */
+const puedeInscribirse = (x: TorneoProto) => x.inscripcionAbierta && x.estado === "pendiente";
 
 /** Ver el mismo torneo como organizador o como participante (sólo revisión). */
 function conRol(x: TorneoProto, rol: Rol): TorneoProto {
@@ -121,7 +122,7 @@ export default function PrototipoTorneos() {
     return () => clearTimeout(id);
   }, [aviso]);
 
-  // «Maratón de noviembre» es el torneo de la invitación: hasta confirmar, no participás.
+  // «Maratón de series» es el torneo de la invitación (programado): hasta confirmar, no participás.
   // Un torneo «cerrado» por la simulación de la barra pasa a terminado (cierre automático).
   const lista: TorneoProto[] = [...(nuevo ? [nuevo] : []), ...TORNEOS]
     .map((x) => (x.id === ID_INVITACION && !entre ? sinMi(x) : x))
@@ -151,7 +152,7 @@ export default function PrototipoTorneos() {
     }} />; break;
     case "confirmar": cuerpo = !sesion ? <Invitacion estado="ok" sesion={false} t={porId(ID_INVITACION)} />
       : entre ? <Invitacion estado="ya-estas" sesion t={porId(ID_INVITACION)} />
-      : <Confirmar t={porId(ID_INVITACION)} lista={lista} onEntrar={() => { setEntre(true); setAviso("Ya participás en «Maratón de noviembre»"); ir(`torneo/${ID_INVITACION}`); }} />; break;
+      : <Confirmar t={porId(ID_INVITACION)} lista={lista} onEntrar={() => { setEntre(true); setAviso("Ya participás en «Maratón de series»"); ir(`torneo/${ID_INVITACION}`); }} />; break;
     default: cuerpo = <MisTorneos sesion={sesion} lista={lista} />;
   }
 
@@ -195,7 +196,7 @@ function BarraRevision(p: {
     {(p.ruta.p === "invitacion" || p.ruta.p === "confirmar") && (
       <label className="jt-to-barra-sel">Enlace
         <select value={p.estadoEnlace} onChange={(e) => { p.setEstadoEnlace(e.target.value); ir("invitacion/estado"); }}>
-          {[["ok", "Vigente"], ["renovado", "Renovado"], ["cerradas", "Inscripciones cerradas"], ["lleno", "Completo"], ["limite", "Límite de participaciones"], ["bloqueado", "Bloqueado"], ["terminado", "Torneo terminado"]].map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          {[["ok", "Vigente"], ["empezado", "Ya empezó"], ["renovado", "Renovado"], ["cerradas", "Inscripciones cerradas"], ["lleno", "Completo"], ["limite", "Límite de participaciones"], ["bloqueado", "Bloqueado"], ["terminado", "Torneo terminado"]].map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select></label>)}
     <label className="jt-to-barra-sel">WhatsApp
       <select value={p.modoWa} onChange={(e) => p.setModoWa(e.target.value as ModoWa)}>
@@ -420,6 +421,7 @@ function Invitar({ t, modoWa, avisar }: { t: TorneoProto; modoWa: ModoWa; avisar
 const ERRORES: Record<string, [string, string]> = {
   renovado: ["Este enlace ya no funciona", "Pedile el enlace nuevo a quien organiza el torneo."],
   cerradas: ["Las inscripciones están cerradas", "Quien organiza no está sumando gente por ahora."],
+  empezado: ["El torneo ya empezó", "Las inscripciones cerraron cuando empezó."],
   lleno: ["El torneo está completo", `Ya tiene ${LIMITES.participantes} participantes.`],
   limite: ["Ya participás en muchos torneos", `Podés estar en ${LIMITES.participaciones} a la vez. Cuando termine alguno, vas a poder entrar.`],
   bloqueado: ["No podés entrar a este torneo", "Quien lo organiza no permite que vuelvas a entrar."],
@@ -429,7 +431,6 @@ const ERRORES: Record<string, [string, string]> = {
 
 function Invitacion({ estado, sesion, t }: { estado: string; sesion: boolean; t: TorneoProto }) {
   const err = ERRORES[estado];
-  const dia = diaDelTorneo(t.periodo, HOY);
   const irALogin = () => { escribirSesion(CLAVE_VOLVER, rutaInvitacion(t.token)); ir("login"); };
   return (<Envoltura>
     <nav className="jt-migas jt-to-migas-sueltas" aria-label="Volver"><Link href="/jugar/trivia">‹ Trivia Yump</Link></nav>
@@ -448,7 +449,7 @@ function Invitacion({ estado, sesion, t }: { estado: string; sesion: boolean; t:
       <section className="jt-card jt-sec" role="alert"><h2 className="jt-to-h2">{err[0]}</h2>{err[1] && <p className="jt-to-sub">{err[1]}</p>}
         <div className="jt-fila-btn">{estado === "ya-estas" ? <a className="jt-btn jt-btn-yump" href={`#torneo/${t.id}`}>Ver el torneo</a> : <Link className="jt-btn jt-btn-sec" href="/jugar/trivia">Ir a Trivia Yump</Link>}</div></section>
     ) : (<>
-      <p className="jt-to-sub jt-sec">{NOMBRE_JUEGO.trivia} · {dia ? `Día ${dia} de ${t.periodo.dias}` : "Todavía no empezó"} · {t.totales.length} participantes. Una trivia de cine y series por día, y cada segundo cuenta.</p>
+      <p className="jt-to-sub jt-sec">{NOMBRE_JUEGO.trivia} · empieza el {fechaCorta(t.periodo.inicio)} · {t.totales.length} anotados. Una trivia de cine y series por día, y cada segundo cuenta.</p>
       {sesion ? (
         <div className="jt-fila-btn"><a className="jt-btn jt-btn-yump jt-btn-full" href="#confirmar">Participar</a></div>
       ) : (<>
@@ -481,23 +482,18 @@ function LoginSimulado({ onEntrar }: { onEntrar: () => void }) {
 
 // ---------------------------------------------------------------- Confirmar participación
 function Confirmar({ t, lista, onEntrar }: { t: TorneoProto; lista: TorneoProto[]; onEntrar: () => void }) {
-  const jugadas = MIAS_INVITACION.filter((x) => x.aciertos !== null);
-  const aciertos = jugadas.reduce((a, x) => a + (x.aciertos ?? 0), 0);
-  const conmigo = TORNEOS.find((x) => x.id === t.id) ?? t;
-  const puesto = clasificar(conmigo.totales).find((f) => f.yo)?.pos;
   const lleno = lista.filter((x) => participo(x) && sinTerminar(x)).length >= LIMITES.participaciones;
   return (<>
     <Cabecera migas={["#invitacion/ok", "Invitación"]} kicker={`Torneo · ${NOMBRE_JUEGO.trivia}`} titulo={t.nombre} bajada={`${textoPeriodo(t.periodo)} · organiza ${t.organizador.nombre}`} />
     <Envoltura>
       <section className="jt-card jt-sec">
-        <p className="jt-to-sub" style={{ marginTop: 0 }}><b>Entrás con {aciertos} aciertos en {jugadas.length} partidas</b> de este torneo que ya jugaste: hoy quedarías {puesto}.º de {t.totales.length + 1}.</p>
+        <p className="jt-to-sub" style={{ marginTop: 0 }}>Empieza el {fechaCorta(t.periodo.inicio)} a las 00:00. Ya hay {t.totales.length} anotados.</p>
         <p className="jt-to-sub">Sólo te anota en este torneo. Los demás ven tu nombre, tu avatar y tus resultados del torneo.</p>
         <div className="jt-to-pila">
           <button className="jt-btn jt-btn-yump jt-btn-full" onClick={onEntrar} disabled={lleno}>Participar en este torneo</button>
           <Link className="jt-btn jt-btn-sec jt-btn-full" href="/jugar/trivia">Ahora no</Link>
         </div>
       </section>
-      <ReglasTorneo t={t} />
     </Envoltura></>);
 }
 
@@ -616,14 +612,12 @@ function ReglasTorneo({ t }: { t: TorneoProto }) {
       <svg className="resenas-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
     </button>
     {abierto && (<div id={panel} className="jt-reglas-cuerpo" role="region" aria-label="Cómo funciona el torneo"><ul>
-      <li>Jugás la trivia diaria de siempre. Esa misma partida cuenta acá y en el ranking general.</li>
-      <li>Cuentan los desafíos del {fechaCorta(t.periodo.inicio)} al {fechaCorta(t.periodo.fin)}, por su fecha, aunque la partida termine después de medianoche.</li>
-      <li>Si entrás con el torneo empezado, también cuentan los desafíos de esas fechas que ya jugaste.</li>
-      <li>Gana quien tiene más aciertos. Si empatan, quien usó menos tiempo en total, contando incorrectas y agotadas.</li>
-      <li>Un empate exacto comparte puesto y, si es el primero, la medalla.</li>
-      <li>Después del último día hay 24 horas para terminar partidas y corregir preguntas. Mientras tanto la tabla es provisional.</li>
-      <li>Al cierre, Yump asigna el campeón automáticamente. Nadie lo elige.</li>
-      <li>Las partidas de invitado y el archivo no suman.</li>
+      <li>Sumate antes del inicio. Las inscripciones cierran cuando empieza el torneo.</li>
+      <li>Del {fechaCorta(t.periodo.inicio)} al {fechaCorta(t.periodo.fin)}, jugá la trivia diaria con tu cuenta. No tenés que jugar otra partida: tu resultado suma en este torneo y en el ranking general de la trivia.</li>
+      <li>Gana quien acumule más respuestas correctas. Si hay empate, gana quien haya tardado menos en total, incluyendo las respuestas incorrectas y las preguntas sin responder.</li>
+      <li>Si también empatan en tiempo, comparten el puesto. Si quedan primeros, comparten la medalla.</li>
+      <li>Cuando se confirman los resultados finales, Yump anuncia automáticamente al campeón.</li>
+      <li>Jugar sin iniciar sesión y las partidas del archivo no suman.</li>
     </ul></div>)}
   </section>);
 }
@@ -637,11 +631,12 @@ function OpcionesTorneo({ t, abrir, onInscripciones }: { t: TorneoProto; abrir: 
   const idMenu = useId();
   const items: [string, () => void][] = [];
   if (t.estado === "pendiente") items.push(["Cambiar el nombre", () => abrir("nombre")]);
-  if (t.estado === "pendiente" || t.estado === "activo") {
+  // La inscripción cierra al empezar (27/11): inscripciones y enlace sólo antes del inicio.
+  if (t.estado === "pendiente") {
     items.push([t.inscripcionAbierta ? "Cerrar inscripciones" : "Abrir inscripciones", onInscripciones]);
     items.push(["Renovar el enlace", () => abrir("renovar")]);
-    items.push(["Participantes", () => abrir("participantes")]);
   }
+  if (t.estado === "pendiente" || t.estado === "activo") items.push(["Participantes", () => abrir("participantes")]);
   if (sinTerminar(t)) items.push(["Pasar la organización", () => abrir("organizacion")]);
   if (t.estado === "pendiente") items.push(["Cancelar el torneo", () => abrir("cancelar")]);
   useEffect(() => {

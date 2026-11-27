@@ -68,12 +68,14 @@ test("clasificación: aciertos, luego menos tiempo; empate exacto comparte puest
   assert.deepEqual(campeones(clasificar([{ id: "a", nombre: "A", avatar: null, aciertos: 3, decimas: 10, partidas: 1 }])), []);
 });
 
-test("inscripción: desde que se crea hasta el último día, salvo que el organizador la cierre", () => {
+test("inscripción: cierra cuando empieza el torneo (regla del dueño, 27/11)", () => {
   const p = { inicio: "2026-11-27", fin: "2026-12-03", dias: 7 };
   assert.equal(inscripcionAbierta(p, "2026-11-26T18:30", true), true);
-  assert.equal(inscripcionAbierta(p, "2026-12-03T23:59", true), true);
+  assert.equal(inscripcionAbierta(p, "2026-11-26T23:59", true), true);
+  assert.equal(inscripcionAbierta(p, "2026-11-27T00:00", true), false, "a las 00:00 del primer día ya cerró");
+  assert.equal(inscripcionAbierta(p, "2026-12-03T23:59", true), false);
   assert.equal(inscripcionAbierta(p, "2026-12-04T00:05", true), false);
-  assert.equal(inscripcionAbierta(p, "2026-11-30T10:00", false), false);
+  assert.equal(inscripcionAbierta(p, "2026-11-26T10:00", false), false, "el organizador puede tenerla cerrada antes");
 });
 
 test("límites por persona, no por grupo", () => {

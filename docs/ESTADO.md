@@ -460,6 +460,25 @@ comprobación final:
 las últimas correcciones, círculo de la llamita incluido, y dio por aprobada la prueba manual.
 Sigue sólo en local (migraciones 026 y 027 sin aplicar en Producción).
 
+**27/11 (tarde): ETAPA 3, INSCRIPCIÓN HASTA EL INICIO Y REGLAS DEL TORNEO** (rama local
+`feat/yump-play-etapa3-torneos`; `YUMP-PLAY-ETAPA3.md` §1, §2.1, §3.2, §3.3, §8).
+- **Decisión del dueño (informada por el dueño, 27/11):** la inscripción **cierra cuando
+  empieza el torneo**; se elimina la regla de sumar resultados anteriores al ingreso. El
+  acordeón «Cómo funciona el torneo» pasa a tener el texto del dueño, sin medianoche ni «24
+  horas» de revisión; «Finalizando» sólo muestra «Resultados finales el [fecha] a las [hora]».
+  Las demás decisiones de §3 siguen abiertas, incluido el plazo exacto del cierre.
+- **Hecho (comprobado en código/Git):** `inscripcionAbierta` cierra al empezar (con test); la
+  invitación, «Abrir/Cerrar inscripciones» y «Renovar el enlace» sólo aparecen antes del
+  inicio; la confirmación ya no muestra resultados previos; el torneo de la invitación pasó a
+  ser «Maratón de series», programado (30/11 al 14/12); nuevo estado del enlace «Ya empezó»; el
+  acordeón queda sólo en la pantalla del torneo.
+- **Verificado (navegador local, 375 y 1366 px):** el acordeón con las seis reglas y las fechas
+  reales; invitación y opciones según el estado; invitación sin sesión con el destino tras una
+  recarga hasta «Participar» y el torneo programado; «Ya empezó»; sin desbordes. Suite
+  completa: 2724 tests, 2708 pasan, 0 fallan (16 omitidos); `tsc` pasa.
+- **No verificado:** lo mismo que antes (WhatsApp real, «Otra app», lector de pantalla,
+  Android).
+
 **27/11: ETAPA 3, SIMPLIFICACIÓN DE UX DEL PROTOTIPO DE TORNEOS Y CAMPEÓN AUTOMÁTICO** (rama
 local `feat/yump-play-etapa3-torneos`; `YUMP-PLAY-ETAPA3.md` §1, §2.1, §4, §5, §8).
 - **Pedido del dueño (informado por el dueño, 27/11):** simplificar la UX antes del backend y
