@@ -460,6 +460,39 @@ comprobación final:
 las últimas correcciones, círculo de la llamita incluido, y dio por aprobada la prueba manual.
 Sigue sólo en local (migraciones 026 y 027 sin aplicar en Producción).
 
+**27/11: ETAPA 3, SIMPLIFICACIÓN DE UX DEL PROTOTIPO DE TORNEOS Y CAMPEÓN AUTOMÁTICO** (rama
+local `feat/yump-play-etapa3-torneos`; `YUMP-PLAY-ETAPA3.md` §1, §2.1, §4, §5, §8).
+- **Pedido del dueño (informado por el dueño, 27/11):** simplificar la UX antes del backend y
+  **confirmación de que el campeón lo determina Yump automáticamente**, sin acción humana. Las
+  demás decisiones de `YUMP-PLAY-ETAPA3.md` §3 siguen abiertas.
+- **Hecho (comprobado en código/Git):**
+  - una pantalla principal por torneo con estado como etiqueta, acción principal según el
+    estado, clasificación provisional o final y tu puesto, un único acordeón «Cómo funciona el
+    torneo» y «Salir del torneo» como botón discreto con confirmación breve;
+  - invitación compacta («Invitá a alguien» + «Enviar por WhatsApp») sólo en esa pantalla, sólo
+    para quien organiza y mientras se pueda inscribir; alternativas sólo si falla la apertura;
+  - «Finalizando» con «Resultados finales el [fecha] a las [hora]», sin campeón ni medalla
+    hasta el cierre;
+  - «Opciones del torneo» (menú accesible por teclado) con las acciones administrativas y sus
+    confirmaciones; sin pantallas aparte de administración ni de campeón;
+  - campeón automático: `medallasPendientes` (puro, idempotente, con test); la transición se
+    simula desde la barra de revisión, nunca como acción del organizador;
+  - todo lo de revisión (torneo de ejemplo, rol, estado del enlace, WhatsApp, sesión, cierre y
+    decisiones pendientes) quedó sólo en la barra; sin marcas «Propuesta N» en la interfaz.
+- **Verificado (navegador local, 375 y 1366 px):** 6 torneos × 2 roles; cierre automático;
+  teclado en el menú y los diálogos (foco inicial en «Volver», Escape y vuelta del foco);
+  WhatsApp con apertura fallida; salir; crear; invitación sin sesión con el destino tras una
+  recarga; sin desbordes. Se corrigieron en la prueba el menú recortado por la cabecera, el
+  diálogo que se cerraba solo en desarrollo y un estado que no se actualizaba. Suite completa:
+  2723 tests, 2707 pasan, 0 fallan (16 omitidos); `tsc` pasa.
+- **No verificado:** WhatsApp abriéndose de verdad, la hoja «Otra app», lector de pantalla y
+  Android. Con la invitación compacta, en Android una falla silenciosa al abrir `wa.me` ya no
+  tiene alternativas siempre visibles (anotado en `YUMP-PLAY-ETAPA3.md` §5.2).
+
+**Siguiente:** el dueño revisa el prototipo simplificado y decide §3.1–§3.6. Sin backend nuevo,
+migraciones remotas, push, merge, deploy ni AAB; mismo próximo AAB que «¿Sabías que?» y «Su
+música».
+
 **26/11 (noche): ETAPA 3, TORNEOS PRIVADOS DE TRIVIA YUMP: propuesta y prototipo, versión 2**
 (rama local `feat/yump-play-etapa3-torneos`, desde `f0993b5`; `YUMP-PLAY-ETAPA3.md`;
 `YUMP-PLAY.md` §24).

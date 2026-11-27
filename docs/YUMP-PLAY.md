@@ -2685,3 +2685,11 @@ torneos adentro, commit `890fa02`) y deja como antecedente §3.7, §7.3, §7.5, 
 llevan una nota. Los límites de grupos (50 / 3 / 5) no se trasladan: los de torneos están en
 `YUMP-PLAY-ETAPA3.md` §3.6.
 
+**Simplificación de UX y campeón automático (dueño, 27/11):** una pantalla principal por
+torneo (nombre y fechas, estado como etiqueta, acción principal, clasificación y tu puesto,
+reglas en un solo acordeón, «Salir del torneo» al final), invitación compacta en un solo lugar,
+«Finalizando» en lugar de «En revisión» y la administración en «Opciones del torneo». **El
+campeón lo determina Yump automáticamente** al cierre definitivo; ni el organizador ni un
+administrador lo eligen. Detalle en `YUMP-PLAY-ETAPA3.md` §1 y §2.1. Las demás decisiones de
+§3 siguen abiertas.
+

@@ -286,8 +286,20 @@ export function clasificar(js: readonly TotalJugador[]): FilaTorneo[] {
 }
 
 /** PROPUESTA §3.4: hay campeón si al menos DOS participantes jugaron algún desafío del
- *  período. Empate exacto en el primer puesto = campeones compartidos. */
+ *  período. Empate exacto en el primer puesto = campeones compartidos. Con menos de dos,
+ *  NO se declara un campeón por defecto: el caso sigue pendiente de aprobación. */
 export function campeones(filas: readonly FilaTorneo[]): FilaTorneo[] {
   if (filas.filter((f) => f.pos !== null).length < 2) return [];
   return filas.filter((f) => f.pos === 1);
+}
+
+export interface MedallaTorneo { torneo: string; usuario: string }
+
+/** CONFIRMADO por el dueño (27/11): el campeón lo determina YUMP, nunca el organizador ni un
+ *  administrador. Al cierre definitivo, las medallas que FALTAN otorgar: las de quienes
+ *  quedaron primeros (todos, si hay empate exacto), menos las ya otorgadas. Idempotente: un
+ *  reintento del cierre devuelve [] y no duplica reconocimientos. */
+export function medallasPendientes(torneo: string, filas: readonly FilaTorneo[], otorgadas: readonly MedallaTorneo[]): MedallaTorneo[] {
+  const ya = new Set(otorgadas.filter((m) => m.torneo === torneo).map((m) => m.usuario));
+  return campeones(filas).filter((f) => !ya.has(f.id)).map((f) => ({ torneo, usuario: f.id }));
 }

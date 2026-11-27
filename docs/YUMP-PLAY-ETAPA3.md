@@ -1,10 +1,15 @@
 # «Yump Play» · Etapa 3: torneos privados de Trivia Yump
 
-> **Propuesta funcional y prototipo navegable, versión 2 (26/11/2026, noche).** El dueño
+> **Propuesta funcional y prototipo navegable, versión 2 (26/11/2026, noche), con la
+> simplificación de UX del 27/11.** El dueño
 > cambió el diseño: **el usuario crea directamente un torneo e invita a ese torneo**. Los
 > grupos permanentes quedan **fuera** de esta funcionalidad, y podrán servir para otro
 > proyecto. Esta versión **reemplaza entera** a la anterior (grupos con torneos adentro, commit
 > `890fa02`); no hay dos diseños vigentes.
+>
+> **27/11:** el dueño pidió simplificar el prototipo (una pantalla principal por torneo,
+> invitación compacta, reglas en un solo acordeón, «Finalizando», administración en «Opciones
+> del torneo») y **confirmó que el campeón lo determina Yump automáticamente** (§1, §2.1).
 >
 > Las recomendaciones de §3 **NO son reglas aprobadas**: esperan la decisión del dueño. Las
 > de la versión anterior tampoco lo eran. No se implementó backend, no hay migraciones y no se
@@ -25,10 +30,13 @@
 - **Prototipo:** `http://localhost:3160/revision-local/torneos` con el servidor
   `yump-play-app-local`. No necesita la base: los datos son ficticios y la fecha está fija en
   el **jueves 26/11/2026, 18:30**.
-  - La barra rayada de arriba tiene el índice de pantallas, el selector **WhatsApp** («Abrir
-    de verdad» o «Simular bloqueo») y el botón «Con sesión / Sin sesión».
-  - Lo que depende de una decisión pendiente lleva la marca violeta **«Propuesta N»** (N = la
-    sección 3.N).
+  - Todo lo que es de **revisión** vive sólo en la barra rayada de arriba, separada del
+    producto: la pantalla, el **torneo de ejemplo** (programado, en juego, finalizando,
+    terminado, empate y sin campeón), **«Ver como»** (organizador o participante), el estado
+    del enlace de invitación, **WhatsApp** («Abrir de verdad» o «Simular bloqueo»), «Con
+    sesión / Sin sesión», **«Simular el cierre automático»** (en un torneo finalizando) y las
+    decisiones pendientes (§3.N) que afectan la pantalla. La interfaz del producto no lleva
+    marcas de propuesta.
   - Responde 404 en un build de producción y no viaja en el artefacto Android (`revision-local`
     está en `APP_FUERA`). Lo fija `components/juegos/torneos/prototipo/prototipo.test.ts`.
   - La ruta anterior, `/revision-local/grupos`, ya no existe.
@@ -63,6 +71,13 @@ Del 26/11 (tarde) y del cambio de diseño del 26/11 (noche):
 - La competencia **permanece dentro de Trivia Yump**; Yump Play sigue como catálogo.
 - Cada torneo y cada clasificación **identifica su juego**. No se construye nada para juegos
   futuros.
+- **El campeón lo determina Yump, automáticamente** (27/11). Ni el organizador ni un
+  administrador lo eligen ni lo modifican. Al cierre definitivo y con las partidas pendientes
+  resueltas: más aciertos; a igualdad, menor tiempo total (incluidas incorrectas y agotadas);
+  un empate exacto comparte posición y reconocimiento. El campeón y su medalla aparecen sin
+  confirmación humana, y el proceso tolera reintentos sin duplicar reconocimientos. La
+  condición mínima de participantes y los demás casos sin aprobar siguen pendientes (§3.4):
+  no se declara un campeón por defecto para resolverlos.
 
 Los límites de la versión anterior (50 integrantes, 3 grupos creados, pertenencia a 5) eran
 **de grupos** y no se trasladan: los de torneos son una decisión abierta (§3.6).
@@ -72,17 +87,52 @@ Los límites de la versión anterior (50 integrantes, 3 grupos creados, pertenen
 - **Acceso:** una pestaña **«Mis torneos»** en la subnavegación de Trivia Yump, entre «Ranking
   del mes» y «Don Tito de Oro». La portada general (`/jugar`) **no cambia**.
 - **El torneo es del juego.** Cada torneo lleva `juego = 'trivia'`, y toda pantalla lo muestra
-  («Torneo · Trivia Yump» y la etiqueta 🎬 Trivia Yump).
+  («Torneo · Trivia Yump» en la pantalla del torneo y «Trivia Yump · fechas» en Mis torneos).
 - **Rutas propuestas** (fijas, por el export estático de Android):
   - `/jugar/torneos`: Mis torneos (los que organizo y en los que participo);
   - `/jugar/torneos/crear`: crear torneo;
-  - `/jugar/torneos/torneo?id=…`: un torneo, con su clasificación y, para quien organiza,
-    «Enviar por WhatsApp» y «Administrar»;
+  - `/jugar/torneos/torneo?id=…`: la pantalla principal del torneo (§2.1);
   - `/jugar/torneos/invitacion?c=…`: abrir una invitación;
   - `/torneo/<token>`: el enlace público que se comparte (§7).
 - **Reconocimiento del torneo:** una **medalla plateada con la claqueta 🎬** y aro violeta. En
   el perfil, la insignia plateada dice «Campeón · [torneo] · Nov 2026». No usa el trofeo ni el
   dorado, que siguen siendo sólo del Don Tito de Oro.
+
+### 2.1 Pantalla principal del torneo (simplificación del 27/11)
+
+Una sola pantalla por torneo, con esta jerarquía:
+
+1. **Nombre y fechas** (y quién organiza).
+2. **Estado como etiqueta**, no interactiva: «Programado», «En juego», «Finalizando» o
+   «Terminado». El usuario no elige el estado: lo determina el torneo.
+3. **Acción principal** según el estado:
+   - programado: «Empieza el [día] a las 00:00» y cuántos días faltan;
+   - en juego: el avance («Día 4 de 7») y «Jugar el desafío de hoy»;
+   - finalizando: «Resultados finales el [fecha] a las [hora]»;
+   - terminado: el campeón con su medalla (o «Este torneo terminó sin campeón»).
+4. **Invitación** (sólo quien organiza y sólo mientras se pueda inscribir, §3.2): una fila
+   «Invitá a alguien» + «Enviar por WhatsApp» (§5).
+5. **Clasificación y tu puesto**: «Clasificación provisional» mientras se juega o finaliza
+   (sin campeón ni medalla), «Clasificación final» al terminar. En programado, la lista de
+   anotados.
+6. **«Cómo funciona el torneo»**: el único acordeón con las reglas, cerrado por defecto, en
+   lenguaje simple (fechas, medianoche, ingreso tardío, desempate, revisión de 24 h,
+   campeón automático, invitados y archivo).
+7. **Acciones secundarias al final**: «Salir del torneo», un botón discreto sin tarjeta ni
+   título, con una confirmación breve. A quien organiza le pide pasar la organización antes.
+   No se muestra mientras el torneo finaliza ni cuando terminó.
+
+**«Opciones del torneo»** (botón ⋯ junto al estado, sólo para quien organiza, con ese nombre
+accesible) agrupa lo administrativo: cambiar el nombre (si no empezó), abrir o cerrar
+inscripciones, renovar el enlace, participantes (quitar con bloqueo y desbloquear), pasar la
+organización y cancelar (si no empezó). Las acciones peligrosas se confirman al ejecutarlas,
+con el foco inicial en «Volver». **No hay ninguna acción para elegir, coronar ni confirmar un
+campeón.**
+
+Se eliminaron: los estados como botones, las marcas «Propuesta N» en la interfaz, la
+pantalla de administración aparte, la pantalla de campeón aparte, la fila de círculos con los
+días, la frase de medianoche repetida, la vista previa del mensaje, el cuadro del enlace, la
+tarjeta «Tu participación», el resumen grande al crear y la tarjeta «¿Cómo funcionan?».
 
 ## 3. Decisiones pendientes: recomendación y ejemplo
 
@@ -144,13 +194,19 @@ independiente y nada impide que una persona juegue dos a la vez, dentro de los l
 
 ### 3.4 Cierre definitivo y anulaciones posteriores
 
+Que el campeón lo asigna Yump automáticamente ya está **confirmado** (§1). Siguen abiertos el
+horario exacto del cierre, el tratamiento de anulaciones posteriores y la condición mínima de
+participantes. En pantalla, el período de revisión se presenta como **«Finalizando»** con
+«Resultados finales el [fecha] a las [hora]» y la clasificación provisional; es presentación y
+no fija el horario.
+
 - **Recomendación** (la misma que antes, aplicada a cada torneo):
   - **En juego** desde las 00:00 del primer día hasta las 00:00 del día siguiente al último.
   - **En revisión** durante 24 h más, el mismo margen que el cierre del ranking mensual: las
     partidas del último día terminan hasta las 00:30, una pregunta todavía puede anularse, la
     tabla puede moverse y no hay campeón.
   - **Terminado** desde las 00:00 del segundo día posterior al último: la tabla final se
-    congela y se otorga la medalla al primero (a todos, si hay empate exacto).
+    congela y Yump otorga la medalla al primero (a todos, si hay empate exacto).
   - **Una anulación posterior no cambia** la tabla final ni la medalla del torneo, igual que con
     el Don Tito de Oro. El ranking general sigue sus propias reglas, que no se tocan.
   - Hay campeón sólo si **al menos dos participantes jugaron** algún desafío del período. Si
@@ -213,21 +269,17 @@ independiente y nada impide que una persona juegue dos a la vez, dentro de los l
 
 ## 4. Recorridos del prototipo
 
-| Recorrido | Pantalla (`#…`) | Qué muestra |
+| Recorrido | Cómo llegar | Qué muestra |
 |---|---|---|
-| 1. Mis torneos | `mis-torneos` | «Organizás» y «Participás», cada torneo con su juego, estado, fechas, tu puesto y acceso a la clasificación; límites usados; sin sesión, el pedido de cuenta |
-| 2-3. Crear torneo | `crear` | Nombre (32 caracteres), las tres duraciones, inicio (14 días) y resumen en vivo |
-| 4. Ver el torneo creado | `torneo/nuevo` | «¡Listo, creaste…!», el torneo programado, «Por ahora estás vos» y la invitación |
-| 5. Enviar por WhatsApp | `torneo/nuevo` o `torneo/semana-cine` | El mensaje exacto, «Enviar por WhatsApp» como acción principal, el resultado y las alternativas (§5) |
-| 6. Invitación sin sesión | `invitacion/sin-sesion` → `login` → `confirmar` | La invitación a ese torneo, iniciar sesión, la vuelta guardada y la confirmación |
-| Confirmar participación | `confirmar` | Fechas, juego, reglas, qué partidas ya jugadas cuentan, puesto al entrar, qué ven los demás, «Sólo este torneo» y cupo |
-| Estados del enlace | `invitacion/renovado` y siguientes | Renovado, inscripciones cerradas, completo, límite de participaciones, bloqueado, terminado, ya participás |
-| Competir | `torneo/pendiente`, `torneo/maraton`, `torneo/en_revision`, `torneo/terminado` | Estado, días del período, podio, tabla, sin puesto, «Tu puesto», reglas y «Salir del torneo» |
-| Campeón | `campeon/…` | Medalla, insignia plateada y tus torneos terminados, con empate exacto y «sin campeón» |
-| Administrar | `admin/semana-cine` | Nombre (sólo si no empezó), enlace, inscripciones, renovar y mandar el nuevo, cancelar si está programado, quitar con bloqueo, desbloquear y pasar la organización |
-
-Se eliminaron del prototipo «Mis grupos», «Crear grupo», la vista del grupo, sus íconos, los
-textos que prometían jugar «este torneo y los siguientes» y el aviso de superposición.
+| Mis torneos | Pantalla «Mis torneos» | «Organizás» y «Participás»: estado (etiqueta), juego y fechas, una línea de situación y tu puesto; «+ Crear torneo» (desactivado al llegar al límite); sin sesión, el pedido de cuenta |
+| Crear torneo | «+ Crear torneo» | Nombre, duración, inicio y una línea con el período; al crear, la pantalla del torneo |
+| Pantalla del torneo | Barra: «Torneo» + «Ver como» | La jerarquía de §2.1 en cada estado y rol: programado, en juego, finalizando, terminado, terminado con empate y sin campeón |
+| Enviar por WhatsApp | Pantalla del torneo, como organizador | «Invitá a alguien» + el botón; alternativas sólo si falla (§5) |
+| Opciones del torneo | Botón ⋯ junto al estado | Menú con las acciones administrativas y sus confirmaciones |
+| Salir del torneo | Al final de la pantalla del torneo | Confirmación breve; a quien organiza le pide pasar la organización |
+| Cierre automático | Barra: «Simular el cierre automático» en un torneo finalizando | Pasa a «Terminado» y aparecen el campeón y su medalla, sin ninguna acción del organizador |
+| Invitación sin sesión | Barra: «Invitación sin sesión» | Quién invita, el torneo y sus fechas, «Iniciar sesión para participar», vuelta a la invitación y «Participar en este torneo» |
+| Estados del enlace | Barra: «Enlace» | Renovado, inscripciones cerradas, completo, límite de participaciones, bloqueado, terminado, ya participás |
 
 ## 5. Invitación por WhatsApp
 
@@ -245,37 +297,36 @@ https://app.yump.ar/torneo/Hk2v9QpLx7cT
 
 ### 5.2 Comportamiento propuesto
 
-- **«Enviar por WhatsApp» es la acción principal** (botón verde con el logo). Abre
-  `https://wa.me/?text=<mensaje completo con el enlace>`, sin destinatario: la persona elige a
-  quién y confirma el envío en WhatsApp. No hay que copiar ni pegar.
-- **Nada se marca como enviado.** Yump no se entera de a quién ni de si se mandó; abrir
-  WhatsApp sólo muestra «Abrimos WhatsApp con el mensaje listo…».
-- **Si no se puede abrir** (el navegador bloqueó la ventana o falló la apertura), aparece un
-  aviso con alternativas: «Compartir con otra app» (si el dispositivo tiene hoja de
-  compartir), «Copiar mensaje», «Probar WhatsApp de nuevo» y el mensaje en un cuadro para
-  copiarlo a mano. Si copiar falla, también se avisa. Nunca falla en silencio.
-- **Siempre visible, debajo:** «¿No usás WhatsApp? Compartir con otra app · Copiar mensaje»,
-  porque hay casos que no se pueden detectar (ver 5.3).
-- **Cómo se abre** (`abrirWhatsapp`):
-  - en la web, `window.open` **sin** `noopener` y cortando el `opener` después (con `noopener`
-    devuelve siempre `null` y no se podría distinguir un bloqueo);
-  - en la app Android, navegando a `wa.me`: el WebView de Capacitor no la carga y se la pasa a
-    Android, que abre WhatsApp o el navegador.
-- **No usa `compartir()`** para la acción principal: esa pieza abre la hoja del sistema
-  primero y cae a WhatsApp sólo como respaldo, que es el orden inverso al pedido.
+- **Un solo lugar:** la pantalla principal del torneo, sólo para quien organiza y sólo
+  mientras todavía se pueda inscribir (según la regla que se apruebe, §3.2). Una fila: **«Invitá
+  a alguien» + «Enviar por WhatsApp»**. Al crear un torneo se llega a esa pantalla, sin otra
+  sección de invitación.
+- **El mensaje no se muestra:** el botón lleva el texto completo aprobado, con nombre,
+  duración y enlace reales, y abre `https://wa.me/?text=<mensaje>` sin destinatario. La persona
+  elige a quién y confirma en WhatsApp. No hay que copiar ni pegar.
+- **Nada se marca como enviado.** Yump no se entera de a quién ni de si se mandó.
+- **Las alternativas aparecen sólo si falla la apertura:** «No se pudo abrir WhatsApp» con
+  «Otra app» (si hay hoja de compartir), «Copiar mensaje» y «Reintentar». Si copiar también
+  falla, recién ahí aparece el mensaje en un cuadro para seleccionarlo.
+- **Cómo se abre** (`abrirWhatsapp`): en la web, `window.open` **sin** `noopener` (con
+  `noopener` devuelve siempre `null` y no se distingue un bloqueo) y cortando el `opener`; en la
+  app Android, navegando a `wa.me`, que el WebView de Capacitor entrega a Android.
+- ⚠️ **Lo que se resignó al compactar:** en la app Android, si ninguna app puede abrir `wa.me`,
+  Capacitor descarta el error sin avisar, así que esa falla no se detecta y ya no hay
+  alternativas siempre visibles. Como `wa.me` es una dirección `https`, el navegador del
+  teléfono la abre aunque WhatsApp no esté instalado; queda para la prueba en teléfono.
 
 ### 5.3 Qué está comprobado y qué es simulado
 
 | | Estado |
 |---|---|
-| El enlace `wa.me` lleva el mensaje exacto del dueño con nombre, días y enlace reales | **Comprobado**: test y la URL que pidió el navegador |
-| Bloqueo de la ventana → aviso y alternativas | **Comprobado en el navegador**: el panel bloqueó la ventana nueva de verdad, `window.open` devolvió `null` y apareció el aviso |
-| «Copiar mensaje» que falla → aviso | **Comprobado**: el panel no da permiso de portapapeles y se mostró el aviso |
-| WhatsApp abriéndose con el mensaje en un teléfono o en WhatsApp Web | **No comprobado** (el panel no abre ventanas que no inicie el usuario) |
-| La app Android pasando `wa.me` a WhatsApp | **No comprobado**. Si no hay ninguna app que la abra, Capacitor descarta el error sin avisar: por eso las alternativas están siempre visibles |
-| WhatsApp no instalado en un teléfono | **No detectable** desde la web: `wa.me` abre su propia página, que ofrece instalarlo |
+| El enlace `wa.me` lleva el mensaje exacto del dueño con nombre, días y enlace reales | **Comprobado**: test y la URL pedida en el navegador |
+| Apertura fallida → aviso con alternativas | **Comprobado en el navegador** (la apertura devolvió `null`) |
+| Alternativas ocultas mientras no falle | **Comprobado** (test y navegador) |
+| WhatsApp abriéndose con el mensaje en un teléfono o en WhatsApp Web | **No comprobado** (el navegador de prueba no abre ventanas nuevas) |
+| La app Android pasando `wa.me` a WhatsApp | **No comprobado** |
 | Envío, destinatarios y confirmación dentro de WhatsApp | Fuera de Yump, **no se registra** |
-| Renovar el enlace | **Simulado**: el prototipo cambia el token en pantalla, y «Mandá el enlace nuevo» arma el mensaje con él |
+| Renovar el enlace | **Simulado**: cambia el enlace del botón |
 
 ## 6. Qué se reutiliza sin duplicar partidas
 
@@ -294,7 +345,9 @@ https://app.yump.ar/torneo/Hk2v9QpLx7cT
   - `torneo_bloqueos`;
   - `torneo_tabla_final`;
   - `torneo_campeones`, la medalla, separada de `trivia_premios` (que sigue siendo del
-    Don Tito de Oro).
+    Don Tito de Oro), con **clave única `(torneo, usuario)`**: el cierre automático inserta
+    sólo las que faltan (`medallasPendientes` modela esa regla), así un reintento no duplica
+    reconocimientos. Ninguna función expuesta permite elegir o cambiar al campeón.
   - Sin tablas de grupos.
 - **Patrones que se reutilizan de 026/027 y de las salas:**
   - funciones `security definer` con revoke/grant explícitos;
@@ -349,40 +402,57 @@ https://app.yump.ar/torneo/Hk2v9QpLx7cT
 
 ## 8. Qué se verificó y qué no
 
-- **Navegador local, 375 px y 1366 px:**
-  - 24 pantallas y variantes a 375 px y 14 a 1366 px, sin desborde horizontal ni imágenes
-    rotas, y ninguna menciona grupos;
-  - la consola sólo muestra el aviso de hidratación `data-theme`, que ya existía en toda la
-    app (y errores viejos de la ruta `/grupos`, que ya no existe).
-- **Recorridos probados con clics, en celular (375 px):**
-  - crear «Copa del sillón», medio mes desde el lun 30/11 → «¡Listo, creaste…!» → el mensaje
-    con «por 15 días» y su enlace → «Enviar por WhatsApp»: el navegador pidió el `wa.me`
-    exacto, el panel bloqueó la ventana y apareció el aviso con alternativas; «Copiar mensaje»
-    sin permiso mostró su aviso;
-  - con «Copa del sillón» Alex llega a 3 de 3 organizados y «Crear torneo» queda desactivado;
-  - sin sesión → invitación de «Maratón de noviembre» → «Iniciar sesión para participar»: el
-    destino quedó guardado, **sobrevivió a recargar** la pantalla de inicio de sesión, y al
-    entrar llevó a «Confirmá tu participación» («quedarías 5.º de 12») → «Participar» → el
-    torneo con «Tu puesto #5», sin «Enviar por WhatsApp» (no organiza) y con «Salir del
-    torneo»; en Mis torneos aparece en «Participás»;
-  - en escritorio (1366 px): renovar el enlace de «Semana de cine» → el enlace nuevo y «Mandá
-    el enlace nuevo» con ese enlace, y los 9 participantes siguen.
-- **Tests:**
-  - `lib/torneos/torneo-nucleo.test.ts` (11): duraciones, inicio, mes calendario, estados,
-    alcance, mensaje exacto, clasificación, inscripción, límites, destino tras iniciar sesión
-    (lista blanca) y apertura de WhatsApp (abierto, bloqueado, excepción y Android);
-  - `prototipo.test.ts` (9): guardas, sin backend, sin trofeo dorado, juego identificado,
-    subnavegación y portada aprobadas intactas, marcas de propuesta 1 a 6, sin grupos ni
-    torneos futuros, WhatsApp como acción principal con alternativas, destino por la lista
-    blanca;
-  - suite completa: 2717 tests, 2701 pasan, 0 fallan (16 omitidos); `tsc` pasa.
-- **No verificado:** WhatsApp abriéndose de verdad (teléfono, WhatsApp Web o la app Android),
-  la hoja «Compartir con otra app» (el panel no tiene Web Share), lector de pantalla real y
-  Android.
+Verificación de la simplificación del 27/11, en el navegador local:
+
+- **Pantalla del torneo, 6 torneos × 2 roles (organizador y participante), a 375 px:**
+  - estado como etiqueta, nunca como enlace;
+  - acción principal correcta en cada estado;
+  - invitación sólo como organizador y sólo en programado o en juego;
+  - «Opciones del torneo» sólo como organizador;
+  - «Salir del torneo» sólo en programado o en juego;
+  - «Clasificación provisional» y «Tu puesto provisional» mientras se juega o finaliza, «final»
+    al terminar;
+  - medallas sólo en terminados con campeón (2 en «Semana de terror», 3 en el empate de
+    «Octubre a fondo», 0 sin campeón);
+  - sin fila de días, sin la frase de medianoche fuera del acordeón, sin «Coronar» ni nada
+    equivalente.
+- **Cierre automático:** en «Quincena de estrenos» (finalizando, 0 medallas), «Simular el
+  cierre automático» lleva a «Terminado», campeona Rocío, «Clasificación final», «Tu puesto
+  final #2», y el botón de la barra desaparece.
+- **Teclado:** Enter abre «Opciones del torneo» con el foco en la primera opción, las flechas
+  recorren el menú, Enter elige «Renovar el enlace», el diálogo abre con el foco en «Volver»,
+  Escape lo cierra y el foco vuelve al botón ⋯. Mayús+Tab y Enter renuevan el enlace, y el
+  botón de WhatsApp lleva el nuevo.
+- **Errores encontrados y corregidos en la prueba:**
+  - el menú quedaba recortado por la cabecera (ahora tiene posición fija);
+  - el diálogo se cerraba solo en desarrollo por el doble montaje de efectos de React;
+  - un torneo cerrado por la simulación no se actualizaba en pantalla.
+- **WhatsApp:** el botón pidió el `wa.me` con el mensaje exacto; con la apertura bloqueada
+  apareció el aviso con «Copiar mensaje» y «Reintentar»; antes de fallar no se ve ninguna
+  alternativa ni el texto del mensaje.
+- **Salir:** como participante, «¿Salir del torneo?» con la consecuencia y el foco en «Volver»;
+  como organizador, «Antes de salir… pasá la organización»; no hay tarjeta ni título «Tu
+  participación».
+- **Crear:** «Copa del sillón», medio mes, lleva a la pantalla del torneo programado con la
+  invitación y el mensaje «por 15 días», sin un segundo bloque de invitación.
+- **Invitación sin sesión:** «Iniciar sesión para participar» guardó el destino, que sobrevivió
+  a recargar la pantalla de inicio de sesión. Al entrar: «Entrás con 16 aciertos en 4
+  partidas… 5.º de 12», «Participar en este torneo» y «Maratón de noviembre» con «Jugar el
+  desafío de hoy» y «Tu puesto provisional #5», sin invitación ni opciones (no organiza).
+- **375 y 1366 px:** 13 pantallas y variantes sin desborde horizontal ni imágenes rotas, sin
+  marcas de propuesta fuera de la barra y sin menciones a grupos; el menú de opciones entra en
+  pantalla en los dos anchos.
+- **Tests:** `torneo-nucleo.test.ts` (12, con el campeón automático idempotente) y
+  `prototipo.test.ts` (14, con la simplificación: revisión separada, estado como etiqueta,
+  «Finalizando», invitación única, reglas únicas, salir sin tarjeta, sin coronación, opciones
+  discretas). Suite completa: 2723 tests, 2707 pasan, 0 fallan (16 omitidos); `tsc` pasa.
+- **No verificado:** WhatsApp abriéndose de verdad (teléfono, WhatsApp Web, app Android), la
+  hoja «Otra app», lector de pantalla real y Android.
 
 ## 9. Siguiente paso
 
-1. El dueño revisa el prototipo y decide §3.1 a §3.6 y, si quiere, el punto opcional de §7.7.
+1. El dueño revisa el prototipo simplificado y decide §3.1 a §3.6 (en §3.4, sin la elección
+   del campeón, que ya es automática) y, si quiere, el punto opcional de §7.7.
 2. Con eso: migración 028 local (torneos), funciones con candados, pantallas reales en las
    rutas de §2, el App Link `/torneo/`, la vuelta tras iniciar sesión y la prueba de WhatsApp
    en un teléfono.

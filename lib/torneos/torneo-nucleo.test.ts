@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {
   campeones, clasificar, definitivoDesde, desafioCuenta, diaDelTorneo, estadoTorneo, iniciosPosibles,
   abrirWhatsapp, destinoTrasLogin, inscripcionAbierta, mensajeComoTexto, mensajeInvitacionTorneo, mesSiguienteCompleto, periodoTorneo,
-  puedeCrear, rutaInvitacion, textoPeriodo, urlInvitacion,
+  medallasPendientes, puedeCrear, rutaInvitacion, textoPeriodo, urlInvitacion,
 } from "./torneo-nucleo.ts";
 
 test("duraciones: 7 y 15 días consecutivos desde mañana, extremos incluidos", () => {
@@ -103,4 +103,18 @@ test("WhatsApp: abre wa.me con el mensaje entero; un bloqueo se informa, nunca s
   let navegada = "";
   assert.equal(abrirWhatsapp(m, { esNativo: true, navegar: (u) => { navegada = u; } }), "abierto");
   assert.equal(navegada, abierta);
+});
+
+test("campeón automático: Yump otorga la medalla al cierre, empates incluidos, sin duplicar en un reintento", () => {
+  const filas = clasificar([
+    { id: "lucho", nombre: "Lucho", avatar: null, aciertos: 101, decimas: 12044, partidas: 29 },
+    { id: "sol", nombre: "Sol", avatar: null, aciertos: 101, decimas: 12044, partidas: 28 },
+    { id: "yo", nombre: "Alex", avatar: null, aciertos: 97, decimas: 11590, partidas: 30 },
+  ]);
+  const primera = medallasPendientes("octubre", filas, []);
+  assert.deepEqual(primera, [{ torneo: "octubre", usuario: "lucho" }, { torneo: "octubre", usuario: "sol" }]);
+  assert.deepEqual(medallasPendientes("octubre", filas, primera), []);
+  assert.deepEqual(medallasPendientes("otro", filas, primera).length, 2);
+  const solo = clasificar([{ id: "a", nombre: "A", avatar: null, aciertos: 5, decimas: 50, partidas: 1 }]);
+  assert.deepEqual(medallasPendientes("t", solo, []), [], "con un solo jugador no hay campeón por defecto");
 });
