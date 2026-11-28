@@ -2189,22 +2189,18 @@ body.tde-arrastrando{user-select:none;-webkit-user-select:none}
 .jt-to-barra-prop{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
 
 /* «Yump Play» · «Mi vitrina» (prototipo, dueño 27/11/2026): colección personal de premios de
-   todos los juegos. Un acceso en Mi cuenta → tarjetas por juego → grupos por tipo (×N). El
+   todos los juegos. El acceso es un .hub-tile más de Mi cuenta (en el lugar de «Mis emblemas»)
+   → tarjetas por juego → grupos por tipo (×N). El
    oro sigue siendo sólo del Don Tito de Oro; la medalla plateada, de los torneos. */
 .jt-to-barra-chk{display:inline-flex;align-items:center;gap:6px;font-weight:600;max-width:100%}
 .jt-to-barra-chk input{width:18px;height:18px;flex-shrink:0;accent-color:var(--jt-gold)}
-.jt-vi-hub{padding:20px 0 16px}
-.jt-vi-hub-av{width:64px;height:64px;border-radius:50%;object-fit:cover;background:var(--surface-2);flex-shrink:0}
-.jt-vi-acceso,.jt-vi-juego{display:flex;align-items:center;gap:14px;min-height:64px;padding:12px 14px;border-radius:20px;background:var(--surface);border:1px solid var(--line-2);box-shadow:var(--sh);color:var(--text);text-decoration:none;transition:border-color .15s,transform .15s}
-.jt-vi-acceso:hover,.jt-vi-juego:hover{border-color:rgba(245,134,52,.6)}
-.jt-vi-acceso:focus-visible,.jt-vi-juego:focus-visible,.jt-vi-grupo-cab:focus-visible{outline:2px solid var(--jt-gold);outline-offset:2px}
-.jt-vi-acceso-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(124,92,255,.18);color:#c9bcff;flex-shrink:0}
-.jt-vi-acceso-t,.jt-vi-juego-t{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
-.jt-vi-acceso-t b,.jt-vi-juego-t b{font-size:16px}
-.jt-vi-acceso-t small,.jt-vi-juego-t small{color:var(--dim);font-size:13px}
+.jt-vi-juego{display:flex;align-items:center;gap:14px;min-height:64px;padding:12px 14px;border-radius:20px;background:var(--surface);border:1px solid var(--line-2);box-shadow:var(--sh);color:var(--text);text-decoration:none;transition:border-color .15s,transform .15s}
+.jt-vi-juego:hover{border-color:rgba(245,134,52,.6)}
+.jt-vi-juego:focus-visible,.jt-vi-grupo-cab:focus-visible{outline:2px solid var(--jt-gold);outline-offset:2px}
+.jt-vi-juego-t{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.jt-vi-juego-t b{font-size:16px}
+.jt-vi-juego-t small{color:var(--dim);font-size:13px}
 .jt-vi-chev{color:var(--dim);flex-shrink:0}
-.jt-vi-resto{display:flex;flex-direction:column;gap:8px;margin-top:18px;opacity:.45}
-.jt-vi-resto span{padding:12px 14px;border-radius:14px;border:1px dashed var(--line-2);font-size:14px;color:var(--dim)}
 .jt-vi-juegos{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
 /* Tarjeta del juego: el arte entero arriba (como en la portada de Yump Play), nombre y total abajo. */
 .jt-vi-juego{flex-wrap:wrap;padding:0;overflow:hidden;gap:0}
@@ -2232,3 +2228,6 @@ body.tde-arrastrando{user-select:none;-webkit-user-select:none}
 @media (max-width:420px){.jt-vi-victorias{padding-left:16px}}
 @media (prefers-reduced-motion:reduce){.jt-vi-grupo .resenas-chev{transition:none}}
 .jt-vi-juegos+.jt-nota,.jt-to-vacio+.jt-nota{margin-top:12px}
+/* Rieles de Mi cuenta en el prototipo: sólo la silueta (el contenido real no cambia). */
+.jt-vi-riel{display:flex;gap:10px;overflow:hidden;padding:2px 0 6px}
+.jt-vi-riel span{flex:0 0 104px;aspect-ratio:2/3;border-radius:10px;background:var(--surface-2);opacity:.6}

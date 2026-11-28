@@ -259,6 +259,12 @@ no fija el horario.
   - Alex pasa la organización de «Semana de cine» a Martina y recién ahí puede salir.
 - **Alternativa:** quitar sin bloquear. Pero el enlace vigente lo deja volver al instante y
   quitar no tiene efecto.
+- ⚠️ **A revisar con la regla de inscripción (27/11):** «puede volver con un enlace vigente
+  mientras el torneo siga» se escribió antes de decidir que la inscripción cierra al empezar.
+  Con esa regla, volver sólo es posible **antes del inicio**; una vez empezado, salir sería
+  definitivo (y quitar, también). El texto del diálogo «¿Salir del torneo?» del prototipo
+  todavía dice «Podés volver con el enlace mientras el torneo siga»: se ajusta cuando se
+  decida este punto.
 
 ### 3.6 Límites de torneos creados y participaciones simultáneas
 

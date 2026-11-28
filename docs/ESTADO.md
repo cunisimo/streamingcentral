@@ -460,6 +460,20 @@ comprobación final:
 las últimas correcciones, círculo de la llamita incluido, y dio por aprobada la prueba manual.
 Sigue sólo en local (migraciones 026 y 027 sin aplicar en Producción).
 
+**27/11 (noche, después): «MI VITRINA» APROBADA, CON LA UBICACIÓN CORREGIDA** (rama local
+`feat/yump-play-etapa3-torneos`; `YUMP-PLAY.md` §25.1).
+- **Decisión del dueño (informada por el dueño, 27/11):** el diseño de la vitrina queda
+  aprobado. El acceso NO va primero ni destacado: se conserva el perfil y «Mi vitrina» (🏆)
+  ocupa en la cuadrícula de accesos el lugar de «Mis emblemas» (Yumpeá | Mi vitrina; abajo Mis
+  amigos · Próximamente), con el mismo estilo de tarjeta y sin duplicarse.
+- **Comprobado en código:** «Mis emblemas» era sólo un placeholder sin enlace ni lógica
+  (`components/UserHub.tsx`). El prototipo reproduce el perfil real con la cuadrícula
+  corregida; el producto real no se tocó (los cambios para la implementación están en §25.2).
+- **Verificado (navegador local, 375 y 1366 px):** orden, tamaños iguales y el enlace a la
+  vitrina. Suite completa: 2736 tests, 2720 pasan, 0 fallan (16 omitidos); `tsc` pasa.
+- **Detectado:** §3.5 de la etapa 3 («volver con el enlace mientras el torneo siga») choca con
+  la inscripción hasta el inicio; queda marcado para decidir junto con §3.5.
+
 **27/11 (noche): «MI VITRINA», COLECCIÓN PERSONAL DE PREMIOS DE YUMP PLAY (PROTOTIPO)** (rama
 local `feat/yump-play-etapa3-torneos`; `YUMP-PLAY.md` §25).
 - **Decisión del dueño (informada por el dueño, 27/11):** una vitrina personal para los premios

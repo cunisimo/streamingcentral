@@ -2701,14 +2701,32 @@ dueño, sin la referencia a medianoche ni las 24 horas de revisión
 
 ## 25. «Mi vitrina»: la colección personal de premios de Yump Play (27/11/2026)
 
-**Aprobado por el dueño (27/11):** una vitrina **personal** que reúne los premios de **todos
-los juegos** de Yump Play, no sólo de la trivia. Por ahora es **prototipo y documentación**:
+**Aprobado por el dueño (27/11), con la ubicación corregida el mismo día (§25.1, punto 1):**
+una vitrina **personal** que reúne los premios de **todos los juegos** de Yump Play, no sólo de
+la trivia. Por ahora es **prototipo y documentación**:
 no hay backend, tablas ni pantallas reales nuevas (rama local `feat/yump-play-etapa3-torneos`).
 
 ### 25.1 Organización
 
-1. **Acceso:** en «Mi cuenta», **un único acceso «Mi vitrina»**. El perfil deja de acumular una
-   insignia por cada victoria.
+1. **Acceso (ubicación corregida por el dueño, 27/11):** en «Mi cuenta», **un único acceso «Mi
+   vitrina»**, sin duplicarlo en otra parte del perfil. El perfil deja de acumular una insignia
+   por cada victoria. **No va primero ni destacado arriba:** se conservan el contenido y el
+   orden actuales del perfil (saludo con editar perfil y configuración, «Mi lista», «Me
+   gustaron», «Vistos recientemente») y «Mi vitrina» entra en la **cuadrícula de accesos que ya
+   existe**, en el lugar de «Mis emblemas»:
+
+   | | Izquierda | Derecha |
+   |---|---|---|
+   | Fila 1 | «Yumpeá» (igual que hoy) | **«Mi vitrina»** (🏆) |
+   | Fila 2 | «Mis amigos» · Próximamente (igual que hoy) | — |
+
+   Misma tarjeta que las actuales (`.hub-tile`: mismo tamaño y estilo, ícono arriba y nombre
+   abajo), con un ícono de **trofeo**; la tarjeta entera es el enlace. **«Mis emblemas» se
+   verificó antes de retirarlo:** es sólo un placeholder (un `div` fijo con candado y
+   «Próximamente» en `components/UserHub.tsx`, sin enlace, datos ni lógica). La única otra
+   mención es una idea de insignias por trailers en
+   `docs/superpowers/specs/2026-07-21-trailer-zone-design.md` (fase 7), que nunca se
+   construyó.
 2. **Mi vitrina:** una tarjeta por **juego con premios** (imagen o ícono, nombre y cantidad
    total de premios). Los juegos sin premios no aparecen. En celular, una columna; desde
    720 px, dos.
@@ -2758,9 +2776,12 @@ hay):
 - `components/juegos/trivia/PremioPantalla.tsx`: los textos de la tabla de arriba.
 - `components/juegos/trivia/CompetenciaTrivia.tsx`: «Ya está en la vitrina y en tus insignias»
   → «Ya está en la vitrina de campeones y en tu vitrina personal».
-- `components/juegos/trivia/InsigniasCuenta.tsx` (montado en `components/UserHub.tsx` debajo
-  del saludo): se reemplaza por el acceso «Mi vitrina». El mosaico «Mis emblemas ·
-  Próximamente» del mismo hub queda cubierto por «Mi vitrina» y se retira.
+- `components/UserHub.tsx`: se quita `<InsigniasCuenta />` de debajo del saludo (y el
+  componente `components/juegos/trivia/InsigniasCuenta.tsx`), y en `.hub-tiles` el `div` «Mis
+  emblemas · Próximamente» pasa a ser el enlace «Mi vitrina» (🏆), después de `<PelimatchTile />`
+  y antes de «Mis amigos»; el resto del perfil no cambia. Si Yumpeá estuviera oculto
+  (`SALAS_VISIBLES`), «Mi vitrina» queda primera en la cuadrícula, sin cambiar de lugar
+  relativo.
 - `YUMP-PLAY-ETAPA3.md` §2: el torneo ya no agrega una insignia al perfil (corregido).
 - Las descripciones de la etapa 2 en este documento (§17 a §23: «insignia permanente», «la
   insignia en Mi cuenta») describen el **comportamiento real actual** y quedan como
@@ -2784,7 +2805,8 @@ implementación.
 ### 25.4 Prototipo
 
 En `/revision-local/torneos` (mismas guardas: 404 en producción, fuera del artefacto Android):
-pantallas «Mi cuenta», «Mi vitrina», «Mi vitrina · Trivia Yump» y «Don Tito de Oro (texto
+pantallas «Mi cuenta» (con el contenido y el orden del perfil real y la cuadrícula Yumpeá |
+Mi vitrina / Mis amigos), «Mi vitrina», «Mi vitrina · Trivia Yump» y «Don Tito de Oro (texto
 nuevo)». La barra de revisión elige la **persona** (con muchas victorias: 3 Don Tito de Oro y
 5 torneos; con un solo premio; sin premios) y puede **sumar «Juego B»**, un juego y un premio
 **ficticios** para comprobar que entra otro juego sin rediseñar. Ese ejemplo se identifica
@@ -2806,6 +2828,10 @@ nuevo)». La barra de revisión elige la **persona** (con muchas victorias: 3 Do
   único sin insignias, recorrido con regreso, estado vacío, oro sólo para el Don Tito de Oro,
   juego ficticio sólo en la barra, texto nuevo y vitrina pública intacta). Suite completa:
   2736 tests, 2720 pasan, 0 fallan (16 omitidos); `tsc` pasa.
+- **Ubicación corregida (27/11):** a 375 y 1366 px, Mi cuenta muestra saludo, los tres rieles y
+  la cuadrícula con «Yumpeá» y «Mi vitrina» en la primera fila y «Mis amigos · Próximamente» en
+  la segunda, las tres del mismo tamaño (166×92 en celular, 338×92 en escritorio); tocar «Mi
+  vitrina» abre la vitrina. Un solo acceso. Suite completa: {suite}; `tsc` pasa.
 - **No verificado:** lector de pantalla real y Android. No hay backend que probar.
 
 **Siguiente paso:** el dueño revisa el recorrido. La implementación real (función de lectura,

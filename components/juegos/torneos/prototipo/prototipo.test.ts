@@ -123,10 +123,17 @@ test("ingreso: el destino después de iniciar sesión pasa por la lista blanca",
 const vitrina = sinComentarios(leer("components/juegos/torneos/prototipo/PrototipoVitrina.tsx"));
 const vitrinaDatos = leer("components/juegos/torneos/prototipo/vitrina-datos.ts");
 
-test("Mi vitrina: un único acceso en Mi cuenta y ninguna insignia por victoria", () => {
-  assert.equal((vitrina.match(/<b>Mi vitrina<\/b>/g) ?? []).length, 1);
-  assert.match(vitrina, /href="#vitrina"/);
-  assert.doesNotMatch(vitrina, /Insignia|jt-insignia|InsigniasCuenta/);
+test("Mi vitrina: un único acceso, en la cuadrícula de Mi cuenta, en lugar de «Mis emblemas»", () => {
+  const cuenta = vitrina.slice(vitrina.indexOf("export function MiCuenta"), vitrina.indexOf("export function MiVitrina"));
+  assert.equal((cuenta.match(/href="#vitrina"/g) ?? []).length, 1, "un solo acceso");
+  assert.match(cuenta, /<a href="#vitrina" className="hub-tile"><span className="lock" aria-hidden>🏆<\/span><span>Mi vitrina<\/span><\/a>/);
+  assert.doesNotMatch(cuenta, /Mis emblemas|Insignia|jt-insignia|InsigniasCuenta/);
+  // Mismo orden que el perfil real: saludo, rieles y la cuadrícula Yumpeá | Mi vitrina / Mis amigos.
+  const orden = ["Hola, {f.nombre}", 'riel("Mi lista")', 'riel("Me gustaron")', 'riel("Vistos recientemente")', "<span>Yumpeá</span>", "<span>Mi vitrina</span>", "<span>Mis amigos</span><small>Próximamente</small>"]
+    .map((x) => cuenta.indexOf(x));
+  assert.ok(orden.every((n, i) => n >= 0 && (i === 0 || n > orden[i - 1])), `orden: ${orden}`);
+  // La cuadrícula real conserva Yumpeá, Mis amigos y «Mis emblemas» hasta la implementación.
+  assert.match(leer("components/UserHub.tsx"), /<PelimatchTile \/>[\s\S]*Mis amigos[\s\S]*Mis emblemas/);
 });
 
 test("Mi vitrina: recorrido Mi vitrina → juego → premios, con regreso visible", () => {
