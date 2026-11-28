@@ -61,3 +61,6 @@ out-capacitor/
 .recorrido-trivia.local.json
 # Credenciales ficticias del recorrido local de torneos (scripts/trivia/torneos-recorrido-local.mjs).
 .recorrido-torneos.local.json
+# Instancia local aislada de las baterías de Yump Play (scripts/trivia/instancia-pruebas.mjs).
+.supabase-pruebas/
+.env.pruebas-local

@@ -144,3 +144,36 @@ test("Don Tito de Oro: el texto de la insignia permanente se reemplazó por Mi v
   assert.match(leer("components/juegos/trivia/CompetenciaTrivia.tsx"), /Ya está en la vitrina de campeones y en tu vitrina personal\./);
   assert.match(leer("components/juegos/VitrinaPantalla.tsx"), /Esta es la vitrina de Trivia Yump\./);
 });
+
+// ---------------------------------------------------------------- Cierre independiente de quién consulta (28/11)
+test("cierre: barrido global acotado en las lecturas y resultado fijo ante anulaciones y bajas tardías", () => {
+  assert.match(SQL, /create or replace function torneo_cerrar_vencidos_global\(p_limite int default 20\)/);
+  for (const fn of ["torneo_ver", "torneo_mis", "torneo_invitacion", "yump_mi_vitrina"]) {
+    const cuerpo = SQL.slice(SQL.indexOf(`create or replace function ${fn}(`));
+    assert.match(cuerpo.slice(0, cuerpo.indexOf("end $$;")), /perform torneo_cerrar_vencidos_global\(\)/, fn);
+  }
+  assert.match(SQL, /create trigger torneo_antes_de_anular before update of anulada_en on trivia_desafio_preguntas/);
+  assert.match(SQL, /create trigger torneo_antes_de_baja before delete on auth\.users/);
+  assert.match(SQL, /create index if not exists torneos_vencibles on torneos \(fin\) where cancelado_en is null and cerrado_en is null;/);
+  assert.match(SQL, /revoke all on function torneo_cerrar_vencidos_global\(int\) from public, anon, authenticated;/);
+  const down = leer("supabase/migrations/028_torneos_down.sql");
+  assert.match(down, /drop trigger if exists torneo_antes_de_baja on auth\.users;/);
+  assert.match(down, /drop trigger if exists torneo_antes_de_anular on trivia_desafio_preguntas/);
+});
+
+test("baterías aisladas: no corren sobre el recorrido manual y tienen su propia instancia local", async () => {
+  for (const b of ["pruebas-local", "ranking-local", "fixture-local", "torneos-local"]) {
+    assert.ok(leer(`scripts/trivia/${b}.mjs`).includes(`exigirBaseSinRecorrido("${b}.mjs");`), b);
+  }
+  const { proyectoLocal } = await import("../../../scripts/comunidad/local.mjs");
+  assert.equal(proyectoLocal({ YUMP_PROYECTO_LOCAL: "yump-pruebas" } as unknown as NodeJS.ProcessEnv), "yump-pruebas");
+  assert.throws(() => proyectoLocal({ YUMP_PROYECTO_LOCAL: "x; rm -rf" } as unknown as NodeJS.ProcessEnv), /inválido/);
+  const { configAislada, PROYECTO } = await import("../../../scripts/trivia/instancia-pruebas.mjs");
+  const c = configAislada(leer("supabase/config.toml"));
+  assert.equal(PROYECTO, "yump-pruebas");
+  assert.match(c, /^project_id = "yump-pruebas"/m);
+  assert.doesNotMatch(c, /^\s*(port|shadow_port)\s*=\s*543\d\d/m, "ningún puerto de la base del recorrido");
+  assert.match(c, /^port = 55421/m);
+  assert.match(leer(".gitignore"), /^\.supabase-pruebas\/$/m);
+  assert.match(leer(".gitignore"), /^\.env\.pruebas-local$/m);
+});

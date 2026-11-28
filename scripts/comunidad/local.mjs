@@ -19,6 +19,35 @@ import { readFileSync } from "node:fs";
 import { elegirContenedor, projectIdDe } from "../sala/db-local.mjs";
 import { dockerVerificado } from "./docker-local.mjs";
 
+/**
+ * El `project_id` de la base local a usar. Por defecto, el de supabase/config.toml.
+ * `YUMP_PROYECTO_LOCAL` elige OTRA instancia local de este repo (p. ej. `yump-pruebas`,
+ * la que levanta scripts/trivia/instancia-pruebas.mjs) para que las baterías corran con
+ * datos aislados, sin tocar la base del recorrido manual. Sólo nombres simples.
+ */
+export function proyectoLocal(env = process.env) {
+  const elegido = env.YUMP_PROYECTO_LOCAL;
+  if (elegido) {
+    if (!/^[a-z0-9][a-z0-9_-]{0,40}$/.test(elegido)) throw new Error(`YUMP_PROYECTO_LOCAL inválido: ${elegido}`);
+    return elegido;
+  }
+  return projectIdDe(readFileSync("supabase/config.toml", "utf8"));
+}
+
+/**
+ * Freno de las baterías que reescriben la trivia (relojes de prueba, tandas de hoy,
+ * bajar y subir migraciones): NO corren sobre una base que tiene un recorrido manual
+ * preparado (cuentas `@recorrido.test`). Así no lo borran ni lo alteran mientras el dueño
+ * lo usa. La salida es correrlas en la instancia de pruebas (`YUMP_PROYECTO_LOCAL`).
+ */
+export function exigirBaseSinRecorrido(nombreBateria, sql = sqlOk) {
+  const n = Number(sql("select count(*) from auth.users where email like '%@recorrido.test'"));
+  if (n > 0) {
+    throw new Error(`${nombreBateria}: esta base local tiene un recorrido manual preparado (${n} cuentas @recorrido.test). ` +
+      "No se toca. Corré la batería en la instancia aislada: node scripts/trivia/instancia-pruebas.mjs (ver docs/YUMP-PLAY-ETAPA3.md §10.8).");
+  }
+}
+
 /** `docker` contra el motor local verificado. Mismas opciones que spawnSync. */
 export function docker(args, opciones = {}) {
   return spawnSync("docker", args, { ...opciones, env: dockerVerificado().env });
@@ -37,7 +66,7 @@ let contenedorElegido = null;
 /** El contenedor de la base local del proyecto, verificado una vez. */
 export function contenedor() {
   if (contenedorElegido) return contenedorElegido;
-  const projectId = projectIdDe(readFileSync("supabase/config.toml", "utf8"));
+  const projectId = proyectoLocal();
   const nombres = execFileSync("docker", ["ps", "--format", "{{.Names}}"], { encoding: "utf8", env: dockerVerificado().env })
     .trim().split("\n").filter(Boolean);
   const nombre = elegirContenedor(nombres, projectId);

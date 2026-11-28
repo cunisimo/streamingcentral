@@ -14,7 +14,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { createHmac, randomBytes } from "node:crypto";
 import { writeFileSync } from "node:fs";
-import { aplicarArchivo, sqlOk, urlLocal } from "../comunidad/local.mjs";
+import { aplicarArchivo, exigirBaseSinRecorrido, sqlOk, urlLocal } from "../comunidad/local.mjs";
 
 const URL_API = urlLocal(process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.API_URL);
 const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? process.env.ANON_KEY;
@@ -35,6 +35,8 @@ delete from trivia_partidas where desafio_id in (select desafio_id from des_prue
   for (const u of data?.users ?? []) if (/^trivia-navegador-.*@banco\.test$/.test(u.email ?? "")) await srv.auth.admin.deleteUser(u.id);
 }
 
+// Baja y sube 026/027 (borra la trivia local): nunca sobre el recorrido manual.
+exigirBaseSinRecorrido("fixture-local.mjs");
 // La 027 (ranking) depende de la 026: se baja antes y se vuelve a aplicar después.
 aplicarArchivo("supabase/migrations/027_trivia_ranking_down.sql");
 aplicarArchivo("supabase/migrations/026_trivia_partidas_down.sql");

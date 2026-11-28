@@ -14,7 +14,7 @@ import { createClient } from "@supabase/supabase-js";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
-import { aplicarArchivo, arnes, contenedor, sqlOk, urlLocal } from "../comunidad/local.mjs";
+import { aplicarArchivo, arnes, contenedor, exigirBaseSinRecorrido, sqlOk, urlLocal } from "../comunidad/local.mjs";
 import { dockerVerificado } from "../comunidad/docker-local.mjs";
 
 const URL_API = urlLocal(process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.API_URL);
@@ -22,6 +22,8 @@ const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? process.env.ANON_KEY;
 const SRV = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SERVICE_ROLE_KEY;
 if (!ANON || !SRV) { console.error("Faltan las claves locales (¿--env-file=.env.comunidad-local?)"); process.exit(2); }
 console.log(`base: ${contenedor()} · API ${URL_API}\n`);
+// Escribe partidas en desafíos recientes y cierra torneos: nunca sobre el recorrido manual.
+exigirBaseSinRecorrido("torneos-local.mjs");
 const opc = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } };
 const srv = createClient(URL_API, SRV, opc);
 const anon = createClient(URL_API, ANON, opc);
@@ -305,9 +307,16 @@ async function main() {
 
   await prueba("L3 · capacidad (50, incluida quien organiza), también con altas simultáneas", async () => {
     const id = torneoDirecto("PT Capacidad", "semana", mas(2), dani.uid, [dani.uid]);
-    // 48 participantes más, cuentas ya existentes de la base (no las borra: sólo esta fila de prueba).
-    sqlOk(`insert into torneo_participantes (torneo_id, user_id) select ${lit(id)}, u.id from auth.users u
-            where u.id not in (${[dani, ana, beto, caro, eli, fede].map((c) => lit(c.uid)).join(",")}) order by u.created_at limit 48`);
+    // 48 participantes más: cuentas PROPIAS de la batería (se borran al terminar), sin sesión.
+    const relleno = [];
+    for (let i = 0; i < 48; i += 12) {
+      relleno.push(...await Promise.all(Array.from({ length: Math.min(12, 48 - i) }, async (_, k) => {
+        const { data, error } = await srv.auth.admin.createUser({ email: `torneo-cap-${i + k}-${Date.now()}@banco.test`, password: `Pa-${randomBytes(15).toString("base64url")}`, email_confirm: true });
+        if (error) throw error;
+        return data.user.id;
+      })));
+    }
+    sqlOk(`insert into torneo_participantes (torneo_id, user_id) select ${lit(id)}, u from unnest(array[${relleno.map(lit).join(",")}]::uuid[]) u`);
     assert.equal(sqlOk(`select count(*) from torneo_participantes where torneo_id = ${lit(id)}`), "49");
     const tk = sqlOk(`select token from torneos where id = ${lit(id)}`);
     const rs = await Promise.allSettled([ana, caro].map((c) => rpc(c.cli, "torneo_unirse", { p_token: tk })));
@@ -341,20 +350,28 @@ async function main() {
   });
 
   await prueba("F1 · finalizando: tabla provisional, sin campeón; una cuenta eliminada desaparece de la tabla", async () => {
-    const ult = nov.at(-1);
-    assert.ok(ult && ult.fecha === mas(-1), "hace falta el desafío local de ayer");
+    // El desafío de ayer: el de la base si existe; si no (instancia aislada), uno propio.
+    const ult = nov.at(-1)?.fecha === mas(-1) ? nov.at(-1) : { id: desafio(mas(-1)), fecha: mas(-1) };
     const id = torneoDirecto("PT Finalizando", "semana", mas(-7), dani.uid, [dani.uid, eli.uid, fede.uid]);
     // Los desafíos de noviembre ya totalizados no ven partidas nuevas: se rehacen (sólo local).
     sqlOk(`delete from trivia_desafios_totalizados where desafio_id = ${ult.id}`);
-    partida(dani.uid, ult.id, todas("a", 3), `${ult.fecha} 15:00-03`);
-    partida(eli.uid, ult.id, todas("a", 2), `${ult.fecha} 16:00-03`);
+    // Opción «b» para los tres: 0 aciertos con cualquier tanda (propia o de la base).
+    partida(dani.uid, ult.id, todas("b", 3), `${ult.fecha} 15:00-03`);
+    partida(eli.uid, ult.id, todas("b", 2), `${ult.fecha} 16:00-03`);
     partida(fede.uid, ult.id, todas("b", 1), `${ult.fecha} 17:00-03`);
     const t = await rpc(dani.cli, "torneo_ver", { p_id: id });
     assert.equal(t.estado, "en_revision");
     assert.deepEqual(t.campeones, []);
-    // Las preguntas locales tienen otras opciones correctas: las tres partidas son 0 aciertos
-    // y ordena el tiempo (Fede 5 s, Eli 10 s, Dani 15 s).
+    // Las tres partidas son 0 aciertos: ordena el tiempo (Fede 5 s, Eli 10 s, Dani 15 s).
     assert.deepEqual(t.filas.map((f) => [f.pos, f.nombre]), [[1, "Fede Torneo"], [2, "Eli Torneo"], [3, "Dani Torneo"]]);
+    assert.equal(t.filas[0].decimas, 50);
+    if (nov.at(-1)?.id !== ult.id) {
+      // Sólo con la tanda propia (instancia aislada): una anulación MIENTRAS FINALIZA se incorpora.
+      sqlOk(`update trivia_desafio_preguntas set anulada_en = now(), anulada_motivo = 'prueba' where desafio_id = ${ult.id} and orden = 1`);
+      const ta = await rpc(dani.cli, "torneo_ver", { p_id: id });
+      assert.equal(ta.estado, "en_revision");
+      assert.equal(ta.filas[0].decimas, 40, "la pregunta anulada ya no suma tiempo");
+    }
     assert.equal(t.definitivo_desde.slice(0, 10), mas(1));
     await srv.auth.admin.deleteUser(fede.uid);
     const t2 = await rpc(dani.cli, "torneo_ver", { p_id: id });
@@ -367,7 +384,7 @@ async function main() {
   // Una partida escrita directo DESPUÉS de que su desafío se totalizó no se vería (en la app
   // real no puede existir: el desafío ya cerró). Sólo para estos fixtures: se rehace.
   const retotalizar = () => sqlOk(`delete from trivia_desafios_totalizados where desafio_id in (${d1}, ${d2}, ${d3})`);
-  await prueba("K1 · cierre: sólo desafíos del período, UN redondeo, empate exacto comparte medalla, anulación previa incluida", async () => {
+  await prueba("K1 · cierre: sólo desafíos del período, empate exacto comparte puesto, anulación tardía ignorada, dos cierres a la vez", async () => {
     const id = torneoDirecto("PT Mayo", "semana", "2025-05-05", ana.uid, [ana.uid, beto.uid, caro.uid, dani.uid]);
     // Ana y Beto empatan exacto (mismas décimas con microsegundos distintos); Caro con 1 acierto menos; Dani sin jugar.
     partida(ana.uid, d1, todas("a", 4), "2025-05-05 15:00-03");
@@ -376,23 +393,25 @@ async function main() {
     // Segunda partida de Ana y Beto: 90 s sin aciertos (20 s + 90 s; Beto, 20 µs menos: mismas décimas).
     partida(ana.uid, d2, Array.from({ length: 5 }, () => ["b", 18_000_000]), "2025-05-06 15:00-03");
     partida(beto.uid, d2, Array.from({ length: 5 }, () => ["b", 18_000_000]), "2025-05-06 16:00-03");
-    // d3: Caro gana 5 aciertos, pero se ANULA una pregunta antes del cierre (no suma a nadie).
+    // d3: Caro 5 aciertos. Se anula una pregunta DESPUÉS de las 00:00 del segundo día (el
+    // fixture es de 2025): el torneo se cierra antes de aplicarla y Caro conserva los 5.
     partida(caro.uid, d3, todas("a", 1), "2025-05-11 15:00-03");
     // Fuera del período: no cuenta.
     partida(dani.uid, fuera, todas("a", 1), "2025-05-12 15:00-03");
     sqlOk(`update trivia_desafio_preguntas set anulada_en = now(), anulada_motivo = 'prueba' where desafio_id = ${d3} and orden = 1`);
     // Dos cierres a la vez + reintento.
+    // La anulación tardía ya lo cerró (trigger): dos cierres más a la vez no hacen nada.
+    assert.equal(sqlOk(`select cerrado_en is not null from torneos where id = ${lit(id)}`), "t");
     const [x, y] = await Promise.all([psqlAsync(`select torneo_cerrar(${lit(id)})`), psqlAsync(`select torneo_cerrar(${lit(id)})`)]);
     assert.equal(x.status, 0, x.stderr); assert.equal(y.status, 0, y.stderr);
-    assert.deepEqual([x.stdout, y.stdout].sort(), ["f", "t"]);
-    assert.equal(sqlOk(`select torneo_cerrar(${lit(id)})`), "f");
+    assert.deepEqual([x.stdout, y.stdout], ["f", "f"]);
     const t = await rpc(ana.cli, "torneo_ver", { p_id: id });
     assert.equal(t.estado, "terminado");
     assert.equal(t.con_premio, true);
-    // Caro: 4 + 4 (5 menos la anulada) = 8 aciertos; Ana/Beto: 5 + 0 = 5.
+    // Caro: 4 + 5 = 9 aciertos (la anulación tardía no cuenta); Ana/Beto: 5 + 0 = 5.
     const orden = (fs) => fs.map((f) => [f.pos, f.nombre, f.aciertos, f.empate]).sort((a, b) => (a[0] ?? 99) - (b[0] ?? 99) || a[1].localeCompare(b[1]));
     assert.deepEqual(orden(t.filas),
-      [[1, "Caro Torneo", 8, false], [2, "Ana Torneo", 5, true], [2, "Beto Torneo", 5, true], [null, "Dani Torneo", 0, false]]);
+      [[1, "Caro Torneo", 9, false], [2, "Ana Torneo", 5, true], [2, "Beto Torneo", 5, true], [null, "Dani Torneo", 0, false]]);
     assert.equal(t.filas[1].decimas, 1100);
     assert.equal(t.filas[2].decimas, 1100);
     assert.deepEqual(t.campeones.map((c) => c.nombre), ["Caro Torneo"]);
@@ -456,6 +475,54 @@ async function main() {
   });
 
   // ------------------------------------------------------------------ Mi vitrina
+  // ------------------------------------------------------------------ Cierre sin que nadie abra el torneo
+  await prueba("Z1 · cierre sin abrir el torneo: el campeón ve la medalla en Mi vitrina; otra cuenta cualquiera también lo cierra", async () => {
+    const hugo = await cuenta("hugo", "Hugo Torneo");
+    const ines = await cuenta("ines", "Ines Torneo");
+    const juan = await cuenta("juan", "Juan Torneo");
+    partida(hugo.uid, d1, todas("a", 1), "2025-05-05 19:00-03");
+    partida(ines.uid, d1, todas("b", 1), "2025-05-05 19:30-03");
+    partida(juan.uid, d2, todas("a", 1), "2025-05-06 19:00-03");
+    retotalizar();
+    // B: nadie de B consulta; una cuenta AJENA (Eli) mira Mis torneos y el barrido global lo cierra.
+    const b = torneoDirecto("PT Sin abrir B", "semana", "2025-05-05", ines.uid, [ines.uid, juan.uid]);
+    assert.equal(sqlOk(`select cerrado_en is null from torneos where id = ${lit(b)}`), "t");
+    await rpc(eli.cli, "torneo_mis");
+    assert.equal(sqlOk(`select cerrado_en is not null from torneos where id = ${lit(b)}`), "t");
+    assert.equal(sqlOk(`select count(*) from torneo_campeones where torneo_id = ${lit(b)}`), "1");
+    // A: nadie lo abrió; Hugo (campeón) abre SÓLO Mi vitrina y ya tiene la medalla.
+    const a = torneoDirecto("PT Sin abrir A", "semana", "2025-05-05", ines.uid, [ines.uid, hugo.uid]);
+    const v = await rpc(hugo.cli, "yump_mi_vitrina");
+    assert.deepEqual(v.filter((x) => x.tipo === "torneo").map((x) => x.evento), ["PT Sin abrir A"]);
+    assert.equal(sqlOk(`select cerrado_en is not null from torneos where id = ${lit(a)}`), "t");
+  });
+
+  await prueba("Z2 · el resultado no depende de cuándo se cierra: anulación tardía y baja tardía", async () => {
+    const kike = await cuenta("kike", "Kike Torneo");
+    const lola = await cuenta("lola", "Lola Torneo");
+    const memo = await cuenta("memo", "Memo Torneo");
+    // d3 (pregunta 1 ya anulada): Kike 4 aciertos; d2: Lola 3 aciertos y Memo 5.
+    partida(kike.uid, d3, todas("a", 1), "2025-05-11 19:00-03");
+    partida(lola.uid, d2, [["a", S(1)], ["a", S(1)], ["a", S(1)], ["b", S(1)], ["b", S(1)]], "2025-05-06 19:30-03");
+    partida(memo.uid, d2, todas("a", 1), "2025-05-06 20:00-03");
+    retotalizar();
+    // Baja tardía: Memo gana un torneo vencido que nadie leyó y borra su cuenta → «Cuenta eliminada» con la medalla.
+    const baja = torneoDirecto("PT Baja tardía", "semana", "2025-05-05", lola.uid, [lola.uid, memo.uid]);
+    assert.equal(sqlOk(`select cerrado_en is null from torneos where id = ${lit(baja)}`), "t");
+    await srv.auth.admin.deleteUser(memo.uid);
+    const tb = await rpc(lola.cli, "torneo_ver", { p_id: baja });
+    assert.deepEqual(tb.filas.map((f) => [f.pos, f.eliminada]), [[1, true], [2, false]]);
+    assert.equal(tb.campeones.length, 1);
+    assert.equal(tb.campeones[0].eliminada, true);
+    // Anulación tardía: nadie leyó el torneo y se anula otra pregunta de d3 DESPUÉS de las 00:00
+    // del segundo día: el torneo se cierra antes de aplicarla, con Kike en 4 aciertos (no 3).
+    const ant = torneoDirecto("PT Anulación tardía", "semana", "2025-05-05", kike.uid, [kike.uid, lola.uid]);
+    sqlOk(`update trivia_desafio_preguntas set anulada_en = now(), anulada_motivo = 'tardía' where desafio_id = ${d3} and orden = 2`);
+    assert.equal(sqlOk(`select cerrado_en is not null from torneos where id = ${lit(ant)}`), "t");
+    const t = await rpc(kike.cli, "torneo_ver", { p_id: ant });
+    assert.deepEqual(t.filas.map((f) => [f.pos, f.nombre, f.aciertos]), [[1, "Kike Torneo", 4], [2, "Lola Torneo", 3]]);
+  });
+
   await prueba("V1 · Mi vitrina: una fila por victoria, compartidas identificadas, sólo las propias", async () => {
     const v = await rpc(ana.cli, "yump_mi_vitrina");
     const torneos = v.filter((x) => x.tipo === "torneo");

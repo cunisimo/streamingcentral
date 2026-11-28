@@ -29,6 +29,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { dockerVerificado } from "../comunidad/docker-local.mjs";
+import { proyectoLocal } from "../comunidad/local.mjs";
 
 /** El `project_id` declarado en supabase/config.toml, o null si no está. */
 export function projectIdDe(configToml) {
@@ -105,7 +106,8 @@ function main() {
   const cargas = existsSync("data") ? cargasOrdenadas(readdirSync("data")) : [];
   const ARCHIVOS = archivosAAplicar({ conCatalogo, cargas });
 
-  const projectId = projectIdDe(readFileSync("supabase/config.toml", "utf8"));
+  // YUMP_PROYECTO_LOCAL elige otra instancia local (la de pruebas aisladas).
+  const projectId = proyectoLocal();
   // El motor Docker tiene que ser de esta computadora (contexto efectivo, no
   // sólo DOCKER_HOST); cada `docker` de abajo usa ese endpoint fijo.
   let env;

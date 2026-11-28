@@ -41,9 +41,21 @@
 --       ya no la toca. Las partidas del último día cerraron a las 00:30 del día
 --       siguiente (P-04), así que al cierre no queda ninguna respuesta pendiente.
 --   cancelado · sólo antes del inicio.
--- El cierre lo dispara la primera lectura posterior (como `trivia_cerrar_mes`):
--- sin pg_cron ni servicios nuevos. Candado por torneo + marca `cerrado_en` +
--- claves únicas: reintentos y ejecuciones simultáneas no duplican medallas.
+-- CÓMO SE DISPARA EL CIERRE (sin pg_cron ni servicios nuevos, como `trivia_cerrar_mes`):
+--   - AL CONSULTAR: cualquier lectura de torneos o de Mi vitrina de CUALQUIER cuenta
+--     cierra primero los vencidos de quien consulta (todos) y, además, hasta 20
+--     vencidos de cualquier otra persona (barrido global, los más viejos primero).
+--     No depende de quien organiza ni de que el campeón abra el torneo: al abrir
+--     Mi vitrina o Mis torneos, el campeón ve su medalla aunque nadie más haya entrado.
+--   - EL RESULTADO NO DEPENDE DE CUÁNDO SE CIERRA. Después de las 00:00 del segundo día
+--     no puede entrar ni salir nadie ni aparecer partidas nuevas del período; lo único
+--     que podría cambiarlo son una anulación o una baja de cuenta, y las dos cierran
+--     ANTES los torneos vencidos afectados (triggers `torneo_antes_de_anular` y
+--     `torneo_antes_de_baja`). Así el cierre tardío da lo mismo que uno puntual.
+--   - Si NADIE consulta, el torneo queda sin la marca `cerrado_en` en la base, pero
+--     ninguna pantalla lo muestra sin cerrarlo antes.
+-- Candado por torneo + marca `cerrado_en` + claves únicas: reintentos y ejecuciones
+-- simultáneas no duplican medallas.
 -- Hay medalla sólo si al menos DOS participantes distintos tienen alguna partida
 -- competitiva válida (con entregas) del período; anotarse sin jugar no alcanza.
 -- El campeón lo determina Yump: no hay ninguna función para elegirlo.
@@ -107,6 +119,7 @@ create table if not exists torneos (
   check ((cerrado_en is null) = (con_premio is null))
 );
 create index if not exists torneos_organizador_abiertos on torneos (organizador) where cancelado_en is null and cerrado_en is null;
+create index if not exists torneos_vencibles on torneos (fin) where cancelado_en is null and cerrado_en is null;
 
 create table if not exists torneo_participantes (
   torneo_id uuid not null references torneos (id) on delete cascade,
@@ -289,15 +302,15 @@ begin
   return true;
 end $$;
 
--- Cierra los torneos vencidos de una cuenta (lectura perezosa).
+-- Cierra TODOS los torneos vencidos de una cuenta (lectura perezosa). Vencido =
+-- definitivo ya alcanzado; `torneo_cerrar` vuelve a comprobarlo con el reloj exacto.
 create or replace function torneo_cerrar_vencidos(p_uid uuid) returns int
 language plpgsql security definer set search_path = public, pg_temp as $$
 declare i uuid; n int := 0;
 begin
   for i in
     select t.id from torneos t
-     where t.cancelado_en is null and t.cerrado_en is null
-       and clock_timestamp() >= torneo_definitivo_desde(t.fin)
+     where t.cancelado_en is null and t.cerrado_en is null and t.fin <= trivia_hoy_ar() - 2
        and (t.organizador = p_uid or exists (select 1 from torneo_participantes p where p.torneo_id = t.id and p.user_id = p_uid))
      order by t.fin
   loop
@@ -305,6 +318,54 @@ begin
   end loop;
   return n;
 end $$;
+
+-- Barrido global ACOTADO: cierra hasta `p_limite` torneos vencidos de cualquier cuenta,
+-- los más viejos primero. Lo corre cualquier lectura de torneos o de Mi vitrina.
+create or replace function torneo_cerrar_vencidos_global(p_limite int default 20) returns int
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare i uuid; n int := 0;
+begin
+  for i in
+    select t.id from torneos t
+     where t.cancelado_en is null and t.cerrado_en is null and t.fin <= trivia_hoy_ar() - 2
+     order by t.fin, t.id limit least(greatest(coalesce(p_limite, 20), 1), 100)
+  loop
+    if torneo_cerrar(i) then n := n + 1; end if;
+  end loop;
+  return n;
+end $$;
+
+-- Una anulación (026) cierra ANTES los torneos vencidos que incluyen ese desafío: su
+-- clasificación final queda como era a las 00:00 del segundo día, aunque nadie la haya
+-- leído todavía. (BEFORE: corre antes de que 027 borre los totales del desafío.)
+create or replace function torneo_antes_de_anular() returns trigger
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare f date; i uuid;
+begin
+  if new.anulada_en is distinct from old.anulada_en then
+    select fecha into f from trivia_desafios where id = new.desafio_id;
+    for i in select t.id from torneos t
+              where t.cancelado_en is null and t.cerrado_en is null and f between t.inicio and t.fin and t.fin <= trivia_hoy_ar() - 2
+    loop perform torneo_cerrar(i); end loop;
+  end if;
+  return new;
+end $$;
+drop trigger if exists torneo_antes_de_anular on trivia_desafio_preguntas;
+create trigger torneo_antes_de_anular before update of anulada_en on trivia_desafio_preguntas
+  for each row execute function torneo_antes_de_anular();
+
+-- Una baja de cuenta cierra ANTES sus torneos vencidos: queda como «Cuenta eliminada»
+-- con su puesto y su medalla, en vez de desaparecer de una tabla que ya era definitiva.
+-- (BEFORE DELETE: la cuenta todavía existe; después, `on delete set null` la desvincula.)
+create or replace function torneo_antes_de_baja() returns trigger
+language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  perform torneo_cerrar_vencidos(old.id);
+  return old;
+end $$;
+drop trigger if exists torneo_antes_de_baja on auth.users;
+create trigger torneo_antes_de_baja before delete on auth.users
+  for each row execute function torneo_antes_de_baja();
 
 -- Baja de la cuenta que organiza: la organización pasa al participante activo con
 -- más antigüedad (la cascada de `on delete set null` es un UPDATE sobre torneos).
@@ -366,6 +427,7 @@ language plpgsql security definer set search_path = public, pg_temp as $$
 declare yo uuid := torneo_exigir_sesion(); t torneos; org boolean; part boolean; est text;
 begin
   perform torneo_cerrar(p_id);
+  perform torneo_cerrar_vencidos_global();
   select * into t from torneos where id = p_id;
   if not found or t.cancelado_en is not null then raise exception 'torneo_inexistente' using errcode = 'P0002'; end if;
   part := exists (select 1 from torneo_participantes where torneo_id = t.id and user_id = yo)
@@ -396,6 +458,7 @@ language plpgsql security definer set search_path = public, pg_temp as $$
 declare yo uuid := torneo_exigir_sesion(); m date;
 begin
   perform torneo_cerrar_vencidos(yo);
+  perform torneo_cerrar_vencidos_global();
   -- Una sola totalización por mes involucrado, no una por torneo.
   for m in select distinct generate_series(date_trunc('month', t.inicio)::date, least(date_trunc('month', t.fin), date_trunc('month', trivia_hoy_ar()))::date, interval '1 month')::date
              from torneos t join torneo_participantes p on p.torneo_id = t.id
@@ -431,7 +494,7 @@ begin
   if p_token is null or p_token !~ '^[A-Za-z0-9_-]{8,32}$' then return jsonb_build_object('estado', 'invalido', 'con_sesion', yo is not null); end if;
   select * into t from torneos where token = p_token;
   if not found then return jsonb_build_object('estado', 'invalido', 'con_sesion', yo is not null); end if;
-  if yo is not null then perform torneo_cerrar(t.id); select * into t from torneos where id = t.id; end if;
+  if yo is not null then perform torneo_cerrar(t.id); perform torneo_cerrar_vencidos_global(); select * into t from torneos where id = t.id; end if;
   est := torneo_estado(t);
   n := (select count(*) from torneo_participantes where torneo_id = t.id);
   estado := case
@@ -591,6 +654,7 @@ begin
   if yo is null then raise exception 'vitrina_sin_sesion' using errcode = '28000'; end if;
   perform trivia_cerrar_pendientes();
   perform torneo_cerrar_vencidos(yo);
+  perform torneo_cerrar_vencidos_global();
   return coalesce((select jsonb_agg(v order by v->>'fecha' desc, v->>'id') from (
     select jsonb_build_object('id', 'dt-' || p.id, 'juego', p.juego, 'tipo', 'don-tito-oro',
              'fecha', ((date_trunc('month', p.mes) + interval '1 month - 1 day')::date),
@@ -622,6 +686,9 @@ revoke all on function torneo_totalizar_periodo(date, date) from public, anon, a
 revoke all on function torneo_totales(uuid) from public, anon, authenticated;
 revoke all on function torneo_cerrar(uuid) from public, anon, authenticated;
 revoke all on function torneo_cerrar_vencidos(uuid) from public, anon, authenticated;
+revoke all on function torneo_cerrar_vencidos_global(int) from public, anon, authenticated;
+revoke all on function torneo_antes_de_anular() from public, anon, authenticated;
+revoke all on function torneo_antes_de_baja() from public, anon, authenticated;
 revoke all on function torneo_organizacion_huerfana() from public, anon, authenticated;
 revoke all on function torneo_resumen(torneos) from public, anon, authenticated;
 revoke all on function torneo_filas(torneos, boolean) from public, anon, authenticated;

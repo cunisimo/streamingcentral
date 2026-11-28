@@ -14,7 +14,7 @@ import { createClient } from "@supabase/supabase-js";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
-import { aplicarArchivo, arnes, contenedor, sqlOk, urlLocal } from "../comunidad/local.mjs";
+import { aplicarArchivo, arnes, contenedor, exigirBaseSinRecorrido, sqlOk, urlLocal } from "../comunidad/local.mjs";
 import { dockerVerificado } from "../comunidad/docker-local.mjs";
 
 const URL_API = urlLocal(process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.API_URL);
@@ -22,6 +22,8 @@ const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? process.env.ANON_KEY;
 const SRV = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SERVICE_ROLE_KEY;
 if (!ANON || !SRV) { console.error("Faltan las claves locales (¿--env-file=.env.comunidad-local?)"); process.exit(2); }
 console.log(`base: ${contenedor()} · API ${URL_API}\n`);
+// Fija el cierre de un desafío (reloj de prueba) y crea tandas recientes: nunca sobre el recorrido manual.
+exigirBaseSinRecorrido("ranking-local.mjs");
 const opc = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } };
 const srv = createClient(URL_API, SRV, opc);
 const anon = createClient(URL_API, ANON, opc);

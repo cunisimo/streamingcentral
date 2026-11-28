@@ -577,10 +577,13 @@ pendiente de Android y Producción (§10.7). El punto opcional de §7.7 sigue a 
 - Suite completa: 2733 tests, 2717 pasan, 0 fallan (16 omitidos). `tsc` pasa. `next build` compila (las rutas nuevas son estáticas;
   `/torneo/[token]` es dinámica).
 - **No se corrió:** el export de Capacitor (`build:capacitor`) — exige el `.env.local` de
-  Producción, que este worktree no tiene y no se creó; la batería de la etapa 1
-  (`pruebas-local.mjs`) — rehace la trivia local desde cero y borraría el recorrido del dueño;
-  la del ranking (`ranking-local.mjs`) choca en su preparación con el desafío local del 25/11
-  del recorrido (conflicto de datos previo, no de la 028).
+  Producción, que este worktree no tiene y no se creó.
+- **Regresiones de las etapas 1 y 2 (28/11):** corridas en la **instancia aislada** de §10.8,
+  con 026, 027 y 028 aplicadas: `pruebas-local.mjs` **27 de 27** y `ranking-local.mjs` **16 de
+  16**, dos veces seguidas; `torneos-local.mjs` **24 de 24** (con los casos nuevos del cierre,
+  §10.9), también dos veces. La base del recorrido manual quedó idéntica (comparación de
+  cuentas, torneos, participantes, clasificaciones, medallas, desafíos, anulaciones, partidas,
+  respuestas, premios, meses cerrados, funciones de reloj y área, antes y después).
 
 ### 10.3 Verificado en el navegador (app local contra la base local)
 
@@ -641,6 +644,13 @@ opcional de §7.7 sigue abierto.
 
 - **Producción (base):** aplicar 026, 027 y **028**, en ese orden, con autorización del dueño;
   la 028 depende de las dos anteriores.
+- **Antes de aplicarlas, sigue vigente el requisito de `YUMP-PLAY.md` §12.4:** comprobar el
+  límite EFECTIVO de ejecución de Producción (`statement_timeout` de `authenticated`,
+  `authenticator` y la base, y una llamada real por PostgREST). El margen de cierre de
+  respuestas de la trivia (10 s) sólo es seguro si ninguna llamada puede durar más; en local el
+  límite es 8 s. Vale también para la 028: el cierre perezoso corre dentro de una lectura y
+  está acotado (los torneos de quien consulta + 20 del barrido global) para no acercarse a ese
+  límite.
 - **Supabase (panel):** sumar la URL de la invitación a Redirect URLs si se quiere que la
   confirmación por correo vuelva directo a la invitación (hoy vuelve por `/cuenta`, que retoma
   la invitación guardada).
@@ -651,3 +661,70 @@ opcional de §7.7 sigue abierto.
   abra WhatsApp desde el contenedor.
 - **Web:** el deploy de las rutas nuevas (incluida `/torneo/[token]`) va con el merge
   autorizado.
+
+### 10.8 Baterías aisladas del recorrido manual (28/11)
+
+**Problema:** las baterías de las etapas 1 y 2 fijan **relojes de prueba** (redefinen
+`trivia_hoy_ar()` y `trivia_cierre()` en la base), crean la tanda de hoy y de días recientes,
+y la de la etapa 1 **baja y sube 026/027**. En la base del recorrido manual eso borra o altera
+lo que el dueño está probando (por eso el 27/11 la de la etapa 1 no se corrió y la del ranking
+chocó con el desafío local del 25/11).
+
+**Arreglo:**
+- **Freno:** `pruebas-local.mjs`, `ranking-local.mjs`, `fixture-local.mjs` y `torneos-local.mjs`
+  llaman a `exigirBaseSinRecorrido` (`scripts/comunidad/local.mjs`) antes de escribir: si la
+  base tiene cuentas `@recorrido.test` (los recorridos manuales de trivia y de torneos), no
+  tocan nada y explican cómo seguir. Comprobado: las cuatro se niegan en la base del recorrido.
+- **Instancia aislada:** `node scripts/trivia/instancia-pruebas.mjs preparar` levanta OTRO
+  `supabase start` del mismo repo (`project_id = "yump-pruebas"`, puertos 554xx, sin Studio,
+  Realtime ni Storage), arma el esquema base con `scripts/sala/db-local.mjs` y aplica 026, 027 y
+  028. Deja la URL y las claves en `.env.pruebas-local` (ignorado por Git, igual que
+  `.supabase-pruebas/`). `detener` la apaga y borra sus datos.
+- **Elegir la instancia:** `YUMP_PROYECTO_LOCAL=yump-pruebas` hace que el arnés y `db-local.mjs`
+  usen ese contenedor en vez del de `supabase/config.toml`:
+
+  ```
+  YUMP_PROYECTO_LOCAL=yump-pruebas node --env-file=.env.pruebas-local scripts/trivia/pruebas-local.mjs
+  YUMP_PROYECTO_LOCAL=yump-pruebas node --env-file=.env.pruebas-local scripts/trivia/ranking-local.mjs
+  YUMP_PROYECTO_LOCAL=yump-pruebas node --env-file=.env.pruebas-local scripts/trivia/torneos-local.mjs
+  ```
+- `torneos-local.mjs` ya no depende de datos ajenos: crea su propio desafío de ayer si no existe
+  y sus propias 48 cuentas para la prueba de capacidad (antes usaba cuentas de la base).
+- **Limitación:** la instancia aislada no tiene el catálogo real ni Storage; alcanza para las
+  baterías de Yump Play, no para recorrer la app entera.
+
+### 10.9 Cómo se dispara el cierre automático (28/11)
+
+- **No hay tarea programada.** Como el cierre mensual de 027, ocurre **al consultar**, sin
+  pg_cron ni servicios nuevos:
+  - cualquier lectura de torneos o de Mi vitrina (`torneo_ver`, `torneo_mis`,
+    `torneo_invitacion` con sesión, `yump_mi_vitrina`) cierra primero **todos** los torneos
+    vencidos de quien consulta y, además, **hasta 20 vencidos de cualquier otra cuenta**
+    (barrido global, los más viejos primero);
+  - crear un torneo o sumarse a uno también cierra los vencidos propios (para contar cupos).
+- **No depende de quien organiza ni de que el campeón abra el torneo:** al abrir Mi vitrina o
+  Mis torneos, el campeón ve su medalla aunque nadie haya entrado al torneo; y cualquier otra
+  persona que use torneos o Mi vitrina también lo cierra.
+- **Si nadie consulta después de la fecha de cierre,** el torneo queda sin la marca de cerrado
+  en la base, pero **ninguna pantalla lo muestra así**: toda lectura lo cierra antes. Y **el
+  resultado no depende de cuándo se cierre**: después de las 00:00 del segundo día no puede
+  entrar ni salir nadie ni aparecer partidas del período; lo único que podría cambiarlo, una
+  anulación o una baja de cuenta, **cierra antes** los torneos vencidos afectados (triggers
+  `torneo_antes_de_anular` y `torneo_antes_de_baja`). Un cierre tardío da lo mismo que uno
+  puntual.
+- **La medalla aparece en Mi vitrina** la primera vez que el campeón abre Mi vitrina (o Mis
+  torneos, o el torneo) desde las 00:00 del segundo día posterior al último, o antes si otra
+  lectura ya lo cerró. Al abrir la pantalla, no en segundo plano: no hay avisos push.
+- **Probado (instancia aislada):** el campeón ve la medalla en Mi vitrina sin abrir el torneo;
+  una cuenta ajena cierra un torneo que nadie de él consultó; una anulación después de la fecha
+  de cierre no cambia la clasificación de un torneo que nadie había leído; la baja de un
+  campeón en esa misma situación lo deja como «Cuenta eliminada» con su medalla.
+- **Observación sobre la etapa 2 (no cambiada):** el cierre del ranking mensual (027) tiene la
+  misma forma perezosa y el mismo hueco ante una baja de cuenta entre las 00:00 del día 2 y la
+  primera lectura (esa persona saldría del ranking final en vez de quedar como «Cuenta
+  eliminada»). Las anulaciones ya están bloqueadas desde ese momento por 026. No se tocó, porque
+  es la etapa 2 aprobada; se puede cerrar con el mismo trigger si el dueño lo pide.
+- **Base del recorrido manual:** sigue con la 028 anterior (sin el barrido global ni los dos
+  triggers), para no cambiar nada mientras el dueño prueba. Al terminar el recorrido, aplicar la
+  028 actual es idempotente:
+  `node --env-file=.env.comunidad-local --input-type=module -e "const m=await import('./scripts/comunidad/local.mjs'); m.aplicarArchivo('supabase/migrations/028_torneos.sql')"`.

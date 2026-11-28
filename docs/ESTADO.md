@@ -460,6 +460,25 @@ comprobación final:
 las últimas correcciones, círculo de la llamita incluido, y dio por aprobada la prueba manual.
 Sigue sólo en local (migraciones 026 y 027 sin aplicar en Producción).
 
+**28/11: REGRESIONES DE LAS ETAPAS 1 Y 2 AISLADAS DEL RECORRIDO MANUAL Y CIERRE DE TORNEOS SIN
+DEPENDER DE QUIÉN CONSULTA** (rama local `feat/yump-play-etapa3-torneos`; `YUMP-PLAY-ETAPA3.md`
+§10.8 y §10.9).
+- **Pedido del dueño (informado por el dueño, 28/11):** correr las baterías de las etapas 1 y 2
+  sin chocar ni borrar el recorrido manual; aclarar cómo se dispara el cierre de torneos.
+- **Hecho (comprobado en código/Git):** freno `exigirBaseSinRecorrido` en las cuatro baterías
+  que reescriben la trivia; instancia local aislada `yump-pruebas`
+  (`scripts/trivia/instancia-pruebas.mjs`, `YUMP_PROYECTO_LOCAL`); `torneos-local.mjs` sin
+  datos ajenos. En la 028: barrido global acotado en las lecturas y triggers que cierran los
+  torneos vencidos antes de una anulación o de una baja de cuenta.
+- **Comprobado en la instancia aislada:** etapa 1 **27 de 27**, etapa 2 **16 de 16**, torneos
+  **24 de 24**, dos veces seguidas. **Comprobado en la base del recorrido:** las cuatro baterías
+  se niegan a correr y los datos quedaron idénticos (comparación antes/después). La base del
+  recorrido sigue con la 028 anterior hasta que termine la prueba manual.
+- **Vigente:** antes de aplicar 026–028 en Producción, comprobar el límite efectivo de ejecución
+  (`YUMP-PLAY.md` §12.4).
+- **Observación:** el cierre mensual de 027 tiene el mismo hueco ante una baja de cuenta antes
+  de la primera lectura; no se tocó (etapa 2 aprobada).
+
 **27/11 (noche, final): ETAPA 3 (TORNEOS) Y MI VITRINA IMPLEMENTADAS EN LOCAL** (rama local
 `feat/yump-play-etapa3-torneos`; `YUMP-PLAY-ETAPA3.md` §1.1 y §10; `YUMP-PLAY.md` §26).
 - **Decisión del dueño (informada por el dueño, 27/11):** aprueba las siete reglas de torneos con
