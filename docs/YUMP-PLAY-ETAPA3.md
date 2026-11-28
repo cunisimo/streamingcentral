@@ -581,7 +581,10 @@ pendiente de Android y Producción (§10.7). El punto opcional de §7.7 sigue a 
 - **Regresiones de las etapas 1 y 2 (28/11):** corridas en la **instancia aislada** de §10.8,
   con 026, 027 y 028 aplicadas: `pruebas-local.mjs` **27 de 27** y `ranking-local.mjs` **16 de
   16**, dos veces seguidas; `torneos-local.mjs` **24 de 24** (con los casos nuevos del cierre,
-  §10.9), también dos veces. La base del recorrido manual quedó idéntica (comparación de
+  §10.9), también dos veces. **Con la corrección del cierre mensual (28/11, noche):**
+  `ranking-local.mjs` **18 de 18** (casos nuevos `BX1` y `AX1`), `pruebas-local.mjs` **27 de 27**
+  (baja y sube 026/027, o sea que prueba también el down) y `torneos-local.mjs` **24 de 24**, dos
+  veces cada una. La base del recorrido manual quedó idéntica (comparación de
   cuentas, torneos, participantes, clasificaciones, medallas, desafíos, anulaciones, partidas,
   respuestas, premios, meses cerrados, funciones de reloj y área, antes y después).
 
@@ -690,6 +693,11 @@ chocó con el desafío local del 25/11).
   ```
 - `torneos-local.mjs` ya no depende de datos ajenos: crea su propio desafío de ayer si no existe
   y sus propias 48 cuentas para la prueba de capacidad (antes usaba cuentas de la base).
+- Con los triggers del cierre mensual (§10.9), borrar las cuentas de prueba cierra los meses
+  vencidos. `pruebas-local.mjs` crea una tanda de octubre de 2026 para probar el rechazo de
+  anulaciones tardías; su limpieza borra ahora los meses que cerró durante la corrida y
+  quedaron sin tandas. Las tres baterías dejan la instancia vacía (cuentas, torneos, meses y
+  desafíos en 0).
 - **Limitación:** la instancia aislada no tiene el catálogo real ni Storage; alcanza para las
   baterías de Yump Play, no para recorrer la app entera.
 
@@ -719,12 +727,34 @@ chocó con el desafío local del 25/11).
   una cuenta ajena cierra un torneo que nadie de él consultó; una anulación después de la fecha
   de cierre no cambia la clasificación de un torneo que nadie había leído; la baja de un
   campeón en esa misma situación lo deja como «Cuenta eliminada» con su medalla.
-- **Observación sobre la etapa 2 (no cambiada):** el cierre del ranking mensual (027) tiene la
-  misma forma perezosa y el mismo hueco ante una baja de cuenta entre las 00:00 del día 2 y la
-  primera lectura (esa persona saldría del ranking final en vez de quedar como «Cuenta
-  eliminada»). Las anulaciones ya están bloqueadas desde ese momento por 026. No se tocó, porque
-  es la etapa 2 aprobada; se puede cerrar con el mismo trigger si el dueño lo pide.
-- **Base del recorrido manual:** sigue con la 028 anterior (sin el barrido global ni los dos
-  triggers), para no cambiar nada mientras el dueño prueba. Al terminar el recorrido, aplicar la
-  028 actual es idempotente:
-  `node --env-file=.env.comunidad-local --input-type=module -e "const m=await import('./scripts/comunidad/local.mjs'); m.aplicarArchivo('supabase/migrations/028_torneos.sql')"`.
+- **Etapa 2, corregida el 28/11 (pedido del dueño: «corrección necesaria para cumplir la regla
+  aprobada, no un cambio de reglas»):** el cierre mensual (027) tenía el mismo hueco. Una baja
+  entre las 00:00 del día 2 y la primera lectura borraba en cascada las partidas antes del
+  cierre: la persona salía del ranking final y, si ganaba, el Don Tito de Oro iba a otra. Y una
+  anulación escrita directo en la base en ese lapso rehacía el mes. La app ya la rechazaba
+  (`trivia_admin_anular` → `trivia_mes_cerrado`), pero no había ninguna protección en la base.
+  Arreglo en la **027** (no en una migración nueva: así se aplica y se revierte con el ranking):
+  triggers `trivia_ranking_antes_de_baja` (BEFORE DELETE en `auth.users`) y
+  `trivia_ranking_antes_de_anular` (BEFORE UPDATE OF `anulada_en`, sólo si el mes del desafío
+  ya pasó su cierre), que cierran antes los meses vencidos con `trivia_cerrar_pendientes()`.
+  Reglas que quedan:
+  - baja ANTES del cierre: sale de la tabla abierta (sin cambios);
+  - baja DESPUÉS del cierre, aunque nadie haya consultado: conserva puesto y premio como
+    «Cuenta eliminada», sin nombre ni avatar;
+  - el cierre y el premio no se duplican ni se reasignan (candado + `trivia_meses` + claves
+    únicas, como antes);
+  - anulación después del cierre: el ranking final y el premio no cambian.
+
+  Probado en la instancia aislada: casos nuevos `BX1` y `AX1` de `ranking-local.mjs`, que
+  **fallan sin los triggers** (16 de 18) y pasan con ellos (18 de 18). Convive con el cierre de
+  torneos: las cuatro baterías pasan con los dos pares de triggers juntos (§10.2).
+- **Base del recorrido manual (28/11, noche):** se le aplicaron la 027 corregida y la 028
+  actual, juntas en UNA transacción, sin reiniciar ni borrar nada. Antes se guardó un respaldo
+  de datos (fuera del repo). Comparación antes/después (cuentas, perfiles, torneos,
+  participantes, clasificaciones finales, medallas, desafíos, anulaciones, partidas,
+  respuestas, premios, meses cerrados, ranking final, funciones de reloj y área): **sin un solo
+  cambio**. Lo único que va a cambiar es el cierre de «Quincena de estrenos», que ya venció y
+  se cierra en la próxima lectura de cualquier cuenta (antes, sólo de quien participaba). Se
+  simuló en una transacción deshecha: la tabla final es idéntica a la abierta y la campeona es
+  la primera. La lógica de `torneo_cerrar` no cambió entre las dos versiones de la 028.
+  Noviembre no vence hasta el 2/12, así que el ranking mensual no cambia.

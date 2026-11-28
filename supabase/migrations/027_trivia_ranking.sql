@@ -51,6 +51,9 @@
 -- persona sale del ranking. Meses CERRADOS y premios: la fila queda DESVINCULADA
 -- (`user_id = null`): el puesto se conserva como «Cuenta eliminada», sin nombre,
 -- avatar ni vínculo. Un premio entregado no se reasigna.
+-- Desde las 00:00 del día 2 el mes cuenta como cerrado AUNQUE nadie lo haya
+-- consultado: una baja o una anulación posterior cierra antes los meses vencidos
+-- (triggers `trivia_ranking_antes_de_baja` y `trivia_ranking_antes_de_anular`).
 --
 -- ============================================================================
 -- NOMBRE PÚBLICO (D-03, aprobada el 24/11/2026)
@@ -333,6 +336,43 @@ begin
   return n;
 end $$;
 
+-- El resultado de un mes vencido no depende de CUÁNDO se cierre (28/11/2026). Desde las
+-- 00:00 del día 2 el mes es definitivo aunque nadie lo haya consultado todavía; lo único
+-- que podría cambiarlo después es una baja de cuenta (la cascada borraría sus partidas
+-- antes del cierre y saldría del ranking final) o una anulación (rehace los totales del
+-- mes). Las dos cierran ANTES los meses vencidos pendientes, así que quedan congelados
+-- con el mismo resultado que un cierre puntual:
+--   - baja: la fila y el premio quedan como «Cuenta eliminada» (`on delete set null`);
+--   - anulación tardía (la app ya la rechaza con `trivia_mes_cerrado`; esto cubre una
+--     escritura directa en la base): el ranking final y el premio no cambian.
+-- Antes del cierre, nada cambia: la baja sale de la tabla abierta y la anulación cuenta.
+-- (BEFORE: la cuenta y la pregunta todavía están como estaban.)
+create or replace function trivia_ranking_antes_de_baja() returns trigger
+language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  perform trivia_cerrar_pendientes();
+  return old;
+end $$;
+drop trigger if exists trivia_ranking_antes_de_baja on auth.users;
+create trigger trivia_ranking_antes_de_baja before delete on auth.users
+  for each row execute function trivia_ranking_antes_de_baja();
+
+create or replace function trivia_ranking_antes_de_anular() returns trigger
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare f date;
+begin
+  if new.anulada_en is distinct from old.anulada_en then
+    select fecha into f from trivia_desafios where id = new.desafio_id;
+    if f is not null and clock_timestamp() >= trivia_cierre_mensual(f) then
+      perform trivia_cerrar_pendientes();
+    end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists trivia_ranking_antes_de_anular on trivia_desafio_preguntas;
+create trigger trivia_ranking_antes_de_anular before update of anulada_en on trivia_desafio_preguntas
+  for each row execute function trivia_ranking_antes_de_anular();
+
 -- ---------------------------------------------------------------------------
 -- Lecturas públicas
 -- ---------------------------------------------------------------------------
@@ -462,6 +502,8 @@ revoke all on function trivia_totales_anulacion() from public, anon, authenticat
 revoke all on function trivia_persona(uuid) from public, anon, authenticated;
 revoke all on function trivia_cerrar_mes(date) from public, anon, authenticated;
 revoke all on function trivia_cerrar_pendientes() from public, anon, authenticated;
+revoke all on function trivia_ranking_antes_de_baja() from public, anon, authenticated;
+revoke all on function trivia_ranking_antes_de_anular() from public, anon, authenticated;
 revoke all on function trivia_ranking(date, int) from public;
 revoke all on function trivia_vitrina() from public;
 revoke all on function trivia_mis_premios() from public, anon;

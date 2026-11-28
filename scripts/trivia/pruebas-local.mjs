@@ -34,6 +34,9 @@ if (!ANON || !SRV) { console.error("Faltan las claves locales (¿--env-file=.env
 console.log(`base: ${contenedor()} · API ${URL_API}\n`);
 // Esta batería baja y sube 026/027 y fija relojes de prueba: nunca sobre el recorrido manual.
 exigirBaseSinRecorrido("pruebas-local.mjs");
+// Desde cuándo corre: al borrar sus cuentas, la baja cierra los meses vencidos (027); los
+// que sólo tenían tandas de prueba se borran en la limpieza.
+const INICIO = sqlOk("select clock_timestamp()");
 
 const opc = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } };
 const srv = createClient(URL_API, SRV, opc);
@@ -762,6 +765,14 @@ select ${lit(p2)}, dp.orden, dp.pregunta_id, array(select o->>'id' from jsonb_ar
   area(false);
   for (const uid of cuentas) await srv.auth.admin.deleteUser(uid).catch(() => {});
   limpiarFixtures();
+  sqlOk(`do $do$ begin if to_regclass('public.trivia_meses') is not null then
+    create temp table meses_vacios as select m.mes from trivia_meses m
+      where m.cerrado_en >= ${lit(INICIO)}::timestamptz and not exists (select 1 from trivia_desafios d where date_trunc('month', d.fecha)::date = m.mes);
+    delete from trivia_premios where mes in (select mes from meses_vacios);
+    delete from trivia_ranking_final where mes in (select mes from meses_vacios);
+    delete from trivia_meses where mes in (select mes from meses_vacios);
+    drop table meses_vacios;
+  end if; end $do$`);
   const quedan = sqlOk(`select count(*) from trivia_preguntas where texto like ${lit(MARCA + "%")}`);
   console.log(`\nlimpieza: ${cuentas.length} cuentas borradas · fixtures restantes: ${quedan}`);
 }

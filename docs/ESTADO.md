@@ -460,6 +460,25 @@ comprobación final:
 las últimas correcciones, círculo de la llamita incluido, y dio por aprobada la prueba manual.
 Sigue sólo en local (migraciones 026 y 027 sin aplicar en Producción).
 
+**28/11 (noche): CIERRE MENSUAL DEL RANKING SIN DEPENDER DE QUIÉN CONSULTA Y BASE DEL RECORRIDO
+ACTUALIZADA** (rama local `feat/yump-play-etapa3-torneos`; `YUMP-PLAY-ETAPA3.md` §10.9).
+- **Pedido del dueño (informado por el dueño, 28/11):** corregir el fallo del ranking mensual
+  ante una baja posterior al cierre, como corrección de la regla aprobada (no cambio de reglas);
+  revisar lo mismo con las anulaciones; aplicar las correcciones pendientes a la base del
+  recorrido sin reiniciarlo.
+- **Hecho (comprobado en código/Git):** triggers `trivia_ranking_antes_de_baja` y
+  `trivia_ranking_antes_de_anular` en la 027 (y su down), que cierran los meses vencidos
+  antes de una baja o de una anulación tardía.
+- **Comprobado en la instancia aislada:** `ranking-local.mjs` 18 de 18 (casos `BX1` y `AX1`,
+  que fallan sin la corrección), etapa 1 27 de 27, torneos 24 de 24, dos veces cada una.
+- **Comprobado en la base del recorrido:** 027 corregida y 028 actual aplicadas en una
+  transacción, sin reiniciar; datos idénticos antes y después. Sólo queda por cerrarse
+  «Quincena de estrenos» (vencido), con el mismo resultado que tenía abierto (simulado).
+- **Vigente:** antes de aplicar 026–028 en Producción, comprobar el límite efectivo de ejecución
+  (`YUMP-PLAY.md` §12.4).
+- **Pendiente:** recorrido manual del dueño sobre la versión final; Producción y AAB, sólo con
+  autorización.
+
 **28/11: REGRESIONES DE LAS ETAPAS 1 Y 2 AISLADAS DEL RECORRIDO MANUAL Y CIERRE DE TORNEOS SIN
 DEPENDER DE QUIÉN CONSULTA** (rama local `feat/yump-play-etapa3-torneos`; `YUMP-PLAY-ETAPA3.md`
 §10.8 y §10.9).
@@ -472,12 +491,12 @@ DEPENDER DE QUIÉN CONSULTA** (rama local `feat/yump-play-etapa3-torneos`; `YUMP
   torneos vencidos antes de una anulación o de una baja de cuenta.
 - **Comprobado en la instancia aislada:** etapa 1 **27 de 27**, etapa 2 **16 de 16**, torneos
   **24 de 24**, dos veces seguidas. **Comprobado en la base del recorrido:** las cuatro baterías
-  se niegan a correr y los datos quedaron idénticos (comparación antes/después). La base del
-  recorrido sigue con la 028 anterior hasta que termine la prueba manual.
+  se niegan a correr y los datos quedaron idénticos (comparación antes/después).
 - **Vigente:** antes de aplicar 026–028 en Producción, comprobar el límite efectivo de ejecución
   (`YUMP-PLAY.md` §12.4).
-- **Observación:** el cierre mensual de 027 tiene el mismo hueco ante una baja de cuenta antes
-  de la primera lectura; no se tocó (etapa 2 aprobada).
+- **Observación (corregida el 28/11, noche; ver la entrada de arriba):** el cierre mensual de
+  027 tenía el mismo hueco ante una baja de cuenta antes de la primera lectura. La base del
+  recorrido ya tiene la 028 actual.
 
 **27/11 (noche, final): ETAPA 3 (TORNEOS) Y MI VITRINA IMPLEMENTADAS EN LOCAL** (rama local
 `feat/yump-play-etapa3-torneos`; `YUMP-PLAY-ETAPA3.md` §1.1 y §10; `YUMP-PLAY.md` §26).

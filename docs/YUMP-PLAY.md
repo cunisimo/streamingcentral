@@ -2344,6 +2344,10 @@ recomendaciones de §17.5 donde difieren. **La prueba manual de la etapa 2 sigue
     completar (sin jugar o abandonado) la corta.
 - **Baja de cuenta:** ya se comportaba así (borrado en cascada de partidas, totales y
   agregado; desvinculación en meses cerrados). Ahora lo prueba también el mes en revisión.
+  **Corregido el 28/11:** una baja o una anulación después del cierre de un mes que nadie
+  había consultado todavía cierra antes ese mes (triggers en la 027), así que la persona
+  conserva su puesto y su premio como «Cuenta eliminada» y una anulación tardía no cambia
+  el ranking final (`YUMP-PLAY-ETAPA3.md` §10.9).
 - **Invitado:**
   - el registro local guarda si el resultado fue **completo** (las 5 entregadas);
   - se conservan 40 días de registros, en lugar de 7, para la racha local
