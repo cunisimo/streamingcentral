@@ -59,3 +59,5 @@ out-capacitor/
 
 # Credenciales ficticias del recorrido local de Yump Play (scripts/trivia/recorrido-local.mjs).
 .recorrido-trivia.local.json
+# Credenciales ficticias del recorrido local de torneos (scripts/trivia/torneos-recorrido-local.mjs).
+.recorrido-torneos.local.json
