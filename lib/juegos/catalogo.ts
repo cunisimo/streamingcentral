@@ -32,6 +32,8 @@ export interface Juego {
   disponible: boolean;
   /** Premio propio del juego, si tiene. No se comparte con otros juegos. */
   premio: string | null;
+  /** Arte del juego (3:1), para la portada y la tarjeta de «Mi vitrina». */
+  imagen: string;
 }
 
 export const JUEGOS: readonly Juego[] = [
@@ -42,6 +44,7 @@ export const JUEGOS: readonly Juego[] = [
     ruta: "/jugar/trivia",
     disponible: true,
     premio: "Don Tito de Oro",
+    imagen: "/juegos/trivia/hero-trivia-v2-800.webp",
   },
 ];
 

@@ -3,7 +3,7 @@
 // el ranking del mes con el podio y tu puesto, la racha, los campeones, el Don Tito
 // de Oro y la vitrina, y la PRESENTACIÓN del premio a quien lo ganó (una sola vez:
 // se marca vista al compartir, ver el premio o cerrar; después queda en la vitrina y
-// en sus insignias). Se pide al abrir la portada de la trivia, nunca en segundo
+// en Mi vitrina). Se pide al abrir la portada de la trivia, nunca en segundo
 // plano. La portada general de Yump Play no lo muestra ni lo consulta (25/11/2026).
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -53,7 +53,7 @@ export function PresentacionPremio() {
       <img className="jt-trofeo" src={TROFEO} alt="" />
       <span className="jt-kicker" style={{ marginTop: 8 }}>Trivia Yump · Don Tito de Oro · {mesLargo(p.mes)}</span>
       <h2 id="tit-ganaste">¡Ganaste el Don Tito de Oro!</h2>
-      <p>{p.aciertos} aciertos en {tiempoMes(p.decimas)}{p.compartido ? " · empate exacto: el premio se comparte" : ""}. Ya está en la vitrina y en tus insignias.</p>
+      <p>{p.aciertos} aciertos en {tiempoMes(p.decimas)}{p.compartido ? " · empate exacto: el premio se comparte" : ""}. Ya está en la vitrina de campeones y en tu vitrina personal.</p>
       <div className="jt-fila-btn" style={{ justifyContent: "center" }}>
         <button className="jt-btn jt-btn-oro" onClick={() => { visto(); void compartir(mensajePremio(p)).catch(() => {}); }}>Compartir</button>
         <Link className="jt-btn jt-btn-vidrio" href="/jugar/trivia/premio" onClick={visto}>Ver mi premio</Link>

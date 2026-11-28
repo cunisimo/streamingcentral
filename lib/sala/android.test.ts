@@ -149,7 +149,7 @@ test("el contenedor atiende los DOS casos: app cerrada y en segundo plano", () =
   assert.ok(!existsSync(join(process.cwd(), "lib/sala/enlace-nativo.ts")));
 });
 
-test("los intent-filters están ACOTADOS a salas y fichas, y piden verificación", () => {
+test("los intent-filters están ACOTADOS a salas, fichas y torneos, y piden verificación", () => {
   const manifest = leer("android/app/src/main/AndroidManifest.xml");
   assert.match(manifest, /<intent-filter android:autoVerify="true">/);
   assert.match(manifest, /android:scheme="https"/);
@@ -157,14 +157,15 @@ test("los intent-filters están ACOTADOS a salas y fichas, y piden verificación
   // Con pathPrefix el resto del sitio sigue abriendo en el navegador. Verificar
   // el dominio entero le sacaría a Chrome toda la navegación de app.yump.ar.
   assert.match(manifest, /android:pathPrefix="\/sala\/"/);
-  // Exactamente tres prefijos: ni la raíz, ni "/titulo/" a secas, ni otra sección.
+  // Exactamente cuatro prefijos: ni la raíz, ni "/titulo/" a secas, ni otra sección.
+  // `/torneo/` es la invitación a un torneo (etapa 3): cambio nativo, viaja en el próximo AAB.
   const prefijos = [...manifest.matchAll(/android:pathPrefix="([^"]+)"/g)].map((m) => m[1]).sort();
-  assert.deepEqual(prefijos, ["/sala/", "/titulo/movie/", "/titulo/tv/"]);
-  assert.equal((manifest.match(/<intent-filter android:autoVerify="true">/g) ?? []).length, 2);
+  assert.deepEqual(prefijos, ["/sala/", "/titulo/movie/", "/titulo/tv/", "/torneo/"]);
+  assert.equal((manifest.match(/<intent-filter android:autoVerify="true">/g) ?? []).length, 3);
   assert.ok(!manifest.includes('android:scheme="yump"'), "sin esquema privado");
-  // Los dos filtros verificados usan sólo https y el host canónico.
+  // Los filtros verificados usan sólo https y el host canónico.
   const hosts = [...manifest.matchAll(/android:host="([^"]+)"/g)].map((m) => m[1]);
-  assert.ok(hosts.length === 3 && hosts.every((h) => h === "app.yump.ar"), hosts.join(","));
+  assert.ok(hosts.length === 4 && hosts.every((h) => h === "app.yump.ar"), hosts.join(","));
   assert.doesNotMatch(manifest, /android:pathPattern/, "no hace falta y es más fácil de equivocar");
   // singleTask evita que el enlace abra una instancia nueva encima de la viva.
   assert.match(manifest, /android:launchMode="singleTask"/);

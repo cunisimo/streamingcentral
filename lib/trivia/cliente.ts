@@ -1,4 +1,6 @@
 import type { MesVitrina, PremioPropio, Ranking } from "./ranking-nucleo.ts";
+import type { Duracion, InvitacionTorneo, MisTorneos, TorneoDetalle } from "../torneos/tipos.ts";
+import type { Victoria } from "../vitrina/vitrina-nucleo.ts";
 // «Yump Play» · cliente de la trivia competitiva. Apto para el cliente.
 //
 // Llama a las funciones de la migración 026 DIRECTO por Supabase con la sesión
@@ -114,7 +116,7 @@ export class ErrorTrivia extends Error {
   constructor(codigo: string, mensaje: string) { super(mensaje); this.name = "ErrorTrivia"; this.codigo = codigo; }
 }
 
-const CODIGO = /\btrivia_[a-z_]+\b/;
+const CODIGO = /\b(?:trivia|torneo|vitrina)_[a-z_]+\b/;
 
 async function llamar<T>(sb: Rpc, fn: string, args: Record<string, unknown> = {}): Promise<T> {
   const { data, error } = await sb.rpc(fn, args);
@@ -163,6 +165,25 @@ export function clienteTrivia(sb: Rpc, ahora: () => number = () => performance.n
     premioVisto: (mes: string) => llamar<null>(sb, "trivia_premio_visto", { p_mes: `${mes}-01` }),
     // Racha propia (P-08): desafíos diarios completados seguidos. Sin puntos.
     racha: () => llamar<{ dias: number }>(sb, "trivia_racha"),
+    // Etapa 3 (migración 028): torneos privados. La base aplica reglas, permisos y
+    // límites; se piden al abrir una pantalla o después de una acción, nunca en
+    // segundo plano.
+    torneosMios: () => llamar<MisTorneos>(sb, "torneo_mis"),
+    torneo: (id: string) => llamar<TorneoDetalle>(sb, "torneo_ver", { p_id: id }),
+    torneoInvitacion: (token: string) => llamar<InvitacionTorneo>(sb, "torneo_invitacion", { p_token: token }),
+    torneoCrear: (nombre: string, duracion: Duracion, inicio: string | null) =>
+      llamar<{ id: string }>(sb, "torneo_crear", { p_nombre: nombre, p_duracion: duracion, p_inicio: inicio }),
+    torneoUnirse: (token: string) => llamar<{ id: string; nuevo: boolean }>(sb, "torneo_unirse", { p_token: token }),
+    torneoSalir: (id: string) => llamar<{ antes_del_inicio: boolean }>(sb, "torneo_salir", { p_id: id }),
+    torneoQuitar: (id: string, usuario: string) => llamar<null>(sb, "torneo_quitar", { p_id: id, p_usuario: usuario }),
+    torneoDesbloquear: (id: string, usuario: string) => llamar<null>(sb, "torneo_desbloquear", { p_id: id, p_usuario: usuario }),
+    torneoTransferir: (id: string, usuario: string) => llamar<null>(sb, "torneo_transferir", { p_id: id, p_usuario: usuario }),
+    torneoRenombrar: (id: string, nombre: string) => llamar<null>(sb, "torneo_renombrar", { p_id: id, p_nombre: nombre }),
+    torneoInscripciones: (id: string, abierta: boolean) => llamar<null>(sb, "torneo_inscripciones", { p_id: id, p_abierta: abierta }),
+    torneoRenovarEnlace: (id: string) => llamar<{ token: string }>(sb, "torneo_renovar_enlace", { p_id: id }),
+    torneoCancelar: (id: string) => llamar<null>(sb, "torneo_cancelar", { p_id: id }),
+    // Mi vitrina: las victorias propias de todos los juegos, una por reconocimiento.
+    miVitrina: () => llamar<Victoria[]>(sb, "yump_mi_vitrina"),
   };
 }
 

@@ -2701,6 +2701,11 @@ dueño, sin la referencia a medianoche ni las 24 horas de revisión
 
 ## 25. «Mi vitrina»: la colección personal de premios de Yump Play (27/11/2026)
 
+**IMPLEMENTADA EN LOCAL (27/11, noche):** `/cuenta/vitrina` (`?juego=`) con `yump_mi_vitrina()`
+de la migración 028, la tarjeta 🏆 en la cuadrícula de Mi cuenta y los textos de §25.2 ya
+cambiados en el producto (`YUMP-PLAY-ETAPA3.md` §10). Lo que sigue de §25 describe el diseño
+aprobado; las menciones a «prototipo» son su historia.
+
 **Aprobado por el dueño (27/11), con la ubicación corregida el mismo día (§25.1, punto 1):**
 una vitrina **personal** que reúne los premios de **todos los juegos** de Yump Play, no sólo de
 la trivia. Por ahora es **prototipo y documentación**:
@@ -2770,9 +2775,7 @@ En «Qué recibe quien gana» del Don Tito de Oro (texto propuesto, visible en e
 
 «Vitrina» a secas pasa a decir «vitrina de campeones» donde puede confundirse con la personal.
 
-**Referencias del producto real que cambian JUNTO con la implementación** (hoy siguen como
-están, porque «Mi vitrina» todavía no existe y cambiarlas antes prometería una pantalla que no
-hay):
+**Referencias del producto real que cambiaron con la implementación (27/11, noche; hechas):**
 - `components/juegos/trivia/PremioPantalla.tsx`: los textos de la tabla de arriba.
 - `components/juegos/trivia/CompetenciaTrivia.tsx`: «Ya está en la vitrina y en tus insignias»
   → «Ya está en la vitrina de campeones y en tu vitrina personal».
@@ -2838,3 +2841,14 @@ nuevo)». La barra de revisión elige la **persona** (con muchas victorias: 3 Do
 pantalla en `/cuenta`, cambio de los textos de §25.2) va con la de la etapa 3, en local y sin
 push, merge, deploy, migraciones remotas ni AAB hasta su autorización. Las demás decisiones
 pendientes de la etapa 3 siguen abiertas.
+
+## 26. Etapa 3 implementada en local (27/11/2026, noche)
+
+El dueño aprobó las siete reglas de torneos con ajustes, la UX, las invitaciones y «Mi
+vitrina», y pidió la implementación local. Hecho en la rama `feat/yump-play-etapa3-torneos`:
+migración **028** (sólo en la base local), pantallas reales de torneos dentro de Trivia Yump,
+enlace público `/torneo/<token>`, vuelta a la invitación tras iniciar sesión, App Link e
+`intent-filter` para Android, Mi vitrina y el reemplazo de las insignias. Batería local 22 de
+22; suite completa 2733 tests, 2717 pasan, 0 fallan (16 omitidos); `tsc` y `next build` pasan. Reglas finales, verificación, recorrido
+manual y pendientes de Android y Producción: `YUMP-PLAY-ETAPA3.md` §1.1 y §10. Sin push, merge,
+deploy, migraciones remotas ni AAB.

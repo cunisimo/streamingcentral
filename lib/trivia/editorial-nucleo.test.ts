@@ -27,7 +27,7 @@ const con = (p: Partial<CamposPregunta>): CamposPregunta => ({ ...OK, ...p });
 test("el área se llama «Yump Play» y la portada sólo lista juegos disponibles", () => {
   assert.equal(NOMBRE_AREA, "Yump Play");
   assert.deepEqual(juegosDisponibles().map((j) => j.id), ["trivia"]);
-  const futuro: Juego = { id: "trivia", nombre: "Otro", descripcion: "", ruta: "/jugar/otro", disponible: false, premio: null };
+  const futuro: Juego = { id: "trivia", nombre: "Otro", descripcion: "", ruta: "/jugar/otro", disponible: false, premio: null, imagen: "" };
   assert.equal(juegosDisponibles([...JUEGOS, futuro]).length, 1, "un juego no disponible no aparece (ni como «próximamente»)");
   assert.equal(juegoPorId("trivia")?.premio, "Don Tito de Oro");
   assert.equal(juegoPorId("nada"), null);

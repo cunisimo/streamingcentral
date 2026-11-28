@@ -77,9 +77,10 @@ export function Podio({ r }: { r: Ranking }) {
   </section>);
 }
 
-type Seccion = "hoy" | "ranking" | "premio" | "vitrina" | "archivo";
+type Seccion = "hoy" | "ranking" | "torneos" | "premio" | "vitrina" | "archivo";
+// «Mis torneos» (etapa 3, aprobada el 27/11) va entre «Ranking del mes» y «Don Tito de Oro».
 export function SubnavTrivia({ actual }: { actual: Seccion }) {
-  const items: [Seccion, string, string][] = [["hoy", "/jugar/trivia", "Desafío de hoy"], ["ranking", "/jugar/trivia/ranking", "Ranking del mes"], ["premio", "/jugar/trivia/premio", "Don Tito de Oro"], ["vitrina", "/jugar/trivia/vitrina", "Vitrina"], ["archivo", "/jugar/trivia/archivo", "Archivo"]];
+  const items: [Seccion, string, string][] = [["hoy", "/jugar/trivia", "Desafío de hoy"], ["ranking", "/jugar/trivia/ranking", "Ranking del mes"], ["torneos", "/jugar/torneos", "Mis torneos"], ["premio", "/jugar/trivia/premio", "Don Tito de Oro"], ["vitrina", "/jugar/trivia/vitrina", "Vitrina"], ["archivo", "/jugar/trivia/archivo", "Archivo"]];
   return (<nav className="jt-subnav" aria-label="Secciones de Trivia Yump">
     {items.map(([id, href, texto]) => <Link key={id} href={href} aria-current={actual === id ? "page" : undefined}>{texto}</Link>)}
   </nav>);

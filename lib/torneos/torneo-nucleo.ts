@@ -5,16 +5,12 @@
 // torneo tiene sus participantes, su invitación, su administración, su
 // clasificación y su campeón. Entrar a un torneo no inscribe en ningún otro.
 //
-// 🔴 PROPUESTA, NO REGLA APROBADA. Las funciones de período, inscripción, estado,
-// límites y destino modelan las RECOMENDACIONES de docs/YUMP-PLAY-ETAPA3.md §3,
-// que el dueño todavía no aprobó. Hoy sólo las usa el prototipo navegable
-// (`/revision-local/torneos`). No hay backend que las aplique: cuando el dueño
-// decida, la autoridad será la base (como en 026 y 027) y esto se ajusta.
-//
-// Lo que SÍ está definido por el dueño y se modela tal cual:
-//   - duraciones: una semana (7 días), medio mes (15 días) o un mes completo;
-//   - el mensaje de invitación (estructura textual del 23/11 y del 26/11);
-//   - la clasificación: más aciertos y, a igualdad, menor tiempo total.
+// REGLAS APROBADAS por el dueño el 27/11/2026 (docs/YUMP-PLAY-ETAPA3.md §1 y §3). La
+// AUTORIDAD es la base (migración 028: fechas, inscripción, límites, cierre y campeón);
+// este módulo calcula lo mismo para MOSTRARLO (fechas exactas antes de confirmar, días que
+// faltan, «Resultados finales el…») y arma el enlace, el mensaje y la vuelta tras iniciar
+// sesión. `clasificar`, `campeones` y `medallasPendientes` modelan la regla para los tests;
+// la clasificación real la calcula y la congela la base.
 //
 // Fechas: siempre `YYYY-MM-DD` del DÍA ARGENTINO (CLAUDE.md, convenciones). La
 // aritmética usa UTC sólo como calendario, nunca para decidir qué día es hoy.
@@ -30,7 +26,7 @@ export const NOMBRE_JUEGO: Record<JuegoTorneo, string> = { trivia: "Trivia Yump"
 
 export interface Periodo { inicio: string; fin: string; dias: number }
 
-/** PROPUESTA §3.6: límites POR TORNEO y POR PERSONA. No son los de los grupos descartados. */
+/** APROBADO (27/11): límites POR TORNEO y POR PERSONA (la base los aplica también con pedidos simultáneos). */
 export const LIMITES = Object.freeze({
   /** Participantes de un torneo, organizador incluido. */
   participantes: 50,
@@ -61,17 +57,17 @@ function ultimoDiaDelMes(anio: number, mes1a12: number): number {
   return new Date(Date.UTC(anio, mes1a12, 0)).getUTCDate();
 }
 
-/** PROPUESTA §3.2: el torneo empieza, como pronto, el día argentino SIGUIENTE a su creación. */
+/** APROBADO: el torneo empieza, como pronto, el día argentino SIGUIENTE a su creación. */
 export function inicioMinimo(hoy: string): string {
   return sumarDias(hoy, 1);
 }
 
-/** PROPUESTA §3.2: se puede programar hasta 14 días adelante (semana y medio mes). */
+/** APROBADO: se puede programar hasta 14 días adelante (semana y medio mes). */
 export function iniciosPosibles(hoy: string, cantidad = 14): string[] {
   return Array.from({ length: cantidad }, (_, i) => sumarDias(hoy, i + 1));
 }
 
-/** PROPUESTA §3.1: «un mes completo» = el PRÓXIMO mes calendario, del 1 al último día. */
+/** APROBADO: «un mes completo» = el PRÓXIMO mes calendario, del 1 al último día. */
 export function mesSiguienteCompleto(hoy: string): Periodo {
   const m = ISO.exec(hoy);
   if (!m) throw new Error(`fecha inválida: ${hoy}`);
@@ -83,7 +79,7 @@ export function mesSiguienteCompleto(hoy: string): Periodo {
   return { inicio: `${anio}-${mm}-01`, fin: `${anio}-${mm}-${String(dias).padStart(2, "0")}`, dias };
 }
 
-/** PROPUESTA §3.1/§3.2: el período de un torneo creado `hoy`.
+/** APROBADO: el período de un torneo creado `hoy`.
  *  Semana y medio mes: días argentinos consecutivos desde `inicio` (por defecto, mañana),
  *  ambos extremos incluidos. Mes: el próximo mes calendario (ignora `inicio`). */
 export function periodoTorneo(duracion: Duracion, hoy: string, inicio?: string): Periodo {
@@ -94,12 +90,11 @@ export function periodoTorneo(duracion: Duracion, hoy: string, inicio?: string):
   return { inicio: desde, fin: sumarDias(desde, dias - 1), dias };
 }
 
-/** PROPUESTA §3.4. `ahora` es el instante en hora argentina como `YYYY-MM-DDTHH:MM`.
+/** APROBADO (§3.4). `ahora` es el instante en hora argentina como `YYYY-MM-DDTHH:MM`.
  *  - pendiente: antes de las 00:00 del primer día;
  *  - activo: desde las 00:00 del primer día hasta las 00:00 del día siguiente al último;
- *  - en revisión: 24 h más (partidas del último día que terminan hasta las 00:30 y
- *    anulaciones), el mismo margen que el cierre del ranking mensual (027);
- *  - terminado: desde las 00:00 del segundo día posterior al último. */
+ *  - en revisión («Finalizando»): hasta las 00:00 del segundo día posterior al último;
+ *  - terminado: desde ahí (la base lo cierra en la primera lectura posterior). */
 export function estadoTorneo(p: Periodo, ahora: string): EstadoTorneo {
   const dia = ahora.slice(0, 10);
   aUtc(dia);
@@ -109,14 +104,14 @@ export function estadoTorneo(p: Periodo, ahora: string): EstadoTorneo {
   return "terminado";
 }
 
-/** Cuándo pasa a terminado: las 00:00 del segundo día posterior al último (PROPUESTA §3.4). */
+/** Cuándo pasa a terminado: las 00:00 del segundo día posterior al último (APROBADO). */
 export function definitivoDesde(p: Periodo): string {
   return sumarDias(p.fin, 2);
 }
 
 /** DEFINIDO POR EL DUEÑO (27/11): la inscripción CIERRA CUANDO EMPIEZA el torneo (00:00 del
  *  primer día). Hay que sumarse antes; una vez comenzado no entra nadie nuevo. Antes del
- *  inicio, además, el organizador puede tenerla cerrada (eso sigue siendo propuesta §3.2). */
+ *  inicio, además, quien organiza puede cerrarla y reabrirla. */
 export function inscripcionAbierta(p: Periodo, ahora: string, abiertaPorOrganizador: boolean): boolean {
   if (!abiertaPorOrganizador) return false;
   return estadoTorneo(p, ahora) === "pendiente";
@@ -162,7 +157,7 @@ export function nombreMes(p: Periodo): string {
   return `${n[0].toUpperCase()}${n.slice(1)} ${d.getUTCFullYear()}`;
 }
 
-/** PROPUESTA §3.6: ¿puede esta persona crear otro torneo? Sólo cuentan los que organiza
+/** APROBADO (§3.6): ¿puede esta persona crear otro torneo? Sólo cuentan los que organiza
  *  y todavía no terminaron. */
 export function puedeCrear(organizadosSinTerminar: number, participacionesSinTerminar: number): boolean {
   return organizadosSinTerminar < LIMITES.organizados && participacionesSinTerminar < LIMITES.participaciones;
@@ -173,7 +168,7 @@ export function puedeCrear(organizadosSinTerminar: number, participacionesSinTer
 /** Token de invitación: 12 caracteres url-safe (lo genera la base; acá sólo se valida). */
 export const TOKEN_INVITACION = /^[A-Za-z0-9_-]{8,32}$/;
 
-/** El enlace público de invitación de UN torneo (renovable). Ruta propuesta: `/torneo/<token>`. */
+/** El enlace público de invitación de UN torneo (renovable): `/torneo/<token>`. */
 export function urlInvitacion(token: string): string {
   return `${SITIO_PUBLICO}/torneo/${token}`;
 }
@@ -183,7 +178,7 @@ export function rutaInvitacion(token: string): string {
   return `/jugar/torneos/invitacion/?c=${encodeURIComponent(token)}`;
 }
 
-/** PROPUESTA §7 (Android y enlaces): a dónde vuelve `/cuenta?volver=…` después de iniciar
+/** Android y enlaces (§7): a dónde vuelve `/cuenta?volver=…` después de iniciar
  *  sesión o de confirmar el correo. SÓLO una invitación a torneo con un token bien
  *  formado; cualquier otra cosa (otra ruta, otro host, `//`, esquemas) → null y se usa
  *  el destino de siempre. Es una lista blanca, no una lista negra. */
@@ -286,9 +281,9 @@ export function clasificar(js: readonly TotalJugador[]): FilaTorneo[] {
   return [...filas, ...sin.map((j) => ({ ...j, pos: null, empate: false }))];
 }
 
-/** PROPUESTA §3.4: hay campeón si al menos DOS participantes jugaron algún desafío del
- *  período. Empate exacto en el primer puesto = campeones compartidos. Con menos de dos,
- *  NO se declara un campeón por defecto: el caso sigue pendiente de aprobación. */
+/** APROBADO (§3.4): hay medalla sólo si al menos DOS participantes distintos jugaron algún
+ *  desafío del período (anotarse sin jugar no alcanza). Empate exacto en el primer puesto =
+ *  campeones compartidos. Con menos de dos, el torneo termina sin campeón. */
 export function campeones(filas: readonly FilaTorneo[]): FilaTorneo[] {
   if (filas.filter((f) => f.pos !== null).length < 2) return [];
   return filas.filter((f) => f.pos === 1);

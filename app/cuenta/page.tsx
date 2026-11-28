@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import TopBar from "@/components/TopBar";
 import BottomNav from "@/components/BottomNav";
@@ -8,11 +8,32 @@ import UserHub from "@/components/UserHub";
 import PasswordInput from "@/components/PasswordInput";
 import SobreYump from "@/components/legal/SobreYump";
 import { AVISO_REGISTRO } from "@/lib/legal";
+import { destinoTrasLogin } from "@/lib/torneos/torneo-nucleo";
+import { guardarVolver, tomarVolver } from "@/lib/torneos/volver";
 
 type Modo = "login" | "registro" | "recuperar";
 
 export default function Cuenta() {
   const { user, ready, signIn, signUp, resetPassword } = useAuth();
+  const router = useRouter();
+  const [modoInicial, setModoInicial] = useState<Modo>("login");
+  const [conVuelta, setConVuelta] = useState(false);
+  const revisado = useRef(false);
+  // Etapa 3: `/cuenta?volver=<invitación a torneo>` (sólo la lista blanca de
+  // `destinoTrasLogin`) y `?modo=registro` desde «Crear una cuenta».
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const volver = destinoTrasLogin(q.get("volver"));
+    if (volver) { guardarVolver(volver); setConVuelta(true); }
+    if (q.get("modo") === "registro") setModoInicial("registro");
+  }, []);
+  // Quien llega con la sesión ya iniciada (p. ej. tras confirmar el correo) vuelve a la
+  // invitación pendiente. Una sola vez: un ingreso en esta pantalla lo resuelve `Acceso`.
+  useEffect(() => {
+    if (!ready || revisado.current) return;
+    revisado.current = true;
+    if (user) { const d = tomarVolver(); if (d) router.replace(d); }
+  }, [ready, user, router]);
 
   if (!ready) {
     return (<><TopBar /><main><div className="admin"><p className="loading">Cargando…</p></div></main><BottomNav /></>);
@@ -26,7 +47,7 @@ export default function Cuenta() {
           <UserHub />
         ) : (
           <div className="admin" style={{ maxWidth: 420 }}>
-            <Acceso signIn={signIn} signUp={signUp} resetPassword={resetPassword} />
+            <Acceso signIn={signIn} signUp={signUp} resetPassword={resetPassword} modoInicial={modoInicial} conVuelta={conVuelta} />
           </div>
         )}
         {/* La sección legal va acá ADEMÁS de en Perfil, y fuera del `user ?`:
@@ -47,7 +68,11 @@ function Acceso({
   signIn,
   signUp,
   resetPassword,
+  modoInicial,
+  conVuelta,
 }: {
+  modoInicial: Modo;
+  conVuelta: boolean;
   signIn: (e: string, p: string) => Promise<{ error?: string }>;
   signUp: (e: string, p: string, n: string) => Promise<{ error?: string; needsConfirm?: boolean }>;
   resetPassword: (e: string) => Promise<{ error?: string }>;
@@ -60,6 +85,7 @@ function Acceso({
   const [ok, setOk] = useState("");
   const [busy, setBusy] = useState(false);
   const router = useRouter();
+  useEffect(() => { setModo(modoInicial); }, [modoInicial]);
 
   const esRegistro = modo === "registro";
   const esRecuperar = modo === "recuperar";
@@ -80,14 +106,14 @@ function Acceso({
       setBusy(false);
       if (error) { setErr(error); return; }
       if (needsConfirm) setOk("Te mandamos un mail para confirmar la cuenta. Revisá tu casilla.");
-      // Sin confirmación por mail, ya quedás adentro: al Home, como en el login.
-      else router.push("/");
+      // Sin confirmación por mail, ya quedás adentro: a la invitación pendiente o al Home.
+      else router.push(tomarVolver() ?? "/");
     } else {
       const { error } = await signIn(email, pass);
       setBusy(false);
       if (error) { setErr(error); return; }
-      // Ingreso correcto → al Home (antes se quedaba en /cuenta mostrando el perfil).
-      router.push("/");
+      // Ingreso correcto → a la invitación pendiente (etapa 3) o al Home.
+      router.push(tomarVolver() ?? "/");
     }
   }
 
@@ -103,6 +129,7 @@ function Acceso({
           ? "Te mandamos un enlace al mail para elegir una nueva contraseña."
           : "Entrá a tu cuenta de Yump."}
       </p>
+      {conVuelta && !esRecuperar && <p className="section-sub">Después de entrar volvés a la invitación del torneo.</p>}
 
       {esRegistro && (
         <div className="field">

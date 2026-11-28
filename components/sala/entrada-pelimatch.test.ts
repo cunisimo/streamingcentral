@@ -107,7 +107,8 @@ test("bajada: en la app Android ni se dibuja; nombre, emoji, botón, destino y l
   assert.ok(HUB.includes(`{!ES_NATIVO && <small className="sala-bajada">`));
   assert.ok(HOME.includes(`<span className="dsmp-banner-title">${NOMBRE}</span>`));
   assert.ok(HUB.includes(`<span>${NOMBRE}</span>`));
-  // Los otros tiles del hub conservan su "Próximamente", sin la clase nueva.
-  assert.equal(USERHUB.split("<small>Próximamente</small>").length - 1, 2);
+  // «Mis amigos» conserva su "Próximamente", sin la clase nueva. «Mis emblemas» era un
+  // placeholder y lo reemplazó «Mi vitrina» (27/11/2026), que es un enlace real.
+  assert.equal(USERHUB.split("<small>Próximamente</small>").length - 1, 1);
   assert.ok(!USERHUB.includes("sala-bajada"));
 });

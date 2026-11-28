@@ -74,6 +74,18 @@
                     android:pathPrefix="/titulo/tv/" />
             </intent-filter>
 
+            <!-- Invitacion a un torneo de Trivia Yump (etapa 3, 27/11):
+                 /torneo/<token> -> /jugar/torneos/invitacion/?c=<token>
+                 CAMBIO NATIVO: llega solo con un AAB nuevo. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https"
+                    android:host="app.yump.ar"
+                    android:pathPrefix="/torneo/" />
+            </intent-filter>
+
         </activity>
 
         <provider

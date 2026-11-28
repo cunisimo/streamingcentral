@@ -460,6 +460,33 @@ comprobación final:
 las últimas correcciones, círculo de la llamita incluido, y dio por aprobada la prueba manual.
 Sigue sólo en local (migraciones 026 y 027 sin aplicar en Producción).
 
+**27/11 (noche, final): ETAPA 3 (TORNEOS) Y MI VITRINA IMPLEMENTADAS EN LOCAL** (rama local
+`feat/yump-play-etapa3-torneos`; `YUMP-PLAY-ETAPA3.md` §1.1 y §10; `YUMP-PLAY.md` §26).
+- **Decisión del dueño (informada por el dueño, 27/11):** aprueba las siete reglas de torneos con
+  ajustes (quitar sólo antes del inicio; premio sólo con dos participantes que iniciaron una
+  partida válida; baja de cuenta y organización), la UX, las invitaciones y Mi vitrina con su
+  ubicación; pide implementar en local, con migraciones sólo en la base local.
+- **Hecho (comprobado en código/Git):** migración `028_torneos.sql` (+ down) con tablas,
+  funciones, permisos, límites con candados, cierre perezoso idempotente, baja de cuenta y
+  `yump_mi_vitrina()`; pantallas `/jugar/torneos` (lista, crear, torneo, invitación),
+  `/torneo/[token]` (web, en `APP_FUERA`), `/cuenta/vitrina`; «Mis torneos» en la subnavegación
+  de la trivia; `/cuenta?volver=`; Mi vitrina en la cuadrícula de Mi cuenta (sin insignias bajo el
+  saludo); textos del Don Tito de Oro; App Link y `intent-filter` `/torneo/`; prototipo retirado;
+  recorrido `scripts/trivia/torneos-recorrido-local.mjs`.
+- **Comprobado en la base LOCAL:** 028 aplicada (ida, vuelta e ida); batería
+  `scripts/trivia/torneos-local.mjs` **22 de 22** (límites y cierres simultáneos incluidos).
+- **Verificado (navegador local, 375 y 1366 px, teclado):** recorridos de organizadora,
+  participante e invitación sin sesión con vuelta tras iniciar sesión; estados; opciones; quitar
+  y desbloquear; inscripciones; WhatsApp con el mensaje exacto y alternativas al bloquearse;
+  crear hasta el límite y cancelar; Mi vitrina con premios y vacía; sin desbordes. Suite
+  completa: 2733 tests, 2717 pasan, 0 fallan (16 omitidos); `tsc` y `next build` pasan.
+- **No verificado / no corrido:** WhatsApp y App Link en teléfono; export de Capacitor (exige el
+  `.env.local` de Producción); confirmación por correo real; lector de pantalla;
+  `pruebas-local.mjs` (borraría el recorrido local) y `ranking-local.mjs` (choca con el desafío
+  local del 25/11, conflicto de datos previo).
+- **Pendiente:** prueba manual del dueño; con autorización, 026 → 027 → 028 en Producción, el
+  AAB (mismo que «¿Sabías que?» y «Su música») y la verificación en teléfono.
+
 **27/11 (noche, después): «MI VITRINA» APROBADA, CON LA UBICACIÓN CORREGIDA** (rama local
 `feat/yump-play-etapa3-torneos`; `YUMP-PLAY.md` §25.1).
 - **Decisión del dueño (informada por el dueño, 27/11):** el diseño de la vitrina queda

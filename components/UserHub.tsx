@@ -5,7 +5,6 @@ import UserShelf from "./UserShelf";
 import Avatar from "./avatar/Avatar";
 import { itemRefs, likedRefs, historyRefs } from "@/lib/userdata";
 import PelimatchTile from "./sala/PelimatchTile";
-import InsigniasCuenta from "./juegos/trivia/InsigniasCuenta";
 
 export default function UserHub() {
   const { user, profile } = useAuth();
@@ -32,8 +31,6 @@ export default function UserHub() {
         </div>
       </div>
 
-      <InsigniasCuenta />
-
       <UserShelf
         title="Mi lista" href="/cuenta/lista"
         load={async () => (await itemRefs("list")).slice(0, 20)}
@@ -44,8 +41,11 @@ export default function UserHub() {
 
       <div className="hub-tiles">
         <PelimatchTile />
+        {/* «Mi vitrina» (27/11/2026): la colección personal de premios de todos los juegos.
+            Reemplaza al placeholder «Mis emblemas»: Yumpeá | Mi vitrina, y abajo Mis amigos.
+            Es el ÚNICO acceso: no hay insignias acumuladas debajo del saludo. */}
+        <Link href="/cuenta/vitrina" className="hub-tile"><span className="lock" aria-hidden>🏆</span><span>Mi vitrina</span></Link>
         <div className="hub-tile off"><span className="lock">🔒</span><span>Mis amigos</span><small>Próximamente</small></div>
-        <div className="hub-tile off"><span className="lock">🔒</span><span>Mis emblemas</span><small>Próximamente</small></div>
       </div>
     </div>
   );
