@@ -460,6 +460,21 @@ comprobación final:
 las últimas correcciones, círculo de la llamita incluido, y dio por aprobada la prueba manual.
 Sigue sólo en local (migraciones 026 y 027 sin aplicar en Producción).
 
+**28/11 (noche, después): ERRORES LOCALES DE `/api/providers` Y `/api/upcoming` DIAGNOSTICADOS Y
+CORREGIDOS EN LOCAL** (`YUMP-PLAY-ETAPA3.md` §10.10).
+- **Causas (comprobado en la base local y en Git):**
+  - `providers` sin SELECT para anon: el stack local no da privilegios por defecto;
+  - `upcoming_content.original_language` inexistente: la 008 no estaba en `db-local.mjs`;
+  - las dos tablas vacías: `tmdb-sync` nunca corrió en local.
+- **Relación con Yump Play:** ninguna. El problema es anterior al 22/11 y 026–028 no tocan
+  esas tablas.
+- **Hecho:** `scripts/sala/local-catalogo.sql` (GRANT sólo de esas tres tablas);
+  008 + ese archivo en `db-local.mjs`; `scripts/sala/sync-catalogo-local.mjs` para poblarlas
+  con el código de los jobs. Aplicado en la instancia aislada y en la base del recorrido; los
+  datos del recorrido no cambiaron. Endpoints en 200, riel y onboarding comprobados en el
+  navegador.
+- **No tocado:** Producción.
+
 **28/11 (noche): CIERRE MENSUAL DEL RANKING SIN DEPENDER DE QUIÉN CONSULTA Y BASE DEL RECORRIDO
 ACTUALIZADA** (rama local `feat/yump-play-etapa3-torneos`; `YUMP-PLAY-ETAPA3.md` §10.9).
 - **Pedido del dueño (informado por el dueño, 28/11):** corregir el fallo del ranking mensual

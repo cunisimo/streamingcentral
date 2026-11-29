@@ -758,3 +758,44 @@ chocó con el desafío local del 25/11).
   simuló en una transacción deshecha: la tabla final es idéntica a la abierta y la campeona es
   la primera. La lógica de `torneo_cerrar` no cambió entre las dos versiones de la 028.
   Noviembre no vence hasta el 2/12, así que el ranking mensual no cambia.
+
+### 10.10 Errores locales de `/api/providers` y `/api/upcoming` (28/11)
+
+Aparecieron en la consola al abrir el Home del entorno del recorrido. **Problema local,
+independiente de Yump Play**, ya corregido en la base del recorrido y en la instancia aislada.
+
+| Endpoint | Respuesta antes | Causa concreta | Qué afectaba |
+|---|---|---|---|
+| `/api/providers` | 500 `{"error":"Error: permission denied for table providers","providers":[]}` | La tabla no tenía SELECT para `anon`. El stack local de `supabase start` crea las tablas de `public` con ACL `Dxtm` (sin SELECT/INSERT/UPDATE) para anon, authenticated y service_role; Producción conserva los privilegios por defecto viejos (hallazgo ya registrado en `docs/medidas/2026-09-18-salas-etapa1.md`). `schema.sql` sólo crea la política «lectura pública», sin GRANT. Además la tabla estaba **vacía**: la llena la Edge Function `tmdb-sync`, que en local nunca corrió (el stack no levanta Edge Runtime) | El onboarding mostraba sólo «No tengo ninguna por ahora», sin plataformas. El panel de plataformas de la TopBar caía a su lista fija y se veía bien |
+| `/api/upcoming` (`?mix=1&limit=15` y `?page=`) | 500 `{"error":"Error: column upcoming_content.original_language does not exist","items":[]}` | La migración **008** (aplicada en Producción el 19/10) no está en la lista de `scripts/sala/db-local.mjs`, así que la base local no tenía la columna. Detrás venían el mismo problema de permisos y la tabla vacía | El riel «Próximamente en streaming» del Home mostraba «No se pudieron cargar los estrenos» y `/proximamente` quedaba en error. El resto del Home (hero y 12 rieles, que salen de TMDB) no estaba afectado |
+
+**Sin relación con los cambios actuales (comprobado en Git):** la lista de `db-local.mjs` ya
+no tenía la 008 el 22/11 (`733de74`, antes de la etapa 1). Desde entonces no cambiaron
+`schema.sql`, la 008, las dos rutas ni `lib/upcoming.ts` y `lib/proximamente.ts`, y 026–028 no
+mencionan esas tablas. El contenedor local es de una imagen creada el 24/10.
+
+**Corrección (sólo local, sin credenciales de Producción):**
+- `scripts/sala/local-catalogo.sql`: GRANT de lectura a anon/authenticated y de escritura a
+  service_role, **sólo** sobre `providers`, `upcoming_content` y
+  `upcoming_content_providers`, lo mismo que Producción ya tiene. `db-local.mjs` aplica ahora,
+  después de `schema.sql`, la 008 y este archivo (test en `db-local.test.mjs`).
+- `scripts/sala/sync-catalogo-local.mjs`: corre los jobs `syncProviders` y `syncUpcoming` de
+  `tmdb-sync` con Node (el compilador de TypeScript del proyecto los transpila,
+  `scripts/sala/cargador-ts.mjs`; `Deno.env` → `process.env`), con el token de TMDB del entorno
+  local. Exige API local del puerto de la base elegida y escribe sólo las tablas del catálogo.
+  Uso: `node --env-file=<env local> scripts/sala/sync-catalogo-local.mjs` (con
+  `YUMP_PROYECTO_LOCAL=yump-pruebas` para la instancia aislada).
+- Aplicado primero en la instancia aislada y después en la base del recorrido: 66 plataformas
+  (9 habilitadas por el UPDATE de `schema.sql`) y 241 estrenos. Comparación de los datos del
+  recorrido antes y después: **sin cambios**.
+
+**Verificado:** `/api/providers` 200 con 8 plataformas; `/api/upcoming?mix=1&limit=15` 200 con 15
+y `?page=1` 200 con 20 (`hayMas`, 83 en la selección). En el navegador, el riel «Próximamente en
+streaming» muestra tarjetas sin aviso de error y el onboarding las 8 plataformas.
+
+**Diferencias que quedan con Producción, sin efecto en Yump Play:**
+- ViX no aparece en `/api/providers`: el UPDATE de `schema.sql` no la habilita. La TopBar,
+  con su lista fija, sí la mostraba. Producción puede tenerla habilitada a mano; no se verificó.
+- El sync local escribe los títulos en `es-ES` sin respaldo de idioma, porque el entorno local
+  no define `IDIOMA_TITULOS`.
+- Los estrenos no se actualizan solos (no hay cron local): se vuelve a correr el script.

@@ -62,6 +62,10 @@ export function archivosAAplicar({ conCatalogo, cargas }) {
   return [
     "scripts/sala/local-pre.sql",
     "supabase/schema.sql",
+    // Agenda de Estrenos: la columna que /api/upcoming selecciona (aplicada en
+    // Producción el 19/10) y los permisos que el stack local no da por defecto.
+    "supabase/migrations/008_upcoming_original_language.sql",
+    "scripts/sala/local-catalogo.sql",
     "supabase/migrations/001_chip_titles.sql",
     "supabase/migrations/002_roulette.sql",
     "supabase/migrations/003_lock_roulette.sql",
