@@ -911,3 +911,38 @@ ensayo no cambió nada; con COMMIT dejó Yump Play en cero y las cuentas y la li
 - **Cubierto sólo por las pruebas locales** (instancia aislada): empates exactos, anulaciones
   antes y después del cierre, bajas de cuenta antes y después del cierre, cierres simultáneos,
   límites de cupo y concurrencia de respuestas.
+
+### 11.8 Publicado (30/11/2026)
+
+- **Git:** PR [cunisimo/streamingcentral#10](https://github.com/cunisimo/streamingcentral/pull/10)
+  con el build de Vercel de `af8cb71` en `success`; **merge `fc8f735`** fijado a ese commit.
+- **Deploy de Producción:** deployment de GitHub `8178351648` para `fc8f735`, `success`
+  («Deployment has completed», 21:07 UTC).
+- **Cuentas habilitadas** (`juegos_acceso_prueba`, cargadas el 30/11): la del dueño (perfil
+  «Cunisimo») y la del tester (perfil «Celes», identificada por el dueño como la de Celeste
+  Cruells). Sólo se insertaron sus ids: no se tocó nada de sus cuentas, perfiles ni
+  preferencias. Correos fuera del repo.
+- **Contenido de prueba:** 10 preguntas en el banco (datos verificables de cine y series, con
+  fuente en TMDB), **sin tanda armada ni programada**: el dueño las revisa, arma la tanda, la
+  marca revisada y la programa en `/admin/trivia`. Las borra el bloque C de la limpieza.
+- **Comprobado contra `app.yump.ar`, sin escribir nada:**
+  - `/api/health`, `/api/home` (12 rieles, no degradado), `/api/top`, `/api/title/movie/105`,
+    `/api/curiosidad/movie/105` («¿Sabías que?»), `/api/person/525` (contrato v1 del AAB
+    publicado) y `?filmografia=v2`, `/api/providers`, `/api/upcoming`, `/api/search`,
+    `/api/ruleta`, `/`, la ficha, `/cuenta`, `/cuenta/vitrina`, `/jugar`, `/jugar/trivia`,
+    ranking, torneos, crear, invitación y `/admin/trivia` → 200; `/torneo/<token>` → 307 a
+    `/jugar/torneos/invitacion/?c=<token>`.
+  - **Sin sesión, en el navegador:** `/jugar/trivia` → «Yump Play no está disponible»; ranking
+    → «Yump Play no está disponible en este momento.»; Mis torneos → «Para competir necesitás
+    una cuenta»; el Home no muestra Yump Play.
+  - **Compuertas por cuenta, simuladas en la base de Producción** (identidad de cada cuenta
+    con `request.jwt.claims` dentro de una transacción con ROLLBACK; quedó 0 torneos): dueño y
+    tester → área activa, ranking, vitrina, Mis torneos, Mi vitrina y crear torneo OK; una
+    cuenta fuera de la lista → `trivia_area_apagada` / `torneo_area_apagada` en ranking,
+    vitrina, crear, ver la invitación y sumarse; la invitación se ve sin sesión; el tester se
+    suma al torneo del dueño. El Home (`juegos_estado`) sigue apagado para las tres.
+- **No comprobado (requiere a las personas o el teléfono):** iniciar sesión y jugar con las
+  cuentas reales en la web; la medición real del límite de `authenticated` (§11.2); enviar la
+  invitación por WhatsApp; la confirmación de correo; abrir los enlaces en un teléfono. La app
+  Android publicada **no** abre los enlaces nuevos (`/torneo/…`) ni trae Yump Play: eso llega
+  con el próximo AAB. «Su música» sigue sin estar en Producción web (§11.1).

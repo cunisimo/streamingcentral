@@ -1,6 +1,6 @@
 # Estado de Yump
 
-> **Estado canónico. Actualizado el 21 de noviembre de 2026.**
+> **Estado canónico. Actualizado el 30 de noviembre de 2026.**
 > Leer este bloque antes de los antecedentes históricos. Arquitectura y reglas:
 > [`CLAUDE.md`](../CLAUDE.md). Problemas históricos: [`ISSUES.md`](ISSUES.md).
 > No duplicar este estado en otros manuales: enlazarlo.
@@ -459,6 +459,30 @@ comprobación final:
 **26/11 (tarde): la ETAPA 2 está APROBADA** (informado por el dueño; `YUMP-PLAY.md` §23): probó
 las últimas correcciones, círculo de la llamita incluido, y dio por aprobada la prueba manual.
 Sigue sólo en local (migraciones 026 y 027 sin aplicar en Producción).
+
+**30/11: YUMP PLAY PUBLICADO EN PRODUCCIÓN WEB CON PRUEBA RESTRINGIDA A DOS CUENTAS**
+(autorizado por el dueño: integración, push, PR, merge, migraciones remotas y deploy; SIN AAB;
+detalle en `YUMP-PLAY-ETAPA3.md` §11).
+- **Antes (comprobado, sólo lectura):** Producción en `25763cf`; base con 001–025 y sin
+  026–028. «¿Sabías que?» en Producción. **«Su música» NO está en Producción web**: sus tablas
+  (023/024) sí, su código sólo en la rama local `feat/su-musica-cp2d` (la API de persona
+  rechaza `v3`). No se integró: fuera del alcance.
+- **Límite efectivo (`YUMP-PLAY.md` §12.4):** `authenticated` 8 s y `anon` 3 s configurados;
+  llamada real por PostgREST con una función temporal (borrada): `anon` cortado a los ~3 s.
+  Falta la medición real con sesión de `authenticated` (configurado en 8 s, bajo el margen de
+  10 s).
+- **Hecho:** respaldo completo fuera del repo (`respaldos-produccion/2026-11-30-antes-de-026`);
+  ensayo con ROLLBACK; **026, 027 y 028 aplicadas** (20:55 UTC, una transacción; catálogo y
+  permisos idénticos a las migraciones); **acceso restringido** en la base
+  (`juegos_acceso_prueba`, con la cuenta del dueño y la del tester; Home apagado); PR #10 →
+  **merge `fc8f735`** → **deploy `success`** (21:07 UTC); 10 preguntas de prueba en el banco,
+  sin tanda.
+- **Comprobado:** endpoints y páginas existentes y nuevas en 200; bloqueo sin sesión en el
+  navegador; compuertas por cuenta simuladas en la base (dueño y tester sí, cuenta ajena no).
+- **Pendiente:** el dueño programa la tanda de hoy y juega con el tester en web; medir el
+  límite de `authenticated` con una sesión real; WhatsApp, correo y teléfono; limpieza
+  (`scripts/trivia/limpiar-prueba-produccion.sql`, NO ejecutada) y apertura pública (§11.5);
+  próximo AAB con Yump Play, «¿Sabías que?» y «Su música».
 
 **28/11 (noche, después): ERRORES LOCALES DE `/api/providers` Y `/api/upcoming` DIAGNOSTICADOS Y
 CORREGIDOS EN LOCAL** (`YUMP-PLAY-ETAPA3.md` §10.10).
