@@ -799,3 +799,115 @@ streaming» muestra tarjetas sin aviso de error y el onboarding las 8 plataforma
 - El sync local escribe los títulos en `es-ES` sin respaldo de idioma, porque el entorno local
   no define `IDIOMA_TITULOS`.
 - Los estrenos no se actualizan solos (no hay cron local): se vuelve a correr el script.
+
+## 11. Publicación web con prueba restringida (30/11/2026)
+
+Autorizada por el dueño el 30/11: integrar, push, PR, merge, migraciones remotas verificadas y
+deploy en Vercel, con Yump Play disponible **sólo para la cuenta del dueño y la de un tester**.
+Sin AAB: el próximo reunirá Yump Play con «¿Sabías que?» y «Su música».
+
+### 11.1 Estado de Producción antes de tocar nada (comprobado, sólo lectura)
+
+- **Deploy de Producción:** `25763cf` (= `origin/main`), deployment de GitHub del 20/11.
+- **Base, por catálogo** (`scripts/comunidad/e0-produccion.mjs`): 001–003, 006–022 y 025
+  presentes; **026, 027 y 028 ausentes** (0 objetos). También están las tablas de la 023/024
+  (`musica_titulos`, `musica_albumes`, `musica_canciones`).
+- **«¿Sabías que?»:** en Producción (código en `main` y `/api/curiosidad/…` responde 200).
+- **«Su música»: NO está en Producción web.** Sus tablas (023/024) sí, pero su código sólo
+  existe en la rama local `feat/su-musica-cp2d` (no está en `main` ni en ninguna rama remota):
+  `app.yump.ar/api/person/525?filmografia=v3` responde 400 «sólo se admite "v2"». No se
+  integró acá: no es parte del alcance de esta entrega.
+
+### 11.2 Límite efectivo de ejecución (requisito de `YUMP-PLAY.md` §12.4)
+
+- **Configuración** (`pg_roles` y `pg_db_role_setting`): `authenticated` 8 s, `anon` 3 s,
+  `authenticator` 8 s (+ `lock_timeout` 8 s); la base 120 s (sólo `postgres`/`service_role`).
+- **Llamada real por PostgREST** desde la URL de Producción, con una función temporal que
+  duerme (`yump_prueba_limite`, creada y BORRADA en el acto): como `anon`, 1 s → 200; 5 s y
+  12 s → **cortadas a los ~3 s** con `57014 canceling statement due to statement timeout`.
+  O sea que PostgREST aplica la configuración de rol.
+- **`authenticated` (el rol de las partidas):** configurado en 8 s, por debajo del margen de
+  cierre de 10 s. **La medición real con sesión queda pendiente**: hace falta una sesión real
+  de una de las dos cuentas (sin contraseñas ni tokens ajenos). Se hace en la primera prueba
+  del dueño con la misma función temporal, y se borra después.
+
+### 11.3 Respaldo y migraciones
+
+- **Respaldo** fuera del repo, en
+  `D:\DESARROLLO\stream central\respaldos-produccion\2026-11-30-antes-de-026\` (contiene datos
+  personales): roles, esquema, datos (84 tablas con contenido), permisos exactos (1463
+  sentencias), conteos y `LEEME.txt` con la restauración. No se restauró de prueba (mismo
+  procedimiento que el del 16/11, que sí se probó). Reversión sin restaurar: los `_down` de
+  028, 027 y 026, que sólo borran objetos de Yump Play.
+- **Ensayo** sobre el esquema real: 026+027+028 en una transacción con ROLLBACK → 99 funciones,
+  19 tablas, interruptor apagado; nada quedó.
+- **Aplicadas** el 30/11 a las 20:55 UTC, en UNA transacción, con `supabase db query
+  --linked`, desde la rama ya verificada (sha256 de los archivos: 026 `f7934f8b…`, 027
+  `30db5fae…`, 028 `9c4b3bc8…`). Catálogo: 66/66, 29/29 y 49/49 objetos; **permisos efectivos
+  iguales a los de las migraciones** (`comparar-permisos`).
+- Por la API real, como `anon`: `juegos_estado` → `yump_play: false`; `trivia_hoy` →
+  `activa: false`; empezar y torneos → 401 sin permiso; invitado → `trivia_area_apagada`;
+  tablas → 401.
+
+### 11.4 Acceso restringido (en la base, no en la pantalla)
+
+- **Mecanismo** (en la 026, 027 y 028; sin cambios de reglas cuando está vacío): la tabla
+  `juegos_acceso_prueba(user_id)`, cerrada y sin función expuesta. Mientras tenga filas y el
+  interruptor público esté apagado:
+  - `juegos_area_activa()` es verdadera **sólo para esas cuentas** → empezar, primera entrega,
+    invitado, archivo, crear torneo y sumarse quedan cerrados para todas las demás y sin sesión;
+  - `trivia_ranking`, `trivia_vitrina` y `torneo_invitacion` con sesión se cierran para las
+    demás (`trivia_area_apagada` / `torneo_area_apagada` → «Yump Play no está disponible en
+    este momento.»). La invitación **sin sesión** se sigue viendo, para iniciar sesión y volver
+    a ella; sumarse exige estar en la lista;
+  - el resto de las lecturas (Mis torneos, un torneo, Mi vitrina, premios y racha) sólo
+    devuelve datos propios: una cuenta ajena no tiene ninguno;
+  - **el Home sigue apagado para todos**: `juegos_estado` sigue al interruptor PÚBLICO, así que
+    el banner de Yump Play no aparece ni para las cuentas de la lista (entran por URL).
+- **Modo invitado:** las reglas definitivas no cambiaron, pero durante la prueba queda
+  inaccesible (el invitado no tiene cuenta). **Pendiente de comprobar en web al abrir.**
+- **Cargar las cuentas** (sólo por SQL, con la CLI): `insert into juegos_acceso_prueba
+  (user_id, nota) select id, 'dueño' from auth.users where email = '<correo>';` (y lo mismo
+  para el tester). Los correos no se anotan en el repo.
+- **Probado:** caso `AR1` de `torneos-local.mjs` (instancia aislada).
+
+### 11.5 Abrir al público (cuando el dueño lo apruebe)
+
+1. Correr la limpieza (§11.6) si se quieren retirar los datos de la prueba.
+2. Encender el interruptor desde el panel (`/admin/trivia`, «Área de Yump Play», o
+   `juegos_admin_area(true)`): el Home muestra el acceso y el área se abre para todos.
+3. Vaciar la lista: `delete from juegos_acceso_prueba;` (con el interruptor encendido ya no
+   restringe, pero vaciarla deja las reglas exactamente como las aprobadas).
+4. Comprobar el modo invitado en web.
+
+### 11.6 Limpieza de los datos de la prueba (preparada, NO ejecutada)
+
+`scripts/trivia/limpiar-prueba-produccion.sql`. Por defecto es un **ensayo** (termina en
+ROLLBACK); se aplica cambiando la última línea a COMMIT. Borra, en orden y con las guardas de la
+026 desactivadas sólo dentro de su transacción: partidas, respuestas, totales, meses cerrados,
+Don Tito de Oro, torneos, participantes, clasificaciones, medallas, tandas y (opcional) el banco
+de preguntas. **Aborta** si el interruptor público está encendido, si la lista está vacía o si
+hay datos de Yump Play de alguna cuenta fuera de la lista. No toca cuentas, perfiles ni nada
+fuera de Yump Play. Probada en la instancia aislada: con una cuenta ajena abortó sin borrar; el
+ensayo no cambió nada; con COMMIT dejó Yump Play en cero y las cuentas y la lista intactas.
+
+### 11.7 Qué se puede probar ya y qué espera al cierre real
+
+- **Ya:** jugar el desafío del día, resultado (al instante, o «Confirmando resultado…» hasta
+  10 s si la última pregunta se agota), ranking del mes en vivo, racha, crear un torneo, enviar
+  la invitación, abrirla sin sesión, iniciar sesión y volver a ella, sumarse, Mis torneos, Mi
+  vitrina vacía y su lugar en Mi cuenta.
+- **Requiere una tanda programada para HOY** (la crea y revisa el dueño en `/admin/trivia`; no
+  hay preguntas en Producción y no se copió contenido local).
+- **Espera al cierre real (no se fabrica):**
+  - **Don Tito de Oro y ranking final de noviembre:** el mes cierra el **2/12 a las 00:00**
+    (hora argentina). Sólo cuentan los desafíos de noviembre: si el dueño y el tester juegan
+    el del **30/11**, el premio se ve en Mi vitrina desde el 2/12.
+  - **Medalla de torneo:** un torneo de una semana que empieza mañana termina 7 días después
+    y queda definitivo a las 00:00 del segundo día posterior: ≈ **10/12**. Con un solo
+    participante con partidas no hay medalla (regla aprobada).
+  - **Archivo:** las tandas pasan al archivo cuando termina su período competitivo (al día
+    siguiente).
+- **Cubierto sólo por las pruebas locales** (instancia aislada): empates exactos, anulaciones
+  antes y después del cierre, bajas de cuenta antes y después del cierre, cierres simultáneos,
+  límites de cupo y concurrencia de respuestas.
