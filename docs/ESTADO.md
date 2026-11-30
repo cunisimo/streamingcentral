@@ -1,6 +1,6 @@
 # Estado de Yump
 
-> **Estado canónico. Actualizado el 20 de noviembre de 2026.**
+> **Estado canónico. Actualizado el 21 de noviembre de 2026.**
 > Leer este bloque antes de los antecedentes históricos. Arquitectura y reglas:
 > [`CLAUDE.md`](../CLAUDE.md). Problemas históricos: [`ISSUES.md`](ISSUES.md).
 > No duplicar este estado en otros manuales: enlazarlo.
@@ -15,6 +15,651 @@ debajo de "Antecedentes anteriores al 09/09/2026" es histórico. Categorías de 
 **deploy** (deployment de Vercel *Production – streamingcentral* en la API
 pública de deployments de GitHub, estado `success`), **dueño** (informado por
 el dueño), **Producción** (comprobado contra `app.yump.ar`).
+
+**«Yump Play» (antes «Jugá con Don Tito») — DISEÑO APROBADO y preparación de la etapa 1 de
+implementación (21/11/2026; rama `diseno/juga-con-don-tito` desde
+`origin/main` = `25763cf`, worktree `wt-juga-don-tito`; SIN código de app, SIN backend, SIN
+migraciones, SIN merge, deploy ni AAB, por pedido del dueño).** Pedido: área de entretenimiento
+con trivia diaria, ranking mensual de la trivia, premio «Don Tito de Oro» y grupos privados
+(🔴 desde el 26/11 noche los grupos quedan fuera: la etapa 3 son torneos privados, ver la
+entrada «26/11 (noche)»),
+que debe salir en el MISMO próximo AAB que «¿Sabías que?» y «Su música». Entregado en la
+rama (archivos sin commit hasta la revisión del dueño): documento funcional [`YUMP-PLAY.md`](YUMP-PLAY.md)
+(reglas acordadas separadas de las propuestas P-01…P-11 y decisiones D-03…D-08, consecuencias
+de la fórmula, plan técnico por etapas, inventario de ilustraciones y revisión del AAB) y
+prototipo estático con datos ficticios en `docs/yump-play/prototipo/` (abre con doble
+clic en `index.html` o con `node docs/yump-play/prototipo/servir.mjs` → puerto 3150;
+config `yump-play-prototipo` en el `launch.json` del directorio padre). **Hallazgos:** las salas de
+Yumpeá no sirven como grupos persistentes (efímeras, enlace = UUID sin rotación, participantes
+anónimos), sí su patrón de seguridad.
+**Revisión 2 de UI (21/11, pedido del dueño; las reglas funcionales y las propuestas
+pendientes no cambian):** el dueño **retiró el acceso por menú general** y no aprobó el botón
+☰ (D-01) ni la tarjeta sobre el «6 para hoy» (D-02): quedaron retirados y sin reemplazo. El
+único acceso es un banner `.dsmp-banner` 🎮 «Yump Play» **inmediatamente debajo de
+«Ruleta Yump»** (`DesempateBanner`, antes de `UpcomingSection`), con la bajada «Trivias,
+desafíos y mucho más para poner a prueba tu lado cinéfilo.» **por tamaño de pantalla**
+(corrección del dueño, misma fecha: visible en escritorio, oculta en celular también en
+navegador móvil, como «¿No sabés qué ver?» y «Ruleta Yump» con `max-width:560px`; queda
+retirada la regla anterior de `ES_NATIVO` + `MEDIA_ESCRITORIO`). Segunda tanda de ajustes:
+hero de la portada sin botón «Jugar el desafío», trofeo transparente chico al costado del
+avatar del primero en el podio (como en la vitrina) y posiciones de ranking en círculos fijos
+de 30×30 (1 a 3 cifras) en todas las tablas. Prototipo
+rediseñado en **modo oscuro por defecto** con los tokens de Yump y las **imágenes preparadas
+por el dueño** (`wt-juga-don-tito/imagenes/`, originales sin commit; WebP optimizados en
+`prototipo/img/`). Hallazgos: Yump no tiene biblioteca de íconos (los banners usan emoji);
+el tema inicial del código sigue la preferencia del sistema (no se tocó). Faltan ilustraciones:
+expresiones del resultado, «sin tanda», insignia chica, placa e imagen OG
+(`YUMP-PLAY.md` §8).
+**Verificado en navegador (Chromium del Code tab, revisión 2):** abre en oscuro; banner en su
+lugar, sin menú ni tarjeta sobre el hero; bajada oculta a 375 px y visible a 1300 px; hero sin
+botón; trofeo del podio sin fondo; posiciones de 30×30 con 1, 2 y 3 cifras;
+19 pantallas × con y sin cuenta × 3 estados del día, en celular (390 px) y escritorio
+(1300 px), sin desborde ni imágenes rotas; partida completa con teclado; consola sin errores.
+**No verificado:** lector de pantalla real, contraste medido, Android, Safari.
+**Estado del AAB (comprobado con `git fetch`/`merge-tree` el 21/11):** «¿Sabías que?» está en
+`main` y desplegada; **«Su música» NO está en `main` ni en GitHub** — rama local
+`feat/su-musica-cp2d` (`496d22a`), con 3 conflictos contra `main` (`.gitignore`,
+`app/globals.css`, `components/DetailView.tsx`) y migraciones 023/024 ya aplicadas en
+Producción según `docs/SU-MUSICA.md` de esa rama. ⚠️ Esto contradice la nota del 06/11 de
+abajo («el Checkpoint 1 de "Su música" sigue sin aprobar»), que quedó vieja: la fuente es
+`SU-MUSICA.md` hasta que la música se registre acá al integrarse. **Aprobación del dueño (21/11, informado):** el diseño del prototipo queda APROBADO con un único
+cambio, el nombre de la sección: **«Yump Play»**. Aplicado en el acceso del Home, el hero, la
+navegación, los títulos, el texto para compartir («…en la trivia #N de Yump Play») y la
+documentación vigente; el documento pasó a `docs/YUMP-PLAY.md` y el prototipo a
+`docs/yump-play/prototipo/` (la config del `launch.json` del padre ahora es
+`yump-play-prototipo`; la rama y el worktree conservan el nombre viejo). Don Tito sigue como
+anfitrión, con sus imágenes y el premio «Don Tito de Oro». Ninguna imagen trae el nombre
+anterior (revisadas las seis; sólo dos nombres de archivo originales lo mencionan). Verificado
+en navegador: ninguna pantalla muestra el nombre viejo, consola sin errores. **La aprobación
+del diseño NO aprueba P-01…P-11 ni D-03…D-08.**
+**Preparación de la etapa 1 (trivia diaria + panel editorial):** `YUMP-PLAY.md` §11 reúne en
+una sola revisión las decisiones que bloquean el backend, cada una con recomendación y
+consecuencia (P-01, P-02, P-03, P-04, P-05, P-07, P-09 sólo baja, P-10, P-11, D-04, D-06,
+D-07 y las nuevas E-01 fuente, E-02 reuso —los «180 días» eran una recomendación de Codex, no aprobada, y contradecían «nunca
+contenido repetido como nuevo»—, E-03 revisión, E-04 publicación, E-05 archivo, E-06
+numeración y E-07 interruptor en la base). Mientras tanto, sin depender de ellas y SIN
+commit: `lib/juegos/catalogo.ts` (nombre y catálogo de juegos del área) y
+`lib/trivia/editorial-nucleo.ts` + test (validación pura de preguntas y tandas, calendario
+de días sin tanda; E-01/E-02 como parámetros). Verificado: 10 pruebas con `node --test` OK y
+`tsc --strict` de esos archivos sin errores. **No verificado:** `tsc` y suite del proyecto
+completos (el worktree no tiene `node_modules`). Ranking mensual, Don Tito de Oro y grupos
+siguen en el alcance (etapas 2 y 3); todo sale en el mismo próximo AAB que «¿Sabías que?» y
+«Su música». Sin backend, migraciones, merge, deploy ni AAB.
+**Intento diario del invitado (21/11, regla CONFIRMADA por el dueño; resuelve P-10 y
+reemplaza el simple aviso):** quien empezó la trivia del día como invitado no puede empezar
+otro intento de ese desafío, aunque después inicie sesión. Puede seguir sin competir o ver su
+resultado. El bloqueo se registra al empezar, sobrevive a recargar y a cerrar o iniciar
+sesión, no reinicia el reloj, y una cuenta con competitiva existente recupera la original. El
+archivo sigue libre. Límite aceptado: datos borrados u otro dispositivo, sin huella ni IP.
+Textos acordados en `YUMP-PLAY.md` §3.3; implementación en P-10 (registro local
+`yump:jugar:intentos` en `CLAVES_CONSERVADAS`, token HMAC con `emitida_ms` del servidor,
+`trivia_empezar` idempotente; un secreto nuevo en Vercel, sin servicios nuevos).
+**Decisiones complementarias APROBADAS por el dueño (21/11; P-10 queda CERRADA en reglas):**
+- Después de iniciar una competitiva en un dispositivo, cerrar sesión no habilita un intento
+  de invitado para ese desafío. Otra cuenta puede competir con su propio intento.
+- La eliminación de una cuenta no borra el bloqueo local ni habilita otro intento. El registro
+  guarda sólo lo necesario: origen, fecha y, en el invitado, estado, token y resultado. Nunca
+  datos de la cuenta. Aplicado en `intentos-nucleo.ts` (descarta todo otro campo al leer, con
+  prueba) y en el prototipo (la marca de cuenta ya no guarda cuál).
+
+La implementación real y su verificación con el backend siguen pendientes.
+
+Hecho, SIN commit:
+- Prototipo: `intentos.js` con un dispositivo y un servidor simulados en `localStorage`,
+  reloj de pared, previa con el aviso y las dos acciones, y la barra de revisión con cuentas,
+  desafío #47/#48, «competitiva en otro dispositivo» y «borrar datos del dispositivo».
+- `lib/trivia/intentos-nucleo.ts` + test (precedencia y registro local).
+
+Verificado: los 7 recorridos pedidos en el navegador del Code tab (tabla en
+`YUMP-PLAY.md` §11.6), sin errores de consola. `node --test` de `lib/trivia` + curiosidades:
+32/32. `tsc --strict` de los cinco archivos: 0 errores. Tras quitar la cuenta de la marca, se
+volvió a comprobar en el navegador el recorrido «competir, cerrar sesión»: el invitado queda
+bloqueado y la otra cuenta puede competir, sin errores de consola.
+
+**Simulado, no probado:** el «servidor» es `localStorage` y el reloj lo guarda el navegador;
+no hay tokens. Unicidad, idempotencia, reloj del servidor y persistencia en Android quedan
+para el backend real (§11.6). Este mensaje del dueño **no aprueba** las demás propuestas,
+incluidas P-07 y E-02.
+**P-07 (tiempo competitivo) APROBADA CON CONDICIONES por el dueño el 22/11/2026**, y con ella
+la parte de tiempo y atomicidad de P-02. Lo aprobado: el tiempo lo controla el servidor, sin
+descuentos de latencia ni gracia para respuestas nuevas fuera de plazo, y se acepta que la red
+influya y que una respuesta enviada a tiempo llegue tarde. Las cinco condiciones del dueño
+están en `YUMP-PLAY.md` P-07:
+1. **Reloj visible:** sin cierre anticipado; muestra el restante estimado respecto del
+   vencimiento del servidor; «Enviando…» al tocar; no promete la llegada a tiempo.
+2. **Primera respuesta atómica:** el instante registrado es el **inicio de ejecución en
+   PostgreSQL** (`clock_timestamp()` como primera sentencia), no la recepción de red. Las
+   esperas por bloqueo posteriores no cuentan.
+3. **Re-entrega:** pedir de nuevo una pregunta devuelve la misma con el mismo reloj, y no se
+   adelantan las futuras.
+4. **Precisión:** se suman los tiempos exactos y se redondea UNA vez hacia arriba a décimas.
+5. **Medición:** las cifras de consumo y latencia son estimaciones hasta medir el flujo real.
+
+**Implementado y probado SÓLO EN LOCAL (22/11), sin commit**, en la rama nueva
+`feat/yump-play-etapa1`: creada en el worktree `wt-juga-don-tito` desde `origin/main` =
+`25763cf`, sin upstream para no empujar a `main` por error.
+- Migración `supabase/migrations/026_trivia_partidas.sql` + bajada, **aplicada sólo en la
+  base local** (`supabase start`; Docker Desktop iniciado para esto).
+- Batería `scripts/trivia/pruebas-local.mjs`: **14 de 14 en dos corridas**. Cubre
+  re-entrega, futuras, dos dispositivos, reintentos, respuestas simultáneas, confirmación
+  perdida, reenvío tras el vencimiento, respuesta nueva fuera de plazo, espera por bloqueo
+  (no se cobra), sentencias superpuestas, precisión y permisos.
+- Núcleos `lib/trivia/tiempo-nucleo.ts` y `reloj-nucleo.ts`, con pruebas, más una prueba
+  estática de la migración. Suite de `lib/trivia`: 35/35.
+- Prototipo: bloqueo al tocar y «Enviando tu respuesta…» (simulado), y texto del reloj en
+  «Cómo se juega». Verificado en el navegador, sin errores de consola.
+
+**Proyecto completo, verificado por primera vez en este worktree (PROVISIONAL: con el `node_modules` de otra rama; reemplazado por la verificación del 22/11 con `npm ci`, ver abajo):** `npx tsc --noEmit` sin
+errores; `node --test` con 2663 pruebas, 2645 pasan, 0 fallan y el resto omitidas. Ojo: el
+worktree usa por unión (junction, ignorada por Git) el `node_modules` del checkout
+principal, que está en `feat/salas`. Hay que repetirlo con `npm ci` propio antes de
+integrar.
+
+**Medido en local:** 12 llamadas por partida sin reintentos y 13 con una confirmación
+perdida; 11 escrituras de fila. La duración por llamada (mediana de 16 ms) **no es latencia de
+red**.
+
+**No probado:**
+- cliente `/jugar/trivia`, panel e invitado;
+- latencia real en 4G y en Wi-Fi;
+- el `statement_timeout` de Producción (en local es 8 s y el margen de cierre es 10 s:
+  confirmarlo antes de aplicar);
+- egress e invocaciones.
+
+**Pendientes y no aprobadas:** D-06 (plazo; va por desafío), D-07 (mezcla, en una función
+reemplazable), P-01, P-03 salvo la entrega, P-04, P-05, P-09 (`user_id` borra en cascada
+hasta decidirlo) y E-01 a E-07.
+**22/11, segunda tanda (pedido del dueño, sin cambios remotos):**
+- **Espera del resultado:** si la última pregunta vence sin respuesta, el resultado tarda
+  hasta 10 s (el margen de cierre). La pantalla real muestra «Confirmando resultado…» sin
+  soluciones ni puntaje. Caso R7 en la batería y verificado en el navegador: 9 s en
+  pantalla, después el resultado.
+- **Requisito previo a la migración remota** (`YUMP-PLAY.md` §12.4): verificar el límite
+  efectivo de ejecución de las llamadas reales en Producción. La garantía del margen está
+  comprobada **sólo en local** (8 s); en Producción no.
+- **Decisiones restantes en una sola entrega:** `YUMP-PLAY.md` §12 reemplaza a §11.1.
+  - Bloquean el backend: P-01, P-04, E-03 y E-04.
+  - Antes de habilitar, sin rehacer trabajo: P-03, P-05, D-06, D-07, E-01, E-02, E-05 y
+    E-07.
+  - Para la etapa 2: P-09 (partidas), E-06, P-11 y D-04.
+
+  **Corrección de atribución:** los «180 días» de reuso fueron una recomendación de Codex,
+  nunca aprobada por el dueño. No es una regla; también se corrigió el checklist del
+  prototipo.
+- **Construido donde no depende de decisiones abiertas** (`YUMP-PLAY.md` §13):
+  - **Pantalla real `/jugar/trivia`, conectada a la base:** entrega, respuesta con
+    reintentos, reanudación, resultado pendiente y definitivo. Sin enlace desde el Home
+    (E-07). El invitado está marcado «No conectado todavía».
+  - **Panel `/admin/trivia` con el banco de preguntas, conectado:** sólo el admin con MFA
+    lee y escribe; la fuente se avisa, no se exige (E-01). Sin tandas ni calendario
+    (E-03/E-04).
+  - **026 ampliada, sólo local:** banco con borradores, policies del admin con MFA, tanda
+    sólo con preguntas listas y `trivia_hoy` (provisional hasta E-04).
+  - Núcleos `cliente.ts` y `juego-nucleo.ts`, estilos `jt-` portados del prototipo
+    aprobado e imágenes en `public/juegos/trivia/` (unos 330 KB).
+- **Verificado con dependencias de `npm ci` desde el lockfile de esta rama** (idéntico al de
+  `origin/main`):
+  - `tsc` sin errores;
+  - suite: 2669 pruebas, 2653 pasan, 0 fallan;
+  - `lib/trivia`: 41/41;
+  - batería local: **18 de 18**, sola y con la suite en paralelo.
+  - `npx next build`: pasa, y genera `/jugar/trivia` y `/admin/trivia` como estáticas. La
+    primera corrida falló: la pantalla creaba el cliente de Supabase al renderizar. Se
+    corrigió.
+
+  Una corrida cargada había fallado en C1 y C2 porque la prueba suponía tiempos fijos. Se
+  corrigió la prueba, y el mecanismo quedó igual.
+- **Navegador:** la app local en el puerto 3160 contra la base local. Las sesiones de prueba
+  son locales y el permiso temporal de `profiles` se revocó.
+- **No verificado:** AAB y Android, Producción, el invitado, la latencia real y un lector de
+  pantalla.
+- **Commits locales** en `feat/yump-play-etapa1`, sin push. Quedan fuera los originales del
+  dueño en `imagenes/` y las claves locales.
+
+**23/11: P-01, P-04, E-03 y E-04 APROBADAS por el dueño** (precisiones en `YUMP-PLAY.md`
+§14.1):
+- **P-01:** el intento se consume con la entrega de la pregunta 1. Al cierre, lo no
+  respondido, entregado o no, suma 0 y el plazo completo, y se conserva lo aceptado.
+- **P-04:** el desafío anterior se continúa hasta las 00:30 de Argentina. Pertenece a su
+  fecha y mes, y el vencimiento no supera el cierre.
+- **E-03:** el mismo admin carga y revisa; programar exige la revisión explícita y editar la
+  invalida.
+- **E-04:** la tanda se habilita por su fecha; publicada, no se modifica en silencio.
+
+**Implementado SÓLO EN LOCAL, sin commit remoto** (§14.2):
+- **026 ampliada:**
+  - `trivia_cierre` y el vencimiento recortado al cierre;
+  - `trivia_desafio_cerrado`;
+  - el resultado con las no entregadas a plazo completo, y `jugada: false` si no hubo
+    entregas;
+  - `trivia_hoy` con la partida «anterior»;
+  - las tandas con estado borrador, revisada o programada, y la publicada derivada de la
+    fecha;
+  - 7 funciones `trivia_admin_*` con `is_admin_mfa()`;
+  - triggers que invalidan la revisión al editar y vuelven inmutable lo publicado (también
+    para `postgres`).
+- **Panel `/admin/trivia`:** pestaña «Tandas y calendario» (calendario del prototipo
+  aprobado, armado, revisión como la ve el jugador, programar, desprogramar y borrar) y el
+  banco con avisos de invalidación y publicación.
+- **Pantalla:** el desafío de ayer se ofrece primero hasta las 00:30, el cierre lleva al
+  resultado, y las no entregadas dicen «No llegaste a esta pregunta».
+
+**Verificado:**
+- batería local **21 de 21**, con A1 (abandono y 00:30), A2 (día y mes) y T1 (tandas y
+  edición posterior a la revisión);
+- `lib/trivia` 45/45;
+- en el navegador, el circuito completo del panel y la continuación del desafío de ayer.
+
+El reloj de prueba reemplaza funciones **sólo en la base local** durante A1 y A2 y se
+restaura; la migración no tiene modo prueba.
+
+**No probado:** Producción, Android y la hora real de las 00:30 (sólo con el reloj de prueba
+y el cálculo).
+
+**Siguen pendientes:** P-03, P-05, D-06, D-07, E-01, E-02, E-05 y E-07 (antes de habilitar), y
+P-09 partidas, E-06, P-11 y D-04 (etapa 2).
+
+**24/11: resto de la etapa 1 APROBADO por el dueño y CONSTRUIDO EN LOCAL** (`YUMP-PLAY.md` §15):
+- **P-03:** sin pausa; la siguiente espera.
+- **P-05:** anulación con motivo antes del cierre mensual (provisional hasta P-06: 00:30 del
+  día 1); excluye acierto y tiempo para todos.
+- **D-06:** 20 s, fijos en el mes.
+- **D-07:** opciones mezcladas por partida.
+- **E-01:** la fuente es **opcional**, sin avisos; la URL se valida.
+- **E-02:** reuso a los 180 días, validado al programar, con aviso informativo.
+- **E-05:** archivo.
+- **E-07:** interruptor remoto que nace apagado. Bloquea intentos nuevos y el archivo; lo
+  empezado sigue hasta el cierre y los resultados propios se consultan.
+
+**Construido:**
+- **Invitado real (P-10):** token firmado con HMAC en la propia base, sin escrituras. El
+  secreto vive en una tabla cerrada, así que ya no hace falta una variable en Vercel. El
+  bloqueo local queda conectado a la pantalla.
+- **Archivo** en `/jugar/trivia/archivo`.
+- **Fichas vinculadas** en el banco (TMDB) y enlaces «Ver ficha de …» en el resultado.
+- **Portada** `/jugar` (hero sin botón).
+- **Acceso «Yump Play»** debajo de «Ruleta Yump» en el Home, sólo con el área encendida y con
+  la bajada visible sólo en escritorio.
+- **Panel:** interruptor, anular y advertencia de reuso.
+- **Recorrido local para la prueba manual:** `scripts/trivia/recorrido-local.mjs`
+  (preparar, codigo, estado, terminar), con datos ficticios y credenciales en
+  `.recorrido-trivia.local.json` (ignorado por Git). Pasos en `YUMP-PLAY.md` §15.4.
+
+**Verificado:**
+- batería local **27 de 27** (G1/G2 invitado, I1 interruptor, X1 archivo, E2 reuso y plazo
+  del mes, N1 anulación);
+- `lib/trivia` 51/51; `tsc` sin errores; `next build` con las 4 páginas estáticas;
+- suite completa, que primero marcó un `fetch` sin `apiUrl` en el panel: se corrigió
+  llevando el transporte a `app/admin`;
+- en el navegador, con los formularios reales de inicio de sesión (jugador y admin con
+  TOTP): invitado → recarga → resultado; bloqueo al iniciar sesión; resultado sin fuente y
+  con la ficha; cerrar sesión no habilita nada; cuenta compitiendo; archivo; panel.
+
+**No probado:**
+- Android, el AAB y Producción (incluido el límite de ejecución de §12.4);
+- la latencia real, la hora real de las 00:30 y un lector de pantalla;
+- el panel completo en celular.
+
+**Las acciones principales de la etapa 1 ya no están simuladas ni desconectadas. La etapa 1
+NO se declara terminada:** falta la prueba manual del dueño (§15.4), y para habilitarla, la
+migración remota con su requisito previo y el AAB.
+
+Las posiciones circulares y el trofeo al costado del avatar son del ranking y la vitrina
+(etapa 2): siguen en el prototipo.
+
+**Siguen para la etapa 2:** P-09 partidas, E-06, P-11, D-04 y el ranking, el Don Tito de Oro
+y los grupos.
+**23/11: el dueño HIZO LA PRUEBA MANUAL de la trivia en local y pidió correcciones**
+(informado por el dueño; `YUMP-PLAY.md` §16). No es la aprobación final de la etapa 1.
+- **Construido en local:**
+  - **headers reemplazados** por las versiones «OK» del dueño (portada 2:1 y trivia 3:1),
+    enteros y sin texto superpuesto, con copias WebP optimizadas; los originales no se
+    tocaron;
+  - **mensaje para compartir** con la estructura del dueño (🟩/🟥/⬜, aciertos sobre las
+    válidas, el tiempo del resultado) y **enlace al desafío exacto**
+    (`/jugar/trivia?desafio=<id>`). Abrirlo no da otro intento: si el desafío cerró, sólo
+    ofrece la práctica del archivo.
+- **Verificado:** `tsc`, tests de `lib/trivia` y de compartir, `next build` y suite
+  completa; en el navegador, los headers a 375 y 1366 px, el texto real entregado a la hoja
+  de compartir y los enlaces a un desafío cerrado, a uno inexistente y al vigente.
+- **No verificado:** la unión de texto y enlace en cada destino de un teléfono, y que el
+  enlace abra la app (`/jugar/trivia` no es App Link; abre la web).
+- ⚠️ En celular, los beneficios escritos dentro del header de la portada quedan con letra
+  muy chica (consecuencia de mostrarlo entero).
+- **Definición para la etapa 3, registrada y NO construida:** **torneos** de 7 días, 15 días
+  o un mes completo dentro del grupo persistente, con su mensaje de invitación. Quedan
+  abiertos: mes calendario o días fijos, inicio y extremos, qué resultados cuentan y cómo
+  se inscribe y se cierra. La regla del acumulado del mes NO se les aplica sola.
+
+**24/11: el dueño APROBÓ la prueba manual de la etapa 1** (informado por el dueño), incluidos
+los headers y el mensaje para compartir. Para habilitarla siguen pendientes la migración
+remota con el requisito de §12.4 y el AAB conjunto.
+
+**24/11: ETAPA 2 (ranking mensual y Don Tito de Oro) CONSTRUIDA EN LOCAL** (`YUMP-PLAY.md` §17).
+- **Reglas confirmadas por el dueño:** primer intento competitivo; más aciertos y luego menos
+  tiempo total (con incorrectas y agotadas); décimas con un único redondeo; sin invitados,
+  archivo ni anuladas; empate exacto con puesto y premio compartidos; mes argentino del
+  desafío; sin puntos extra.
+- **Migración `027_trivia_ranking.sql` (SÓLO LOCAL):**
+  - totales por partida escritos una vez, más un agregado mensual (sin copiar partidas);
+  - cierre idempotente con candado y premio (Don Tito de Oro) sólo desde el instante
+    definitivo del mes;
+  - vitrina, premios propios y presentación del premio, que se ve una vez;
+  - baja de cuenta desvinculada.
+- **Pantallas:**
+  - `/jugar/trivia/ranking`, `/jugar/trivia/premio` y `/jugar/vitrina`;
+  - resumen en `/jugar`, presentación del premio, «#N del mes» al terminar e insignias en
+    la cuenta;
+  - posiciones circulares de tamaño fijo y trofeo chico al costado del avatar sólo en meses
+    cerrados.
+- **Verificado:**
+  - batería de la etapa 2 **13 de 13** y batería de la etapa 1 **27 de 27**;
+  - suite completa sin fallos, `tsc` y `next build`;
+  - medición local: 20 a 100 ms por lectura con 1.000 a 10.000 jugadores (la primera versión
+    tardaba 0,5 a 4,5 s);
+  - navegador con el jugador A en 375 y 1366 px.
+- **No verificado:** Android, el AAB, Producción, la latencia real, un fin de mes a la hora
+  real y un lector de pantalla.
+- **Corregido en el camino:** las limpiezas locales en modo réplica dejaban respuestas
+  huérfanas, y la de la etapa 1 dejaba tandas publicadas (borraba antes lo que usaba para
+  encontrarlas).
+- **Decisiones que faltan** (§17.5, con recomendación): P-06 (instante del cierre, 00:00 del
+  día 2), D-03 (nombre público sin exigirlo), P-09 (baja: la aplicada), D-04 (premio: texto y
+  enlace, aplicado), P-08 (racha, no construida), E-06 (no numerar) y P-11 (texto actual).
+- **Recorrido local** para la próxima prueba en §17.6, con participantes y resultados
+  ficticios.
+- **Grupos y torneos:** siguen para la etapa 3, sin cambios (§16.3). *(Antecedente: el 26/11 noche el dueño reemplazó los grupos por torneos independientes.)*
+
+**24/11 (más tarde): decisiones de la etapa 2 APROBADAS por el dueño y APLICADAS EN LOCAL**
+(`YUMP-PLAY.md` §18). Son aprobaciones de reglas: **la prueba manual de la etapa 2 sigue
+pendiente.**
+- **Nombre público:** el del **perfil de registro** (`profiles.display_name`), nunca el
+  correo (vacío o con «@» → «Jugador de Yump»), sin alias ni nombre comunitario. La previa
+  competitiva lo avisa.
+- **Cierre mensual:** **00:00 del día 2** (026). Hasta entonces, «En revisión», con
+  anulaciones y sin premio.
+- **Baja:** borra la participación en los meses abiertos, también el anterior en revisión;
+  en los cerrados, «Cuenta eliminada» sin vínculo, y los premios no se reasignan.
+- **Premio:** se comparte con texto y enlace a la vitrina.
+- **Racha:** cuenta desafíos completados, aunque tengan errores o agotadas; un abandono la
+  corta y los días sin tanda no; sin puntos. La del invitado es local, se guardan 40 días de
+  registros y no se transfiere.
+- **Numeración:** «Desafío diario», sin número visible.
+- **Tiempo:** se suma exacto y se redondea al final; las reglas de la pantalla lo explican.
+- **Verificado:**
+  - batería de la etapa 2 **16 de 16** (nombre de perfil, mes en revisión con baja, racha) y
+    de la etapa 1 **27 de 27**;
+  - suite completa sin fallos y `tsc`;
+  - navegador con el jugador B (racha de 6 días, puesto 14, previa con el aviso, reglas del
+    tiempo).
+- **No verificado:** el estado «En revisión» en pantalla con una fecha real entre el 1 y el
+  2 (lo prueba la batería); la racha del invitado en el navegador (la cubren tests
+  unitarios); Android, el AAB y Producción.
+- **Entorno:** el Supabase local se cayó con el cambio de día y se volvió a levantar.
+
+**24/11 (noche): el dueño HIZO la prueba manual de la etapa 2** (informado por el dueño;
+`YUMP-PLAY.md` §19): el resto del recorrido quedó **OK** y pidió **tres ajustes visuales**,
+ya **CONSTRUIDOS EN LOCAL** y **pendientes de su comprobación final**. Las reglas no cambian.
+- **Reglas del ranking:** acordeón «Cómo funciona el ranking», cerrado por defecto, con el
+  estilo de los acordeones de Yump y las reglas en puntos breves.
+- **Líder provisional:** llamita chica al costado del avatar del puesto 1 (de todos los
+  empatados) en meses en curso o en revisión, con el texto «Líder provisional»; el trofeo
+  sigue sólo en meses cerrados.
+- **Resumen final:** las respuestas son botones con `aria-expanded`, con «Ver respuesta
+  correcta» y flecha a la derecha, que pasan a «Ocultar respuesta» al abrirse; las agotadas
+  igual. En celular la indicación baja a una segunda fila.
+- **Verificado:** navegador local en 320, 375 y 1366 px (noviembre con la llamita, octubre con
+  trofeos y sin llamita, el acordeón, el resumen con teclado); test nuevo en
+  `ranking.test.ts`; suite completa sin fallos y `tsc`.
+- **No verificado:** la llamita con un empate en un mes abierto, porque no hay dato en el
+  recorrido; el mes en revisión en pantalla; lector de pantalla real, Android y el AAB.
+- **Entorno:** el recorrido de §18.4 sigue preparado en `localhost:3160`.
+
+**25/11: cada juego contiene su propia competencia** (decisión del dueño; `YUMP-PLAY.md` §20,
+**CONSTRUIDO EN LOCAL**). Es organización y presentación: no cambian reglas, cálculos,
+resultados, premios ni datos.
+- **Yump Play (`/jugar`):** hero y juegos, sin nada de la trivia; ya no consulta su ranking ni
+  sus premios.
+- **Trivia Yump (`/jugar/trivia`):** la celebración del Don Tito de Oro arriba (una sola vez),
+  el inicio de la partida y debajo el ranking del mes con el podio aprobado, tu puesto, la
+  racha, los campeones, el premio y la vitrina.
+- **Vitrina:** `/jugar/trivia/vitrina`, con `/jugar/vitrina` como alias; compartir el premio
+  lleva ahí.
+- **Insignia:** «Trivia Yump · Don Tito de Oro · Sep 2026».
+- **Nombre del juego:** «Trivia Yump» en la tarjeta, las migas, los kickers y los títulos.
+- **Verificado:** navegador local en 375 y 1366 px con A y B; test nuevo; suite sin fallos,
+  `tsc` y `next build`.
+- **No verificado:** lector de pantalla, Android y el AAB.
+- **Entorno:** Docker y el Supabase local se volvieron a levantar, y el recorrido se rearmó para
+  la comprobación.
+
+**25/11 (noche): prueba manual de la etapa 2 con el resto OK** (informado por el dueño;
+`YUMP-PLAY.md` §21). Quedaron tres ajustes visuales, **CONSTRUIDOS EN LOCAL**, y son lo único
+que espera su comprobación final:
+- **Llamita:** superpuesta al borde inferior derecho del avatar y anclada a él.
+- **Previa del invitado:** el plazo del desafío como título, con Don Tito a la derecha y sin
+  globo; debajo, las aclaraciones «Jugás sin competir» y «Tu partida queda en este dispositivo»;
+  después, «Iniciar sesión y competir» y «Jugar sin iniciar sesión».
+- **Archivo:** «Volver a la trivia de hoy» es un botón arriba, antes del listado.
+- **Verificado:** navegador local en 375 y 1366 px; test nuevo; suite sin otros fallos y `tsc`.
+- **No verificado:** lector de pantalla, Android y el AAB.
+
+**26/11: el resto de la prueba manual de la etapa 2 está APROBADO** (informado por el dueño;
+`YUMP-PLAY.md` §22). Quedan dos detalles, **CONSTRUIDOS EN LOCAL**, que esperan su
+comprobación final:
+- **Llamita:** dentro de un círculo negro con borde sutil, centrada y sobre el borde del avatar.
+  El dueño vio el círculo demasiado grande y se achicó a 21 px (23 px en el puesto 1) con la
+  llama del mismo tamaño (16/18 px); verificado otra vez en 375 y 1366 px.
+- **Previa del invitado:** se quitó el bloque «Tu partida queda en este dispositivo». Es un
+  cambio sólo visual: el guardado local y el bloqueo de intentos siguen igual.
+- **Verificado:** navegador local en 375 y 1366 px; tests; suite sin fallos y `tsc`.
+- **No verificado:** lector de pantalla, Android y el AAB.
+- **Entorno:** Docker y el Supabase local se volvieron a levantar, y el recorrido se rearmó.
+
+**26/11 (tarde): la ETAPA 2 está APROBADA** (informado por el dueño; `YUMP-PLAY.md` §23): probó
+las últimas correcciones, círculo de la llamita incluido, y dio por aprobada la prueba manual.
+Sigue sólo en local (migraciones 026 y 027 sin aplicar en Producción).
+
+**28/11 (noche, después): ERRORES LOCALES DE `/api/providers` Y `/api/upcoming` DIAGNOSTICADOS Y
+CORREGIDOS EN LOCAL** (`YUMP-PLAY-ETAPA3.md` §10.10).
+- **Causas (comprobado en la base local y en Git):**
+  - `providers` sin SELECT para anon: el stack local no da privilegios por defecto;
+  - `upcoming_content.original_language` inexistente: la 008 no estaba en `db-local.mjs`;
+  - las dos tablas vacías: `tmdb-sync` nunca corrió en local.
+- **Relación con Yump Play:** ninguna. El problema es anterior al 22/11 y 026–028 no tocan
+  esas tablas.
+- **Hecho:** `scripts/sala/local-catalogo.sql` (GRANT sólo de esas tres tablas);
+  008 + ese archivo en `db-local.mjs`; `scripts/sala/sync-catalogo-local.mjs` para poblarlas
+  con el código de los jobs. Aplicado en la instancia aislada y en la base del recorrido; los
+  datos del recorrido no cambiaron. Endpoints en 200, riel y onboarding comprobados en el
+  navegador.
+- **No tocado:** Producción.
+
+**28/11 (noche): CIERRE MENSUAL DEL RANKING SIN DEPENDER DE QUIÉN CONSULTA Y BASE DEL RECORRIDO
+ACTUALIZADA** (rama local `feat/yump-play-etapa3-torneos`; `YUMP-PLAY-ETAPA3.md` §10.9).
+- **Pedido del dueño (informado por el dueño, 28/11):** corregir el fallo del ranking mensual
+  ante una baja posterior al cierre, como corrección de la regla aprobada (no cambio de reglas);
+  revisar lo mismo con las anulaciones; aplicar las correcciones pendientes a la base del
+  recorrido sin reiniciarlo.
+- **Hecho (comprobado en código/Git):** triggers `trivia_ranking_antes_de_baja` y
+  `trivia_ranking_antes_de_anular` en la 027 (y su down), que cierran los meses vencidos
+  antes de una baja o de una anulación tardía.
+- **Comprobado en la instancia aislada:** `ranking-local.mjs` 18 de 18 (casos `BX1` y `AX1`,
+  que fallan sin la corrección), etapa 1 27 de 27, torneos 24 de 24, dos veces cada una.
+- **Comprobado en la base del recorrido:** 027 corregida y 028 actual aplicadas en una
+  transacción, sin reiniciar; datos idénticos antes y después. Sólo queda por cerrarse
+  «Quincena de estrenos» (vencido), con el mismo resultado que tenía abierto (simulado).
+- **Vigente:** antes de aplicar 026–028 en Producción, comprobar el límite efectivo de ejecución
+  (`YUMP-PLAY.md` §12.4).
+- **Pendiente:** recorrido manual del dueño sobre la versión final; Producción y AAB, sólo con
+  autorización.
+
+**28/11: REGRESIONES DE LAS ETAPAS 1 Y 2 AISLADAS DEL RECORRIDO MANUAL Y CIERRE DE TORNEOS SIN
+DEPENDER DE QUIÉN CONSULTA** (rama local `feat/yump-play-etapa3-torneos`; `YUMP-PLAY-ETAPA3.md`
+§10.8 y §10.9).
+- **Pedido del dueño (informado por el dueño, 28/11):** correr las baterías de las etapas 1 y 2
+  sin chocar ni borrar el recorrido manual; aclarar cómo se dispara el cierre de torneos.
+- **Hecho (comprobado en código/Git):** freno `exigirBaseSinRecorrido` en las cuatro baterías
+  que reescriben la trivia; instancia local aislada `yump-pruebas`
+  (`scripts/trivia/instancia-pruebas.mjs`, `YUMP_PROYECTO_LOCAL`); `torneos-local.mjs` sin
+  datos ajenos. En la 028: barrido global acotado en las lecturas y triggers que cierran los
+  torneos vencidos antes de una anulación o de una baja de cuenta.
+- **Comprobado en la instancia aislada:** etapa 1 **27 de 27**, etapa 2 **16 de 16**, torneos
+  **24 de 24**, dos veces seguidas. **Comprobado en la base del recorrido:** las cuatro baterías
+  se niegan a correr y los datos quedaron idénticos (comparación antes/después).
+- **Vigente:** antes de aplicar 026–028 en Producción, comprobar el límite efectivo de ejecución
+  (`YUMP-PLAY.md` §12.4).
+- **Observación (corregida el 28/11, noche; ver la entrada de arriba):** el cierre mensual de
+  027 tenía el mismo hueco ante una baja de cuenta antes de la primera lectura. La base del
+  recorrido ya tiene la 028 actual.
+
+**27/11 (noche, final): ETAPA 3 (TORNEOS) Y MI VITRINA IMPLEMENTADAS EN LOCAL** (rama local
+`feat/yump-play-etapa3-torneos`; `YUMP-PLAY-ETAPA3.md` §1.1 y §10; `YUMP-PLAY.md` §26).
+- **Decisión del dueño (informada por el dueño, 27/11):** aprueba las siete reglas de torneos con
+  ajustes (quitar sólo antes del inicio; premio sólo con dos participantes que iniciaron una
+  partida válida; baja de cuenta y organización), la UX, las invitaciones y Mi vitrina con su
+  ubicación; pide implementar en local, con migraciones sólo en la base local.
+- **Hecho (comprobado en código/Git):** migración `028_torneos.sql` (+ down) con tablas,
+  funciones, permisos, límites con candados, cierre perezoso idempotente, baja de cuenta y
+  `yump_mi_vitrina()`; pantallas `/jugar/torneos` (lista, crear, torneo, invitación),
+  `/torneo/[token]` (web, en `APP_FUERA`), `/cuenta/vitrina`; «Mis torneos» en la subnavegación
+  de la trivia; `/cuenta?volver=`; Mi vitrina en la cuadrícula de Mi cuenta (sin insignias bajo el
+  saludo); textos del Don Tito de Oro; App Link y `intent-filter` `/torneo/`; prototipo retirado;
+  recorrido `scripts/trivia/torneos-recorrido-local.mjs`.
+- **Comprobado en la base LOCAL:** 028 aplicada (ida, vuelta e ida); batería
+  `scripts/trivia/torneos-local.mjs` **22 de 22** (límites y cierres simultáneos incluidos).
+- **Verificado (navegador local, 375 y 1366 px, teclado):** recorridos de organizadora,
+  participante e invitación sin sesión con vuelta tras iniciar sesión; estados; opciones; quitar
+  y desbloquear; inscripciones; WhatsApp con el mensaje exacto y alternativas al bloquearse;
+  crear hasta el límite y cancelar; Mi vitrina con premios y vacía; sin desbordes. Suite
+  completa: 2733 tests, 2717 pasan, 0 fallan (16 omitidos); `tsc` y `next build` pasan.
+- **No verificado / no corrido:** WhatsApp y App Link en teléfono; export de Capacitor (exige el
+  `.env.local` de Producción); confirmación por correo real; lector de pantalla;
+  `pruebas-local.mjs` (borraría el recorrido local) y `ranking-local.mjs` (choca con el desafío
+  local del 25/11, conflicto de datos previo).
+- **Pendiente:** prueba manual del dueño; con autorización, 026 → 027 → 028 en Producción, el
+  AAB (mismo que «¿Sabías que?» y «Su música») y la verificación en teléfono.
+
+**27/11 (noche, después): «MI VITRINA» APROBADA, CON LA UBICACIÓN CORREGIDA** (rama local
+`feat/yump-play-etapa3-torneos`; `YUMP-PLAY.md` §25.1).
+- **Decisión del dueño (informada por el dueño, 27/11):** el diseño de la vitrina queda
+  aprobado. El acceso NO va primero ni destacado: se conserva el perfil y «Mi vitrina» (🏆)
+  ocupa en la cuadrícula de accesos el lugar de «Mis emblemas» (Yumpeá | Mi vitrina; abajo Mis
+  amigos · Próximamente), con el mismo estilo de tarjeta y sin duplicarse.
+- **Comprobado en código:** «Mis emblemas» era sólo un placeholder sin enlace ni lógica
+  (`components/UserHub.tsx`). El prototipo reproduce el perfil real con la cuadrícula
+  corregida; el producto real no se tocó (los cambios para la implementación están en §25.2).
+- **Verificado (navegador local, 375 y 1366 px):** orden, tamaños iguales y el enlace a la
+  vitrina. Suite completa: 2736 tests, 2720 pasan, 0 fallan (16 omitidos); `tsc` pasa.
+- **Detectado:** §3.5 de la etapa 3 («volver con el enlace mientras el torneo siga») choca con
+  la inscripción hasta el inicio; queda marcado para decidir junto con §3.5.
+
+**27/11 (noche): «MI VITRINA», COLECCIÓN PERSONAL DE PREMIOS DE YUMP PLAY (PROTOTIPO)** (rama
+local `feat/yump-play-etapa3-torneos`; `YUMP-PLAY.md` §25).
+- **Decisión del dueño (informada por el dueño, 27/11):** una vitrina personal para los premios
+  de **todos** los juegos, con un único acceso «Mi vitrina» en Mi cuenta (sin una insignia por
+  victoria en el perfil): tarjetas por juego con premios → colección agrupada por tipo (×N) →
+  victorias individuales. Sin premios: «Tu primer premio te espera» / «Explorar Yump Play».
+  La vitrina pública de campeones no cambia; «Mi vitrina» sólo la ve su dueño. **Sin backend
+  por ahora.** Las demás decisiones pendientes siguen abiertas.
+- **Hecho (comprobado en código/Git):** modelo puro `lib/vitrina/vitrina-nucleo.ts` (+ test);
+  pantallas del prototipo («Mi cuenta», «Mi vitrina», el juego y el texto nuevo del Don Tito de
+  Oro) con persona y juego ficticio elegibles sólo en la barra; texto que reemplaza «Insignia
+  permanente en su perfil» y lista de referencias reales que cambian con la implementación
+  (`PremioPantalla`, `CompetenciaTrivia`, `InsigniasCuenta`/`UserHub`, mosaico «Mis
+  emblemas»). El producto real **no se tocó**.
+- **Verificado (navegador local, 375 y 1366 px):** recorrido completo con muchas victorias, un
+  premio y sin premios; dos juegos con «Juego B»; sin desbordes. Suite completa: 2736 tests, 2720 pasan, 0 fallan (16 omitidos);
+  `tsc` pasa.
+- **No verificado:** lector de pantalla real y Android.
+
+**27/11 (tarde): ETAPA 3, INSCRIPCIÓN HASTA EL INICIO Y REGLAS DEL TORNEO** (rama local
+`feat/yump-play-etapa3-torneos`; `YUMP-PLAY-ETAPA3.md` §1, §2.1, §3.2, §3.3, §8).
+- **Decisión del dueño (informada por el dueño, 27/11):** la inscripción **cierra cuando
+  empieza el torneo**; se elimina la regla de sumar resultados anteriores al ingreso. El
+  acordeón «Cómo funciona el torneo» pasa a tener el texto del dueño, sin medianoche ni «24
+  horas» de revisión; «Finalizando» sólo muestra «Resultados finales el [fecha] a las [hora]».
+  Las demás decisiones de §3 siguen abiertas, incluido el plazo exacto del cierre.
+- **Hecho (comprobado en código/Git):** `inscripcionAbierta` cierra al empezar (con test); la
+  invitación, «Abrir/Cerrar inscripciones» y «Renovar el enlace» sólo aparecen antes del
+  inicio; la confirmación ya no muestra resultados previos; el torneo de la invitación pasó a
+  ser «Maratón de series», programado (30/11 al 14/12); nuevo estado del enlace «Ya empezó»; el
+  acordeón queda sólo en la pantalla del torneo.
+- **Verificado (navegador local, 375 y 1366 px):** el acordeón con las seis reglas y las fechas
+  reales; invitación y opciones según el estado; invitación sin sesión con el destino tras una
+  recarga hasta «Participar» y el torneo programado; «Ya empezó»; sin desbordes. Suite
+  completa: 2724 tests, 2708 pasan, 0 fallan (16 omitidos); `tsc` pasa.
+- **No verificado:** lo mismo que antes (WhatsApp real, «Otra app», lector de pantalla,
+  Android).
+
+**27/11: ETAPA 3, SIMPLIFICACIÓN DE UX DEL PROTOTIPO DE TORNEOS Y CAMPEÓN AUTOMÁTICO** (rama
+local `feat/yump-play-etapa3-torneos`; `YUMP-PLAY-ETAPA3.md` §1, §2.1, §4, §5, §8).
+- **Pedido del dueño (informado por el dueño, 27/11):** simplificar la UX antes del backend y
+  **confirmación de que el campeón lo determina Yump automáticamente**, sin acción humana. Las
+  demás decisiones de `YUMP-PLAY-ETAPA3.md` §3 siguen abiertas.
+- **Hecho (comprobado en código/Git):**
+  - una pantalla principal por torneo con estado como etiqueta, acción principal según el
+    estado, clasificación provisional o final y tu puesto, un único acordeón «Cómo funciona el
+    torneo» y «Salir del torneo» como botón discreto con confirmación breve;
+  - invitación compacta («Invitá a alguien» + «Enviar por WhatsApp») sólo en esa pantalla, sólo
+    para quien organiza y mientras se pueda inscribir; alternativas sólo si falla la apertura;
+  - «Finalizando» con «Resultados finales el [fecha] a las [hora]», sin campeón ni medalla
+    hasta el cierre;
+  - «Opciones del torneo» (menú accesible por teclado) con las acciones administrativas y sus
+    confirmaciones; sin pantallas aparte de administración ni de campeón;
+  - campeón automático: `medallasPendientes` (puro, idempotente, con test); la transición se
+    simula desde la barra de revisión, nunca como acción del organizador;
+  - todo lo de revisión (torneo de ejemplo, rol, estado del enlace, WhatsApp, sesión, cierre y
+    decisiones pendientes) quedó sólo en la barra; sin marcas «Propuesta N» en la interfaz.
+- **Verificado (navegador local, 375 y 1366 px):** 6 torneos × 2 roles; cierre automático;
+  teclado en el menú y los diálogos (foco inicial en «Volver», Escape y vuelta del foco);
+  WhatsApp con apertura fallida; salir; crear; invitación sin sesión con el destino tras una
+  recarga; sin desbordes. Se corrigieron en la prueba el menú recortado por la cabecera, el
+  diálogo que se cerraba solo en desarrollo y un estado que no se actualizaba. Suite completa:
+  2723 tests, 2707 pasan, 0 fallan (16 omitidos); `tsc` pasa.
+- **No verificado:** WhatsApp abriéndose de verdad, la hoja «Otra app», lector de pantalla y
+  Android. Con la invitación compacta, en Android una falla silenciosa al abrir `wa.me` ya no
+  tiene alternativas siempre visibles (anotado en `YUMP-PLAY-ETAPA3.md` §5.2).
+
+**Siguiente:** el dueño revisa el prototipo simplificado y decide §3.1–§3.6. Sin backend nuevo,
+migraciones remotas, push, merge, deploy ni AAB; mismo próximo AAB que «¿Sabías que?» y «Su
+música».
+
+**26/11 (noche): ETAPA 3, TORNEOS PRIVADOS DE TRIVIA YUMP: propuesta y prototipo, versión 2**
+(rama local `feat/yump-play-etapa3-torneos`, desde `f0993b5`; `YUMP-PLAY-ETAPA3.md`;
+`YUMP-PLAY.md` §24).
+- **Cambio de diseño del dueño (informado por el dueño, 26/11 noche):** se crea directamente un
+  **torneo** y se invita a ese torneo; **los grupos quedan fuera** de esta funcionalidad. Cada
+  torneo tiene sus participantes, invitación, administración, clasificación y campeón; entrar
+  no inscribe en torneos futuros. La invitación principal es «Enviar por WhatsApp».
+- **Reemplaza** la versión 1 de la misma noche (grupos con torneos adentro, commit `890fa02`,
+  ruta `/revision-local/grupos`, siete decisiones). Sus recomendaciones no fueron aprobadas y ya
+  no rigen; las secciones de grupos de `YUMP-PLAY.md` quedan como antecedente con una nota.
+- **Entregado (comprobado en código/Git):**
+  - propuesta con las seis decisiones que siguen abiertas (mes completo, inicio y cierre de
+    inscripciones, resultados previos al ingreso, cierre y anulaciones, salida/expulsión/
+    organización/baja, límites por persona), cada una con recomendación, ejemplo y alternativa;
+  - prototipo navegable en `/revision-local/torneos` (sólo `next dev`, 404 en producción, fuera
+    del artefacto Android): Mis torneos, crear, ver el creado, Enviar por WhatsApp con
+    alternativas, invitación sin sesión con vuelta al destino, confirmar, competir, campeón y
+    administrar;
+  - `lib/torneos/torneo-nucleo.ts` puro con `abrirWhatsapp` y `destinoTrasLogin` (lista
+    blanca), con tests;
+  - cambios de enlaces para el AAB: App Link `/torneo/`, `lib/enlaces-app.ts`, rutas fijas,
+    `/cuenta?volver=` y la Redirect URL de Supabase.
+- **No construido:** backend, migraciones, rutas reales, App Link.
+- **Verificado (navegador local):** 375 y 1366 px sin desborde; crear → enviar por WhatsApp (el
+  navegador pidió el `wa.me` exacto; el panel bloqueó la ventana y se mostró el aviso con
+  alternativas); invitación sin sesión → iniciar sesión → el destino sobrevivió a una recarga →
+  confirmar → «Tu puesto #5»; renovar el enlace. Tests nuevos (20), suite completa 2717 tests con 0 fallos y
+  `tsc`.
+- **No verificado:** WhatsApp abriéndose de verdad (teléfono, WhatsApp Web, app Android), la hoja
+  «Compartir con otra app», lector de pantalla y Android.
+
+**Siguiente:** el dueño revisa el prototipo y decide `YUMP-PLAY-ETAPA3.md` §3.1–§3.6. Después,
+la migración local de torneos, las pantallas reales y la prueba de WhatsApp en un teléfono. Todo
+va en el mismo próximo AAB que «¿Sabías que?» y «Su música». Sin push, merge, deploy,
+migraciones remotas ni AAB.
 
 **«¿Sabías que…?» (19–20/11/2026; PR #8, rama `feat/sabias-que`; prueba manual APROBADA por el
 dueño el 20/11; INTEGRADO Y DESPLEGADO el 20/11/2026, merge `7f88d41`, autorizado por el

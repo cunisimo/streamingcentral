@@ -51,6 +51,10 @@ test("aplica 007 (is_admin_mfa) y las migraciones de reseñas, en orden y sin lo
   const l = archivosAAplicar({ conCatalogo: false, cargas: [] });
   const i = (f) => l.indexOf(`supabase/migrations/${f}`);
   assert.ok(i("007_top_manual.sql") > l.indexOf("supabase/schema.sql"));
+  // 008 (columna de /api/upcoming) y los permisos locales del catálogo van después de
+  // schema.sql, que crea esas tablas.
+  assert.equal(i("008_upcoming_original_language.sql"), l.indexOf("supabase/schema.sql") + 1);
+  assert.equal(l.indexOf("scripts/sala/local-catalogo.sql"), i("008_upcoming_original_language.sql") + 1);
   assert.ok(i("009_salas.sql") > i("007_top_manual.sql"));
   assert.ok(i("011_comunidad_esquema.sql") > i("009_salas.sql"));
   // 012 (baja, E2b) completa tablas de 011.

@@ -15,6 +15,7 @@
 //   https://app.yump.ar/sala/<uuid>              → /s/?id=<uuid>
 //   https://app.yump.ar/titulo/movie/<id>        → /t/?tipo=movie&id=<id>
 //   https://app.yump.ar/titulo/tv/<id>           → /t/?tipo=tv&id=<id>
+//   https://app.yump.ar/torneo/<token>           → /jugar/torneos/invitacion/?c=<token>
 //
 // ⚠️ Es una LISTA BLANCA, no un saneador. Esquema `https`, el host canónico
 // exacto, la forma exacta de cada ruta, el tipo (`movie`/`tv`) y el formato de
@@ -24,6 +25,7 @@
 // trae `?organizador=`, que es sólo presentación): la ruta interna sale sólo
 // del path.
 import { SITIO_PUBLICO } from "./compartir.ts";
+import { TOKEN_INVITACION, rutaInvitacion } from "./torneos/torneo-nucleo.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // Un id de TMDB: dígitos, sin ceros a la izquierda, a lo sumo 10 (el catálogo
@@ -53,6 +55,9 @@ export function rutaDeEnlace(url: string): string | null {
   if (sala) return UUID.test(sala[1]) ? `/s/?id=${sala[1].toLowerCase()}` : null;
   const titulo = /^\/titulo\/(movie|tv)\/([^/]+)\/?$/.exec(u.pathname);
   if (titulo) return ID_TMDB.test(titulo[2]) ? `/t/?tipo=${titulo[1]}&id=${titulo[2]}` : null;
+  // Invitación a un torneo (etapa 3): el token url-safe de la base, 8 a 32 caracteres.
+  const torneo = /^\/torneo\/([^/]+)\/?$/.exec(u.pathname);
+  if (torneo) return TOKEN_INVITACION.test(torneo[1]) ? rutaInvitacion(torneo[1]) : null;
   return null;
 }
 

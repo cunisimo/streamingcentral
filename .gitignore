@@ -56,3 +56,11 @@ out-capacitor/
 
 # Credenciales ficticias del recorrido local de E9a (scripts/comunidad/recorrido-e9a.mjs).
 .recorrido-e9a.local.json
+
+# Credenciales ficticias del recorrido local de Yump Play (scripts/trivia/recorrido-local.mjs).
+.recorrido-trivia.local.json
+# Credenciales ficticias del recorrido local de torneos (scripts/trivia/torneos-recorrido-local.mjs).
+.recorrido-torneos.local.json
+# Instancia local aislada de las baterías de Yump Play (scripts/trivia/instancia-pruebas.mjs).
+.supabase-pruebas/
+.env.pruebas-local

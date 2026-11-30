@@ -203,7 +203,9 @@ const ARCHIVOS = [
  */
 // `revision-local`: la página de revisión local de reseñas (E3a), que no es
 // producto; además responde 404 fuera de `next dev` con su variable local.
-const APP_FUERA = new Set(["api", "admin", "titulo", "persona", "sala/[id]", "revision-local"]);
+// `torneo/[token]`: el enlace público de invitación a un torneo (etapa 3); dinámico, sólo
+// web. Adentro del contenedor se abre `/jugar/torneos/invitacion/?c=<token>`.
+const APP_FUERA = new Set(["api", "admin", "titulo", "persona", "sala/[id]", "torneo/[token]", "revision-local"]);
 
 /**
  * ¿La ruta relativa a `app/` queda fuera del artefacto? `rel` viene con "/" y

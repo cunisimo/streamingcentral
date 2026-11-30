@@ -41,8 +41,11 @@ export default function UserHub() {
 
       <div className="hub-tiles">
         <PelimatchTile />
+        {/* «Mi vitrina» (27/11/2026): la colección personal de premios de todos los juegos.
+            Reemplaza al placeholder «Mis emblemas»: Yumpeá | Mi vitrina, y abajo Mis amigos.
+            Es el ÚNICO acceso: no hay insignias acumuladas debajo del saludo. */}
+        <Link href="/cuenta/vitrina" className="hub-tile"><span className="lock" aria-hidden>🏆</span><span>Mi vitrina</span></Link>
         <div className="hub-tile off"><span className="lock">🔒</span><span>Mis amigos</span><small>Próximamente</small></div>
-        <div className="hub-tile off"><span className="lock">🔒</span><span>Mis emblemas</span><small>Próximamente</small></div>
       </div>
     </div>
   );

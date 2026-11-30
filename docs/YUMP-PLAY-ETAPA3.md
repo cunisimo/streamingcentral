@@ -1,0 +1,913 @@
+# «Yump Play» · Etapa 3: torneos privados de Trivia Yump
+
+> **IMPLEMENTADA EN LOCAL (27/11/2026, noche).** El dueño aprobó las siete reglas de torneos
+> con ajustes, la UX, las invitaciones y «Mi vitrina» con su ubicación, y pidió la
+> implementación local. Las reglas finales están en **§1.1**; lo construido, lo verificado y lo
+> pendiente de Android y Producción, en **§10**. Migración **028 aplicada sólo en la base
+> local**. Sin push, merge, deploy, migraciones remotas ni AAB. El prototipo navegable
+> (`/revision-local/torneos`) se **retiró**: lo reemplazan las pantallas reales.
+>
+> Historia: propuesta v2 del 26/11 (noche: torneos directos, sin grupos; reemplazó a la v1 de
+> grupos, commit `890fa02`), simplificación de UX y campeón automático del 27/11, inscripción
+> hasta el inicio del 27/11 (tarde) y aprobación final del 27/11 (noche).
+>
+> Documento general del área: [`YUMP-PLAY.md`](YUMP-PLAY.md). Estado vigente:
+> [`ESTADO.md`](ESTADO.md).
+
+## 0. Base, dependencias y cómo revisarlo
+
+- **Rama:** `feat/yump-play-etapa3-torneos`, sólo local (se llamaba
+  `feat/yump-play-etapa3-grupos`; se renombró con el cambio de diseño). Sale de
+  `feat/yump-play-etapa1` en `f0993b5` (la etapa 2 aprobada, `YUMP-PLAY.md` §23). Sin push,
+  merge, deploy, migraciones remotas ni AAB.
+- **Depende de lo que todavía está sólo en local:** las migraciones 026 (partidas) y 027
+  (ranking mensual). La etapa 3 se apoya en sus tablas (§6) y tiene que ir **después** de
+  ellas, en el mismo próximo AAB que «¿Sabías que?» y «Su música».
+- **Prototipo (RETIRADO el 27/11 noche, reemplazado por las pantallas reales de §10):**
+  estaba en `http://localhost:3160/revision-local/torneos`, con datos ficticios y la fecha fija
+  en el **jueves 26/11/2026, 18:30**. Lo que sigue describe cómo era (historia).
+  - Todo lo que es de **revisión** vive sólo en la barra rayada de arriba, separada del
+    producto: la pantalla, el **torneo de ejemplo** (programado, en juego, finalizando,
+    terminado, empate y sin campeón), **«Ver como»** (organizador o participante), el estado
+    del enlace de invitación, **WhatsApp** («Abrir de verdad» o «Simular bloqueo»), «Con
+    sesión / Sin sesión», **«Simular el cierre automático»** (en un torneo finalizando) y las
+    decisiones pendientes (§3.N) que afectan la pantalla. La interfaz del producto no lleva
+    marcas de propuesta.
+  - Respondía 404 en un build de producción y no viajaba en el artefacto Android.
+  - La ruta anterior, `/revision-local/grupos`, ya no existe.
+  - El mismo prototipo tiene también **«Mi vitrina»** (Mi cuenta → Mi vitrina → el juego), con
+    su propia selección de persona en la barra (`YUMP-PLAY.md` §25).
+- **Archivos:** los de la implementación, en §10.1.
+
+## 1. Base acordada por el dueño [CONFIRMADA]
+
+Del 26/11 (tarde) y del cambio de diseño del 26/11 (noche):
+
+- **Se crea directamente un torneo** y se invita a personas **a ese torneo**. No se crea ni se
+  pide un grupo, tampoco como paso implícito que después aparezca en la interfaz.
+- Cada torneo tiene **sus participantes, su invitación, su administración, su clasificación y
+  su campeón**. Incorporarse a uno **no inscribe en torneos futuros**.
+- Duraciones ofrecidas: **una semana, medio mes o un mes completo**.
+- **Cuenta obligatoria** para competir. Invitados y archivo no suman.
+- **Una sola partida diaria:** su resultado sirve para el ranking general y para los torneos
+  que correspondan, sin duplicarla.
+- Clasificación: **más aciertos y, a igualdad, menor tiempo total**, incluidas incorrectas y
+  agotadas.
+- Nombre y avatar: **los del perfil**.
+- **Premio del torneo diferenciado** del Don Tito de Oro del campeonato general.
+- **Invitación por WhatsApp como acción principal**, con el mensaje y el enlace preparados.
+  El enlace es **del torneo**, conserva el destino después de iniciar sesión y es
+  **renovable** (renovarlo invalida el anterior sin expulsar a quienes ya entraron).
+- Sin chat, sin imágenes subidas, sin servicios nuevos de pago ni Upstash.
+- La competencia **permanece dentro de Trivia Yump**; Yump Play sigue como catálogo.
+- Cada torneo y cada clasificación **identifica su juego**. No se construye nada para juegos
+  futuros.
+- **La inscripción cierra cuando empieza el torneo** (27/11). Hay que sumarse antes del
+  inicio; una vez comenzado no entran participantes nuevos. Por eso no existe la regla de
+  sumar resultados anteriores al ingreso (§3.3).
+- **El campeón lo determina Yump, automáticamente** (27/11). Ni el organizador ni un
+  administrador lo eligen ni lo modifican. Al cierre definitivo y con las partidas pendientes
+  resueltas: más aciertos; a igualdad, menor tiempo total (incluidas incorrectas y agotadas);
+  un empate exacto comparte posición y reconocimiento. El campeón y su medalla aparecen sin
+  confirmación humana, y el proceso tolera reintentos sin duplicar reconocimientos. La
+  condición mínima de participantes y los demás casos sin aprobar siguen pendientes (§3.4):
+  no se declara un campeón por defecto para resolverlos.
+
+Los límites de la versión anterior (50 integrantes, 3 grupos creados, pertenencia a 5) eran
+**de grupos** y no se trasladan: los de torneos son una decisión abierta (§3.6).
+
+### 1.1 Reglas APROBADAS (27/11, noche): la versión final
+
+Aprobadas por el dueño con estos ajustes sobre las recomendaciones de §3; mandan sobre
+cualquier texto anterior de este documento. Las aplica la base (migración 028).
+
+1. **Duración e inicio.** 7 días, 15 días o el mes calendario siguiente completo. Los de 7 y
+   15 empiezan a las 00:00 (Argentina) de una fecha posterior a la creación: mañana por defecto
+   o dentro de los próximos 14 días. El mes empieza el día 1 del próximo mes y termina su
+   último día. Las fechas exactas se muestran antes de confirmar.
+2. **Inscripción.** Quien organiza participa desde la creación. Las inscripciones cierran solas
+   al empezar; antes, quien organiza puede cerrarlas y reabrirlas. Cada persona confirma su
+   participación en ESE torneo: no hay grupos ni inscripción automática en torneos futuros.
+3. **Partidas y clasificación.** La misma partida competitiva diaria de Trivia Yump, sin otra
+   partida ni resultados duplicados. Sólo cuentan los desafíos con fecha dentro del torneo.
+   Más aciertos; a igualdad, menor tiempo total (incluidas incorrectas y agotadas), con la
+   precisión y el redondeo de 027. Empate exacto: comparten puesto y, si es el primero,
+   premio. Invitados y archivo no suman.
+4. **Salida y expulsión.** Antes del inicio se puede salir y volver con el enlace si las
+   inscripciones siguen abiertas. Después del inicio, salir es definitivo (sale de la
+   clasificación del torneo; sus resultados generales no cambian). Quitar y bloquear: sólo
+   quien organiza y **sólo antes del inicio**; una vez comenzado nadie expulsa. La confirmación
+   explica la consecuencia según el momento. En un terminado no se ofrece salir.
+5. **Organización y baja de cuenta.** Se transfiere a otro participante activo; quien organiza
+   la transfiere antes de salir. Cancelar: sólo antes del inicio. Si quien organiza elimina su
+   cuenta, la organización pasa al participante activo con más antigüedad; si no queda nadie,
+   el torneo se resuelve sin campeón. Una cuenta eliminada desaparece de las clasificaciones
+   abiertas (también «Finalizando»); en las terminadas queda como «Cuenta eliminada», sin
+   datos personales, y su premio no se reasigna.
+6. **Cierre automático.** Resultados definitivos a las 00:00 (Argentina) del segundo día
+   posterior al último. Hasta entonces, «Finalizando», tabla provisional y una sola indicación
+   «Resultados finales el [fecha] a las [hora]». Las anulaciones previas se incorporan; una
+   posterior no cambia la clasificación final ni las medallas. Hay premio sólo si al menos
+   **dos participantes distintos iniciaron una partida competitiva válida** durante el torneo.
+   Campeón automático, sin ninguna acción para elegirlo. Respeta las respuestas pendientes,
+   evita premios duplicados ante reintentos o ejecuciones simultáneas y no usa servicios pagos.
+7. **Límites.** 3 torneos organizados abiertos por cuenta, 10 participaciones abiertas
+   (incluidos los que organiza), 50 participantes por torneo (incluida quien organiza).
+   Programados, en juego y finalizando ocupan cupo; terminados y cancelados lo liberan. La base
+   los aplica también ante solicitudes simultáneas y la pantalla explica el porqué.
+
+**El Don Tito de Oro** corresponde sólo al ranking mensual general; un torneo privado entrega su
+medalla plateada aunque dure un mes completo.
+
+## 2. Organización propuesta
+
+- **Acceso:** una pestaña **«Mis torneos»** en la subnavegación de Trivia Yump, entre «Ranking
+  del mes» y «Don Tito de Oro». La portada general (`/jugar`) **no cambia**.
+- **El torneo es del juego.** Cada torneo lleva `juego = 'trivia'`, y toda pantalla lo muestra
+  («Torneo · Trivia Yump» en la pantalla del torneo y «Trivia Yump · fechas» en Mis torneos).
+- **Rutas propuestas** (fijas, por el export estático de Android):
+  - `/jugar/torneos`: Mis torneos (los que organizo y en los que participo);
+  - `/jugar/torneos/crear`: crear torneo;
+  - `/jugar/torneos/torneo?id=…`: la pantalla principal del torneo (§2.1);
+  - `/jugar/torneos/invitacion?c=…`: abrir una invitación;
+  - `/torneo/<token>`: el enlace público que se comparte (§7).
+- **Reconocimiento del torneo:** una **medalla plateada con la claqueta 🎬** y aro violeta. No
+  usa el trofeo ni el dorado, que siguen siendo sólo del Don Tito de Oro. **No se agrega una
+  insignia por torneo al perfil** (dueño, 27/11): cada torneo ganado se guarda en **«Mi
+  vitrina»**, dentro del grupo «Torneos ganados» de Trivia Yump, con su nombre y su fecha
+  (`YUMP-PLAY.md` §25).
+
+### 2.1 Pantalla principal del torneo (simplificación del 27/11)
+
+Una sola pantalla por torneo, con esta jerarquía:
+
+1. **Nombre y fechas** (y quién organiza).
+2. **Estado como etiqueta**, no interactiva: «Programado», «En juego», «Finalizando» o
+   «Terminado». El usuario no elige el estado: lo determina el torneo.
+3. **Acción principal** según el estado:
+   - programado: «Empieza el [día] a las 00:00» y cuántos días faltan;
+   - en juego: el avance («Día 4 de 7») y «Jugar el desafío de hoy»;
+   - finalizando: «Resultados finales el [fecha] a las [hora]»;
+   - terminado: el campeón con su medalla (o «Este torneo terminó sin campeón»).
+4. **Invitación** (sólo quien organiza y sólo antes de que empiece, porque la inscripción cierra
+   al empezar): una fila «Invitá a alguien» + «Enviar por WhatsApp» (§5).
+5. **Clasificación y tu puesto**: «Clasificación provisional» mientras se juega o finaliza
+   (sin campeón ni medalla), «Clasificación final» al terminar. En programado, la lista de
+   anotados.
+6. **«Cómo funciona el torneo»**: el único acordeón con las reglas, cerrado por defecto, sólo
+   en esta pantalla. Texto del dueño (27/11), con las fechas reales de cada torneo:
+   - Sumate antes del inicio. Las inscripciones cierran cuando empieza el torneo.
+   - Del [fecha de inicio] al [fecha de fin], jugá la trivia diaria con tu cuenta. No tenés que
+     jugar otra partida: tu resultado suma en este torneo y en el ranking general de la
+     trivia.
+   - Gana quien acumule más respuestas correctas. Si hay empate, gana quien haya tardado menos
+     en total, incluyendo las respuestas incorrectas y las preguntas sin responder.
+   - Si también empatan en tiempo, comparten el puesto. Si quedan primeros, comparten la
+     medalla.
+   - Cuando se confirman los resultados finales, Yump anuncia automáticamente al campeón.
+   - Jugar sin iniciar sesión y las partidas del archivo no suman.
+
+   Estas reglas no se repiten fuera del acordeón. Se quitaron la referencia a las partidas que
+   terminan después de medianoche y la afirmación de que la revisión dura exactamente 24 horas:
+   el estado «Finalizando» sólo muestra «Resultados finales el [fecha] a las [hora]», según el
+   plazo que se acuerde (§3.4).
+7. **Acciones secundarias al final**: «Salir del torneo», un botón discreto sin tarjeta ni
+   título, con una confirmación breve. A quien organiza le pide pasar la organización antes.
+   No se muestra mientras el torneo finaliza ni cuando terminó.
+
+**«Opciones del torneo»** (botón ⋯ junto al estado, sólo para quien organiza, con ese nombre
+accesible) agrupa lo administrativo: cambiar el nombre, abrir o cerrar inscripciones y renovar
+el enlace (las tres, sólo antes de que empiece), participantes (quitar con bloqueo y desbloquear), pasar la
+organización y cancelar (si no empezó). Las acciones peligrosas se confirman al ejecutarlas,
+con el foco inicial en «Volver». **No hay ninguna acción para elegir, coronar ni confirmar un
+campeón.**
+
+Se eliminaron: los estados como botones, las marcas «Propuesta N» en la interfaz, la
+pantalla de administración aparte, la pantalla de campeón aparte, la fila de círculos con los
+días, la frase de medianoche repetida, la vista previa del mensaje, el cuadro del enlace, la
+tarjeta «Tu participación», el resumen grande al crear y la tarjeta «¿Cómo funcionan?».
+
+## 3. Decisiones (APROBADAS el 27/11 noche): recomendación y ejemplo
+
+**Todas resueltas.** Lo que sigue es la recomendación con su ejemplo, tal como se presentó; las
+reglas finales, con los ajustes del dueño (quitar sólo antes del inicio, premio sólo con dos
+participantes que iniciaron una partida válida, baja de cuenta y organización), están en §1.1. Todos los ejemplos usan **hoy = jueves 26/11/2026**; las fechas
+son siempre días argentinos.
+
+Lo que se adapta de la propuesta anterior se dice en cada punto. **Desaparece** la decisión de
+continuidad y superposición (era un torneo por vez dentro de un grupo): cada torneo es
+independiente y nada impide que una persona juegue dos a la vez, dentro de los límites de §3.6.
+
+### 3.1 Qué es exactamente «un mes completo»
+
+- **Recomendación:** el **mes calendario siguiente**, del 1 al último día (28 a 31 días).
+  - Coincide con el mes del ranking general y con su cierre, y es lo que la gente entiende por
+    «el mes de diciembre».
+  - Una semana y medio mes son 7 y 15 días seguidos, el primero y el último incluidos.
+  - Un día sin tanda cuenta como día del torneo, pero no suma a nadie (igual que en el ranking).
+- **Ejemplo:** creado hoy, un mes completo va del mar 1/12 al jue 31/12 y el mensaje dice «por
+  31 días». «Diciembre de series» del prototipo es así.
+- **Alternativa:** 30 días fijos desde el día de inicio elegido. Se explica fácil, pero queda
+  desfasado del mes del ranking y del Don Tito de Oro.
+
+### 3.2 Inicio del torneo e inscripciones antes del inicio
+
+**Decidido por el dueño (27/11):** la inscripción **cierra cuando empieza el torneo**. Ya no es
+parte de esta decisión. Siguen abiertos el día de inicio y el manejo de las inscripciones
+antes de empezar.
+
+- **Recomendación:**
+  - **Inicio del torneo:** nunca el día en que se crea. Arranca a las **00:00 de un día
+    siguiente**: por defecto mañana, o el día que elija quien organiza dentro de los próximos
+    14. El de un mes completo empieza el día 1. Así siempre hay un tiempo para invitar.
+  - **Inscripciones abiertas desde que se crea** el torneo hasta que empieza.
+  - **Quien organiza puede cerrarlas antes** y volver a abrirlas. Cerrarlas no saca a nadie.
+  - Sólo quien organiza envía la invitación (el mensaje dice «que armé»). Un participante
+    puede reenviar el mismo enlace, pero la pantalla no se lo ofrece.
+- **Ejemplo:** Alex crea «Copa del sillón» hoy a las 18:30, medio mes desde el lun 30/11.
+  - Hoy mismo la manda por WhatsApp; Martina entra el sábado.
+  - El lun 30/11 a las 00:00 el torneo empieza y el enlace muestra «El torneo ya empezó».
+- **Alternativa:** que empiece cuando quien organiza lo decida («Empezar ahora»). Más
+  flexible, pero puede arrancar a mitad de un día y dejar la partida de ese día a medias.
+
+### 3.3 Resultados previos al ingreso: YA NO APLICA
+
+Como la inscripción cierra al empezar (§3.2), nadie entra con el torneo en marcha: todos los
+participantes están anotados desde el primer día. El dueño pidió eliminar la regla que
+sumaba resultados anteriores al ingreso, y el prototipo ya no la muestra.
+
+### 3.4 Cierre definitivo y anulaciones posteriores
+
+Que el campeón lo asigna Yump automáticamente ya está **confirmado** (§1). Siguen abiertos el
+horario exacto del cierre, el tratamiento de anulaciones posteriores y la condición mínima de
+participantes. En pantalla, el período de revisión se presenta como **«Finalizando»** con
+«Resultados finales el [fecha] a las [hora]» y la clasificación provisional; es presentación y
+no fija el horario.
+
+- **Recomendación** (aplicada a cada torneo; el plazo exacto es lo que falta acordar):
+  - **En juego** desde las 00:00 del primer día hasta las 00:00 del día siguiente al último.
+  - **Finalizando** después, durante un plazo de revisión: se terminan las partidas del último
+    día, una pregunta todavía puede anularse, la tabla puede moverse y no hay campeón. La
+    recomendación es usar el mismo margen que el cierre del ranking mensual, con resultados
+    finales a las 00:00 del segundo día posterior al último (es lo que muestra el prototipo).
+  - **Terminado** al confirmarse los resultados finales: la tabla final se congela y Yump
+    otorga la medalla al primero (a todos, si hay empate exacto).
+  - **Una anulación posterior no cambia** la tabla final ni la medalla del torneo, igual que con
+    el Don Tito de Oro. El ranking general sigue sus propias reglas, que no se tocan.
+  - Hay campeón sólo si **al menos dos participantes jugaron** algún desafío del período. Si
+    no, termina «sin campeón».
+  - Se cierra sin tareas programadas: lo hace la primera lectura posterior al plazo, como
+    `trivia_cerrar_mes`.
+- **Ejemplo:** «Quincena de estrenos» (11/11 al 25/11) está **en revisión hoy**, con Rocío 1.ª
+  por 25,7 s sobre Alex.
+  - Si a las 15:00 se anula una pregunta del 25/11, la tabla se recalcula.
+  - El vie 27/11 a las 00:00 queda terminado y Rocío (o quien quede primero) recibe la
+    medalla.
+  - Si el lunes se anula otra pregunta de esa quincena, la medalla de Rocío no cambia.
+- **Alternativa:** cerrar al terminar el último día. Es más rápido, pero un campeón podría
+  cambiar después por una anulación, y eso ya se descartó para el Don Tito de Oro.
+
+### 3.5 Salida, expulsión, organización y baja de cuenta
+
+- **Recomendación** (sigue P-09; antes era por grupo, ahora es por torneo):
+  - **Salir:** cualquier participante, mientras el torneo no terminó.
+    - Deja de aparecer en su clasificación. Sus partidas siguen en el ranking general.
+    - Puede volver con un enlace vigente mientras el torneo siga; reaparece con sus partidas del
+      período, porque son las mismas.
+    - Un torneo terminado conserva su tabla final: nadie «sale» de él.
+  - **Quitar:** sólo quien organiza. Es salir **más un bloqueo**: no puede volver con el enlace
+    hasta que lo desbloquee. Vale para ese torneo y para ningún otro.
+  - **Pasar la organización** a cualquier participante. Quien organizaba sigue participando.
+    **Quien organiza no puede salir** sin pasarla antes.
+  - **Cancelar:** sólo un torneo **programado**. Uno en juego no se cancela ni cambia de fechas
+    ni de nombre.
+  - **Eliminar la cuenta:**
+    - en torneos programados o en juego, la persona desaparece;
+    - en torneos terminados, su fila queda como «Cuenta eliminada», sin nombre ni avatar, y una
+      medalla otorgada no se reasigna;
+    - si organizaba, la organización pasa a **quien entró primero** a ese torneo; si no queda
+      nadie, el torneo se cancela.
+- **Ejemplo:**
+  - Alex quita a Gonza de «Semana de cine»: Gonza sale de la tabla y su enlace muestra «No
+    podés entrar a este torneo». En «Diciembre de series» puede entrar si Alex lo invita.
+  - Alex pasa la organización de «Semana de cine» a Martina y recién ahí puede salir.
+- **Alternativa:** quitar sin bloquear. Pero el enlace vigente lo deja volver al instante y
+  quitar no tiene efecto.
+- ⚠️ **A revisar con la regla de inscripción (27/11):** «puede volver con un enlace vigente
+  mientras el torneo siga» se escribió antes de decidir que la inscripción cierra al empezar.
+  Con esa regla, volver sólo es posible **antes del inicio**; una vez empezado, salir sería
+  definitivo (y quitar, también). El texto del diálogo «¿Salir del torneo?» del prototipo
+  todavía dice «Podés volver con el enlace mientras el torneo siga»: se ajusta cuando se
+  decida este punto.
+
+### 3.6 Límites de torneos creados y participaciones simultáneas
+
+- **Recomendación** (se cuentan sólo torneos **sin terminar**: programados, en juego o en
+  revisión):
+  - **Organizar hasta 3 a la vez.** Alcanza para una semana, una quincena y el mes que viene en
+    paralelo, y evita torneos abandonados en serie.
+  - **Participar en hasta 10 a la vez**, contando los que organiza.
+  - **Hasta 50 participantes por torneo**, organizador incluido.
+  - Los terminados no cuentan: el historial no tiene tope.
+  - Cuando se llega a un límite, el botón «Crear torneo» se desactiva o la invitación lo
+    explica, con cuándo se libera el lugar.
+- **Ejemplo:** Alex organiza «Semana de cine» y «Diciembre de series» (2 de 3) y participa en 3
+  de 10. Crea «Copa del sillón» y llega a 3 de 3: «Crear torneo» se desactiva hasta que termine
+  «Semana de cine», el dom 29/11.
+- **Alternativa:** sin límite de creados y con tope sólo de participantes. Más libre, pero nada
+  frena a quien abre torneos y los abandona, y cada torneo activo suma una consulta de
+  clasificación.
+
+## 4. Recorridos del prototipo
+
+| Recorrido | Cómo llegar | Qué muestra |
+|---|---|---|
+| Mis torneos | Pantalla «Mis torneos» | «Organizás» y «Participás»: estado (etiqueta), juego y fechas, una línea de situación y tu puesto; «+ Crear torneo» (desactivado al llegar al límite); sin sesión, el pedido de cuenta |
+| Crear torneo | «+ Crear torneo» | Nombre, duración, inicio y una línea con el período; al crear, la pantalla del torneo |
+| Pantalla del torneo | Barra: «Torneo» + «Ver como» | La jerarquía de §2.1 en cada estado y rol: programado, en juego, finalizando, terminado, terminado con empate y sin campeón |
+| Enviar por WhatsApp | Pantalla del torneo, como organizador | «Invitá a alguien» + el botón; alternativas sólo si falla (§5) |
+| Opciones del torneo | Botón ⋯ junto al estado | Menú con las acciones administrativas y sus confirmaciones |
+| Salir del torneo | Al final de la pantalla del torneo | Confirmación breve; a quien organiza le pide pasar la organización |
+| Cierre automático | Barra: «Simular el cierre automático» en un torneo finalizando | Pasa a «Terminado» y aparecen el campeón y su medalla, sin ninguna acción del organizador |
+| Invitación sin sesión | Barra: «Invitación sin sesión» | «Maratón de series» (programado): quién invita, fechas, cuándo empieza y cuántos anotados; «Iniciar sesión para participar», vuelta a la invitación y «Participar en este torneo» |
+| Estados del enlace | Barra: «Enlace» | Ya empezó, renovado, inscripciones cerradas, completo, límite de participaciones, bloqueado, terminado, ya participás |
+
+## 5. Invitación por WhatsApp
+
+### 5.1 Mensaje
+
+Con la estructura del dueño, en texto plano. Nombre, cantidad de días y enlace salen del
+torneo (`mensajeInvitacionTorneo`, con test que fija el texto exacto):
+
+```
+¡Hola! Sumate al torneo "Semana de cine" que armé en Yump Play. 🏆
+
+Son preguntas rápidas de cine y series, una vez al día por 7 días, y cada segundo cuenta. Respondé rápido y mirá si me pasás en la tabla 👇
+https://app.yump.ar/torneo/Hk2v9QpLx7cT
+```
+
+### 5.2 Comportamiento propuesto
+
+- **Un solo lugar:** la pantalla principal del torneo, sólo para quien organiza y sólo
+  antes de que empiece (la inscripción cierra al empezar). Una fila: **«Invitá
+  a alguien» + «Enviar por WhatsApp»**. Al crear un torneo se llega a esa pantalla, sin otra
+  sección de invitación.
+- **El mensaje no se muestra:** el botón lleva el texto completo aprobado, con nombre,
+  duración y enlace reales, y abre `https://wa.me/?text=<mensaje>` sin destinatario. La persona
+  elige a quién y confirma en WhatsApp. No hay que copiar ni pegar.
+- **Nada se marca como enviado.** Yump no se entera de a quién ni de si se mandó.
+- **Las alternativas aparecen sólo si falla la apertura:** «No se pudo abrir WhatsApp» con
+  «Otra app» (si hay hoja de compartir), «Copiar mensaje» y «Reintentar». Si copiar también
+  falla, recién ahí aparece el mensaje en un cuadro para seleccionarlo.
+- **Cómo se abre** (`abrirWhatsapp`): en la web, `window.open` **sin** `noopener` (con
+  `noopener` devuelve siempre `null` y no se distingue un bloqueo) y cortando el `opener`; en la
+  app Android, navegando a `wa.me`, que el WebView de Capacitor entrega a Android.
+- ⚠️ **Lo que se resignó al compactar:** en la app Android, si ninguna app puede abrir `wa.me`,
+  Capacitor descarta el error sin avisar, así que esa falla no se detecta y ya no hay
+  alternativas siempre visibles. Como `wa.me` es una dirección `https`, el navegador del
+  teléfono la abre aunque WhatsApp no esté instalado; queda para la prueba en teléfono.
+
+### 5.3 Qué está comprobado y qué es simulado
+
+| | Estado |
+|---|---|
+| El enlace `wa.me` lleva el mensaje exacto del dueño con nombre, días y enlace reales | **Comprobado**: test y la URL pedida en el navegador |
+| Apertura fallida → aviso con alternativas | **Comprobado en el navegador** (la apertura devolvió `null`) |
+| Alternativas ocultas mientras no falle | **Comprobado** (test y navegador) |
+| WhatsApp abriéndose con el mensaje en un teléfono o en WhatsApp Web | **No comprobado** (el navegador de prueba no abre ventanas nuevas) |
+| La app Android pasando `wa.me` a WhatsApp | **No comprobado** |
+| Envío, destinatarios y confirmación dentro de WhatsApp | Fuera de Yump, **no se registra** |
+| Renovar el enlace | **Simulado**: cambia el enlace del botón |
+
+## 6. Qué se reutiliza sin duplicar partidas
+
+- **Ninguna partida ni resultado se copia por torneo.** La clasificación se calcula al pedirla:
+  - fuente: `trivia_partida_totales` (027) ⨝ `trivia_desafios` (fecha dentro del período) ⨝
+    participantes del torneo;
+  - agrupada por persona; son a lo sumo 50 personas × 31 desafíos;
+  - es el mismo total que ya alimenta el ranking mensual: una anulación lo rehace y el torneo
+    lo ve en la lectura siguiente, hasta que termina.
+- **Lo único que se congela** es la tabla final al terminar, como `trivia_ranking_final`, para
+  que salidas, bajas o anulaciones tardías no la cambien.
+- **Tablas previstas** (no creadas):
+  - `torneos`: `juego` con check `'trivia'`, `nombre`, `duracion`, `inicio`, `fin`,
+    `organizador`, `token_invitacion` (renovable), `inscripcion_abierta`, `cancelado_en`;
+  - `torneo_participantes` (con fecha de ingreso, para el traspaso de §3.5);
+  - `torneo_bloqueos`;
+  - `torneo_tabla_final`;
+  - `torneo_campeones`, la medalla, separada de `trivia_premios` (que sigue siendo del
+    Don Tito de Oro), con **clave única `(torneo, usuario)`**: el cierre automático inserta
+    sólo las que faltan (`medallasPendientes` modela esa regla), así un reintento no duplica
+    reconocimientos. Ninguna función expuesta permite elegir o cambiar al campeón.
+  - Sin tablas de grupos.
+- **Patrones que se reutilizan de 026/027 y de las salas:**
+  - funciones `security definer` con revoke/grant explícitos;
+  - candado por usuario (`pg_advisory_xact_lock`) para los límites de 3 y 10, y por torneo
+    para los 50;
+  - cierre perezoso sin `pg_cron`, como `trivia_cerrar_mes`;
+  - interruptor remoto en `juegos_config` (una clave `torneos`), para poder publicar el AAB con
+    los torneos apagados;
+  - baja de cuenta con desvinculación de lo cerrado (P-09).
+- **Piezas del cliente que se reutilizan:**
+  - cabecera, subnavegación, tarjetas, tabla, `PosC`, podio con la llamita y barra «Tu puesto»;
+  - `avatarSrc` y `nombreVisible` (perfil, nunca el correo);
+  - `enlaceWhatsapp`, `MensajeCompartir`, `esCancelacion` y el plugin `@capacitor/share` (ya
+    instalado) para «Compartir con otra app»;
+  - el acordeón de reglas.
+
+## 7. Enlaces: cambios que tienen que viajar en el AAB
+
+1. **App Link nuevo `/torneo/`:**
+   - un `intent-filter` con `android:autoVerify="true"`, host `app.yump.ar` y
+     `pathPrefix="/torneo/"` en `android/app/src/main/AndroidManifest.xml`;
+   - es un cambio **nativo**: sólo llega con un AAB nuevo;
+   - `assetlinks.json` ya cubre el host, así que no cambia.
+   - `/t/` ya es de las fichas de título; por eso el enlace usa `/torneo/` y no una letra.
+2. **Traducción en `lib/enlaces-app.ts`** (lista blanca, con tests):
+   - `https://app.yump.ar/torneo/<token>` → `/jugar/torneos/invitacion/?c=<token>`;
+   - el token es url-safe de 8 a 32 caracteres (`TOKEN_INVITACION`); cualquier otra forma no
+     navega.
+3. **Rutas fijas en el export:** las de §2 llevan el identificador en la query, como
+   `/s/?id=` y `/t/?tipo=&id=`, porque Capacitor no puede enumerar segmentos dinámicos.
+4. **Web:**
+   - `/torneo/[token]` como ruta dinámica fuera del artefacto (como `/sala/[id]`, en
+     `APP_FUERA`);
+   - genera la vista previa para WhatsApp: nombre del torneo y de quien organiza, sin leer
+     datos privados (D-05 / R-07);
+   - después lleva a la invitación.
+5. **Volver al destino después de iniciar sesión** (`destinoTrasLogin`, con tests):
+   - hoy `/cuenta` no recuerda de dónde se vino;
+   - se suma `?volver=` con **lista blanca**: sólo `/jugar/torneos/invitacion/?c=<token>` con
+     un token bien formado; otra ruta, otro host, `//`, esquemas o parámetros de más → el
+     destino de siempre;
+   - se guarda en `sessionStorage` para sobrevivir a una recarga y a la confirmación por
+     correo (en el prototipo se comprobó la recarga);
+   - en Supabase, la URL de retorno tiene que estar en la allowlist de Redirect URLs (cambio de
+     panel, se hace con el despliegue).
+6. **Abrir WhatsApp desde la app:** no necesita permisos ni `<queries>` en el manifest, porque
+   no pregunta si WhatsApp está instalado; sólo navega a `wa.me`. Hay que probarlo en teléfono
+   antes del AAB.
+7. **Opcional, a decidir:** los enlaces de desafío (`/jugar/trivia?desafio=`) hoy abren el
+   navegador aunque la app esté instalada. Sumar `/jugar/` al mismo AAB costaría un filtro
+   más.
+
+## 8. Qué se verificó y qué no
+
+Verificación de la simplificación del 27/11, en el navegador local:
+
+- **Pantalla del torneo, 6 torneos × 2 roles (organizador y participante), a 375 px:**
+  - estado como etiqueta, nunca como enlace;
+  - acción principal correcta en cada estado;
+  - invitación sólo como organizador y sólo en programado o en juego;
+  - «Opciones del torneo» sólo como organizador;
+  - «Salir del torneo» sólo en programado o en juego;
+  - «Clasificación provisional» y «Tu puesto provisional» mientras se juega o finaliza, «final»
+    al terminar;
+  - medallas sólo en terminados con campeón (2 en «Semana de terror», 3 en el empate de
+    «Octubre a fondo», 0 sin campeón);
+  - sin fila de días, sin la frase de medianoche fuera del acordeón, sin «Coronar» ni nada
+    equivalente.
+- **Cierre automático:** en «Quincena de estrenos» (finalizando, 0 medallas), «Simular el
+  cierre automático» lleva a «Terminado», campeona Rocío, «Clasificación final», «Tu puesto
+  final #2», y el botón de la barra desaparece.
+- **Teclado:** Enter abre «Opciones del torneo» con el foco en la primera opción, las flechas
+  recorren el menú, Enter elige «Renovar el enlace», el diálogo abre con el foco en «Volver»,
+  Escape lo cierra y el foco vuelve al botón ⋯. Mayús+Tab y Enter renuevan el enlace, y el
+  botón de WhatsApp lleva el nuevo.
+- **Errores encontrados y corregidos en la prueba:**
+  - el menú quedaba recortado por la cabecera (ahora tiene posición fija);
+  - el diálogo se cerraba solo en desarrollo por el doble montaje de efectos de React;
+  - un torneo cerrado por la simulación no se actualizaba en pantalla.
+- **WhatsApp:** el botón pidió el `wa.me` con el mensaje exacto; con la apertura bloqueada
+  apareció el aviso con «Copiar mensaje» y «Reintentar»; antes de fallar no se ve ninguna
+  alternativa ni el texto del mensaje.
+- **Salir:** como participante, «¿Salir del torneo?» con la consecuencia y el foco en «Volver»;
+  como organizador, «Antes de salir… pasá la organización»; no hay tarjeta ni título «Tu
+  participación».
+- **Crear:** «Copa del sillón», medio mes, lleva a la pantalla del torneo programado con la
+  invitación y el mensaje «por 15 días», sin un segundo bloque de invitación.
+- **Invitación sin sesión** (repetida tras el cambio de inscripción del 27/11):
+  «Iniciar sesión para participar» guardó el destino, que sobrevivió a recargar la pantalla
+  de inicio de sesión. Al entrar: «Empieza el lun 30/11 a las 00:00. Ya hay 10 anotados»,
+  «Participar en este torneo» y «Maratón de series» programado, con los 11 participantes,
+  sin invitación ni opciones (no organiza); aparece en «Participás». Con el enlace en «Ya
+  empezó»: «El torneo ya empezó · Las inscripciones cerraron cuando empezó».
+- **Inscripción y reglas (27/11):** el acordeón muestra las seis reglas del dueño con las
+  fechas del torneo («Del lun 23/11 al dom 29/11…»); en un torneo en juego, el organizador ya
+  no ve la invitación y sus opciones son sólo «Participantes» y «Pasar la organización»; en
+  uno programado ve la invitación y las seis opciones; no aparecen «medianoche», «24 h» ni
+  resultados anteriores al ingreso.
+- **375 y 1366 px:** 13 pantallas y variantes sin desborde horizontal ni imágenes rotas, sin
+  marcas de propuesta fuera de la barra y sin menciones a grupos; el menú de opciones entra en
+  pantalla en los dos anchos.
+- **Tests:** `torneo-nucleo.test.ts` (12, con el campeón automático idempotente) y
+  `prototipo.test.ts` (14, con la simplificación: revisión separada, estado como etiqueta,
+  «Finalizando», invitación única, reglas únicas, salir sin tarjeta, sin coronación, opciones
+  discretas, texto del acordeón, inscripción hasta el inicio). Suite completa: 2724 tests, 2708 pasan, 0 fallan (16 omitidos);
+  `tsc` pasa.
+- **No verificado:** WhatsApp abriéndose de verdad (teléfono, WhatsApp Web, app Android), la
+  hoja «Otra app», lector de pantalla real y Android.
+- **«Mi vitrina» (27/11):** verificada aparte; ver `YUMP-PLAY.md` §25.
+
+## 9. Siguiente paso
+
+Ver §10.6. En corto: la prueba manual del dueño en local (§10.5) y, con su autorización, lo
+pendiente de Android y Producción (§10.7). El punto opcional de §7.7 sigue a decisión del dueño.
+
+## 10. Implementación local (27/11/2026, noche)
+
+### 10.1 Qué se construyó
+
+- **Migración `028_torneos.sql`** (+ `028_torneos_down.sql`), **sólo en la base local**:
+  - tablas `torneos`, `torneo_participantes`, `torneo_bloqueados`,
+    `torneo_clasificacion_final` y `torneo_campeones`, con RLS y sin privilegios directos (todo
+    pasa por funciones `security definer`);
+  - la clasificación **suma `trivia_partida_totales` (027)** de los desafíos con fecha dentro
+    del torneo: la misma partida del ranking general, sin copias; un solo redondeo a décimas;
+  - estados calculados (`torneo_estado`) y **cierre perezoso** `torneo_cerrar` (candado por
+    torneo + marca `cerrado_en` + claves únicas), disparado por la primera lectura posterior a
+    las 00:00 del segundo día tras el último; medalla sólo con dos o más jugadores;
+  - acciones: `torneo_crear`, `torneo_unirse`, `torneo_salir`, `torneo_quitar`,
+    `torneo_desbloquear`, `torneo_transferir`, `torneo_renombrar`, `torneo_inscripciones`,
+    `torneo_renovar_enlace`, `torneo_cancelar`; lecturas `torneo_ver`, `torneo_mis` y
+    `torneo_invitacion` (ésta también sin sesión: nombre, fechas, quién invita y cuántos hay);
+  - límites con candado por cuenta y bloqueo de la fila del torneo (pedidos simultáneos);
+  - baja de cuenta: cascadas + trigger `torneo_organizacion_huerfana` (la organización pasa al
+    participante activo con más antigüedad);
+  - **`yump_mi_vitrina()`**: las victorias propias de todos los juegos (Don Tito de Oro de
+    `trivia_premios` y torneos ganados de `torneo_campeones`), una fila por reconocimiento, con
+    «compartido». Sin tabla propia.
+- **Cliente:** métodos nuevos en `lib/trivia/cliente.ts`; tipos en `lib/torneos/tipos.ts`;
+  mensajes de rechazo en `lib/torneos/mensajes.ts`; vuelta tras iniciar sesión en
+  `lib/torneos/volver.ts` (lista blanca + vencimiento de 2 h, sobrevive a la confirmación por
+  correo en otra pestaña); `lib/torneos/torneo-nucleo.ts` ahora dice «APROBADO».
+- **Pantallas reales** (`components/juegos/torneos/`) en rutas fijas:
+  - `/jugar/torneos` (Mis torneos), `/jugar/torneos/crear`, `/jugar/torneos/torneo/?id=`,
+    `/jugar/torneos/invitacion/?c=`;
+  - «Mis torneos» entra en la subnavegación de Trivia Yump, entre «Ranking del mes» y «Don Tito
+    de Oro». La portada de Yump Play no cambia.
+- **Enlace público** `/torneo/<token>` (`app/torneo/[token]`, sólo web, en `APP_FUERA`):
+  redirige a la invitación; vista previa genérica sin consultar la base.
+- **`/cuenta`:** acepta `?volver=` (sólo la lista blanca) y `?modo=registro`; después de
+  ingresar o de registrarse sin confirmación vuelve a la invitación.
+- **Mi vitrina** (`/cuenta/vitrina`, `?juego=`) y su tarjeta 🏆 en la cuadrícula de Mi cuenta
+  en lugar de «Mis emblemas»; se retiraron las insignias bajo el saludo
+  (`InsigniasCuenta.tsx`). Textos del Don Tito de Oro y de la presentación del premio
+  actualizados (`YUMP-PLAY.md` §25.2). El catálogo de juegos suma `imagen`.
+- **Android:** `lib/enlaces-app.ts` traduce `https://app.yump.ar/torneo/<token>` a la
+  invitación (lista blanca) y el manifest suma el `intent-filter` verificado `/torneo/`.
+
+### 10.2 Pruebas
+
+- `scripts/trivia/torneos-local.mjs` (contra la base local, **22 de 22**): fechas y nombres;
+  invitación sin sesión; alta idempotente; inscripciones cerradas y reabiertas; renovar el
+  enlace; quitar, bloquear y desbloquear; permisos (quien no organiza, quien no participa, sin
+  sesión, tablas cerradas, `torneo_cerrar` no invocable); salir antes y después del inicio;
+  transferir y salir; renombrar y cancelar; los tres límites **con pedidos simultáneos**; en
+  juego sin altas ni expulsiones; finalizando con tabla provisional y baja de cuenta que
+  desaparece; cierre con dos cierres simultáneos y reintento (medalla una vez); sólo desafíos
+  del período; anulación previa incluida y posterior ignorada; redondeo único; empate exacto
+  con medalla compartida; sin medalla con un solo jugador; baja de quien organiza (pasa la
+  organización) y de un campeón («Cuenta eliminada», medalla no reasignada); Mi vitrina; Mis
+  torneos.
+- Tests de la suite: `components/juegos/torneos/torneos.test.ts` (15), `lib/torneos/volver.test.ts`
+  (3), `lib/vitrina/vitrina-nucleo.test.ts` (6), `lib/torneos/torneo-nucleo.test.ts` (12) y los
+  ajustados (`lib/sala/android.test.ts`, `components/sala/entrada-pelimatch.test.ts`,
+  `lib/trivia/editorial-nucleo.test.ts`). El test del prototipo se retiró con él.
+- Suite completa: 2733 tests, 2717 pasan, 0 fallan (16 omitidos). `tsc` pasa. `next build` compila (las rutas nuevas son estáticas;
+  `/torneo/[token]` es dinámica).
+- **No se corrió:** el export de Capacitor (`build:capacitor`) — exige el `.env.local` de
+  Producción, que este worktree no tiene y no se creó.
+- **Regresiones de las etapas 1 y 2 (28/11):** corridas en la **instancia aislada** de §10.8,
+  con 026, 027 y 028 aplicadas: `pruebas-local.mjs` **27 de 27** y `ranking-local.mjs` **16 de
+  16**, dos veces seguidas; `torneos-local.mjs` **24 de 24** (con los casos nuevos del cierre,
+  §10.9), también dos veces. **Con la corrección del cierre mensual (28/11, noche):**
+  `ranking-local.mjs` **18 de 18** (casos nuevos `BX1` y `AX1`), `pruebas-local.mjs` **27 de 27**
+  (baja y sube 026/027, o sea que prueba también el down) y `torneos-local.mjs` **24 de 24**, dos
+  veces cada una. La base del recorrido manual quedó idéntica (comparación de
+  cuentas, torneos, participantes, clasificaciones, medallas, desafíos, anulaciones, partidas,
+  respuestas, premios, meses cerrados, funciones de reloj y área, antes y después).
+
+### 10.3 Verificado en el navegador (app local contra la base local)
+
+- **375 px:** Mis torneos sin sesión («Para competir necesitás una cuenta»); enlace
+  `/torneo/<token>` → invitación sin sesión → «Iniciar sesión para participar» → `/cuenta`
+  con «Después de entrar volvés a la invitación del torneo» → recarga → ingreso → vuelve a la
+  invitación → «Participar» → confirmación → «Participar en este torneo» → pantalla del torneo
+  con la persona anotada. «Salir del torneo» antes del inicio (texto de volver con el enlace,
+  foco en «Volver») → vuelve a Mis torneos. Mi cuenta: Yumpeá | Mi vitrina (154×92 cada una) y
+  Mis amigos abajo, sin insignias; Mi vitrina vacía con «Tu primer premio te espera».
+- **Organizadora:** Mis torneos con programado, en juego, finalizando y terminados; programado
+  con «Invitá a alguien», las seis opciones y foco en la primera; WhatsApp abre `wa.me` con el
+  mensaje EXACTO del dueño y, bloqueado, muestra «Copiar mensaje» y «Reintentar»; cerrar y
+  reabrir inscripciones (la invitación desaparece y vuelve); quitar a Lucho, verlo en «No
+  pueden volver a entrar» y desbloquearlo; menú con teclado real (Enter, flechas, Enter abre
+  «¿Renovar el enlace?» con foco en «Volver», Escape cierra y el foco vuelve al ⋯). En juego:
+  sólo «Pasar la organización», sin invitación, «Antes de salir» para quien organiza.
+  Finalizando: «Resultados finales el sáb 28/11 a las 00:00.», tabla provisional, salir con el
+  texto definitivo. Terminado con empate: medalla compartida, «Clasificación final», sin salir
+  ni opciones. Mi vitrina: Trivia Yump · 3 premios → Don Tito de Oro ×1 (Junio de 2025) y
+  Torneos ganados ×2 (uno «compartido»). Don Tito de Oro con los textos nuevos y «Tenés 1 Don
+  Tito de Oro».
+- **1366 px:** crear «Copa navideña» con las fechas exactas de 7, 15 días y del mes antes de
+  confirmar; queda programada; «+ Crear torneo» se desactiva con «Ya organizás 3 torneos sin
+  terminar…»; cancelarla desde «Opciones del torneo» libera el cupo. Mi vitrina con los grupos
+  desplegados. Sin desborde horizontal en ningún ancho.
+
+### 10.4 Qué funciona de verdad y qué no se verificó
+
+- **De verdad (local):** reglas, permisos, límites, cierre y medallas en la base; pantallas
+  contra la base; WhatsApp abre `wa.me` con el mensaje; la vuelta tras iniciar sesión.
+- **Sin verificar:** WhatsApp en un teléfono (app instalada, WhatsApp Web) y la hoja «Otra
+  app»; el App Link `/torneo/` en Android (nativo: sólo con un AAB nuevo); la vuelta después de
+  confirmar el correo con un correo real; lector de pantalla real; el export de Capacitor.
+  Nada se aplicó ni se probó en Producción.
+
+### 10.5 Recorrido manual con datos de prueba
+
+1. Con Supabase local levantado y el recorrido de las etapas 1 y 2 hecho:
+   `node --env-file=.env.comunidad-local scripts/trivia/torneos-recorrido-local.mjs preparar`.
+   Crea tres cuentas (organizadora, participante y nueva; correos y contraseñas en
+   `.recorrido-torneos.local.json`, ignorado por Git), participantes ficticios, «Copa del
+   sillón» (programado, con su enlace), «Semana de cine» (en juego), «Quincena de estrenos»
+   (finalizando) y tres torneos de junio de 2025 (terminados, uno con empate), más el Don Tito
+   de Oro de junio de 2025 para la organizadora.
+2. App local en el puerto 3160. Abrir el enlace de invitación del archivo sin sesión, entrar
+   con la cuenta **nueva**, confirmar la participación y probar «Salir del torneo».
+3. Entrar con la **organizadora**: Mis torneos, «Opciones del torneo» en cada estado, WhatsApp,
+   crear un torneo hasta ver el límite, Mi cuenta → Mi vitrina.
+4. Al terminar: `… torneos-recorrido-local.mjs terminar` borra todo lo del recorrido.
+
+### 10.6 Siguiente paso
+
+La prueba manual del dueño (§10.5). Con su autorización, los pendientes de §10.7. El punto
+opcional de §7.7 sigue abierto.
+
+### 10.7 Pendientes de Android y Producción (no hechos)
+
+- **Producción (base):** aplicar 026, 027 y **028**, en ese orden, con autorización del dueño;
+  la 028 depende de las dos anteriores.
+- **Antes de aplicarlas, sigue vigente el requisito de `YUMP-PLAY.md` §12.4:** comprobar el
+  límite EFECTIVO de ejecución de Producción (`statement_timeout` de `authenticated`,
+  `authenticator` y la base, y una llamada real por PostgREST). El margen de cierre de
+  respuestas de la trivia (10 s) sólo es seguro si ninguna llamada puede durar más; en local el
+  límite es 8 s. Vale también para la 028: el cierre perezoso corre dentro de una lectura y
+  está acotado (los torneos de quien consulta + 20 del barrido global) para no acercarse a ese
+  límite.
+- **Supabase (panel):** sumar la URL de la invitación a Redirect URLs si se quiere que la
+  confirmación por correo vuelva directo a la invitación (hoy vuelve por `/cuenta`, que retoma
+  la invitación guardada).
+- **Android (AAB):** el `intent-filter` `/torneo/` ya está en el manifest y la traducción en
+  `lib/enlaces-app.ts`: viajan en el mismo próximo AAB que «¿Sabías que?» y «Su música». Antes:
+  correr `build:capacitor` con el entorno de release, verificar en un teléfono el App Link
+  (`app.yump.ar: verified`, `assetlinks.json` ya cubre el host) y que «Enviar por WhatsApp»
+  abra WhatsApp desde el contenedor.
+- **Web:** el deploy de las rutas nuevas (incluida `/torneo/[token]`) va con el merge
+  autorizado.
+
+### 10.8 Baterías aisladas del recorrido manual (28/11)
+
+**Problema:** las baterías de las etapas 1 y 2 fijan **relojes de prueba** (redefinen
+`trivia_hoy_ar()` y `trivia_cierre()` en la base), crean la tanda de hoy y de días recientes,
+y la de la etapa 1 **baja y sube 026/027**. En la base del recorrido manual eso borra o altera
+lo que el dueño está probando (por eso el 27/11 la de la etapa 1 no se corrió y la del ranking
+chocó con el desafío local del 25/11).
+
+**Arreglo:**
+- **Freno:** `pruebas-local.mjs`, `ranking-local.mjs`, `fixture-local.mjs` y `torneos-local.mjs`
+  llaman a `exigirBaseSinRecorrido` (`scripts/comunidad/local.mjs`) antes de escribir: si la
+  base tiene cuentas `@recorrido.test` (los recorridos manuales de trivia y de torneos), no
+  tocan nada y explican cómo seguir. Comprobado: las cuatro se niegan en la base del recorrido.
+- **Instancia aislada:** `node scripts/trivia/instancia-pruebas.mjs preparar` levanta OTRO
+  `supabase start` del mismo repo (`project_id = "yump-pruebas"`, puertos 554xx, sin Studio,
+  Realtime ni Storage), arma el esquema base con `scripts/sala/db-local.mjs` y aplica 026, 027 y
+  028. Deja la URL y las claves en `.env.pruebas-local` (ignorado por Git, igual que
+  `.supabase-pruebas/`). `detener` la apaga y borra sus datos.
+- **Elegir la instancia:** `YUMP_PROYECTO_LOCAL=yump-pruebas` hace que el arnés y `db-local.mjs`
+  usen ese contenedor en vez del de `supabase/config.toml`:
+
+  ```
+  YUMP_PROYECTO_LOCAL=yump-pruebas node --env-file=.env.pruebas-local scripts/trivia/pruebas-local.mjs
+  YUMP_PROYECTO_LOCAL=yump-pruebas node --env-file=.env.pruebas-local scripts/trivia/ranking-local.mjs
+  YUMP_PROYECTO_LOCAL=yump-pruebas node --env-file=.env.pruebas-local scripts/trivia/torneos-local.mjs
+  ```
+- `torneos-local.mjs` ya no depende de datos ajenos: crea su propio desafío de ayer si no existe
+  y sus propias 48 cuentas para la prueba de capacidad (antes usaba cuentas de la base).
+- Con los triggers del cierre mensual (§10.9), borrar las cuentas de prueba cierra los meses
+  vencidos. `pruebas-local.mjs` crea una tanda de octubre de 2026 para probar el rechazo de
+  anulaciones tardías; su limpieza borra ahora los meses que cerró durante la corrida y
+  quedaron sin tandas. Las tres baterías dejan la instancia vacía (cuentas, torneos, meses y
+  desafíos en 0).
+- **Limitación:** la instancia aislada no tiene el catálogo real ni Storage; alcanza para las
+  baterías de Yump Play, no para recorrer la app entera.
+
+### 10.9 Cómo se dispara el cierre automático (28/11)
+
+- **No hay tarea programada.** Como el cierre mensual de 027, ocurre **al consultar**, sin
+  pg_cron ni servicios nuevos:
+  - cualquier lectura de torneos o de Mi vitrina (`torneo_ver`, `torneo_mis`,
+    `torneo_invitacion` con sesión, `yump_mi_vitrina`) cierra primero **todos** los torneos
+    vencidos de quien consulta y, además, **hasta 20 vencidos de cualquier otra cuenta**
+    (barrido global, los más viejos primero);
+  - crear un torneo o sumarse a uno también cierra los vencidos propios (para contar cupos).
+- **No depende de quien organiza ni de que el campeón abra el torneo:** al abrir Mi vitrina o
+  Mis torneos, el campeón ve su medalla aunque nadie haya entrado al torneo; y cualquier otra
+  persona que use torneos o Mi vitrina también lo cierra.
+- **Si nadie consulta después de la fecha de cierre,** el torneo queda sin la marca de cerrado
+  en la base, pero **ninguna pantalla lo muestra así**: toda lectura lo cierra antes. Y **el
+  resultado no depende de cuándo se cierre**: después de las 00:00 del segundo día no puede
+  entrar ni salir nadie ni aparecer partidas del período; lo único que podría cambiarlo, una
+  anulación o una baja de cuenta, **cierra antes** los torneos vencidos afectados (triggers
+  `torneo_antes_de_anular` y `torneo_antes_de_baja`). Un cierre tardío da lo mismo que uno
+  puntual.
+- **La medalla aparece en Mi vitrina** la primera vez que el campeón abre Mi vitrina (o Mis
+  torneos, o el torneo) desde las 00:00 del segundo día posterior al último, o antes si otra
+  lectura ya lo cerró. Al abrir la pantalla, no en segundo plano: no hay avisos push.
+- **Probado (instancia aislada):** el campeón ve la medalla en Mi vitrina sin abrir el torneo;
+  una cuenta ajena cierra un torneo que nadie de él consultó; una anulación después de la fecha
+  de cierre no cambia la clasificación de un torneo que nadie había leído; la baja de un
+  campeón en esa misma situación lo deja como «Cuenta eliminada» con su medalla.
+- **Etapa 2, corregida el 28/11 (pedido del dueño: «corrección necesaria para cumplir la regla
+  aprobada, no un cambio de reglas»):** el cierre mensual (027) tenía el mismo hueco. Una baja
+  entre las 00:00 del día 2 y la primera lectura borraba en cascada las partidas antes del
+  cierre: la persona salía del ranking final y, si ganaba, el Don Tito de Oro iba a otra. Y una
+  anulación escrita directo en la base en ese lapso rehacía el mes. La app ya la rechazaba
+  (`trivia_admin_anular` → `trivia_mes_cerrado`), pero no había ninguna protección en la base.
+  Arreglo en la **027** (no en una migración nueva: así se aplica y se revierte con el ranking):
+  triggers `trivia_ranking_antes_de_baja` (BEFORE DELETE en `auth.users`) y
+  `trivia_ranking_antes_de_anular` (BEFORE UPDATE OF `anulada_en`, sólo si el mes del desafío
+  ya pasó su cierre), que cierran antes los meses vencidos con `trivia_cerrar_pendientes()`.
+  Reglas que quedan:
+  - baja ANTES del cierre: sale de la tabla abierta (sin cambios);
+  - baja DESPUÉS del cierre, aunque nadie haya consultado: conserva puesto y premio como
+    «Cuenta eliminada», sin nombre ni avatar;
+  - el cierre y el premio no se duplican ni se reasignan (candado + `trivia_meses` + claves
+    únicas, como antes);
+  - anulación después del cierre: el ranking final y el premio no cambian.
+
+  Probado en la instancia aislada: casos nuevos `BX1` y `AX1` de `ranking-local.mjs`, que
+  **fallan sin los triggers** (16 de 18) y pasan con ellos (18 de 18). Convive con el cierre de
+  torneos: las cuatro baterías pasan con los dos pares de triggers juntos (§10.2).
+- **Base del recorrido manual (28/11, noche):** se le aplicaron la 027 corregida y la 028
+  actual, juntas en UNA transacción, sin reiniciar ni borrar nada. Antes se guardó un respaldo
+  de datos (fuera del repo). Comparación antes/después (cuentas, perfiles, torneos,
+  participantes, clasificaciones finales, medallas, desafíos, anulaciones, partidas,
+  respuestas, premios, meses cerrados, ranking final, funciones de reloj y área): **sin un solo
+  cambio**. Lo único que va a cambiar es el cierre de «Quincena de estrenos», que ya venció y
+  se cierra en la próxima lectura de cualquier cuenta (antes, sólo de quien participaba). Se
+  simuló en una transacción deshecha: la tabla final es idéntica a la abierta y la campeona es
+  la primera. La lógica de `torneo_cerrar` no cambió entre las dos versiones de la 028.
+  Noviembre no vence hasta el 2/12, así que el ranking mensual no cambia.
+
+### 10.10 Errores locales de `/api/providers` y `/api/upcoming` (28/11)
+
+Aparecieron en la consola al abrir el Home del entorno del recorrido. **Problema local,
+independiente de Yump Play**, ya corregido en la base del recorrido y en la instancia aislada.
+
+| Endpoint | Respuesta antes | Causa concreta | Qué afectaba |
+|---|---|---|---|
+| `/api/providers` | 500 `{"error":"Error: permission denied for table providers","providers":[]}` | La tabla no tenía SELECT para `anon`. El stack local de `supabase start` crea las tablas de `public` con ACL `Dxtm` (sin SELECT/INSERT/UPDATE) para anon, authenticated y service_role; Producción conserva los privilegios por defecto viejos (hallazgo ya registrado en `docs/medidas/2026-09-18-salas-etapa1.md`). `schema.sql` sólo crea la política «lectura pública», sin GRANT. Además la tabla estaba **vacía**: la llena la Edge Function `tmdb-sync`, que en local nunca corrió (el stack no levanta Edge Runtime) | El onboarding mostraba sólo «No tengo ninguna por ahora», sin plataformas. El panel de plataformas de la TopBar caía a su lista fija y se veía bien |
+| `/api/upcoming` (`?mix=1&limit=15` y `?page=`) | 500 `{"error":"Error: column upcoming_content.original_language does not exist","items":[]}` | La migración **008** (aplicada en Producción el 19/10) no está en la lista de `scripts/sala/db-local.mjs`, así que la base local no tenía la columna. Detrás venían el mismo problema de permisos y la tabla vacía | El riel «Próximamente en streaming» del Home mostraba «No se pudieron cargar los estrenos» y `/proximamente` quedaba en error. El resto del Home (hero y 12 rieles, que salen de TMDB) no estaba afectado |
+
+**Sin relación con los cambios actuales (comprobado en Git):** la lista de `db-local.mjs` ya
+no tenía la 008 el 22/11 (`733de74`, antes de la etapa 1). Desde entonces no cambiaron
+`schema.sql`, la 008, las dos rutas ni `lib/upcoming.ts` y `lib/proximamente.ts`, y 026–028 no
+mencionan esas tablas. El contenedor local es de una imagen creada el 24/10.
+
+**Corrección (sólo local, sin credenciales de Producción):**
+- `scripts/sala/local-catalogo.sql`: GRANT de lectura a anon/authenticated y de escritura a
+  service_role, **sólo** sobre `providers`, `upcoming_content` y
+  `upcoming_content_providers`, lo mismo que Producción ya tiene. `db-local.mjs` aplica ahora,
+  después de `schema.sql`, la 008 y este archivo (test en `db-local.test.mjs`).
+- `scripts/sala/sync-catalogo-local.mjs`: corre los jobs `syncProviders` y `syncUpcoming` de
+  `tmdb-sync` con Node (el compilador de TypeScript del proyecto los transpila,
+  `scripts/sala/cargador-ts.mjs`; `Deno.env` → `process.env`), con el token de TMDB del entorno
+  local. Exige API local del puerto de la base elegida y escribe sólo las tablas del catálogo.
+  Uso: `node --env-file=<env local> scripts/sala/sync-catalogo-local.mjs` (con
+  `YUMP_PROYECTO_LOCAL=yump-pruebas` para la instancia aislada).
+- Aplicado primero en la instancia aislada y después en la base del recorrido: 66 plataformas
+  (9 habilitadas por el UPDATE de `schema.sql`) y 241 estrenos. Comparación de los datos del
+  recorrido antes y después: **sin cambios**.
+
+**Verificado:** `/api/providers` 200 con 8 plataformas; `/api/upcoming?mix=1&limit=15` 200 con 15
+y `?page=1` 200 con 20 (`hayMas`, 83 en la selección). En el navegador, el riel «Próximamente en
+streaming» muestra tarjetas sin aviso de error y el onboarding las 8 plataformas.
+
+**Diferencias que quedan con Producción, sin efecto en Yump Play:**
+- ViX no aparece en `/api/providers`: el UPDATE de `schema.sql` no la habilita. La TopBar,
+  con su lista fija, sí la mostraba. Producción puede tenerla habilitada a mano; no se verificó.
+- El sync local escribe los títulos en `es-ES` sin respaldo de idioma, porque el entorno local
+  no define `IDIOMA_TITULOS`.
+- Los estrenos no se actualizan solos (no hay cron local): se vuelve a correr el script.
+
+## 11. Publicación web con prueba restringida (30/11/2026)
+
+Autorizada por el dueño el 30/11: integrar, push, PR, merge, migraciones remotas verificadas y
+deploy en Vercel, con Yump Play disponible **sólo para la cuenta del dueño y la de un tester**.
+Sin AAB: el próximo reunirá Yump Play con «¿Sabías que?» y «Su música».
+
+### 11.1 Estado de Producción antes de tocar nada (comprobado, sólo lectura)
+
+- **Deploy de Producción:** `25763cf` (= `origin/main`), deployment de GitHub del 20/11.
+- **Base, por catálogo** (`scripts/comunidad/e0-produccion.mjs`): 001–003, 006–022 y 025
+  presentes; **026, 027 y 028 ausentes** (0 objetos). También están las tablas de la 023/024
+  (`musica_titulos`, `musica_albumes`, `musica_canciones`).
+- **«¿Sabías que?»:** en Producción (código en `main` y `/api/curiosidad/…` responde 200).
+- **«Su música»: NO está en Producción web.** Sus tablas (023/024) sí, pero su código sólo
+  existe en la rama local `feat/su-musica-cp2d` (no está en `main` ni en ninguna rama remota):
+  `app.yump.ar/api/person/525?filmografia=v3` responde 400 «sólo se admite "v2"». No se
+  integró acá: no es parte del alcance de esta entrega.
+
+### 11.2 Límite efectivo de ejecución (requisito de `YUMP-PLAY.md` §12.4)
+
+- **Configuración** (`pg_roles` y `pg_db_role_setting`): `authenticated` 8 s, `anon` 3 s,
+  `authenticator` 8 s (+ `lock_timeout` 8 s); la base 120 s (sólo `postgres`/`service_role`).
+- **Llamada real por PostgREST** desde la URL de Producción, con una función temporal que
+  duerme (`yump_prueba_limite`, creada y BORRADA en el acto): como `anon`, 1 s → 200; 5 s y
+  12 s → **cortadas a los ~3 s** con `57014 canceling statement due to statement timeout`.
+  O sea que PostgREST aplica la configuración de rol.
+- **`authenticated` (el rol de las partidas):** configurado en 8 s, por debajo del margen de
+  cierre de 10 s. **La medición real con sesión queda pendiente**: hace falta una sesión real
+  de una de las dos cuentas (sin contraseñas ni tokens ajenos). Se hace en la primera prueba
+  del dueño con la misma función temporal, y se borra después.
+
+### 11.3 Respaldo y migraciones
+
+- **Respaldo** fuera del repo, en
+  `D:\DESARROLLO\stream central\respaldos-produccion\2026-11-30-antes-de-026\` (contiene datos
+  personales): roles, esquema, datos (84 tablas con contenido), permisos exactos (1463
+  sentencias), conteos y `LEEME.txt` con la restauración. No se restauró de prueba (mismo
+  procedimiento que el del 16/11, que sí se probó). Reversión sin restaurar: los `_down` de
+  028, 027 y 026, que sólo borran objetos de Yump Play.
+- **Ensayo** sobre el esquema real: 026+027+028 en una transacción con ROLLBACK → 99 funciones,
+  19 tablas, interruptor apagado; nada quedó.
+- **Aplicadas** el 30/11 a las 20:55 UTC, en UNA transacción, con `supabase db query
+  --linked`, desde la rama ya verificada (sha256 de los archivos: 026 `f7934f8b…`, 027
+  `30db5fae…`, 028 `9c4b3bc8…`). Catálogo: 66/66, 29/29 y 49/49 objetos; **permisos efectivos
+  iguales a los de las migraciones** (`comparar-permisos`).
+- Por la API real, como `anon`: `juegos_estado` → `yump_play: false`; `trivia_hoy` →
+  `activa: false`; empezar y torneos → 401 sin permiso; invitado → `trivia_area_apagada`;
+  tablas → 401.
+
+### 11.4 Acceso restringido (en la base, no en la pantalla)
+
+- **Mecanismo** (en la 026, 027 y 028; sin cambios de reglas cuando está vacío): la tabla
+  `juegos_acceso_prueba(user_id)`, cerrada y sin función expuesta. Mientras tenga filas y el
+  interruptor público esté apagado:
+  - `juegos_area_activa()` es verdadera **sólo para esas cuentas** → empezar, primera entrega,
+    invitado, archivo, crear torneo y sumarse quedan cerrados para todas las demás y sin sesión;
+  - `trivia_ranking`, `trivia_vitrina` y `torneo_invitacion` con sesión se cierran para las
+    demás (`trivia_area_apagada` / `torneo_area_apagada` → «Yump Play no está disponible en
+    este momento.»). La invitación **sin sesión** se sigue viendo, para iniciar sesión y volver
+    a ella; sumarse exige estar en la lista;
+  - el resto de las lecturas (Mis torneos, un torneo, Mi vitrina, premios y racha) sólo
+    devuelve datos propios: una cuenta ajena no tiene ninguno;
+  - **el Home sigue apagado para todos**: `juegos_estado` sigue al interruptor PÚBLICO, así que
+    el banner de Yump Play no aparece ni para las cuentas de la lista (entran por URL).
+- **Modo invitado:** las reglas definitivas no cambiaron, pero durante la prueba queda
+  inaccesible (el invitado no tiene cuenta). **Pendiente de comprobar en web al abrir.**
+- **Cargar las cuentas** (sólo por SQL, con la CLI): `insert into juegos_acceso_prueba
+  (user_id, nota) select id, 'dueño' from auth.users where email = '<correo>';` (y lo mismo
+  para el tester). Los correos no se anotan en el repo.
+- **Probado:** caso `AR1` de `torneos-local.mjs` (instancia aislada).
+
+### 11.5 Abrir al público (cuando el dueño lo apruebe)
+
+1. Correr la limpieza (§11.6) si se quieren retirar los datos de la prueba.
+2. Encender el interruptor desde el panel (`/admin/trivia`, «Área de Yump Play», o
+   `juegos_admin_area(true)`): el Home muestra el acceso y el área se abre para todos.
+3. Vaciar la lista: `delete from juegos_acceso_prueba;` (con el interruptor encendido ya no
+   restringe, pero vaciarla deja las reglas exactamente como las aprobadas).
+4. Comprobar el modo invitado en web.
+
+### 11.6 Limpieza de los datos de la prueba (preparada, NO ejecutada)
+
+`scripts/trivia/limpiar-prueba-produccion.sql`. Por defecto es un **ensayo** (termina en
+ROLLBACK); se aplica cambiando la última línea a COMMIT. Borra, en orden y con las guardas de la
+026 desactivadas sólo dentro de su transacción: partidas, respuestas, totales, meses cerrados,
+Don Tito de Oro, torneos, participantes, clasificaciones, medallas, tandas y (opcional) el banco
+de preguntas. **Aborta** si el interruptor público está encendido, si la lista está vacía o si
+hay datos de Yump Play de alguna cuenta fuera de la lista. No toca cuentas, perfiles ni nada
+fuera de Yump Play. Probada en la instancia aislada: con una cuenta ajena abortó sin borrar; el
+ensayo no cambió nada; con COMMIT dejó Yump Play en cero y las cuentas y la lista intactas.
+
+### 11.7 Qué se puede probar ya y qué espera al cierre real
+
+- **Ya:** jugar el desafío del día, resultado (al instante, o «Confirmando resultado…» hasta
+  10 s si la última pregunta se agota), ranking del mes en vivo, racha, crear un torneo, enviar
+  la invitación, abrirla sin sesión, iniciar sesión y volver a ella, sumarse, Mis torneos, Mi
+  vitrina vacía y su lugar en Mi cuenta.
+- **Requiere una tanda programada para HOY** (la crea y revisa el dueño en `/admin/trivia`; no
+  hay preguntas en Producción y no se copió contenido local).
+- **Espera al cierre real (no se fabrica):**
+  - **Don Tito de Oro y ranking final de noviembre:** el mes cierra el **2/12 a las 00:00**
+    (hora argentina). Sólo cuentan los desafíos de noviembre: si el dueño y el tester juegan
+    el del **30/11**, el premio se ve en Mi vitrina desde el 2/12.
+  - **Medalla de torneo:** un torneo de una semana que empieza mañana termina 7 días después
+    y queda definitivo a las 00:00 del segundo día posterior: ≈ **10/12**. Con un solo
+    participante con partidas no hay medalla (regla aprobada).
+  - **Archivo:** las tandas pasan al archivo cuando termina su período competitivo (al día
+    siguiente).
+- **Cubierto sólo por las pruebas locales** (instancia aislada): empates exactos, anulaciones
+  antes y después del cierre, bajas de cuenta antes y después del cierre, cierres simultáneos,
+  límites de cupo y concurrencia de respuestas.

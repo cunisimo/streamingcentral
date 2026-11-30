@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es-AR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<title>Yump Play · prototipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <!-- Barra de revisión: NO es parte del diseño, sirve para recorrer estados. -->
+  <div class="rev" role="region" aria-label="Controles de revisión del prototipo">
+    <div class="rev-in">
+      <b>Prototipo · Yump Play</b>
+      <span class="rev-x"><select id="r-ruta" aria-label="Ir a pantalla"></select></span>
+      <span class="rev-x rev-sep"></span>
+      <label class="rev-x">Sesión <select id="r-sesion"><option value="vos">Con tu cuenta</option><option value="otra">Con otra cuenta</option><option value="invitado">Sin sesión (invitado)</option></select></label>
+      <label class="rev-x">Desafío <select id="r-desafio"><option value="47">#47 · hoy</option><option value="48">#48 · mañana</option></select></label>
+      <label class="rev-x">Tanda <select id="r-hoy"><option value="pendiente">Hay desafío</option><option value="sin-tanda">Sin tanda nueva</option></select></label>
+      <label class="rev-x">Plazo <select id="r-seg"><option value="20">20 s (propuesta)</option><option value="15">15 s</option><option value="25">25 s</option><option value="30">30 s</option><option value="8">8 s (probar agotado)</option></select></label>
+      <label class="rev-x"><input type="checkbox" id="r-desk"> Escritorio</label>
+      <label class="rev-x"><input type="checkbox" id="r-claro"> Tema claro</label>
+      <label class="rev-x"><input type="checkbox" id="r-red"> Movimiento reducido</label>
+      <span class="rev-x rev-sep"></span>
+      <button class="rev-x" id="r-sembrar" title="Simula que tu cuenta ya empezó este desafío en otro dispositivo">Competitiva en otro dispositivo</button>
+      <button class="rev-x" id="r-borrar-disp" title="Simula borrar los datos locales u otro dispositivo">Borrar datos del dispositivo</button>
+      <button class="rev-x" id="r-reset">Reiniciar intentos</button>
+      <span class="rev-x rev-nota" id="r-datos"></span>
+      <span class="rev-x rev-nota">Datos ficticios · reloj y bloqueo locales, sin validación</span>
+      <button id="r-min" class="rev-toggle" aria-label="Mostrar u ocultar controles">⇕</button>
+    </div>
+  </div>
+  <div class="escena">
+    <div class="app">
+      <main class="vista" id="vista"></main>
+      <div id="capas"></div>
+    </div>
+  </div>
+  <script src="datos.js"></script>
+  <script src="intentos.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

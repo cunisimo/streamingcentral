@@ -3,6 +3,7 @@ import Shelf from "./Shelf";
 import ShelfSkeleton from "./ShelfSkeleton";
 import IndecisoHero from "./IndecisoHero";
 import DesempateBanner from "./desempate/DesempateBanner";
+import YumpPlayBanner from "./juegos/YumpPlayBanner";
 import RuletaBanner from "./ruleta/RuletaBanner";
 import CrearSalaEntrada from "./sala/CrearSalaEntrada";
 import UpcomingSection from "./upcoming/UpcomingSection";
@@ -107,6 +108,7 @@ export default function CatalogView() {
         <RuletaBanner />
         <CrearSalaEntrada />
         <DesempateBanner />
+        <YumpPlayBanner />
         <UpcomingSection />
 
         {fallo && hayContenido && (

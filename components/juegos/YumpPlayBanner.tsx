@@ -1,0 +1,34 @@
+"use client";
+// Acceso a «Yump Play» en el Home, inmediatamente debajo de «Ruleta Yump»
+// (diseño aprobado): mismo banner que los demás (.dsmp-banner). La bajada usa
+// .dsmp-banner-sub, que ya se oculta en pantallas angostas: visible en
+// escritorio y oculta en celular. Sólo aparece con el interruptor del área
+// encendido (E-07); mientras consulta, no dibuja nada.
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { supabaseBrowser } from "@/lib/supabase";
+import { BAJADA_AREA, NOMBRE_AREA } from "@/lib/juegos/catalogo";
+
+export default function YumpPlayBanner() {
+  const [activa, setActiva] = useState(false);
+  useEffect(() => {
+    let vivo = true;
+    supabaseBrowser().rpc("juegos_estado").then(({ data }) => { if (vivo) setActiva(!!(data as { yump_play?: boolean } | null)?.yump_play); }, () => {});
+    return () => { vivo = false; };
+  }, []);
+  if (!activa) return null;
+  return (
+    <div className="dsmp">
+      <Link className="dsmp-banner" href="/jugar">
+        <span className="dsmp-banner-ico" aria-hidden>🎮</span>
+        <span className="dsmp-banner-txt">
+          <span className="dsmp-banner-title">{NOMBRE_AREA}</span>
+          <span className="dsmp-banner-sub">{BAJADA_AREA}</span>
+        </span>
+        <span className="dsmp-banner-cta">Jugá
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
+        </span>
+      </Link>
+    </div>
+  );
+}
