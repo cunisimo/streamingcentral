@@ -43,7 +43,7 @@ test("tablas cerradas y funciones con search_path fijo; sólo authenticated ejec
   assert.match(sql, /revoke all on trivia_preguntas, trivia_desafios, trivia_desafio_preguntas, trivia_partidas, trivia_respuestas from anon, authenticated;/);
   const codigo = sql.split("\n").filter((l) => !l.trimStart().startsWith("--")).join("\n");
   for (const m of codigo.matchAll(/security definer(?! set search_path)/g)) assert.fail(`security definer sin search_path en ${m.index}`);
-  assert.equal((codigo.match(/security definer set search_path = public, pg_temp/g) ?? []).length, 36, "36 funciones definer (ayudas, triggers, partida, invitado, archivo, interruptor y panel)");
+  assert.equal((codigo.match(/security definer set search_path = public, pg_temp/g) ?? []).length, 38, "38 funciones definer (ayudas, triggers, partida, invitado, archivo, interruptor, prueba restringida y panel)");
   for (const fn of ["trivia_empezar(bigint)", "trivia_entregar(uuid, int)", "trivia_responder(uuid, int, text, uuid)", "trivia_estado(uuid)", "trivia_resultado(uuid)"]) {
     assert.ok(sql.includes(`revoke all on function ${fn} from public, anon;`), fn);
     assert.ok(sql.includes(`grant execute on function ${fn} to authenticated;`), fn);
@@ -89,7 +89,11 @@ test("P-10: el invitado no escribe; el token lleva la hora del servidor y se val
   for (const c of [e, r, cuerpo("trivia_invitado_resultado")]) assert.doesNotMatch(c, /insert into|update trivia_|delete from/i, "sin escrituras");
   assert.match(r, /declare\s+t0 timestamptz := clock_timestamp\(\);/);
   assert.match(sql, /extensions\.hmac\(datos, \(select valor from juegos_secretos where nombre = 'invitado'\), 'sha256'\)/);
-  assert.match(sql, /revoke all on juegos_config, juegos_secretos from anon, authenticated;/);
+  assert.match(sql, /revoke all on juegos_config, juegos_secretos, juegos_acceso_prueba from anon, authenticated;/);
+  // Prueba restringida: la lista no se lee ni se escribe desde afuera, y sus compuertas no
+  // se exponen; el Home (`juegos_estado`) sigue al interruptor PÚBLICO.
+  for (const fn of ["juegos_area_publica()", "juegos_lectura_permitida()"]) assert.ok(sql.includes(`revoke all on function ${fn} from public, anon, authenticated;`), fn);
+  assert.match(sql, /function juegos_estado\(\) returns jsonb\s+language sql stable security definer set search_path = public, pg_temp as \$\$ select jsonb_build_object\('yump_play', juegos_area_publica\(\)\)/);
 });
 
 test("E-02 y D-06: reuso a los 180 días y plazo fijo en el mes, validados al programar", () => {
