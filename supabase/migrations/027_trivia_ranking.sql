@@ -388,6 +388,8 @@ declare
   cerrado boolean;
   filas jsonb; propia jsonb; total int;
 begin
+  -- Prueba restringida (026, `juegos_acceso_prueba`): sólo sus cuentas ven el ranking.
+  if not juegos_lectura_permitida() then raise exception 'trivia_area_apagada' using errcode = '55000'; end if;
   perform trivia_cerrar_pendientes();
   cerrado := exists (select 1 from trivia_meses where mes = m);
 
@@ -438,6 +440,7 @@ end $$;
 create or replace function trivia_vitrina() returns jsonb
 language plpgsql security definer set search_path = public, pg_temp as $$
 begin
+  if not juegos_lectura_permitida() then raise exception 'trivia_area_apagada' using errcode = '55000'; end if;
   perform trivia_cerrar_pendientes();
   return coalesce((
     select jsonb_agg(jsonb_build_object('mes', to_char(t.mes, 'YYYY-MM'), 'ganadores', (

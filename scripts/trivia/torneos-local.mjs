@@ -547,6 +547,54 @@ async function main() {
     assert.deepEqual(m.limites, { organizados: 3, participaciones: 10, participantes: 50 });
   });
 
+  // ------------------------------------------------------------------ Prueba restringida (30/11)
+  await prueba("AR1 · prueba restringida: sólo las cuentas de la lista juegan, crean, se suman y leen; vacía, nada cambia", async () => {
+    const rita = await cuenta("rita", "Rita Torneo");
+    const tomi = await cuenta("tomi", "Tomi Torneo");
+    const desafioId = Number(sqlOk("select max(id) from trivia_desafios"));
+    const apagada = /area_apagada/;
+    const falla = (pr, re) => assert.rejects(pr, re);
+    sqlOk("update juegos_config set activo = false where clave = 'yump_play'");
+    sqlOk(`insert into juegos_acceso_prueba (user_id, nota) values (${lit(rita.uid)}, 'prueba')`);
+    try {
+      // El Home sigue apagado para todos, también para la cuenta de la lista.
+      assert.equal((await rpc(rita.cli, "juegos_estado")).yump_play, false);
+      assert.equal((await rpc(anon, "juegos_estado")).yump_play, false);
+      // Trivia: la de la lista ve el área activa y pasa la compuerta; las demás no.
+      assert.equal((await rpc(rita.cli, "trivia_hoy")).activa, true);
+      assert.equal((await rpc(tomi.cli, "trivia_hoy")).activa, false);
+      assert.equal((await rpc(anon, "trivia_hoy")).activa, false);
+      await falla(rpc(rita.cli, "trivia_empezar", { p_desafio: desafioId }), /desafio_no_vigente/);   // pasó el área
+      await falla(rpc(tomi.cli, "trivia_empezar", { p_desafio: desafioId }), apagada);
+      await falla(rpc(anon, "trivia_invitado_entregar", { p_token: null, p_orden: 1 }), apagada);
+      await falla(rpc(tomi.cli, "trivia_archivo_lista"), apagada);
+      // Ranking y vitrina: sólo la de la lista.
+      assert.ok((await rpc(rita.cli, "trivia_ranking", { p_mes: null, p_limite: 10 })).filas);
+      await falla(rpc(tomi.cli, "trivia_ranking", { p_mes: null, p_limite: 10 }), apagada);
+      await falla(rpc(anon, "trivia_ranking", { p_mes: null, p_limite: 10 }), apagada);
+      await falla(rpc(anon, "trivia_vitrina"), apagada);
+      // Torneos: crear sólo la de la lista; la invitación se ve sin sesión (para volver
+      // después de iniciar sesión), pero con sesión ajena no, y sumarse tampoco.
+      const t = await rpc(rita.cli, "torneo_crear", { p_nombre: "PT Restringido", p_duracion: "semana" });
+      await falla(rpc(tomi.cli, "torneo_crear", { p_nombre: "PT Ajeno", p_duracion: "semana" }), apagada);
+      const token = sqlOk(`select token from torneos where id = ${lit(t.id)}`);
+      assert.equal((await rpc(anon, "torneo_invitacion", { p_token: token })).estado, "ok");
+      await falla(rpc(tomi.cli, "torneo_invitacion", { p_token: token }), apagada);
+      await falla(rpc(tomi.cli, "torneo_unirse", { p_token: token }), apagada);
+      assert.equal((await rpc(rita.cli, "torneo_invitacion", { p_token: token })).estado, "ya_estas");
+      // Mi vitrina y premios propios: cada uno ve lo suyo (vacío para la ajena).
+      assert.deepEqual(await rpc(tomi.cli, "yump_mi_vitrina"), []);
+      // Lista vacía: vuelven las reglas de siempre (E-07, interruptor apagado).
+      sqlOk("delete from juegos_acceso_prueba");
+      assert.ok((await rpc(anon, "trivia_ranking", { p_mes: null, p_limite: 10 })).filas, "sin lista, el ranking es público");
+      assert.equal((await rpc(rita.cli, "trivia_hoy")).activa, false, "sin lista, el área apagada vale para todos");
+      assert.equal((await rpc(tomi.cli, "torneo_invitacion", { p_token: token })).estado, "ok");
+    } finally {
+      sqlOk("delete from juegos_acceso_prueba");
+      sqlOk("update juegos_config set activo = true where clave = 'yump_play'");
+    }
+  });
+
   limpiar();
   await borrarCuentas();
   cerrar();

@@ -184,9 +184,21 @@ create table if not exists juegos_secretos (
   valor bytea not null
 );
 insert into juegos_secretos (nombre, valor) values ('invitado', extensions.gen_random_bytes(32)) on conflict (nombre) do nothing;
+-- PRUEBA RESTRINGIDA (30/11/2026, pedido del dueño): mientras esta tabla tenga filas y el
+-- interruptor público esté apagado, Yump Play funciona SÓLO para estas cuentas. Para todas
+-- las demás (y sin sesión) el área está apagada, y además el ranking, la vitrina y ver una
+-- invitación con sesión quedan cerrados. Vacía (lo normal), las reglas son exactamente las
+-- de E-07: no cambia nada. Abrir al público = encender el interruptor (`juegos_admin_area`)
+-- y vaciar la tabla. Se administra sólo por SQL (sin función expuesta).
+create table if not exists juegos_acceso_prueba (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  nota text check (char_length(nota) <= 80),
+  agregado_en timestamptz not null default now()
+);
 alter table juegos_config enable row level security;
 alter table juegos_secretos enable row level security;
-revoke all on juegos_config, juegos_secretos from anon, authenticated;
+alter table juegos_acceso_prueba enable row level security;
+revoke all on juegos_config, juegos_secretos, juegos_acceso_prueba from anon, authenticated;
 
 -- Cerradas, como las salas: RLS sin políticas y sin privilegios directos. Todo
 -- pasa por funciones `security definer`.
@@ -228,10 +240,26 @@ language sql stable as $$ select ((p_fecha + 1)::timestamp + interval '30 minute
 create or replace function trivia_cierre_mensual(p_fecha date) returns timestamptz
 language sql stable as $$ select ((date_trunc('month', p_fecha) + interval '1 month')::date + 1)::timestamp at time zone 'America/Argentina/Buenos_Aires' $$;
 
--- E-07
-create or replace function juegos_area_activa() returns boolean
+-- E-07. El interruptor PÚBLICO (lo que muestra el Home y el panel).
+create or replace function juegos_area_publica() returns boolean
 language sql stable security definer set search_path = public, pg_temp as $$
   select coalesce((select activo from juegos_config where clave = 'yump_play'), false)
+$$;
+-- Si el área está activa PARA QUIEN LLAMA: el interruptor público o, durante la prueba
+-- restringida, una cuenta de `juegos_acceso_prueba`. Es la compuerta de empezar, de la
+-- primera entrega (también del invitado), del archivo y de crear o sumarse a un torneo.
+create or replace function juegos_area_activa() returns boolean
+language sql stable security definer set search_path = public, pg_temp as $$
+  select juegos_area_publica()
+      or exists (select 1 from juegos_acceso_prueba where user_id = auth.uid())
+$$;
+-- Lecturas abiertas (ranking, vitrina, invitación con sesión): permitidas salvo durante la
+-- prueba restringida, donde sólo las ven sus cuentas. Sin filas en la tabla, siempre true.
+create or replace function juegos_lectura_permitida() returns boolean
+language sql stable security definer set search_path = public, pg_temp as $$
+  select juegos_area_publica()
+      or not exists (select 1 from juegos_acceso_prueba)
+      or exists (select 1 from juegos_acceso_prueba where user_id = auth.uid())
 $$;
 
 -- P-10: base64url y firma HMAC-SHA256 del token del invitado.
@@ -790,10 +818,11 @@ language plpgsql security definer set search_path = public, pg_temp as $$
 begin
   perform trivia_admin_exigir();
   update juegos_config set activo = coalesce(p_activo, false), actualizado_en = now(), actualizado_por = auth.uid() where clave = 'yump_play';
-  return jsonb_build_object('yump_play', juegos_area_activa());
+  return jsonb_build_object('yump_play', juegos_area_publica());
 end $$;
+-- El acceso del Home sigue al interruptor PÚBLICO: la prueba restringida no lo enciende.
 create or replace function juegos_estado() returns jsonb
-language sql stable security definer set search_path = public, pg_temp as $$ select jsonb_build_object('yump_play', juegos_area_activa()) $$;
+language sql stable security definer set search_path = public, pg_temp as $$ select jsonb_build_object('yump_play', juegos_area_publica()) $$;
 
 -- ---------------------------------------------------------------------------
 -- Archivo (E-05): tandas cuyo período competitivo terminó. Se juegan sin
@@ -960,6 +989,8 @@ grant execute on function trivia_invitado_resultado(text) to anon, authenticated
 -- Internas.
 revoke all on function trivia_cierre_mensual(date) from public, anon, authenticated;
 revoke all on function juegos_area_activa() from public, anon, authenticated;
+revoke all on function juegos_area_publica() from public, anon, authenticated;
+revoke all on function juegos_lectura_permitida() from public, anon, authenticated;
 revoke all on function trivia_b64url(bytea) from public, anon, authenticated;
 revoke all on function trivia_b64url_dec(text) from public, anon, authenticated;
 revoke all on function trivia_inv_firmar(jsonb) from public, anon, authenticated;

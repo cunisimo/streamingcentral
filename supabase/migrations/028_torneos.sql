@@ -492,6 +492,9 @@ language plpgsql security definer set search_path = public, pg_temp as $$
 declare yo uuid := auth.uid(); t torneos; est text; n int; estado text;
 begin
   if p_token is null or p_token !~ '^[A-Za-z0-9_-]{8,32}$' then return jsonb_build_object('estado', 'invalido', 'con_sesion', yo is not null); end if;
+  -- Prueba restringida (026): con sesión, sólo sus cuentas. Sin sesión se sigue viendo la
+  -- invitación, para poder iniciar sesión y volver a ella; sumarse exige el área activa.
+  if yo is not null and not juegos_lectura_permitida() then raise exception 'torneo_area_apagada' using errcode = '55000'; end if;
   select * into t from torneos where token = p_token;
   if not found then return jsonb_build_object('estado', 'invalido', 'con_sesion', yo is not null); end if;
   if yo is not null then perform torneo_cerrar(t.id); perform torneo_cerrar_vencidos_global(); select * into t from torneos where id = t.id; end if;
