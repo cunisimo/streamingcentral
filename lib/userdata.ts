@@ -4,6 +4,7 @@
 "use client";
 import { supabaseBrowser } from "./supabase";
 import { paginar, PAGINA_DESCARTES } from "@/components/reco-descartes";
+import { tocarDatosReco } from "@/lib/reco-memo";
 import type { MediaType } from "./types";
 
 export interface ItemRef { tmdb_id: number; tipo: MediaType }
@@ -38,6 +39,9 @@ export async function hasItem(kind: Kind, ref: ItemRef): Promise<boolean> {
 }
 
 export async function setItem(userId: string, kind: Kind, ref: ItemRef, on: boolean): Promise<{ error?: string }> {
+  // Mi lista, Ya la vi y los descartes cambian lo que se recomienda: el riel guardado
+  // de «Elegidas para vos» deja de servir (lib/reco-memo.ts).
+  tocarDatosReco();
   const sb = supabaseBrowser();
   if (on) {
     const { error } = await sb.from("user_items").upsert(
@@ -122,6 +126,7 @@ export async function dismissedRefs(): Promise<ItemRef[]> {
 // vuelve a ser recomendable, y la fila olvidada lo seguiría escondiendo sin que
 // nadie entienda por qué.
 export async function olvidarDescarte(userId: string, ref: ItemRef): Promise<{ error?: string }> {
+  tocarDatosReco();
   const { error } = await supabaseBrowser()
     .from("user_items")
     .delete()

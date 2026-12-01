@@ -173,3 +173,19 @@ test("login + MFA conservan /admin/top y ningún paso intermedio manda al Yump p
   assert.ok(!pasos.includes("ir /"), `algún paso mandó al Yump público: ${pasos.join(" → ")}`);
   assert.deepEqual(pasos, ["ir /admin/login?destino=%2Fadmin%2Ftop", "esperar", "ir /admin/mfa?destino=%2Fadmin%2Ftop", "mostrar"]);
 });
+
+test("la sesión avisa varias veces con la MISMA cuenta al arrancar: el perfil se lee UNA vez", async () => {
+  let leidas = 0;
+  let responder: (r: { perfil: Perfil | null; error: string | null }) => void = () => {};
+  const s = crearSesionPerfil<Perfil>(() => { leidas++; return new Promise((r) => { responder = r; }); }, () => {});
+  const a = s.cambio("A"); const b = s.cambio("A"); const c = s.cambio("A");
+  assert.equal(leidas, 1, "una sola lectura en vuelo");
+  responder({ perfil: { id: "A", is_admin: false }, error: null });
+  await Promise.all([a, b, c]);
+  assert.deepEqual(s.estado(), { userId: "A", estadoPerfil: "listo", perfil: { id: "A", is_admin: false } });
+  // Ya cargado, otro aviso vuelve a leer (en segundo plano, conservando el perfil), como antes.
+  const d = s.cambio("A");
+  assert.equal(leidas, 2);
+  responder({ perfil: { id: "A", is_admin: false }, error: null });
+  await d;
+});

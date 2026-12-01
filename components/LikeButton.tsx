@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAuth } from "./AuthContext";
 import { supabaseBrowser } from "@/lib/supabase";
 import { olvidarDescarte } from "@/lib/userdata";
+import { tocarDatosReco } from "@/lib/reco-memo";
 import type { MediaType } from "@/lib/types";
 
 // Voto de la ficha. Solo aparece logueado. Al hacer click se despliega un
@@ -69,6 +70,8 @@ export default function LikeButton({ id, tipo }: { id: number; tipo: MediaType }
   async function choose(v: number) {
     if (busy || !user) return;
     setBusy(true);
+    // Un voto cambia las señales de «Elegidas para vos»: el riel guardado deja de servir.
+    tocarDatosReco();
     const sb = supabaseBrowser();
     if (vote === v) {
       await sb.from("votes").delete().eq("tmdb_id", id).eq("tipo", tipo).eq("user_id", user.id);
