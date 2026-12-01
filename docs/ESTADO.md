@@ -1,6 +1,6 @@
 # Estado de Yump
 
-> **Estado canónico. Actualizado el 30 de noviembre de 2026.**
+> **Estado canónico. Actualizado el 1 de diciembre de 2026.**
 > Leer este bloque antes de los antecedentes históricos. Arquitectura y reglas:
 > [`CLAUDE.md`](../CLAUDE.md). Problemas históricos: [`ISSUES.md`](ISSUES.md).
 > No duplicar este estado en otros manuales: enlazarlo.
@@ -459,6 +459,25 @@ comprobación final:
 **26/11 (tarde): la ETAPA 2 está APROBADA** (informado por el dueño; `YUMP-PLAY.md` §23): probó
 las últimas correcciones, círculo de la llamita incluido, y dio por aprobada la prueba manual.
 Sigue sólo en local (migraciones 026 y 027 sin aplicar en Producción).
+
+**01/12: ACCESO DEL HOME PARA LA PRUEBA, LÍMITE MEDIDO Y «ELEGIDAS PARA VOS» MÁS RÁPIDO**
+(autorizado por el dueño; detalle en `YUMP-PLAY-ETAPA3.md` §11.2, §11.9–§11.11).
+- **Acceso del Home:** 029 aplicada (19:42 UTC) + banner por cuenta; PR #12 → `ab32d92`,
+  deploy `success`. Sólo la cuenta del dueño y la del tester lo ven; el resto, no.
+- **Límite efectivo (§12.4), medido con la sesión real del dueño:** `authenticated` se corta
+  a los **8 s** (57014), por debajo del margen de 10 s. Función temporal borrada.
+- **Rieles:** «Elegidas para vos» esperaba en cascada detrás del Home (POST 1,6–5,8 s después
+  de `/api/home`), con un `getSession()` que esperaba ~4 s en ese tramo, y repetía todo al
+  volver; el perfil se leía 3 veces. Corregido sin tocar el algoritmo (PR #13 → `962d342`,
+  PR #14 → `be527b9`, deploys `success`): «Elegidas» en pantalla 4,7–14,0 s → 4,0–6,7 s en
+  carga completa; al volver 2,2–3,5 s → ~1,8 s sin pedidos. La cuenta del dueño no tuvo
+  ninguna escritura (comprobado en la base).
+- **«Su música»:** tablas 023/024 aplicadas y vacías; código sólo en la rama local
+  `feat/su-musica-cp2d` (no en GitHub), con 3 conflictos contra `main`. Pendientes en §11.11.
+- **Recorrido actualizado al 01/12:** noviembre cierra sin premio (nadie jugó); el Don Tito de
+  Oro de diciembre se ve desde el 2/1/2027; un torneo semanal creado hoy da medalla el 10/12.
+- **Pendiente:** el dueño confirma que «Celes» es la cuenta de Celeste; programa la tanda del
+  día y juegan; limpieza y apertura (§11.5–§11.6) sólo con su pedido; sin AAB.
 
 **30/11: YUMP PLAY PUBLICADO EN PRODUCCIÓN WEB CON PRUEBA RESTRINGIDA A DOS CUENTAS**
 (autorizado por el dueño: integración, push, PR, merge, migraciones remotas y deploy; SIN AAB;

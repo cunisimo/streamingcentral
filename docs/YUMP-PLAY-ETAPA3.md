@@ -826,10 +826,13 @@ Sin AAB: el próximo reunirá Yump Play con «¿Sabías que?» y «Su música».
   duerme (`yump_prueba_limite`, creada y BORRADA en el acto): como `anon`, 1 s → 200; 5 s y
   12 s → **cortadas a los ~3 s** con `57014 canceling statement due to statement timeout`.
   O sea que PostgREST aplica la configuración de rol.
-- **`authenticated` (el rol de las partidas):** configurado en 8 s, por debajo del margen de
-  cierre de 10 s. **La medición real con sesión queda pendiente**: hace falta una sesión real
-  de una de las dos cuentas (sin contraseñas ni tokens ajenos). Se hace en la primera prueba
-  del dueño con la misma función temporal, y se borra después.
+- **`authenticated` (el rol de las partidas), MEDIDO el 01/12/2026** con la sesión real del
+  dueño en su Chrome (autorizado por el dueño; sin partidas ni escrituras): función temporal
+  restringida a esa cuenta, sin permiso para `anon`, que sólo duerme. Respuesta: rol
+  `authenticated`, `statement_timeout` 8 s; 1 s → 200 (1,37 s total); 9 s y 12 s → **cortadas
+  a los 8 s de ejecución** (8,5 y 8,4 s de punta a punta) con `57014`. **El límite efectivo es
+  8 s, por debajo del margen de cierre de 10 s: lo respalda.** La función y sus permisos se
+  borraron al terminar (comprobado: no queda).
 
 ### 11.3 Respaldo y migraciones
 
@@ -900,12 +903,14 @@ ensayo no cambió nada; con COMMIT dejó Yump Play en cero y las cuentas y la li
 - **Requiere una tanda programada para HOY** (la crea y revisa el dueño en `/admin/trivia`; no
   hay preguntas en Producción y no se copió contenido local).
 - **Espera al cierre real (no se fabrica):**
-  - **Don Tito de Oro y ranking final de noviembre:** el mes cierra el **2/12 a las 00:00**
-    (hora argentina). Sólo cuentan los desafíos de noviembre: si el dueño y el tester juegan
-    el del **30/11**, el premio se ve en Mi vitrina desde el 2/12.
-  - **Medalla de torneo:** un torneo de una semana que empieza mañana termina 7 días después
-    y queda definitivo a las 00:00 del segundo día posterior: ≈ **10/12**. Con un solo
-    participante con partidas no hay medalla (regla aprobada).
+  - **Noviembre:** nadie jugó (no hubo ninguna tanda programada en Producción), así que
+    cierra el 2/12 con 0 participantes y **sin premio**. No se fabrica.
+  - **Don Tito de Oro de diciembre** (recorrido vigente desde el 01/12): una partida jugada
+    desde el 01/12 cuenta para diciembre; el mes cierra el **2/1/2027 a las 00:00** (hora
+    argentina) y el premio se ve en Mi vitrina desde entonces.
+  - **Medalla de torneo:** un torneo de una semana creado el 01/12 empieza el 2/12, termina
+    el 8/12 y queda definitivo el **10/12 a las 00:00**. Con un solo participante con
+    partidas no hay medalla (regla aprobada).
   - **Archivo:** las tandas pasan al archivo cuando termina su período competitivo (al día
     siguiente).
 - **Cubierto sólo por las pruebas locales** (instancia aislada): empates exactos, anulaciones
@@ -946,3 +951,82 @@ ensayo no cambió nada; con COMMIT dejó Yump Play en cero y las cuentas y la li
   invitación por WhatsApp; la confirmación de correo; abrir los enlaces en un teléfono. La app
   Android publicada **no** abre los enlaces nuevos (`/torneo/…`) ni trae Yump Play: eso llega
   con el próximo AAB. «Su música» sigue sin estar en Producción web (§11.1).
+
+### 11.9 Acceso del Home para las cuentas de la prueba (01/12/2026)
+
+- **Problema (informado por el dueño):** con su cuenta no aparecía el banner del Home. Causa:
+  `juegos_estado()` seguía sólo al interruptor público (apagado).
+- **029** (`029_yump_play_acceso_home.sql`, aplicada el 01/12 a las 19:42 UTC tras ensayo con
+  ROLLBACK): `juegos_estado()` devuelve `yump_play` (el interruptor público, como antes) y
+  `acceso` (área activa para quien consulta). Simulado en la base: dueño y tester `acceso:
+  true`; otra cuenta y sin sesión `false`. El banner (`components/juegos/YumpPlayBanner.tsx`)
+  usa `acceso` y se recalcula al entrar o salir. Ubicación y diseño, los aprobados (debajo de
+  «Ruleta Yump», bajada sólo en escritorio). PR #12 → merge `ab32d92` → deploy `success`
+  (19:47 UTC). Comprobado: sin sesión el Home no lo muestra; con la sesión del dueño, sí.
+
+### 11.10 Demora de los rieles del Home (01/12/2026)
+
+**Condiciones:** Producción (`app.yump.ar`), sesión real del dueño en su Chrome, 3 plataformas,
+Argentina, sin abrir fichas (abrir una ficha con sesión ESCRIBE historial: `ListActions` →
+`recordView`; la «vuelta al Home» se midió desde Top, que no escribe y desmonta el Home igual).
+Tiempos desde el inicio de la navegación (cargas completas) o desde el «atrás» (vueltas), con
+`performance` y el búfer de recursos ampliado (con el de 250 por defecto una medición se
+engañó sola: el búfer lleno descartaba los pedidos nuevos). Se comprobó en la base que la
+cuenta no tuvo ninguna escritura (historial, votos, listas, partidas).
+
+**Qué se encontró (con evidencia):**
+1. **«Elegidas para vos» corría en cascada detrás del Home:** se montaba recién con el Home
+   ya llegado y dibujado, después leía votos, listas y descartes desde el navegador y recién
+   entonces pedía el POST. En las cargas medidas el POST salía **1,6–5,8 s** después de que
+   `/api/home` terminaba.
+2. **El `getSession()` de Supabase, llamado en ese tramo, esperaba ~4 s** (medido: con las
+   lecturas ya en paralelo, el POST salía a 7,7 s con el Home listo a 3,5 s). Al arrancar la
+   página responde al instante.
+3. **Al volver al Home se repetía todo** (3 lecturas + POST) aunque nada hubiera cambiado.
+4. **El perfil se leía 3 veces por carga** (la sesión avisa varias veces al arrancar).
+5. El servidor del Home no es la causa con la combinación del dueño (`/api/home` 0,4–0,8 s).
+   Una combinación de plataformas NUEVA tarda ~20 s la primera vez (composición en frío sin
+   último bueno; inherente, no cambiado). El último deploy de Yump Play no tiene relación: sólo
+   sumó el banner, que tiene su propio estado.
+
+**Cambios** (sin tocar el algoritmo ni lo que recibe el servidor; PR #13 → `962d342` y PR #14 →
+`be527b9`, deploys `success` a las 20:16 y 20:23 UTC):
+- las lecturas (votos, listas, descartes) y el token salen apenas hay sesión, en paralelo con
+  `/api/home`; el POST sale en cuanto llega el Home (lo necesita para no repetir títulos);
+- al volver al Home en la misma pestaña se reutiliza el riel ya calculado
+  (`lib/reco-memo.ts`, en memoria) si no cambió la cuenta, las plataformas, el Home ni los
+  datos del usuario; vence a los 5 min, y votar, Mi lista, Ya la vi o descartar lo invalidan;
+- dependencias estables del efecto (id de la cuenta y claves de texto);
+- el perfil se lee una vez por cuenta mientras hay una lectura en curso.
+
+**Tiempos (antes → después):**
+
+| Escenario | Antes | Después |
+|---|---|---|
+| Carga completa: POST de «Elegidas» después de `/api/home` | 1,6–5,8 s | 1,15 s (scripts en caché; 0,94 s de eso es el navegador dibujando los rieles) · 2,75 s (primera carga tras el deploy) |
+| Carga completa: «Elegidas para vos» en pantalla | 4,7–14,0 s (3 cargas) | 4,0 s · 6,7 s (primera tras el deploy) |
+| Volver al Home: «Elegidas para vos» en pantalla | 2,2–3,5 s, con 3 lecturas + POST | ~1,76 s, **sin ningún pedido** del riel |
+| Lecturas del perfil por carga | 3 | 1 |
+
+Las cargas completas varían mucho entre corridas (red, caché de scripts, la otra pestaña del
+dueño abierta): los rangos son de 2–3 corridas por escenario. **No verificado:** otras
+cuentas, celulares, Android (el AAB publicado no tiene estos cambios).
+
+### 11.11 «Su música»: tablas aplicadas, código NO publicado (revisado el 01/12/2026)
+
+- **En Producción:** las migraciones 023 y 024 están aplicadas (`musica_titulos`,
+  `musica_albumes`, `musica_canciones`), **vacías** (0/0/0). El código no está desplegado: la
+  API de persona rechaza `filmografia=v3`.
+- **La rama:** `feat/su-musica-cp2d` (worktree `wt-su-musica-cp2`), **sólo local** (no está en
+  GitHub; tampoco `feat/su-musica-cp1`), 10 commits sobre un `main` viejo (`6c9ddcc`).
+  Fusionarla hoy con `main` da conflictos en `.gitignore`, `app/globals.css` y
+  `components/DetailView.tsx` (comprobado con `git merge-tree`, sin tocar nada).
+- **Pendientes concretos para publicarla en web:**
+  1. confirmar la revisión visual del dueño (en `docs/SU-MUSICA.md` el CP2 figura «pendiente
+     de revisión visual», aunque CP2E —Android real— está aprobado);
+  2. integrar con el `main` actual resolviendo esos 3 conflictos (la ficha hoy tiene
+     «¿Sabías que?» debajo de las reseñas) y actualizar `CLAUDE.md` (`/api/person` con v3);
+  3. `tsc`, suite, build, preview de Vercel, merge y deploy; comprobar `v3` en Producción;
+  4. cargar contenido real (las tablas están vacías: sin carga, la sección no aparece);
+  5. el próximo AAB la incluye junto con Yump Play y «¿Sabías que?».
+- No se integró ni se descartó: sigue en el lanzamiento conjunto.
