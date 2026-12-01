@@ -1030,3 +1030,76 @@ cuentas, celulares, Android (el AAB publicado no tiene estos cambios).
   4. cargar contenido real (las tablas están vacías: sin carga, la sección no aparece);
   5. el próximo AAB la incluye junto con Yump Play y «¿Sabías que?».
 - No se integró ni se descartó: sigue en el lanzamiento conjunto.
+
+### 11.12 Origen de la lentitud del Home: qué cambió (investigado el 01/12/2026)
+
+Pedido del dueño: identificar QUÉ cambió y causó la degradación, no sólo optimizar.
+
+**1. Lo que cambió, con evidencia: desde el 8/11 casi no hay tráfico que mantenga calientes
+las cachés.**
+- Vercel → Usage (período 1/11–1/12), invocaciones de funciones por día: **25–33 mil por día
+  del 2 al 7/11** y, desde el 8/11, **unos pocos cientos por día** (picos < 1 mil); total
+  del período 183 mil, casi todas de la primera semana. El corte coincide con el bloqueo de
+  Reflectionbot del **7/11 ≈ 17:40 UTC** (robots.txt + regla del Firewall; ver «Firewall de
+  Vercel» en `docs/ESTADO.md`): ese bot pedía ~2,6 mil fichas por hora (`/titulo/…`,
+  `/api/title/…`) y, sin proponérselo, mantenía calientes las cachés COMPARTIDAS por título
+  (fichas, tarjetas, disponibilidad) que también usan el Home y «Elegidas para vos».
+- Upstash (consola, base `yumpapp`): **comandos por día del 27/11 al 1/12: ~3,3 mil, ~3,6
+  mil, ~6 mil, ~1,7 mil y ~1,8 mil**, contra más de 16 mil por día antes del 6/11 (el plan
+  anterior agotó 500 mil comandos en el mes). **Datos guardados: 1–2 MB de 250 MB**, 781 a
+  1400 claves. Entre las 14:52 y las 16:19 (ART) del 01/12, **cero comandos**. Durante las
+  mediciones, **los fallos superaron a los aciertos** (4–5,7/s contra 0,3–1,6/s). No hay
+  desalojo por memoria (1 MB de 250 MB): las claves simplemente vencen sin que nadie las
+  vuelva a pedir.
+- Los vencimientos y las claves NO cambiaron desde octubre (`lib/cache.ts`: Home 6 h, último
+  bueno 36 h, catálogo 24 h, plataformas 8 h, «Elegidas» 6 h); sólo hubo un cambio de versión
+  de la clave del Home el 14/11 (`v7` → `v8`, `a7a528e`), que invalida una vez.
+- El cambio de plan de Upstash (6/11, Fixed 250 MB) no explica la lentitud: la base no está
+  llena y el plan no limita comandos.
+
+**2. Lo que NO cambió (comparado en igualdad de condiciones).**
+- Los deployments de Vercel de `25763cf` (anterior a Yump Play) y del actual, en el Chrome
+  del dueño, sin sesión de Yump, misma caché y alternados: `/api/home` terminó a 5,58 s y
+  3,67 s (anterior) contra 5,36 s y 3,62 s (actual); JS 228 contra 232 KB y CSS 23 contra
+  34 KB comprimidos. El Home no se degradó por los deploys recientes; la única diferencia del
+  código nuevo en el Home es el pedido de estado de Yump Play, en paralelo.
+- Las esperas corregidas el 01/12 **ya existían** cuando la app «andaba bien»: la cascada de
+  «Elegidas para vos» es del 29–31/10 (`50ebc93`, `933ebd5`), la carga del perfil del 17/10
+  (`d37b8fb`) y el `getSession()` es de supabase-js. No se puede demostrar con los datos
+  disponibles que esas esperas hayan crecido; sí que existían.
+- Los commits con código en el camino del Home desde el 7/11 son tres: `37e3d06` (7/11, una
+  lectura compartida de disponibilidad, que REDUCE comandos), `a7a528e` (14/11, Drama sin
+  Terror y versión de la clave) y `fc8f735` (30/11, banner de Yump Play). Ninguno toca
+  tiempos de caché ni la forma de pedir a TMDB.
+
+**3. Qué explican los ~20 s de una combinación sin caché** (una composición en frío en local,
+TMDB real, caché en memoria vacía; el propio Home escribe el desglose en el log `[home]`):
+- Paramount+, Apple TV+ y MUBI: **17,2 s**, **419 pedidos a TMDB** (221 s de espera sumada,
+  ~530 ms de promedio) en **43 tandas sucesivas** limitadas por el semáforo de concurrencia,
+  **442 claves de caché: 18 aciertos y 424 fallos (96 %)**, Supabase 0,12 s. Tres rieles
+  caen al eje de respaldo (`pop*`: plataformas chicas) y piden páginas extra.
+- Netflix, Disney+ y Max en frío: 5,4 s con 437 pedidos en 34 tandas (~230 ms de promedio).
+- Con la caché llena, la misma combinación responde en 1 ms.
+- En Producción la combinación nunca usada tardó 19,8 s la primera vez y 0,5 s la segunda.
+
+**4. Web y Android publicado.** La caché fría está en el SERVIDOR: el Home y «Elegidas para
+vos» de la app Android publicada (AAB 5) la sufren igual. Las correcciones del cliente del
+01/12 (sin cascada, sin repetir al volver, perfil una vez) son SÓLO web hasta el próximo AAB.
+
+**5. Conclusión.**
+- **Qué cambió:** la caché del servidor pasó de estar caliente casi siempre a estar fría casi
+  siempre, porque desde el 8/11 el tráfico real es de cientos de pedidos por día y el del bot
+  (que la mantenía caliente) se cortó. Lo que antes salía de la caché ahora se pide a TMDB.
+- **Qué se corrigió:** las esperas del cliente que se sumaban a eso (cascada de «Elegidas»,
+  repetición al volver, perfil triple), con tiempos antes y después en §11.10.
+- **Qué demora queda:** la primera visita a una combinación o a un riel después de que su
+  caché venció (5–20 s en el Home según las plataformas; «Elegidas para vos» ~0,8 s de
+  servidor más ~1 s de dibujo del Home).
+- **No se pudo medir:** la tasa de aciertos de caché antes del 6/11 (Upstash muestra 5 días;
+  Vercel Hobby, 12 h de Observability) ni los tiempos de Supabase y TMDB en el tiempo (sin
+  acceso a esos registros desde acá). El dueño percibe la lentitud como reciente; los datos
+  ubican el cambio de tráfico el 7–8/11.
+- **Decisión pendiente del dueño** (no se aplicó): alargar los vencimientos de lo compartido
+  por título —hoy catálogo 24 h y plataformas 8 h— para que duren entre visitas con poco
+  tráfico. El plan actual de Upstash ya no limita comandos y usa 1 MB de 250 MB, pero
+  significa mostrar disponibilidad hasta más tiempo vieja: es una decisión de producto.
