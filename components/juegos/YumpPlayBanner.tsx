@@ -2,20 +2,30 @@
 // Acceso a «Yump Play» en el Home, inmediatamente debajo de «Ruleta Yump»
 // (diseño aprobado): mismo banner que los demás (.dsmp-banner). La bajada usa
 // .dsmp-banner-sub, que ya se oculta en pantallas angostas: visible en
-// escritorio y oculta en celular. Sólo aparece con el interruptor del área
-// encendido (E-07); mientras consulta, no dibuja nada.
+// escritorio y oculta en celular. Aparece si el área está activa PARA QUIEN
+// MIRA (`acceso` de `juegos_estado`, 029): el interruptor público (E-07) o,
+// durante la prueba restringida, una cuenta autorizada. Mientras consulta, no
+// dibuja nada. Se vuelve a consultar al cambiar la cuenta (entrar o salir).
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase";
 import { BAJADA_AREA, NOMBRE_AREA } from "@/lib/juegos/catalogo";
+import { useAuth } from "@/components/AuthContext";
+import { bannerVisible, type EstadoJuegos } from "@/lib/juegos/acceso-home";
 
 export default function YumpPlayBanner() {
+  const { user, ready } = useAuth();
+  const uid = user?.id ?? null;
   const [activa, setActiva] = useState(false);
   useEffect(() => {
+    if (!ready) return;
     let vivo = true;
-    supabaseBrowser().rpc("juegos_estado").then(({ data }) => { if (vivo) setActiva(!!(data as { yump_play?: boolean } | null)?.yump_play); }, () => {});
+    supabaseBrowser().rpc("juegos_estado").then(
+      ({ data }) => { if (vivo) setActiva(bannerVisible(data as EstadoJuegos | null)); },
+      () => {},
+    );
     return () => { vivo = false; };
-  }, []);
+  }, [ready, uid]);
   if (!activa) return null;
   return (
     <div className="dsmp">

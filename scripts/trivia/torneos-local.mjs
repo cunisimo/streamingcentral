@@ -139,6 +139,7 @@ async function main() {
   aplicarArchivo("supabase/migrations/026_trivia_partidas.sql");
   aplicarArchivo("supabase/migrations/027_trivia_ranking.sql");
   aplicarArchivo("supabase/migrations/028_torneos.sql");
+  aplicarArchivo("supabase/migrations/029_yump_play_acceso_home.sql");
   limpiar();
   await borrarCuentas();
   sqlOk("update juegos_config set activo = true where clave = 'yump_play'");
@@ -557,9 +558,10 @@ async function main() {
     sqlOk("update juegos_config set activo = false where clave = 'yump_play'");
     sqlOk(`insert into juegos_acceso_prueba (user_id, nota) values (${lit(rita.uid)}, 'prueba')`);
     try {
-      // El Home sigue apagado para todos, también para la cuenta de la lista.
-      assert.equal((await rpc(rita.cli, "juegos_estado")).yump_play, false);
-      assert.equal((await rpc(anon, "juegos_estado")).yump_play, false);
+      // El interruptor público sigue apagado; el acceso del Home (029) es sólo para la lista.
+      assert.deepEqual(await rpc(rita.cli, "juegos_estado"), { yump_play: false, acceso: true });
+      assert.deepEqual(await rpc(tomi.cli, "juegos_estado"), { yump_play: false, acceso: false });
+      assert.deepEqual(await rpc(anon, "juegos_estado"), { yump_play: false, acceso: false });
       // Trivia: la de la lista ve el área activa y pasa la compuerta; las demás no.
       assert.equal((await rpc(rita.cli, "trivia_hoy")).activa, true);
       assert.equal((await rpc(tomi.cli, "trivia_hoy")).activa, false);
