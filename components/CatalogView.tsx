@@ -9,6 +9,7 @@ import CrearSalaEntrada from "./sala/CrearSalaEntrada";
 import UpcomingSection from "./upcoming/UpcomingSection";
 import OfflineState from "./pwa/OfflineState";
 import TeVaAGustar from "./TeVaAGustar";
+import { useMemo } from "react";
 import { useOnline } from "@/hooks/useOnline";
 import { useApi } from "./useApi";
 import { usePlatforms } from "./PlatformsContext";
@@ -69,6 +70,12 @@ export default function CatalogView() {
   // desapercibido; con los rieles reservados el documento colapsaba de 6730px a
   // 1708px y se llevaba puesto el scroll recién restaurado.
   const cargando = !ready || loading || (!data && !fallo);
+  // Lo que ya muestra el Home, para que «Elegidas para vos» no lo repita. Memorizado:
+  // un arreglo nuevo en cada render relanzaba el efecto del riel.
+  const enHome = useMemo(
+    () => [...(data?.hero ?? []), ...(data?.rails ?? []).flatMap((r) => r.items)].map((t) => `${t.type}:${t.id}`),
+    [data],
+  );
 
   // Pantalla completa SOLO cuando no hay nada que mostrar todavía. Si ya hay
   // rieles, un fallo de refetch no borra el Home: se avisa arriba y se ofrece
@@ -96,13 +103,11 @@ export default function CatalogView() {
             Recibe las claves ya mostradas para no repetir ninguna — el dedup del
             Home vive en el composer y este riel no pasa por ahí. Con la carga
             degradada no se muestra: `enHome` estaría incompleto y repetiría. */}
-        {hayContenido && !degradado && (
-          <TeVaAGustar
-            enHome={[
-              ...(data?.hero ?? []),
-              ...rails.flatMap((r) => r.items),
-            ].map((t) => `${t.type}:${t.id}`)}
-          />
+        {/* Se monta YA durante la carga (enHome = null): así sus lecturas salen en
+            paralelo con /api/home y el POST sale apenas llega el Home. Con la carga
+            degradada o un Home sin contenido no se muestra, como antes. */}
+        {(cargando || (hayContenido && !degradado)) && (
+          <TeVaAGustar enHome={cargando && !hayContenido ? null : enHome} />
         )}
 
         <RuletaBanner />

@@ -92,6 +92,10 @@ export function crearSesionPerfil<P>(
   let estado: EstadoSesionPerfil<P> = { userId: null, estadoPerfil: "listo", perfil: null };
   let generacion = 0;
   const fijar = (e: EstadoSesionPerfil<P>) => { estado = e; publicar(e); };
+  // Lectura en curso. La sesión avisa varias veces al arrancar (lectura inicial,
+  // INITIAL_SESSION, …) con la MISMA cuenta: sin esto cada aviso relanzaba la lectura del
+  // perfil (medido en Producción: 3 lecturas por carga del Home, 01/12/2026).
+  let enVuelo: { userId: string; promesa: Promise<void> } | null = null;
 
   async function cargar(userId: string, conservar: boolean) {
     const mia = ++generacion;
@@ -116,8 +120,13 @@ export function crearSesionPerfil<P>(
         fijar({ userId: null, estadoPerfil: "listo", perfil: null });
         return Promise.resolve();
       }
+      if (enVuelo && enVuelo.userId === userId && estado.userId === userId && estado.estadoPerfil === "pendiente") {
+        return enVuelo.promesa;
+      }
       const mismo = userId === estado.userId && estado.estadoPerfil === "listo";
-      return cargar(userId, mismo);
+      const promesa = cargar(userId, mismo).finally(() => { if (enVuelo?.promesa === promesa) enVuelo = null; });
+      enVuelo = { userId, promesa };
+      return promesa;
     },
     reintentar(): Promise<void> {
       return estado.userId ? cargar(estado.userId, false) : Promise.resolve();

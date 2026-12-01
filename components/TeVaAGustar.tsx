@@ -13,10 +13,11 @@ import {
 } from "./reco-descartes";
 import type { UITitle } from "@/lib/types";
 import { apiUrl } from "@/lib/api-base";
+import { claveMemoReco, crearMemo, versionDatosReco } from "@/lib/reco-memo";
 
 // "Elegidas para vos" — el único riel personalizado, y solo para usuarios con
-// sesión. Se pide APARTE y DESPUÉS del Home: si tarda o falla, no aparece y el
-// Home no se entera.
+// sesión. Se pide APARTE del Home: si tarda o falla, no aparece y el Home no se
+// entera. Sus lecturas salen en paralelo con el Home; el POST, cuando el Home llegó.
 //
 // Las señales las lee el CLIENTE y no el servidor. No es una vuelta larga: es la
 // única forma. `votes` y `user_items` tienen RLS `auth.uid() = user_id`, así que
@@ -40,9 +41,31 @@ interface Reco extends UITitle {
   apoyos: number;
 }
 
-export default function TeVaAGustar({ enHome }: { enHome: string[] }) {
+// LO QUE SE ESPERA Y LO QUE NO (01/12/2026, medido en Producción con sesión). Antes el riel
+// recién empezaba cuando llegaba el Home entero: Home → 3 lecturas de Supabase → POST, en
+// cascada. Las lecturas no dependen de lo que muestra el Home (sólo el POST, por las
+// exclusiones), así que ahora salen APENAS hay sesión, en paralelo con /api/home, y el
+// POST sale en cuanto el Home llega. Al volver al Home en la misma pestaña, si nada cambió
+// (misma cuenta, plataformas, Home y datos del usuario; menos de 5 minutos), se reutiliza
+// lo ya calculado y no se pide nada (lib/reco-memo.ts). Lo que viaja al servidor —señales,
+// exclusiones y plataformas— es exactamente lo mismo que antes.
+interface Lecturas {
+  votos: Awaited<ReturnType<typeof allVotes>>;
+  marcados: Awaited<ReturnType<typeof allItems>>;
+  descartes: Awaited<ReturnType<typeof dismissedRefs>>;
+}
+const memoLecturas = crearMemo<Lecturas>();
+const memoRiel = crearMemo<Reco[]>();
+
+export default function TeVaAGustar({ enHome }: { enHome: string[] | null }) {
   const { user, ready } = useAuth();
   const { platforms, ready: listoPlataformas } = usePlatforms();
+  const uid = user?.id ?? null;
+  // Dependencias ESTABLES: el id (no el objeto `user`, que cambia con cada evento de la
+  // sesión) y claves de texto (no arreglos nuevos en cada render del Home).
+  const plataformasClave = platforms.join(",");
+  const enHomeClave = enHome && enHome.length ? enHome.join(",") : null;
+  const [lecturas, setLecturas] = useState<Lecturas | "error" | null>(null);
   const [items, setItems] = useState<Reco[] | null>(null);
   // Los descartados se guardan como Set de claves y la lista visible se DERIVA.
   // Eso hace que Deshacer sea exacto sin llevar ningún índice: sacar la clave
@@ -56,44 +79,62 @@ export default function TeVaAGustar({ enHome }: { enHome: string[] }) {
   const proximaAccion = useRef(0);
   const [errorDescarte, setErrorDescarte] = useState<string | null>(null);
 
+  // 1) Lecturas: apenas hay sesión, sin esperar al Home.
   useEffect(() => {
+    setLecturas(null);
+    setItems(null);
     // Sin sesión no hay riel, y tampoco se lee ningún historial.
-    if (!ready || !listoPlataformas || !user || !enHome.length) return;
+    if (!ready || !listoPlataformas || !uid) return;
+    const claveL = `${uid}|${versionDatosReco()}`;
+    const guardadas = memoLecturas.leer(claveL);
+    if (guardadas) { setLecturas(guardadas); return; }
     let vivo = true;
+    // SEÑALES Y EXCLUSIONES SON DOS COSAS DISTINTAS, y las tres listas se
+    // leen ENTERAS. Los recortes —40 votos, 200 marcados— existen igual,
+    // pero se aplican después y en memoria, y solo a las señales (ver
+    // `armarSenales`). Recortar la lectura acotaba las dos cosas por igual,
+    // y con eso un título calificado hace mucho se caía de `excluir` y
+    // volvía a aparecer RECOMENDADO — justo a quien más usa la app.
+    //
+    // LOS DESCARTES VAN EN SU PROPIA QUERY, y tampoco es cosmético: si
+    // compartieran presupuesto con los marcados, cada descarte nuevo
+    // empujaría al fondo un registro de Mi lista o Ya la vi.
+    //
+    // Van en el mismo `Promise.all`: viajes en paralelo. Cada una pagina sola y
+    // solo para quien pase los 500 registros.
+    Promise.all([allVotes(), allItems(), dismissedRefs()]).then(
+      ([votos, marcados, descartes]) => {
+        const l = { votos, marcados, descartes };
+        memoLecturas.guardar(claveL, l);
+        if (vivo) setLecturas(l);
+      },
+      // Silencio a propósito: el riel es opcional. Cualquier fallo lo oculta y
+      // el resto del Home sigue igual.
+      () => { if (vivo) setLecturas("error"); },
+    );
+    return () => { vivo = false; };
+  }, [ready, listoPlataformas, uid]);
 
+  // 2) El riel: en cuanto están las lecturas Y el Home (por las exclusiones).
+  useEffect(() => {
+    if (!uid || !lecturas) return;
+    if (lecturas === "error") { setItems([]); return; }
+    if (!enHomeClave) return;
+    const { votos, marcados, descartes } = lecturas;
+    const setDesc = () => setDescartados(new Set(descartes.map((d) => clave(d.tipo, d.tmdb_id))));
+    const claveR = claveMemoReco(uid, platforms, enHomeClave);
+    const guardado = memoRiel.leer(claveR);
+    if (guardado) { setDesc(); setItems(guardado); return; }
+
+    const senales = armarSenales(votos, marcados);
+    if (!senales.length) { setItems([]); return; }
+    const excluir = clavesExcluidas(votos, marcados, enHomeClave.split(","));
+    let vivo = true;
     (async () => {
       try {
-        const sb = supabaseBrowser();
-        // SEÑALES Y EXCLUSIONES SON DOS COSAS DISTINTAS, y las tres listas se
-        // leen ENTERAS. Los recortes —40 votos, 200 marcados— existen igual,
-        // pero se aplican después y en memoria, y solo a las señales (ver
-        // `armarSenales`). Recortar la lectura acotaba las dos cosas por igual,
-        // y con eso un título calificado hace mucho se caía de `excluir` y
-        // volvía a aparecer RECOMENDADO — justo a quien más usa la app.
-        //
-        // LOS DESCARTES VAN EN SU PROPIA QUERY, y tampoco es cosmético: si
-        // compartieran presupuesto con los marcados, cada descarte nuevo
-        // empujaría al fondo un registro de Mi lista o Ya la vi.
-        //
-        // Las cuatro van en el mismo `Promise.all`, así que son viajes en
-        // paralelo y no suman latencia. Cada una pagina sola y solo para quien
-        // pase los 500 registros.
-        const [votos, marcados, descartes, sesion] = await Promise.all([
-          allVotes(),
-          allItems(),
-          dismissedRefs(),
-          sb.auth.getSession(),
-        ]);
-        const v = votos;
-        const it = marcados;
+        const sesion = await supabaseBrowser().auth.getSession();
         const token = sesion.data.session?.access_token;
         if (!token) { if (vivo) setItems([]); return; }
-
-        const senales = armarSenales(v, it);
-        if (!senales.length) { if (vivo) setItems([]); return; }
-
-        const excluir = clavesExcluidas(v, it, enHome);
-
         const r = await fetch(apiUrl("/api/te-va-a-gustar"), {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
@@ -101,19 +142,18 @@ export default function TeVaAGustar({ enHome }: { enHome: string[] }) {
         });
         if (!r.ok) { if (vivo) setItems([]); return; }
         const j = await r.json();
-        if (vivo) {
-          setDescartados(new Set(descartes.map((d) => clave(d.tipo, d.tmdb_id))));
-          setItems(j.items ?? []);
-        }
+        const lista: Reco[] = j.items ?? [];
+        // Sólo se guarda lo que salió bien: un fallo se vuelve a intentar la próxima vez.
+        memoRiel.guardar(claveR, lista);
+        if (vivo) { setDesc(); setItems(lista); }
       } catch {
-        // Silencio a propósito: el riel es opcional. Cualquier fallo lo oculta y
-        // el resto del Home sigue igual.
         if (vivo) setItems([]);
       }
     })();
-
     return () => { vivo = false; };
-  }, [ready, listoPlataformas, user, platforms, enHome]);
+    // `platforms` entra por su clave de texto.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [uid, lecturas, enHomeClave, plataformasClave]);
 
   // El aviso se va solo. 7 segundos es tiempo de sobra para tocar "Deshacer" y
   // poco para que quede tapando el Home. Al irse NO se cancela nada: el descarte
