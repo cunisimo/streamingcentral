@@ -67,8 +67,8 @@ function preparar() {
   correr(process.execPath, ["scripts/sala/db-local.mjs"], conProyecto);
   correr(process.execPath, ["--input-type=module", "-e", `
     const { aplicarArchivo, sqlOk } = await import("./scripts/comunidad/local.mjs");
-    for (const f of ["026_trivia_partidas", "027_trivia_ranking", "028_torneos"]) aplicarArchivo("supabase/migrations/" + f + ".sql");
-    console.log("026, 027 y 028 aplicadas en", sqlOk("select current_database()"), "de ${PROYECTO}");`], conProyecto);
+    for (const f of ["026_trivia_partidas", "027_trivia_ranking", "028_torneos", "029_yump_play_acceso_home"]) aplicarArchivo("supabase/migrations/" + f + ".sql");
+    console.log("026 a 029 aplicadas en", sqlOk("select current_database()"), "de ${PROYECTO}");`], conProyecto);
   console.log(`\nInstancia aislada lista. Baterías:\n  YUMP_PROYECTO_LOCAL=${PROYECTO} node --env-file=${ENV} scripts/trivia/<batería>.mjs`);
 }
 
