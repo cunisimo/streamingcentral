@@ -460,6 +460,20 @@ comprobación final:
 las últimas correcciones, círculo de la llamita incluido, y dio por aprobada la prueba manual.
 Sigue sólo en local (migraciones 026 y 027 sin aplicar en Producción).
 
+**01/12 (noche): ORIGEN DE LA LENTITUD DEL HOME IDENTIFICADO** (`YUMP-PLAY-ETAPA3.md` §11.12).
+- **Qué cambió (evidencia de Vercel Usage y de la consola de Upstash):** desde el 8/11 las
+  invocaciones bajaron de 25–33 mil por día a unos pocos cientos (corte del 7/11 al bloquear
+  Reflectionbot) y Upstash pasó a ~2–6 mil comandos por día con 1–2 MB guardados y más fallos
+  que aciertos: la caché compartida del servidor está fría casi siempre y lo que antes salía
+  de ella ahora se pide a TMDB. Vencimientos y claves sin cambios desde octubre.
+- **Lo que no cambió:** el deployment anterior a Yump Play (`25763cf`) y el actual dan los
+  mismos tiempos en igualdad de condiciones; las esperas corregidas el 01/12 ya existían
+  (29–31/10).
+- **Los ~20 s en frío:** ~420 pedidos a TMDB en ~43 tandas sucesivas, 96 % de fallos de
+  caché. Afecta igual a la web y a la app Android publicada (está en el servidor).
+- **Pendiente (decisión del dueño):** alargar los vencimientos de lo compartido por título.
+  No se aplicó.
+
 **01/12: ACCESO DEL HOME PARA LA PRUEBA, LÍMITE MEDIDO Y «ELEGIDAS PARA VOS» MÁS RÁPIDO**
 (autorizado por el dueño; detalle en `YUMP-PLAY-ETAPA3.md` §11.2, §11.9–§11.11).
 - **Acceso del Home:** 029 aplicada (19:42 UTC) + banner por cuenta; PR #12 → `ab32d92`,
