@@ -66,6 +66,11 @@ export default function TeVaAGustar({ enHome }: { enHome: string[] | null }) {
   const plataformasClave = platforms.join(",");
   const enHomeClave = enHome && enHome.length ? enHome.join(",") : null;
   const [lecturas, setLecturas] = useState<Lecturas | "error" | null>(null);
+  // El token se pide JUNTO con las lecturas, no justo antes del POST: medido en Producción
+  // (01/12), `getSession()` llamado al llegar el Home esperaba ~4 s (la sesión de Supabase
+  // queda ocupada en ese tramo de una carga completa), mientras que en el arranque respondía
+  // al instante. `undefined` = todavía no se sabe; `null` = no hay sesión.
+  const [token, setToken] = useState<string | null | undefined>(undefined);
   const [items, setItems] = useState<Reco[] | null>(null);
   // Los descartados se guardan como Set de claves y la lista visible se DERIVA.
   // Eso hace que Deshacer sea exacto sin llevar ningún índice: sacar la clave
@@ -83,12 +88,17 @@ export default function TeVaAGustar({ enHome }: { enHome: string[] | null }) {
   useEffect(() => {
     setLecturas(null);
     setItems(null);
+    setToken(undefined);
     // Sin sesión no hay riel, y tampoco se lee ningún historial.
     if (!ready || !listoPlataformas || !uid) return;
+    let vivo = true;
+    supabaseBrowser().auth.getSession().then(
+      ({ data }) => { if (vivo) setToken(data.session?.access_token ?? null); },
+      () => { if (vivo) setToken(null); },
+    );
     const claveL = `${uid}|${versionDatosReco()}`;
     const guardadas = memoLecturas.leer(claveL);
-    if (guardadas) { setLecturas(guardadas); return; }
-    let vivo = true;
+    if (guardadas) { setLecturas(guardadas); return () => { vivo = false; }; }
     // SEÑALES Y EXCLUSIONES SON DOS COSAS DISTINTAS, y las tres listas se
     // leen ENTERAS. Los recortes —40 votos, 200 marcados— existen igual,
     // pero se aplican después y en memoria, y solo a las señales (ver
@@ -128,13 +138,12 @@ export default function TeVaAGustar({ enHome }: { enHome: string[] | null }) {
 
     const senales = armarSenales(votos, marcados);
     if (!senales.length) { setItems([]); return; }
+    if (token === undefined) return;            // el token todavía viene en camino
+    if (!token) { setItems([]); return; }
     const excluir = clavesExcluidas(votos, marcados, enHomeClave.split(","));
     let vivo = true;
     (async () => {
       try {
-        const sesion = await supabaseBrowser().auth.getSession();
-        const token = sesion.data.session?.access_token;
-        if (!token) { if (vivo) setItems([]); return; }
         const r = await fetch(apiUrl("/api/te-va-a-gustar"), {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
@@ -153,7 +162,7 @@ export default function TeVaAGustar({ enHome }: { enHome: string[] | null }) {
     return () => { vivo = false; };
     // `platforms` entra por su clave de texto.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [uid, lecturas, enHomeClave, plataformasClave]);
+  }, [uid, lecturas, enHomeClave, plataformasClave, token]);
 
   // El aviso se va solo. 7 segundos es tiempo de sobra para tocar "Deshacer" y
   // poco para que quede tapando el Home. Al irse NO se cancela nada: el descarte
