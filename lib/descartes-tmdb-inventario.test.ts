@@ -554,6 +554,14 @@ const INVENTARIO: Fila[] = [
   { archivo: "lib/cache.ts", ancla: "catch", clase: "no-tmdb", motivo: "Redis" },
   { archivo: "lib/cache.ts", ancla: "catch", clase: "no-tmdb", motivo: "Redis" },
   { archivo: "lib/cache.ts", ancla: "catch", clase: "no-tmdb", motivo: "Redis" },
+  // Copia utilizable (02/12/2026): `waitUntil` lanzó al registrar la actualización (se sirve la
+  // copia sin actualizar) y la reserva `SET NX` de Redis falló (no se actualiza ahora).
+  { archivo: "lib/cache.ts", ancla: "catch", clase: "no-tmdb", motivo: "copia utilizable: waitUntil lanzó al registrar la actualización; se sirve la copia y se loguea" },
+  { archivo: "lib/cache.ts", ancla: "catch", clase: "no-tmdb", motivo: "copia utilizable: la reserva SET NX de Redis falló; no se actualiza en esta pasada" },
+  // La actualización en segundo plano de una copia vencida: un error (también de TMDB) deja la
+  // copia como estaba y se informa en la línea [swr]; ya no hay respuesta que degradar
+  // (mismo criterio que la tarea de fondo del Home, lib/home-fondo.ts).
+  { archivo: "lib/cache-swr.ts", ancla: "} catch {", clase: "no-tmdb", motivo: "copia utilizable: la actualización de fondo falló; queda la copia y se informa en [swr]" },
   { archivo: "lib/cache.ts", ancla: "catch", clase: "no-tmdb", motivo: "3.c.1: el cliente aparte del lector de la pausa no se pudo crear; Redis" },
   { archivo: "lib/cache.ts", ancla: "catch", clase: "no-tmdb", motivo: "3.c.1 (d322282): el MGET del lector acotado del Home falló o abortó por su señal → null para todas las claves, sin reintento; Redis" },
   { archivo: "app/api/health/route.ts", ancla: "catch { return null; }", clase: "no-tmdb", motivo: "3.c.1: SALUD de la pausa no se pudo leer → null (nunca ceros); Redis" },

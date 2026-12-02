@@ -16,7 +16,7 @@ import { codeForTmdbId, codesToTmdbIds } from "./providers-ar";
 import { resolveCategory, genreIdsToSlugs, categoryLabel, categoryBySlug, CATEGORIES, excluidosDelRiel, filtrarRiel, type Category } from "./categories";
 import { curatedTitles, curatedBlocklist, intercalarEstratos } from "./curated";
 import { getEditorial, publishedIds } from "./reviews";
-import { cached, cachedIf, cachedLoc, cachedLocIf, TTL, dailySeed, pickDaily } from "./cache";
+import { cached, cachedIf, cachedLoc, cachedLocIf, cachedLocSwr, cachedSwr, SWR, TTL, dailySeed, pickDaily } from "./cache";
 import { claveCard, clavePeoplePopular, claveSearch, claveUltimosSeries } from "./claves";
 import {
   HUELLA_IDIOMA, IDIOMA_BASE, IDIOMA_EVIDENCIA, IDIOMA_FALLBACK, claveMixta, clavePorId,
@@ -96,7 +96,11 @@ const onUserPlatforms = (i: UITitle, providers: PlatformCode[]) =>
 // en un Home de 230 títulos. Los contadores son a lo sumo seis; el array de ids
 // crecía con los proveedores distintos de 93 regiones.
 async function providersOf(type: MediaType, id: number) {
-  return cached(`pv3:${type}:${id}`, TTL.providers, async () => {
+  // Copia utilizable (SWR.disponibilidad, 12 h fresca / 72 h copia): con la copia vencida
+  // se responde al instante y TMDB se consulta detrás de la respuesta. Las SUPRESIONES y
+  // el Top manual NO viven acá: se aplican al resolver (`disponibilidadDe`), así que un
+  // cambio editorial sigue valiendo al momento aunque este dato venga de la copia.
+  return cachedSwr(`pv3:${type}:${id}`, SWR.disponibilidad, async () => {
     const r = await watchProviders(type, id);
     const ar = r.results?.["AR"];
     const codes = new Set<PlatformCode>();
@@ -140,7 +144,7 @@ async function providersOf(type: MediaType, id: number) {
 async function datosTituloDe(
   type: MediaType, id: number, reg: ResumenRegional,
 ): Promise<DatosTitulo | null> {
-  const d = await cached(`oficial:${type}:${id}`, TTL.providers, async () => {
+  const d = await cachedSwr(`oficial:${type}:${id}`, SWR.oficial, async () => {
     const det = await titleDetails(type, id, IDIOMA_EVIDENCIA);
     return {
       estreno: det.first_air_date ?? det.release_date ?? null,
@@ -1457,7 +1461,7 @@ export async function detail(
   // vacías y la marca. Con proveedores, el camino central de siempre.
   const plataformas = provOpcional ? await disponibilidadDe(type, id, prov) : [];
   const lang = d.original_language ?? "en";
-  const trailer = await cached(`videos:${type}:${id}`, TTL.providers, async () =>
+  const trailer = await cachedSwr(`videos:${type}:${id}`, SWR.trailer, async () =>
     pickTrailer((await titleVideos(type, id, lang)).results, lang)).catch((e: unknown) => {
       if (!esErrorTmdb(e)) throw e;
       registrarDescarteTmdb(e, "detail:trailer");
@@ -1556,12 +1560,19 @@ async function titleCard(type: MediaType, id: number): Promise<UITitle | null> {
   // congelada 24 h bajo una clave con fallback, y la ruleta y los rieles de
   // votos —que se arman con `card:`— la servían hasta que expirara.
   let fallo = false;
-  return cachedLocIf(claveCard(type, id, HUELLA_IDIOMA), TTL.catalog, async () => {
-    // El productor entero va adentro del contexto: `disponibilidadDe` corre
-    // acá abajo y su fallo tiene que llegar al predicado.
+  // LA TARJETA GUARDADA YA NO LLEVA LA DISPONIBILIDAD (02/12/2026). Antes `platforms` vivía
+  // adentro 24 h aunque `pv3:` venciera a las 8 h, y un cambio editorial (Top manual) tardaba
+  // lo que tardara en vencer la tarjeta. Ahora se guarda lo estable y la puntuación de TMDB
+  // (SWR.tarjeta: 3 días fresca, 30 días de copia) y las plataformas se resuelven en CADA
+  // lectura por el camino central (`pv3:` con copia utilizable + `disp:` de 5 min, con las
+  // supresiones y el Top manual). Una tarjeta del formato anterior sirve como copia: sus
+  // plataformas guardadas se ignoran y se reemplazan acá.
+  const base = await cachedLocSwr(claveCard(type, id, HUELLA_IDIOMA), SWR.tarjeta, async () => {
+    // El productor va adentro del contexto: un fallo de reparación de idioma tiene que
+    // llegar al predicado y la tarjeta no se guarda.
     const { res, fallos } = await withFallosDeFuentes(async () => {
     try {
-      const [rep, prov] = await Promise.all([detalleReparado(type, id), providersOf(type, id)]);
+      const rep = await detalleReparado(type, id);
       const d = rep.detalle;
       fallo = rep.fallo;
       const dt = d.release_date || d.first_air_date;
@@ -1571,24 +1582,32 @@ async function titleCard(type: MediaType, id: number): Promise<UITitle | null> {
         runtime: null, poster: img(d.poster_path),
         country: primaryCountry(d),
         genres: [...new Set(genreIdsToSlugs(d.genres.map((g) => g.id)))],
-        platforms: await disponibilidadDe(type, id, prov),
+        platforms: [],
         tmdb: d.vote_average ? Number(d.vote_average.toFixed(1)) : null,
         hasEditorial: false,
       } as UITitle;
     } catch (e) {
       // Etapa 3.a (H2, S3): una card que falló por TMDB (429, 5xx, timeout) se
       // descarta como siempre, pero se REGISTRA —para que el riel o el Home
-      // que la contiene salga marcado— y no se intenta guardar `null` 24 h.
+      // que la contiene salga marcado— y no se guarda.
       // Un error que no es de TMDB sigue el camino de siempre.
       if (esErrorTmdb(e)) { registrarDescarteTmdb(e, "titleCard"); fallo = true; }
       return null;
     }
     });
-    // Un fallo de disponibilidad cuenta igual que uno de reparación de
-    // idioma: la card se devuelve, pero no se guarda.
     if (fallos) fallo = true;
     return res;
   }, () => !fallo);
+  if (!base) return null;
+  // La disponibilidad, al leer. Un fallo de la evidencia lo registra `disponibilidadDe` en el
+  // contexto de quien pidió la tarjeta (las cachés de afuera no se guardan). Si TMDB falla al
+  // pedir las plataformas, `settleAll` registra el descarte y la tarjeta se descarta, como
+  // antes de separar la disponibilidad (sin relanzar: `cardsByIds` arma la lista con el resto).
+  const [conPlataformas] = await settleAll([(async () => {
+    const prov = await providersOf(type, id);
+    return { ...base, platforms: await disponibilidadDe(type, id, prov) } as UITitle;
+  })()], "titleCard:disponibilidad", { relanzar: false });
+  return conPlataformas ?? null;
 }
 
 // Cuántas filas de votos se piden a la DB antes de cruzar con plataformas.

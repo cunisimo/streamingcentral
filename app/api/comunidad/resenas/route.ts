@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { conCors, opcionesCors } from "@/lib/cors";
+import { conFrontera } from "@/lib/fondo-frontera";
 import { cuerpoJson, escribir, estadoHttp, responder, uidDe } from "@/lib/comunidad/escritura";
 import type { AccionEscritura } from "@/lib/comunidad/escritura-nucleo";
 
@@ -35,5 +36,5 @@ async function manejar(req: NextRequest) {
   return responder(r, estadoHttp(r));
 }
 
-export const POST = conCors(manejar, "POST");
+export const POST = conFrontera(conCors(manejar, "POST"));
 export const OPTIONS = opcionesCors("POST");

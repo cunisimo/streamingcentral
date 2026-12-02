@@ -36,7 +36,9 @@ test("🔴 @vercel/functions está declarado en package.json con versión EXACTA
 
 test("🔴 `waitUntil` se importa SÓLO desde @vercel/functions y SÓLO en el adaptador del Home (lib/home.ts)", () => {
   const conImport = archivosFuente(["lib", "app", "components", "hooks"]).filter((f) => /from\s+["']@vercel\/functions["']/.test(codigo(f)));
-  assert.deepEqual(conImport, ["lib/home.ts"], "el paquete se importa en otro lugar");
+  // 02/12/2026: la copia utilizable de la caché (lib/cache.ts) actualiza detrás de la respuesta
+  // con el mismo `waitUntil` y la misma frontera que el último bueno del Home.
+  assert.deepEqual(conImport, ["lib/cache.ts", "lib/home.ts"], "el paquete se importa en otro lugar");
   assert.match(codigo("lib/home.ts"), /import \{ waitUntil \} from "@vercel\/functions"/);
 });
 

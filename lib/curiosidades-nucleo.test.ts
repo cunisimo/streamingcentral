@@ -159,7 +159,8 @@ test("componente: pide con apiUrl (web y contenedor), descarta respuestas viejas
 
 test("rutas: la pública integra CORS y no cachea; la del panel exige admin+MFA y escribe bajo RLS", () => {
   const pub = leer("app/api/curiosidad/[tipo]/[id]/route.ts");
-  assert.match(pub, /export const GET = conCors\(manejar, "GET"\);/);
+  // 02/12/2026: todas las rutas públicas declaran la frontera de segundo plano (copia utilizable).
+  assert.match(pub, /export const GET = conFrontera\(conCors\(manejar, "GET"\)\);/);
   assert.match(pub, /"Cache-Control": "no-store"/);
   const adm = leer("app/api/admin/curiosidades/route.ts");
   assert.match(adm, /adminDeToken\(tokenDeHeader/);

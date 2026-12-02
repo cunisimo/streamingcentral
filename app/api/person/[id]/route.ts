@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { disponibilidadFilmografia, personFilmography, personFilmographyLegado } from "@/lib/enrich";
 import { responderFilmografia } from "@/lib/filmografia-ruta";
 import { conCors, opcionesCors } from "@/lib/cors";
+import { conFrontera } from "@/lib/fondo-frontera";
 
 export const dynamic = "force-dynamic";
 
@@ -29,5 +30,5 @@ async function manejar(req: NextRequest, { params }: { params: { id: string } })
 // `conCors` envuelve la Response FINAL, así que ningún camino de salida queda
 // sin encabezados. `opcionesCors` NO recibe el handler, así que el preflight no
 // puede ejecutar la lógica de la ruta. Ver lib/cors.ts.
-export const GET = conCors(manejar, "GET");
+export const GET = conFrontera(conCors(manejar, "GET"));
 export const OPTIONS = opcionesCors("GET");

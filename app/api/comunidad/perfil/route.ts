@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { conCors, opcionesCors } from "@/lib/cors";
+import { conFrontera } from "@/lib/fondo-frontera";
 import { estadoHttpLectura } from "@/lib/comunidad/lectura";
 import { leerPerfil, pedidoPerfil } from "@/lib/comunidad/perfil";
 import { sesionDeToken } from "@/lib/supabase";
@@ -30,5 +31,5 @@ async function manejar(req: NextRequest) {
   return responder(r, estadoHttpLectura(r));
 }
 
-export const GET = conCors(manejar, "GET");
+export const GET = conFrontera(conCors(manejar, "GET"));
 export const OPTIONS = opcionesCors("GET");

@@ -4,6 +4,7 @@ import { eliminarCuenta } from "@/lib/eliminar-cuenta";
 import { bloqueado, minutosRestantes, registrarFallo, type Intentos } from "@/lib/intentos-eliminar";
 import { cuentaComoIntento } from "@/lib/eliminar-cuenta-flujo";
 import { conCors, opcionesCors } from "@/lib/cors";
+import { conFrontera } from "@/lib/fondo-frontera";
 
 // Dinámica y sin caché: es una acción destructiva, no una lectura. Una respuesta
 // de esto guardada en cualquier lado no tiene ningún uso legítimo.
@@ -88,5 +89,5 @@ async function manejar(req: NextRequest) {
 // `conCors` envuelve la Response FINAL, así que ningún camino de salida queda
 // sin encabezados. `opcionesCors` NO recibe el handler, así que el preflight no
 // puede ejecutar la lógica de la ruta. Ver lib/cors.ts.
-export const POST = conCors(manejar, "POST");
+export const POST = conFrontera(conCors(manejar, "POST"));
 export const OPTIONS = opcionesCors("POST");

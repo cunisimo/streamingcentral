@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { sesionDeToken } from "@/lib/supabase";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { conCors, opcionesCors } from "@/lib/cors";
+import { conFrontera } from "@/lib/fondo-frontera";
 
 // ¿La cuenta de este token tiene una eliminación pendiente? (contrato de baja,
 // E2b, caso B13). Las tablas de la comunidad están cerradas para todos los
@@ -36,5 +37,5 @@ async function manejar(req: NextRequest) {
     : { pendiente: false }, 200);
 }
 
-export const GET = conCors(manejar, "GET");
+export const GET = conFrontera(conCors(manejar, "GET"));
 export const OPTIONS = opcionesCors("GET");

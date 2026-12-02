@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { conCors, opcionesCors } from "@/lib/cors";
+import { conFrontera } from "@/lib/fondo-frontera";
 import { cuerpoJson, estadoHttp, operar, responder, uidDe } from "@/lib/comunidad/escritura";
 
 // "Me sirvió" / "No me sirvió" / retirar el voto (E3a). Votar es fila A de la
@@ -21,5 +22,5 @@ async function manejar(req: NextRequest) {
   return responder(r, estadoHttp(r as Record<string, unknown>));
 }
 
-export const POST = conCors(manejar, "POST");
+export const POST = conFrontera(conCors(manejar, "POST"));
 export const OPTIONS = opcionesCors("POST");
