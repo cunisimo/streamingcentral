@@ -304,6 +304,30 @@ test("4 · la fase `chip` refresca sólo las filas exclusivas del chip, reanudab
   assert.doesNotMatch(sql, /insert into roulette_titles/, "el chip no agrega títulos a la ruleta");
 });
 
+// Hallado al correr la fase chip real (2026-12-02): terminada la corrida, el
+// diario se borra y el plan volvía a prever las 99 consultas. Repetir el
+// comando las gastaba de nuevo. Como la reserva, el chip refresca sólo lo vencido.
+test("4b · una fase `chip` ya completa no vuelve a consultar lo que tiene fresco", async () => {
+  const { planificar } = await import("./nucleo.mjs");
+  const ids = [801, 802];
+  const CHIP = { 801: { providers: ["Netflix"] }, 802: { providers: [] } };
+  const e = estadoBase(POOL, { dispHace: 5 * DIA });
+  const fake1 = tmdbFalso(CHIP);
+  const r1 = await ejecutar({ estado: e, diario: diarioEnMemoria(), cliente: cliente(fake1), cfg: CFG("c", { chipIds: ids }) });
+  assert.equal(r1.completo, true);
+  assert.equal(fake1.pedidos.length, 2);
+  // Otra corrida al rato, con diario nuevo (el anterior se borró al terminar).
+  const cfgDespues = CFG("c", { chipIds: ids, ahoraMs: AHORA + HORA });
+  assert.equal(planificar(r1.estado, new Map(), cfgDespues).llamadas.porOperacion["disponibilidad-chip"], 0, "el plan no prevé consultas repetidas");
+  const fake2 = tmdbFalso(CHIP);
+  const r2 = await ejecutar({ estado: r1.estado, diario: diarioEnMemoria(), cliente: cliente(fake2), cfg: cfgDespues });
+  assert.equal(r2.completo, true);
+  assert.equal(fake2.pedidos.length, 0, "cero llamadas: todo está fresco");
+  // Vencido el TTL, sí se vuelve a consultar.
+  const cfgVencido = CFG("c", { chipIds: ids, ahoraMs: AHORA + 31 * DIA });
+  assert.equal(planificar(r1.estado, new Map(), cfgVencido).llamadas.porOperacion["disponibilidad-chip"], 2);
+});
+
 // ── 6. Revisión mensual del issue #24 ──────────────────────────────────────
 
 test("6 · la revisión de plataformas reutiliza el refresco: sólo candidatos, cero llamadas, ninguna supresión cambia", async () => {

@@ -218,9 +218,16 @@ export function reservaARefrescar(estado, cfg) {
     .slice(0, cfg.maxReserva ?? Infinity);
 }
 
-/** Ids exclusivos del chip a refrescar (salen de la foto de Producción). */
-export function chipARefrescar(cfg) {
-  return [...new Set(cfg.chipIds ?? [])].sort((a, b) => a - b).slice(0, cfg.maxChip ?? Infinity);
+/**
+ * Ids exclusivos del chip a refrescar (salen de la foto de Producción): sólo
+ * los que no tienen disponibilidad fresca. Terminada una corrida el diario se
+ * borra; sin este filtro, repetir el comando volvía a consultar todo.
+ */
+export function chipARefrescar(estado, cfg) {
+  const hecho = estado.chip_disponibilidad ?? {};
+  return [...new Set(cfg.chipIds ?? [])]
+    .filter((id) => dispVencida({ disp_at: hecho[id]?.at }, cfg.ahoraMs, cfg.ttlDispDias))
+    .sort((a, b) => a - b).slice(0, cfg.maxChip ?? Infinity);
 }
 
 /** Datos que faltan de verdad: los que el detalle traería y la fila no tiene. */
@@ -338,7 +345,7 @@ export function planificar(estado, diario, cfg) {
   // 3b. Reserva y chip: cada una con su propio espacio de claves en el diario.
   const resObj = fases.reserva ? reservaARefrescar(estado, cfg) : [];
   const resHechas = resObj.filter((t) => diario.has(claveDispReserva(t.tmdb_id))).length;
-  const chipObj = fases.chip ? chipARefrescar(cfg) : [];
+  const chipObj = fases.chip ? chipARefrescar(estado, cfg) : [];
   const chipHechas = chipObj.filter((id) => diario.has(claveDispChip(id))).length;
 
   // 4. Sagas: las de los nuevos se conocen recién con su detalle. Estimación
@@ -478,6 +485,6 @@ export function progresoDesdeDiario(diario, estado, cfg) {
     out.disponibilidad = { hechas: contar("disp:"), objetivo };
   }
   if (cfg.fases.reserva) out.reserva = { hechas: contar("disp-reserva:"), objetivo: reservaARefrescar(estado, cfg).length };
-  if (cfg.fases.chip) out.chip = { hechas: contar("disp-chip:"), objetivo: chipARefrescar(cfg).length };
+  if (cfg.fases.chip) out.chip = { hechas: contar("disp-chip:"), objetivo: chipARefrescar(estado, cfg).length };
   return out;
 }

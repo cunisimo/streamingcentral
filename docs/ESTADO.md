@@ -48,10 +48,39 @@ antes de gastar cuota:
 fuentes simuladas; `data/` sin cambios. **No probado:** nada contra Producción
 ni contra TMDB; la ruleta corregida no se vio desplegada. **Plan en seco:** 2901
 (pool) + 518 (reserva) + 99 (chip) = 3518 consultas de disponibilidad como
-máximo, sin duplicados. **Siguiente paso:** la autorización del dueño para las
-llamadas a TMDB, en el orden del informe de la sesión; después el SQL
-consolidado (lo aplica el dueño), la reconciliación, los textos y la planilla
-del #24.
+máximo, sin duplicados.
+**Deploy del arreglo (02/12, autorizado por el dueño):** commits `85b2800`
+(runtime de la ruleta) y `a647ccd` (pipeline y docs), rebasados sobre
+`origin/main` = `8ab9979` (PRs #17–#20, que no tocan la ruleta) y vueltos a
+probar (suite 2756, 0 fallas; `test:ruleta` 110/110; `tsc`; build). Push de la
+rama y fast-forward de `main` a `a647ccd`, sin force. Deployment de Vercel
+*Production* `8236496688`, `success`. **Verificado en Producción**
+(`/api/ruleta`, sólo GET; 5 tandas consecutivas con `excluir` por cada
+combinación, porque la semilla es la del día): sólo Disney+ pasó de 10
+suprimidas servidas sin otra plataforma elegida (línea de base tomada contra el
+código anterior) a **0**, en corta, larga y chicos. Con Disney+ + Netflix,
+Disney+ + Max y sólo Netflix, 0 antes y después. Tandas de 20 salvo donde se
+agota el pool (corta con Disney+: 33 en total), y ninguna tarjeta de una
+suprimida muestra Disney+. Supabase no se tocó. **Yumpeá: no se verificó en
+Producción** (haría falta crear una sala, o sea escribir en Supabase): el
+deploy no cambia `lib/sala/`, y `preparar.ts` sólo usa
+`roulettePlatformNames`, que no cambió.
+**Primera corrida real — fase chip (02/12, 19:53Z, autorizada):** 99 intentos,
+99 éxitos, 0 fallos, 0 reintentos, 0 respuestas 429, 51 s. Contra la foto del
+02/12: 49 iguales, 30 siguen vacías, 11 ganaron plataformas desde vacío, 9
+cambiaron y 0 perdieron todo. Sin SQL; quedó `carga_pendiente.chip` = 99, y
+siguen pendientes los 2345 votos. Sólo cambió `data/ruleta-estado.json`, más
+el informe nuevo `ruleta-informe-2026-12-02-1653.*`; ningún archivo previo se
+sobrescribió (respaldo previo en
+`backups-yump/ruleta-2026-12-02-pre-refresco-164056`, con manifiesto SHA-256).
+**Hallado en esa corrida:** terminada una fase chip, el plan volvía a prever
+las 99 consultas, porque `chipARefrescar` no miraba si los datos ya estaban
+frescos. Corregido con el test 4b, que estuvo en rojo antes del arreglo (commit
+local, sin push; es sólo de scripts y no requiere deploy).
+**Siguiente paso:** la autorización del dueño para la reserva (518 consultas),
+después el pool (2901), el SQL consolidado (lo aplica el dueño), la foto
+nueva, la reconciliación, los textos y la planilla del #24 desde la foto
+posterior a la reconciliación.
 
 **«Yump Play» (antes «Jugá con Don Tito») — DISEÑO APROBADO y preparación de la etapa 1 de
 implementación (21/11/2026; rama `diseno/juga-con-don-tito` desde

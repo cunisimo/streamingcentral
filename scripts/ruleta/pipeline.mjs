@@ -235,7 +235,7 @@ export async function ejecutar({ estado, diario, cliente, cfg, detener = () => f
     // presupuesto, ritmo, 429 y diario; claves propias.
     const dispChip = {};
     if (cfg.fases.chip) {
-      const ids = chipARefrescar(cfg);
+      const ids = chipARefrescar(estado, cfg);
       for (const id of ids) {
         const r = await operacion(claveDispChip(id), async () => {
           const wp = await cliente.pedir("disponibilidad-chip", `/movie/${id}/watch/providers`);
