@@ -1,6 +1,7 @@
 import "server-only";
 import { cardsByIds } from "./enrich";
-import { roulettePlatformNames } from "./roulette-providers";
+import { roulettePlatformNames, codigosDeNombresRuleta } from "./roulette-providers";
+import { limiteRpc, filasDeLaTanda, type FilaRpc } from "./roulette-tanda";
 import { supabaseServer } from "./supabase";
 import { dailySeed } from "./cache";
 import type { MediaType, PlatformCode } from "./types";
@@ -25,9 +26,6 @@ const ESCENARIOS: Escenario[] = ["corta", "larga", "chicos"];
 export const esEscenario = (s: string): s is Escenario =>
   (ESCENARIOS as string[]).includes(s);
 
-// Cuántos candidatos pide cada tanda. El cliente los consume de a uno con
-// "Otra": una query por tanda, no una por toque.
-const TANDA = 20;
 
 export interface RoulettePick {
   id: number;
@@ -51,21 +49,11 @@ export interface RoulettePick {
 // por escenario.
 const MAX_EXCLUIR = 500;
 
-// Lo que devuelve la RPC. `title`, `genres` y `vote_average` de acá NO se usan
-// para mostrar: son snapshot de auditoría del pipeline y cambian con el idioma.
-// `runtime` es la excepción: son minutos, no varían por locale, y es el único
-// dato de duración que tenemos (`cardsByIds` siempre trae `runtime: null`,
-// porque usa el shape liviano de card, no el de detalle). Por eso viene de acá.
-interface FilaRpc {
-  tmdb_id: number;
-  media_type: MediaType;
-  razon: string;
-  advertencia: string | null;
-  atencion: string | null;
-  runtime: number | null;
-}
+// `FilaRpc` y `TANDA` viven en lib/roulette-tanda.ts (puro, con tests).
 
-// `total` es cuántas filas trajo la RPC, ANTES de que `cardsByIds` descarte
+// `total` es cuántas filas trajo la RPC que se pueden servir (ya sin las que
+// sólo coincidían por una plataforma suprimida, ver lib/roulette-tanda.ts:
+// para este usuario esas no existen), ANTES de que `cardsByIds` descarte
 // las que no pudo enriquecer. Es lo que distingue "pool agotado" (total = 0,
 // hay que resetear los mostrados) de "vino algo pero se cayó al enriquecer"
 // (total > 0, picks puede venir vacío igual por un hiccup de TMDB) — el
@@ -98,11 +86,11 @@ export async function getRoulettePicks(opts: {
     // La MISMA semilla del día que usa el resto de la app: compartida a
     // propósito, es lo que permite que el cache sirva a varios usuarios.
     p_seed: String(dailySeed()),
-    p_limit: TANDA,
+    p_limit: limiteRpc(opts.providers),
   });
   if (error) throw new Error(`get_roulette_picks falló: ${error.message}`);
 
-  const filas = (data ?? []) as FilaRpc[];
+  const filas = filasDeLaTanda((data ?? []) as FilaRpc[], opts.providers, codigosDeNombresRuleta);
   if (!filas.length) return { picks: [], total: 0 };
 
   // Enriquecido con la misma función cacheada en Redis que usan los rieles del

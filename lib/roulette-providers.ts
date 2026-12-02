@@ -101,3 +101,16 @@ if (process.env.NODE_ENV !== "production") {
 export function roulettePlatformNames(codes: PlatformCode[]): string[] {
   return [...new Set(codes.flatMap((c) => NOMBRES[c] ?? []))];
 }
+
+/**
+ * Al revés: de los nombres que guarda `title_availability` a códigos. Lo usa
+ * la ruleta para saber POR QUÉ plataforma eligió la RPC un título y poder
+ * aplicarle las supresiones. Un nombre desconocido o excluido no da código.
+ */
+export function codigosDeNombresRuleta(nombres: string[]): PlatformCode[] {
+  const out: PlatformCode[] = [];
+  for (const [c, lista] of Object.entries(NOMBRES) as [PlatformCode, string[]][]) {
+    if (lista.some((n) => nombres.includes(n))) out.push(c);
+  }
+  return out;
+}
