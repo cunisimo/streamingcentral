@@ -1103,3 +1103,58 @@ vos» de la app Android publicada (AAB 5) la sufren igual. Las correcciones del 
   por título —hoy catálogo 24 h y plataformas 8 h— para que duren entre visitas con poco
   tráfico. El plan actual de Upstash ya no limita comandos y usa 1 MB de 250 MB, pero
   significa mostrar disponibilidad hasta más tiempo vieja: es una decisión de producto.
+
+### 11.13 Copia utilizable de la caché (02/12/2026)
+
+**Origen de los plazos viejos:** `catalog` 24 h, `providers` 8 h, `ratings` 24 h y `daily` 24 h
+son valores del primer commit (`dbcccdf`, 6/7/2026), sin decisión documentada. Los que sí tienen
+motivo escrito (Home, último bueno, pools, búsqueda, «Elegidas», editorial) no se tocaron.
+Corrección al informe del 01/12: el Home en frío no depende de las 24 h; depende de `pv3:`
+(disponibilidad cruda, 8 h): casi todos sus ~400 pedidos a TMDB eran esos.
+
+**Plazos aprobados por el dueño** (fresca / copia utilizable): disponibilidad `pv3:` 12 h / 72 h;
+evidencia oficial `oficial:` 7 d / 14 d; tarjeta `card:` 3 d / 30 d (la puntuación manda la
+fresca); fuentes de «Elegidas» 7 d / 14 d; trailer `videos:` 7 d / 30 d. `disp:` (5 min), las
+páginas de discover, el Home, la búsqueda, «Últimos» y el riel de «Elegidas» quedaron igual.
+
+**Cómo funciona** (`lib/cache-swr.ts`, enchufado en `lib/cache.ts` como `cachedSwr` /
+`cachedLocSwr`, PR #17 → `e6c39e5`):
+- cada valor se guarda en un sobre `{ v, f }` bajo `s1:<clave>`, con `f` = «fresco hasta» y
+  vencimiento real en Redis = la copia. Con el valor fresco se usa; vencido, **se responde con la
+  copia al instante y se actualiza detrás de la respuesta** (`waitUntil` + frontera, el mismo
+  mecanismo del último bueno del Home); sin nada, se produce en el momento, como antes;
+- **una actualización por clave**: deduplicada en el proceso y apartada en Redis
+  (`SET swr:<clave> NX PX 120000`) entre procesos; un fallo nunca se guarda;
+- el formato nuevo vive en otra clave para no mezclarse con el código anterior (vistas previas y
+  una vuelta atrás comparten la Redis); la clave vieja, si existe, sirve como copia vencida;
+- **la tarjeta guardada ya no lleva plataformas**: se resuelven en cada lectura por el camino
+  central (`pv3:` + `disp:` de 5 min), así que las supresiones y el Top manual valen al momento
+  también en las tarjetas (antes podían tardar hasta 24 h);
+- frontera en las 36 rutas públicas (sin frontera no hay segundo plano: se sirve la copia y la
+  actualiza un pedido posterior); una prueba falla si una ruta nueva la olvida;
+- `/api/health` → `swr.acumulado`: sumas en Redis (`swr:salud`) de copias servidas,
+  actualizaciones programadas y terminadas, apartadas por otro proceso y fallos (PR #18 y #19).
+
+**Tiempos** (`/api/home`, combinaciones distintas por caso; TMDB real):
+
+| Caso | Antes | Después |
+|---|---|---|
+| Fresco (Netflix+Disney+Max, ya armada; Producción) | 0,96–1,93 s | 0,77–1,09 s |
+| Copia vencida, controlado (local, Paramount+/Apple TV+/MUBI, reloj de «fresco hasta» corrido 13 h) | = sin caché: un dato vencido era un MISS | **2,7 s**; 277 disponibilidades actualizadas detrás, 0 duplicadas, 0 errores |
+| Copia vencida en Producción (Prime+MUBI, 20 copias del formato anterior + un riel nuevo sin copia) | — | 6,9 s; **20 copias servidas, 20 actualizaciones programadas y 20 terminadas detrás, 0 apartadas por otro proceso, 0 fallos** (`/api/health`, tanda cerrada 18:31:35 UTC) |
+| Sin caché (local) | 23,4 s, 408 pedidos | igual por diseño (no hay copia que servir) |
+| Sin caché (Producción, combinaciones nunca pedidas) | 22,4 s (Prime+MUBI) | 12,9 s (Apple TV+/Crunchyroll), 14,7 s y 17,6 s (otras); la segunda vez 0,6–1,7 s |
+| Fresco con datos por título calientes (local) | — | 2,1 s, 32 pedidos (sólo páginas de discover nuevas) |
+
+**Qué demora queda:**
+- **fresco:** ~0,8–1,1 s (la red y la lectura del Home armado);
+- **copia vencida:** sólo lo que no tiene copia (páginas de discover de una combinación nueva:
+  ~2–3 s); la disponibilidad ya no se espera;
+- **sin caché:** 13–23 s, sin cambios — la primera visita a títulos o combinaciones sin ninguna
+  copia en 72 h. Después, la disponibilidad dura 72 h como copia (antes 8 h), así que las visitas
+  de los 3 días siguientes no pagan TMDB.
+
+**No verificado:** la llegada natural de copias vencidas a las 12 h (la prueba en Producción usó
+las del formato anterior); concurrencia real de dos procesos sobre la misma clave (cubierta por
+pruebas, no observada en Producción); Android (el servidor es el mismo: la app publicada se
+beneficia sin AAB).

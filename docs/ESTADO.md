@@ -1,6 +1,6 @@
 # Estado de Yump
 
-> **Estado canónico. Actualizado el 1 de diciembre de 2026.**
+> **Estado canónico. Actualizado el 2 de diciembre de 2026.**
 > Leer este bloque antes de los antecedentes históricos. Arquitectura y reglas:
 > [`CLAUDE.md`](../CLAUDE.md). Problemas históricos: [`ISSUES.md`](ISSUES.md).
 > No duplicar este estado en otros manuales: enlazarlo.
@@ -459,6 +459,19 @@ comprobación final:
 **26/11 (tarde): la ETAPA 2 está APROBADA** (informado por el dueño; `YUMP-PLAY.md` §23): probó
 las últimas correcciones, círculo de la llamita incluido, y dio por aprobada la prueba manual.
 Sigue sólo en local (migraciones 026 y 027 sin aplicar en Producción).
+
+**02/12: COPIA UTILIZABLE EN LA CACHÉ, PUBLICADA** (PR #17 → `e6c39e5`, #18 y #19 → `9e10a74`, deploys
+`success`; detalle en `YUMP-PLAY-ETAPA3.md` §11.13).
+- **Origen de los plazos:** 24 h / 8 h eran valores del primer commit, sin decisión documentada.
+  El Home en frío dependía de la disponibilidad (`pv3:`, 8 h), no de las 24 h.
+- **Hecho:** plazos aprobados (disponibilidad 12 h / 72 h, oficial 7 / 14 d, tarjeta 3 / 30 d,
+  fuentes de «Elegidas» 7 / 14 d, trailer 7 / 30 d) con copia que se sirve al instante y se
+  actualiza detrás de la respuesta, una vez por clave; tarjeta sin plataformas guardadas
+  (supresiones y Top manual al momento); frontera en todas las rutas; sumas en `/api/health`.
+- **Comprobado en Producción:** 20 copias servidas → 20 actualizaciones terminadas detrás, 0
+  duplicadas, 0 fallos. Fresco 0,77–1,09 s; copia vencida 2,7 s en local (antes = sin caché,
+  23 s); sin caché sigue en 13–23 s (primera visita sin copia).
+- **Android publicado:** se beneficia sin AAB (es el servidor).
 
 **01/12 (noche): ORIGEN DE LA LENTITUD DEL HOME IDENTIFICADO** (`YUMP-PLAY-ETAPA3.md` §11.12).
 - **Qué cambió (evidencia de Vercel Usage y de la consola de Upstash):** desde el 8/11 las
