@@ -197,7 +197,7 @@ function claveManualEn(src: string): string[] {
 
   // Incluye `cachedLoc`/`cachedLocIf`: el tipo marcado no puede impedir un `as`
   // deliberado, así que el barrido tiene que mirar esas llamadas también.
-  for (const m of src.matchAll(/\bcached(?:Loc)?(?:If)?\s*\(\s*([^,]+),/g)) {
+  for (const m of src.matchAll(/\bcached(?:Loc)?(?:If|Swr)?\s*\(\s*([^,]+),/g)) {
     const arg = m[1].trim();
     // Un `as ClaveLocalizada` sobre un literal es exactamente la evasión que el
     // tipo no puede frenar.
@@ -480,7 +480,7 @@ function familiasUsadas(): Map<string, string[]> {
     // en los lotes tolerantes (lib/lotes-tolerantes.ts), que usan el resolver
     // directamente para decidir no guardar un resultado parcial.
     const literales = [
-      ...src.matchAll(/\bcached(?:Loc)?(?:If)?\s*\(\s*[`"']([a-z0-9:_-]+)/gi),
+      ...src.matchAll(/\bcached(?:Loc)?(?:If|Swr)?\s*\(\s*[`"']([a-z0-9:_-]+)/gi),
       ...src.matchAll(/resolverConCache(?:<[^(]*)?\(\s*\{\s*clave:\s*(?:o\.clave\s*\?\?\s*)?[`"']([a-z0-9:_-]+)/gi),
     ];
     for (const m of literales) {

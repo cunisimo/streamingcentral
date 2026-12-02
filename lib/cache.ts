@@ -21,6 +21,10 @@ import { randomUUID } from "node:crypto";
 import { combinarSenales, senalActual } from "./senal-solicitud";
 import { plazoRedisActual } from "./plazo-redis";
 import { createHash } from "node:crypto";
+import { waitUntil } from "@vercel/functions";
+import { compuertaDeFondo } from "./fondo-frontera";
+import { estadoDelFondo } from "./home-fondo";
+import { crearDeduplicador, resolverSwr, type EventoSwr, type PlazosSwr } from "./cache-swr";
 
 // Credenciales REST de Upstash. Se aceptan DOS juegos de nombres porque
 // dependen de cómo se haya conectado la base:
@@ -172,6 +176,26 @@ export const TTL = {
   // un día entero + 6 h de margen. Garantiza que haya UB durante 36 h desde la
   // última publicación válida de esa combinación, y nada más.
   homeUltimoBueno: 60 * 60 * 36,
+} as const;
+
+// Plazos con COPIA UTILIZABLE (aprobados por el dueño el 02/12/2026; ver lib/cache-swr.ts y
+// docs/YUMP-PLAY-ETAPA3.md §11.13). `fresca`: hasta cuándo se usa sin actualizar. `maxima`:
+// cuánto vive la copia que se sirve AL INSTANTE mientras se actualiza detrás. Los cuatro
+// TTL de arriba sin comentario (`catalog`, `providers`, `ratings`, `daily`) eran los valores
+// del primer commit (6/7/2026), sin decisión documentada.
+const H = 60 * 60, D = 24 * H;
+export const SWR = {
+  // Plataformas de TMDB en AR (`pv3:`). JustWatch, su fuente, actualiza a diario.
+  disponibilidad: { fresca: 12 * H, maxima: 72 * H },
+  // Página oficial y redes del título (`oficial:`): casi nunca cambian.
+  oficial: { fresca: 7 * D, maxima: 14 * D },
+  // La tarjeta (`card:`): datos estables + la PUNTUACIÓN de TMDB, que manda el plazo fresco
+  // (3 días). La disponibilidad ya NO va adentro: se resuelve al leerla.
+  tarjeta: { fresca: 3 * D, maxima: 30 * D },
+  // Fuentes de «Elegidas para vos» (recomendaciones de TMDB por título y sus géneros).
+  fuentesReco: { fresca: 7 * D, maxima: 14 * D },
+  // Trailer de la ficha (`videos:`).
+  trailer: { fresca: 7 * D, maxima: 30 * D },
 } as const;
 
 // --- Métricas por operación --------------------------------------------------
@@ -432,6 +456,109 @@ export async function cachedIf<T>(
       return { valor, fallo: !vale(valor) };
     },
   });
+}
+
+// --- Copia utilizable (stale-while-revalidate), 02/12/2026 -------------------
+// El núcleo y el porqué están en lib/cache-swr.ts. Acá se enchufa al backend real:
+//   - la lectura y la escritura son las de siempre (MGET agrupado, `guardar`);
+//   - la actualización corre DETRÁS de la respuesta, con la frontera de la solicitud
+//     (`compuertaDeFondo`) y sostenida por `waitUntil` de Vercel: es el mismo mecanismo
+//     del último bueno del Home. Sin frontera (una ruta que no la declaró) no hay segundo
+//     plano: se sirve la copia igual y la actualiza un pedido posterior. Fuera de Vercel
+//     (desarrollo, bancos) el proceso no se apaga y la tarea corre después de ceder;
+//   - una clave se actualiza UNA vez: deduplicada en el proceso y reservada en Redis
+//     (`SET swr:<clave> NX PX 120000`) entre procesos.
+// Al terminar cada tanda de actualizaciones se escribe UNA línea `[swr]` con el resumen.
+const dedupSwr = crearDeduplicador();
+const APARTADO_SWR_MS = 120_000;
+const ENTORNO_FONDO = estadoDelFondo(process.env);
+const resumenSwr = { refrescado: 0, "refresco-no-vale": 0, "refresco-fallo": 0, "refresco-ya-en-curso": 0, ms: 0, familias: new Map<string, number>() };
+
+function familiaDe(clave: string): string { return clave.split(":")[0]; }
+
+function avisarSwr(e: EventoSwr) {
+  if (e.tipo === "fresco" || e.tipo === "produce") return;
+  anotar((m) => { (m as unknown as { swr?: Record<string, number> }).swr ??= {}; const s = (m as unknown as { swr: Record<string, number> }).swr; s[e.tipo] = (s[e.tipo] ?? 0) + 1; });
+  if (e.tipo === "refrescado" || e.tipo === "refresco-no-vale" || e.tipo === "refresco-fallo" || e.tipo === "refresco-ya-en-curso") {
+    resumenSwr[e.tipo] += 1;
+    if ("ms" in e && e.ms) resumenSwr.ms = Math.max(resumenSwr.ms, e.ms);
+    if (e.tipo === "refrescado") resumenSwr.familias.set(familiaDe(e.clave), (resumenSwr.familias.get(familiaDe(e.clave)) ?? 0) + 1);
+  }
+}
+
+function cerrarTandaSwr() {
+  if (dedupSwr.enCurso() > 0) return;
+  const total = resumenSwr.refrescado + resumenSwr["refresco-no-vale"] + resumenSwr["refresco-fallo"] + resumenSwr["refresco-ya-en-curso"];
+  if (!total) return;
+  const fam = [...resumenSwr.familias].map(([f, n]) => `${f}=${n}`).join(" ");
+  console.log(`[swr] tanda: ${resumenSwr.refrescado} actualizadas (${fam || "-"}) | ${resumenSwr["refresco-ya-en-curso"]} ya en curso en otro proceso | ${resumenSwr["refresco-no-vale"]} sin guardar (fallo) | ${resumenSwr["refresco-fallo"]} con error | la más lenta ${resumenSwr.ms} ms`);
+  resumenSwr.refrescado = 0; resumenSwr["refresco-no-vale"] = 0; resumenSwr["refresco-fallo"] = 0; resumenSwr["refresco-ya-en-curso"] = 0; resumenSwr.ms = 0; resumenSwr.familias.clear();
+}
+
+function programarSwr(clave: string, tarea: () => Promise<void>): boolean {
+  const envuelta = dedupSwr.envolver(clave, tarea);
+  if (!envuelta) return true;                       // ya se está actualizando en este proceso
+  const correr = async () => { try { await envuelta(); } finally { cerrarTandaSwr(); } };
+  if (ENTORNO_FONDO.disponible) {
+    const compuerta = compuertaDeFondo();
+    // Sin frontera no hay «detrás de la respuesta»: se sirve la copia y se suelta la marca
+    // para que la actualice el próximo pedido que sí tenga frontera.
+    if (!compuerta) { dedupSwr.soltar(clave); return false; }
+    try {
+      waitUntil((async () => { await compuerta; await correr(); })());
+      return true;
+    } catch (e) {
+      console.error("[swr] waitUntil lanzó; se sirve la copia sin actualizar:", e);
+      dedupSwr.soltar(clave);
+      return false;
+    }
+  }
+  // Desarrollo y bancos: el proceso sigue vivo; corre después de ceder al event loop.
+  setImmediate(() => { void correr(); });
+  return true;
+}
+
+async function apartarSwr(clave: string): Promise<boolean> {
+  if (!redis) return true;                           // en memoria basta con la deduplicación del proceso
+  try {
+    const r = await redis.set(`swr:${clave}`, "1", { nx: true, px: APARTADO_SWR_MS });
+    anotar((m) => { m.redis.llamadasLogicas += 1; m.redis.intentosHttp += 1; m.redis.comandos += 1; });
+    return r === "OK";
+  } catch (e) {
+    console.error("[swr] la reserva falló; no se actualiza ahora:", e);
+    return false;
+  }
+}
+
+/** `cached` con copia utilizable: fresco → valor; vencido con copia → copia + actualización detrás. */
+export function cachedSwr<T>(
+  key: string, plazos: PlazosSwr, fetcher: () => Promise<T>, vale: (v: T) => boolean = () => true,
+): Promise<T> {
+  return resolverSwr<T>({
+    clave: key, legado: key, plazos,
+    leer: (k) => batchGet<unknown>(k),
+    escribir: (k, v, ttl) => guardar(k, v, ttl),
+    producir: fetcher, vale,
+    ahora: () => Date.now() + desfaseRelojSwr,
+    programar: (tarea) => programarSwr(key, tarea),
+    apartar: apartarSwr,
+    avisar: avisarSwr,
+  });
+}
+
+/** Igual, para las familias LOCALIZADAS (exige la marca de lib/claves.ts). */
+export function cachedLocSwr<T>(
+  key: ClaveLocalizada, plazos: PlazosSwr, fetcher: () => Promise<T>, vale: (v: T) => boolean = () => true,
+): Promise<T> {
+  return cachedSwr(key, plazos, fetcher, vale);
+}
+
+// Sólo para bancos y pruebas fuera de Producción: corre el reloj de «fresco hasta» (no el
+// vencimiento real de Redis) para simular una copia vencida sin esperar horas.
+let desfaseRelojSwr = 0;
+export function desfasarRelojSwr(ms: number): void {
+  if (process.env.VERCEL_ENV === "production") throw new Error("desfasarRelojSwr no se usa en Producción");
+  desfaseRelojSwr = ms;
 }
 
 // --- El turno del Home (Etapa 2, #17) ----------------------------------------

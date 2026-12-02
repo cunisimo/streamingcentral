@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { conCors, opcionesCors } from "@/lib/cors";
+import { conFrontera } from "@/lib/fondo-frontera";
 import { usuarioDeToken } from "@/lib/supabase";
 import { withMetricas } from "@/lib/cache";
 import { conDescartesRegistrados } from "@/lib/fallos-tmdb";
@@ -56,5 +57,5 @@ async function manejar(req: NextRequest) {
 // `conCors` envuelve la Response FINAL, así que ningún camino de salida queda
 // sin encabezados. `opcionesCors` NO recibe el handler, así que el preflight no
 // puede ejecutar la lógica de la ruta. Ver lib/cors.ts.
-export const POST = conCors(manejar, "POST");
+export const POST = conFrontera(conCors(manejar, "POST"));
 export const OPTIONS = opcionesCors("POST");

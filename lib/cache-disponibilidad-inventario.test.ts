@@ -52,7 +52,9 @@ const SUPERFICIES: Superficie[] = [
   // --- Cachean títulos enriquecidos: NECESITAN el contexto -------------------
   {
     nombre: "card de un título (cardsByIds)", archivo: "lib/enrich.ts",
-    ancla: "cachedLocIf(claveCard(", ttl: "TTL.catalog (24 h)", enriquece: true,
+    // 02/12/2026: la tarjeta guardada ya no lleva plataformas (se resuelven al leer), pero su
+    // productor sigue abriendo el contexto por los fallos de reparación de idioma.
+    ancla: "cachedLocSwr(claveCard(", ttl: "SWR.tarjeta (3 d fresca / 30 d copia)", enriquece: true,
   },
   {
     nombre: "búsqueda", archivo: "lib/enrich.ts",
@@ -90,18 +92,18 @@ const SUPERFICIES: Superficie[] = [
   },
   {
     nombre: "recomendados del mismo título", archivo: "lib/reco.ts",
-    ancla: "cachedLocIf(claveRecoMismo(", ttl: "TTL.catalog (24 h)", enriquece: false,
+    ancla: "cachedLocSwr(claveRecoMismo(", ttl: "SWR.fuentesReco (7 d fresca / 14 d copia)", enriquece: false,
     motivo: "guarda los `recommendations` CRUDOS que vienen dentro de titleDetails, "
       + "sin enriquecer: el enriquecido pasa después, ya fuera de esta caché",
   },
   {
     nombre: "perfil de un título", archivo: "lib/reco.ts",
-    ancla: "cachedLocIf(claveRecoPerfil(", ttl: "TTL.catalog (24 h)", enriquece: false,
+    ancla: "cachedLocSwr(claveRecoPerfil(", ttl: "SWR.fuentesReco (7 d fresca / 14 d copia)", enriquece: false,
     motivo: "guarda keywords y géneros para puntuar, no títulos ni plataformas",
   },
   {
     nombre: "cruce de recomendaciones", archivo: "lib/reco.ts",
-    ancla: "cachedLocIf(", ttl: "TTL.catalog (24 h)", enriquece: false,
+    ancla: "claveRecoCruce(tipo, id,", ttl: "SWR.fuentesReco (7 d fresca / 14 d copia)", enriquece: false,
     motivo: "guarda candidatos CRUDOS de discover; el enriquecido y su filtro por "
       + "plataformas ocurren después, fuera de la caché",
   },
@@ -133,7 +135,7 @@ function llamadasCache(): { archivo: string; total: number }[] {
       const rel = path.relative(raiz, p).split(path.sep).join("/");
       // `servirConTurno` es la caché del Home desde la Etapa 2: cuenta como superficie.
       // (`(?<!function )` deja afuera la declaración en lib/home-servir.ts.)
-      const n = (codigo(rel).match(/(?<!function )\b(?:cachedLoc(?:If)?|servirConTurno(?:<[^>]*>)?)\s*\(/g) ?? []).length;
+      const n = (codigo(rel).match(/(?<!function )\b(?:cachedLoc(?:If|Swr)?|servirConTurno(?:<[^>]*>)?)\s*\(/g) ?? []).length;
       if (n) out.push({ archivo: rel, total: n });
     }
   };
@@ -173,7 +175,7 @@ test("las que NO enriquecen tienen un motivo escrito", () => {
 });
 
 test("toda superficie con TTL tiene el TTL declarado", () => {
-  for (const s of SUPERFICIES) assert.match(s.ttl, /TTL\.\w+/, `${s.nombre}: falta el TTL`);
+  for (const s of SUPERFICIES) assert.match(s.ttl, /(?:TTL|SWR)\.\w+/, `${s.nombre}: falta el TTL`);
 });
 
 // ============================================================================

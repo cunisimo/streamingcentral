@@ -63,7 +63,7 @@ test("S2 lib/enrich.ts usa settleAll del módulo puro y ya no tiene el suyo", ()
 
 test("S3 lib/enrich.ts titleCard: una card que falla por TMDB no se guarda", () => {
   const s = codigo("lib/enrich.ts");
-  const i = s.indexOf("cachedLocIf(claveCard(");
+  const i = s.indexOf("cachedLocSwr(claveCard(");
   const tramo = s.slice(i, i + 2200);
   assert.match(tramo, /registrarDescarteTmdb\(e, "titleCard"\)/);
 });
@@ -136,7 +136,8 @@ test("no hay limitador, cadencias, pausa distribuida ni circuito, y COMPOSICION_
     const s = codigo(rel);
     assert.doesNotMatch(s, /RESERVAR|tmdb:cadencia|tmdb:pausa|circuito|AIMD/i, rel);
     // Etapa 3.b: `waitUntil` es deliberado y vive sólo en el adaptador del Home (lib/etapa3b-cableado.test.ts lo fija).
-    if (rel !== "lib/home.ts") assert.doesNotMatch(s, /waitUntil/, rel);
+    // 02/12/2026: la copia utilizable (lib/cache.ts) también lo usa, con la misma frontera.
+    if (rel !== "lib/home.ts" && rel !== "lib/cache.ts") assert.doesNotMatch(s, /waitUntil/, rel);
   }
   assert.match(codigo("lib/home-servir.ts"), /COMPOSICION_MAX_MS: 16_000/);
   assert.equal(fs.existsSync(path.join(raiz, "lib/tmdb-tasa.ts")), false);

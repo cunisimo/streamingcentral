@@ -5,6 +5,7 @@ import { descartesDeToken } from "@/lib/reco-descartes-servidor";
 import { senalesDeToken } from "@/lib/reco-senales-servidor";
 import type { MediaType, PlatformCode } from "@/lib/types";
 import { conCors, opcionesCors } from "@/lib/cors";
+import { conFrontera } from "@/lib/fondo-frontera";
 
 export const dynamic = "force-dynamic";
 // Enriquece hasta 80 candidatos (1 providersOf cada uno). Con todo cacheado es
@@ -116,5 +117,5 @@ async function manejar(req: NextRequest) {
 // `conCors` envuelve la Response FINAL, así que ningún camino de salida queda
 // sin encabezados. `opcionesCors` NO recibe el handler, así que el preflight no
 // puede ejecutar la lógica de la ruta. Ver lib/cors.ts.
-export const POST = conCors(manejar, "POST");
+export const POST = conFrontera(conCors(manejar, "POST"));
 export const OPTIONS = opcionesCors("POST");

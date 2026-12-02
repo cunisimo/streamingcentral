@@ -13,6 +13,7 @@ import { platformByCode } from "@/lib/providers-ar";
 import { SITIO_PUBLICO } from "@/lib/compartir";
 import type { MediaType, PlatformCode } from "@/lib/types";
 import { conCors, opcionesCors } from "@/lib/cors";
+import { conFrontera } from "@/lib/fondo-frontera";
 import { conDescartesRegistrados, registrarDescarteTmdb } from "@/lib/fallos-tmdb";
 
 export const dynamic = "force-dynamic";
@@ -184,5 +185,5 @@ async function manejar(req: NextRequest) {
 // en vez de bajar un archivo roto— y recién después navega para descargar. La
 // navegación no necesita CORS; **el fetch sí**, y dentro del contenedor es
 // cross-origin. Sin esto el botón "Recordarme" falla antes de descargar nada.
-export const GET = conCors(manejar, "GET");
+export const GET = conFrontera(conCors(manejar, "GET"));
 export const OPTIONS = opcionesCors("GET");

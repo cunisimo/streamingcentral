@@ -39,7 +39,7 @@
 // keyword —2 de cada 40 títulos del catálogo AR, siempre de pocos votos— ese
 // título aporta solo por su mismo tipo.
 import "server-only";
-import { cached, cachedLoc, cachedLocIf, TTL } from "./cache";
+import { cached, cachedLoc, cachedLocIf, cachedLocSwr, SWR, TTL } from "./cache";
 import { claveReco, claveRecoCruce, claveRecoMismo, claveRecoPerfil } from "./claves";
 import {
   HUELLA_IDIOMA, IDIOMA_BASE, IDIOMA_FALLBACK, claveMixta, clavePorId,
@@ -154,7 +154,7 @@ const detalleRespaldo = (tipo: MediaType, id: number) =>
 
 export async function recomendadosDe(tipo: MediaType, id: number): Promise<RawTitle[]> {
   let fallo = false;
-  return cachedLocIf(claveRecoMismo(tipo, id, HUELLA_IDIOMA), TTL.catalog, async () => {
+  return cachedLocSwr(claveRecoMismo(tipo, id, HUELLA_IDIOMA), SWR.fuentesReco, async () => {
     // `/recommendations` viene dentro de titleDetails vía append_to_response, así
     // que esto no cuesta una llamada extra sobre la ficha.
     const d = await detalleBase(tipo, id);
@@ -192,7 +192,7 @@ export async function perfilDe(tipo: MediaType, id: number): Promise<PerfilTemat
   // por cada título ya cacheado — y encima solo hasta que expire el TTL, así que
   // sería un bug que se cura solo y no se puede reproducir después.
   let falloPerfil = false;
-  return cachedLocIf(claveRecoPerfil(tipo, id, HUELLA_IDIOMA), TTL.catalog, async () => {
+  return cachedLocSwr(claveRecoPerfil(tipo, id, HUELLA_IDIOMA), SWR.fuentesReco, async () => {
     // `titulo` se guarda en el cache y es localizado. Hoy solo se usa para
     // puntuar y para los logs, pero una clave localizada que no se repara es
     // una clave que va a mostrar el idioma viejo el día que alguien la muestre.
@@ -233,9 +233,9 @@ export async function cruzadosDe(
   const ids = codesToTmdbIds(providers);
   if (!ids.length) return { items: [], hubo: false };
   let falloCruce = false;
-  const items = await cachedLocIf(
+  const items = await cachedLocSwr(
     claveRecoCruce(tipo, id, [...providers].sort().join(","), sin, HUELLA_IDIOMA),
-    TTL.catalog,
+    SWR.fuentesReco,
     async () => {
       const params = {
         keywords: perfil.keywords,
