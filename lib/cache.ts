@@ -485,16 +485,42 @@ const totalSwr = {
   actualizadas: 0, apartadasPorOtroProceso: 0, sinGuardarPorFallo: 0, conError: 0,
   ultimaTanda: null as null | { hora: string; actualizadas: number; apartadasPorOtroProceso: number; sinGuardarPorFallo: number; conError: number; masLentaMs: number },
 };
-export function estadoSwr() { return { ...totalSwr, enCurso: dedupSwr.enCurso() }; }
+// En Vercel cada ruta corre en su propio proceso: lo de este proceso no lo ve `/api/health`.
+// Por eso, al cerrar cada tanda, las sumas pendientes se acumulan en UN hash de Redis
+// (`swr:salud`, un HINCRBY por campo distinto de cero) y la salud lee ese hash.
+const CLAVE_SALUD_SWR = "swr:salud";
+const pendienteSalud: Record<string, number> = {};
+function sumarSalud(campo: string, n = 1) { pendienteSalud[campo] = (pendienteSalud[campo] ?? 0) + n; }
+async function volcarSalud(ultima: unknown) {
+  const campos = Object.entries(pendienteSalud).filter(([, n]) => n);
+  for (const [k] of campos) pendienteSalud[k] = 0;
+  if (!redis || !campos.length) return;
+  try {
+    const p = redis.pipeline();
+    for (const [k, n] of campos) p.hincrby(CLAVE_SALUD_SWR, k, n);
+    p.hset(CLAVE_SALUD_SWR, { ultimaTanda: JSON.stringify(ultima) });
+    await p.exec();
+  } catch (e) {
+    console.error("[swr] no se pudo volcar la salud:", e);
+  }
+}
+export async function estadoSwr(): Promise<{ proceso: ReturnType<typeof estadoSwrProceso>; acumulado: Record<string, unknown> | null }> {
+  let acumulado: Record<string, unknown> | null = null;
+  if (redis) {
+    try { acumulado = await redis.hgetall<Record<string, unknown>>(CLAVE_SALUD_SWR); } catch { acumulado = null; }
+  }
+  return { proceso: estadoSwrProceso(), acumulado };
+}
+function estadoSwrProceso() { return { ...totalSwr, enCurso: dedupSwr.enCurso() }; }
 
 function avisarSwr(e: EventoSwr) {
-  if (e.tipo === "copia") totalSwr.copiasServidas++;
-  else if (e.tipo === "legado") totalSwr.copiasLegado++;
-  else if (e.tipo === "copia-sin-fondo") totalSwr.copiasSinFondo++;
-  else if (e.tipo === "refrescado") totalSwr.actualizadas++;
-  else if (e.tipo === "refresco-ya-en-curso") totalSwr.apartadasPorOtroProceso++;
-  else if (e.tipo === "refresco-no-vale") totalSwr.sinGuardarPorFallo++;
-  else if (e.tipo === "refresco-fallo") totalSwr.conError++;
+  if (e.tipo === "copia") { totalSwr.copiasServidas++; sumarSalud("copiasServidas"); }
+  else if (e.tipo === "legado") { totalSwr.copiasLegado++; sumarSalud("copiasLegado"); }
+  else if (e.tipo === "copia-sin-fondo") { totalSwr.copiasSinFondo++; sumarSalud("copiasSinFondo"); }
+  else if (e.tipo === "refrescado") { totalSwr.actualizadas++; sumarSalud("actualizadas"); }
+  else if (e.tipo === "refresco-ya-en-curso") { totalSwr.apartadasPorOtroProceso++; sumarSalud("apartadasPorOtroProceso"); }
+  else if (e.tipo === "refresco-no-vale") { totalSwr.sinGuardarPorFallo++; sumarSalud("sinGuardarPorFallo"); }
+  else if (e.tipo === "refresco-fallo") { totalSwr.conError++; sumarSalud("conError"); }
   if (e.tipo === "fresco" || e.tipo === "produce") return;
   anotar((m) => { (m as unknown as { swr?: Record<string, number> }).swr ??= {}; const s = (m as unknown as { swr: Record<string, number> }).swr; s[e.tipo] = (s[e.tipo] ?? 0) + 1; });
   if (e.tipo === "refrescado" || e.tipo === "refresco-no-vale" || e.tipo === "refresco-fallo" || e.tipo === "refresco-ya-en-curso") {
@@ -504,21 +530,22 @@ function avisarSwr(e: EventoSwr) {
   }
 }
 
-function cerrarTandaSwr() {
+async function cerrarTandaSwr() {
   if (dedupSwr.enCurso() > 0) return;
   const total = resumenSwr.refrescado + resumenSwr["refresco-no-vale"] + resumenSwr["refresco-fallo"] + resumenSwr["refresco-ya-en-curso"];
   if (!total) return;
   const fam = [...resumenSwr.familias].map(([f, n]) => `${f}=${n}`).join(" ");
   totalSwr.ultimaTanda = { hora: new Date().toISOString(), actualizadas: resumenSwr.refrescado, apartadasPorOtroProceso: resumenSwr["refresco-ya-en-curso"], sinGuardarPorFallo: resumenSwr["refresco-no-vale"], conError: resumenSwr["refresco-fallo"], masLentaMs: resumenSwr.ms };
+  await volcarSalud(totalSwr.ultimaTanda);
   console.log(`[swr] tanda: ${resumenSwr.refrescado} actualizadas (${fam || "-"}) | ${resumenSwr["refresco-ya-en-curso"]} ya en curso en otro proceso | ${resumenSwr["refresco-no-vale"]} sin guardar (fallo) | ${resumenSwr["refresco-fallo"]} con error | la más lenta ${resumenSwr.ms} ms`);
   resumenSwr.refrescado = 0; resumenSwr["refresco-no-vale"] = 0; resumenSwr["refresco-fallo"] = 0; resumenSwr["refresco-ya-en-curso"] = 0; resumenSwr.ms = 0; resumenSwr.familias.clear();
 }
 
 function programarSwr(clave: string, tarea: () => Promise<void>): boolean {
   const envuelta = dedupSwr.envolver(clave, tarea);
-  if (!envuelta) { totalSwr.deduplicadasEnProceso++; return true; }   // ya se está actualizando acá
-  totalSwr.programadas++;
-  const correr = async () => { try { await envuelta(); } finally { cerrarTandaSwr(); } };
+  if (!envuelta) { totalSwr.deduplicadasEnProceso++; sumarSalud("deduplicadasEnProceso"); return true; }   // ya se está actualizando acá
+  totalSwr.programadas++; sumarSalud("programadas");
+  const correr = async () => { try { await envuelta(); } finally { await cerrarTandaSwr(); } };
   if (ENTORNO_FONDO.disponible) {
     const compuerta = compuertaDeFondo();
     // Sin frontera no hay «detrás de la respuesta»: se sirve la copia y se suelta la marca

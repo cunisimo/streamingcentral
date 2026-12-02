@@ -557,6 +557,8 @@ const INVENTARIO: Fila[] = [
   // Copia utilizable (02/12/2026): `waitUntil` lanzó al registrar la actualización (se sirve la
   // copia sin actualizar) y la reserva `SET NX` de Redis falló (no se actualiza ahora).
   { archivo: "lib/cache.ts", ancla: "catch", clase: "no-tmdb", motivo: "copia utilizable: waitUntil lanzó al registrar la actualización; se sirve la copia y se loguea" },
+  { archivo: "lib/cache.ts", ancla: "catch", clase: "no-tmdb", motivo: "copia utilizable: no se pudieron volcar las sumas de salud a Redis; se loguea" },
+  { archivo: "lib/cache.ts", ancla: "catch", clase: "no-tmdb", motivo: "copia utilizable: no se pudieron leer las sumas de salud de Redis → null" },
   { archivo: "lib/cache.ts", ancla: "catch", clase: "no-tmdb", motivo: "copia utilizable: la reserva SET NX de Redis falló; no se actualiza en esta pasada" },
   // La actualización en segundo plano de una copia vencida: un error (también de TMDB) deja la
   // copia como estaba y se informa en la línea [swr]; ya no hay respuesta que degradar
