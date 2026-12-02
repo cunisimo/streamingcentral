@@ -6,6 +6,11 @@
 //                    colección SOLO de sagas que no se conocían
 //   disponibilidad → `/watch/providers` SOLO de títulos con disponibilidad
 //                    vencida (más vieja que el TTL)
+//   reserva        → lo mismo para la RESERVA (se pide explícitamente). Corre
+//                    ANTES de enriquecer: así la selección promueve con datos
+//                    de hoy y no con los de cuando se enriqueció.
+//   chip           → lo mismo para las filas de title_availability que son
+//                    SÓLO del chip "Mágica Navidad" (ids de la foto).
 //
 // Cada operación terminada se anota en el diario antes de pasar a la otra. Si
 // algo corta la corrida (presupuesto, Ctrl+C, un fallo), NO se toca el estado:
@@ -15,10 +20,11 @@
 import { PresupuestoAgotado, FalloTmdb, Detenido429, OperacionProhibida } from "./cliente-tmdb.mjs";
 import {
   FAMILIAS, IDIOMA, paramsDescubrir, claveDescubrir, claveDetalle, claveDisp, claveColeccion,
-  construirTitulo, proveedoresDe, esSecuelaInferida, sagaDeColeccion, dispVencida, faltanDatos,
-  descarteVigente, progresoDesdeDiario,
+  claveDispReserva, claveDispChip, construirTitulo, proveedoresDe, flatrateDe, esSecuelaInferida,
+  sagaDeColeccion, dispVencida, faltanDatos, descarteVigente, progresoDesdeDiario,
+  reservaARefrescar, chipARefrescar,
 } from "./nucleo.mjs";
-import { llenarObjetivo, FIN_DE_DATOS } from "./seleccion.mjs";
+import { llenarObjetivo, FIN_DE_DATOS, motivoNoServible } from "./seleccion.mjs";
 import { colaVigente } from "./reconciliar.mjs";
 
 /** Una consulta de la cola falló: se corta en vez de decidir sin el dato. */
@@ -100,6 +106,24 @@ export async function ejecutar({ estado, diario, cliente, cfg, detener = () => f
       progreso.descubrir = { reutilizado: estado.descubrimiento.at, candidatos: candidatos.size };
     }
 
+    // ── 1b. Reserva ───────────────────────────────────────────────────────
+    // Misma consulta que el pool, con su propio espacio de claves en el
+    // diario. Va antes de enriquecer: la selección usa la reserva YA refrescada.
+    const dispReserva = {};
+    if (cfg.fases.reserva) {
+      const objetivo = reservaARefrescar(estado, cfg);
+      for (const t of objetivo) {
+        const r = await operacion(claveDispReserva(t.tmdb_id), async () => {
+          const wp = await cliente.pedir("disponibilidad-reserva", `/movie/${t.tmdb_id}/watch/providers`);
+          return { providers: wp ? proveedoresDe(wp) : [], providers_flatrate: wp ? flatrateDe(wp) : [], at: ahoraIso, existe: !!wp };
+        });
+        if (r) dispReserva[t.tmdb_id] = r;
+      }
+      progreso.reserva = { objetivo: objetivo.length, hechas: Object.keys(dispReserva).length };
+      log(`reserva: ${Object.keys(dispReserva).length}/${objetivo.length}`);
+    }
+    const reservaActual = Object.fromEntries(Object.entries(estado.reserva ?? {}).map(([id, t]) => [id, dispReserva[id] ? { ...t, ...dispReserva[id], disp_at: dispReserva[id].at } : t]));
+
     // ── 2. Enriquecer ─────────────────────────────────────────────────────
     const nuevos = [];
     const reservaNueva = [];
@@ -116,6 +140,8 @@ export async function ejecutar({ estado, diario, cliente, cfg, detener = () => f
       const faltantes = Object.values(titulos).filter(faltanDatos).map((t) => ({ id: t.tmdb_id, familia: t.familia ?? "principal", existente: true }));
       let objetivo = [];
 
+      const reservaPromovible = Object.values(reservaActual).filter((t) => !dispVencida(t, cfg.ahoraMs, cfg.ttlDispDias));
+      const reservaVencida = Object.keys(reservaActual).length - reservaPromovible.length;
       if (cfg.seleccion) {
         // Con COLA (el modo normal): se recorre en orden hasta llenar el
         // objetivo de títulos SERVIBLES; lo que sirve pero no entra va a reserva.
@@ -135,7 +161,9 @@ export async function ejecutar({ estado, diario, cliente, cfg, detener = () => f
           // Reglas editoriales (anime, stand-up, lista versionada) y la reserva
           // previa, para que el último recurso nunca promueva un excluido.
           excluidos: cfg.seleccion.excluidos ?? null,
-          reservaInicial: Object.values(estado.reserva ?? {}).map((t) => ({ ...t, _pos: t.reserva_pos ?? Infinity })),
+          // Sólo reserva con disponibilidad VIGENTE: lo que no se refrescó
+          // (fase `reserva`) no se promueve con el dato de cuando se enriqueció.
+          reservaInicial: reservaPromovible.map((t) => ({ ...t, _pos: t.reserva_pos ?? Infinity })),
         });
         for (const d of seleccion.descartes) descartados[d.id] ??= { motivo: d.motivo, at: ahoraIso };
         for (const t of seleccion.aceptados) nuevos.push({ ...t, _existente: false });
@@ -178,7 +206,7 @@ export async function ejecutar({ estado, diario, cliente, cfg, detener = () => f
         objetivo: seleccion ? seleccion.cuotas.total : objetivo.length, faltantes: faltantes.length,
         incorporados: nuevos.filter((t) => !t._existente).length, reserva: reservaNueva.length,
         descartados: Object.keys(descartados).length, descartesReusados, sagasConsultadas: Object.keys(sagasNuevas).length,
-        ...(seleccion ? { consultasDeCola: seleccion.consultas, cortas: seleccion.cont.cortas, decadas: seleccion.cont.decadas, completo: seleccion.completo } : {}),
+        ...(seleccion ? { consultasDeCola: seleccion.consultas, cortas: seleccion.cont.cortas, decadas: seleccion.cont.decadas, completo: seleccion.completo, reservaVencida } : {}),
       };
       log(`enriquecer: ${progreso.enriquecer.incorporados} nuevos, ${progreso.enriquecer.descartados} descartados`);
     }
@@ -202,10 +230,27 @@ export async function ejecutar({ estado, diario, cliente, cfg, detener = () => f
       log(`disponibilidad: ${Object.keys(disp).length}/${vencidas.length}`);
     }
 
+    // ── 4. Chip "Mágica Navidad" ──────────────────────────────────────────
+    // Filas de title_availability que no son de la ruleta. Mismo cliente,
+    // presupuesto, ritmo, 429 y diario; claves propias.
+    const dispChip = {};
+    if (cfg.fases.chip) {
+      const ids = chipARefrescar(cfg);
+      for (const id of ids) {
+        const r = await operacion(claveDispChip(id), async () => {
+          const wp = await cliente.pedir("disponibilidad-chip", `/movie/${id}/watch/providers`);
+          return { providers: wp ? proveedoresDe(wp) : [], at: ahoraIso, existe: !!wp };
+        });
+        if (r) dispChip[id] = r;
+      }
+      progreso.chip = { objetivo: ids.length, hechas: Object.keys(dispChip).length };
+      log(`chip: ${Object.keys(dispChip).length}/${ids.length}`);
+    }
+
     if (fallos.length) return { completo: false, motivo: "fallos", fallos, progreso: progresoDesdeDiario(diario.entradas(), estado, cfg) };
     return {
       completo: true, fallos, progreso,
-      ...fusionar(estado, { candidatos, nuevos, reservaNueva, descartados, disp, sagasNuevas, ahoraIso, cfg }),
+      ...fusionar(estado, { candidatos, nuevos, reservaNueva, descartados, disp, dispReserva, dispChip, sagasNuevas, ahoraIso, cfg }),
     };
   } catch (e) {
     if (e instanceof PresupuestoAgotado) corte = "presupuesto";
@@ -235,7 +280,7 @@ export function acumularCandidato(candidatos, fam, ventana, it) {
   candidatos.set(it.id, c);
 }
 
-export function fusionar(estado, { candidatos, nuevos, reservaNueva = [], descartados, disp, sagasNuevas, ahoraIso, cfg }) {
+export function fusionar(estado, { candidatos, nuevos, reservaNueva = [], descartados, disp, dispReserva = {}, dispChip = {}, sagasNuevas, ahoraIso, cfg }) {
   const sig = structuredClone(estado);
   const pendientes = new Set(sig.metadatos_pendientes_sql ?? []);
   const dif = { incorporados: [], datosCompletados: [], metadatosDesdeDescubrir: 0, disponibilidad: { cambiadas: [], sinPlataforma: [], sinCambios: 0 }, descartados: Object.keys(descartados).length, noReaparecen: 0 };
@@ -250,6 +295,22 @@ export function fusionar(estado, { candidatos, nuevos, reservaNueva = [], descar
       // Todavía no fueron a ningún SQL: quedan anotados hasta la próxima carga.
       pendientes.add(Number(id));
     }
+  }
+  // Reserva refrescada: antes de incorporar, así lo promovido entra con el dato nuevo.
+  dif.reserva = { refrescadas: 0, cambiadas: [], sinFlatrateYump: [], sinCambios: 0 };
+  for (const [id, r] of Object.entries(dispReserva)) {
+    const t = sig.reserva?.[id];
+    if (!t) continue;
+    dif.reserva.refrescadas++;
+    const antes = JSON.stringify([...(t.providers_flatrate ?? [])].sort());
+    if (antes !== JSON.stringify([...r.providers_flatrate].sort())) dif.reserva.cambiadas.push({ tmdb_id: Number(id), title: t.title, antes: t.providers_flatrate ?? [], despues: r.providers_flatrate });
+    else dif.reserva.sinCambios++;
+    t.providers = r.providers; t.providers_flatrate = r.providers_flatrate; t.disp_at = r.at;
+    if (motivoNoServible(t) === "sin-flatrate-yump") dif.reserva.sinFlatrateYump.push(Number(id));
+  }
+  if (Object.keys(dispChip).length) {
+    sig.chip_disponibilidad ??= {};
+    for (const [id, r] of Object.entries(dispChip)) sig.chip_disponibilidad[id] = { providers: r.providers, at: r.at, existe: r.existe };
   }
   const descubiertoAhora = [...candidatos.values()].some((c) => !c.reutilizado);
   if (descubiertoAhora) dif.noReaparecen = Object.keys(sig.titulos).filter((id) => !candidatos.has(Number(id))).length;
@@ -272,8 +333,10 @@ export function fusionar(estado, { candidatos, nuevos, reservaNueva = [], descar
   // ampliación. Al promoverlos, su disponibilidad se revisa por TTL como la de
   // cualquier título.
   sig.reserva ??= {};
-  for (const t of reservaNueva) { const { _pos, _motivo, ...r } = t; sig.reserva[r.tmdb_id] = { ...r, reserva_motivo: _motivo, reserva_pos: _pos }; }
-  dif.reserva = reservaNueva.length;
+  // `?? r.reserva_motivo`: lo que ya estaba en reserva y no se promovió vuelve
+  // sin `_motivo`; antes perdía el suyo (quedaba undefined).
+  for (const t of reservaNueva) { const { _pos, _motivo, ...r } = t; sig.reserva[r.tmdb_id] = { ...r, reserva_motivo: _motivo ?? r.reserva_motivo, reserva_pos: _pos }; }
+  dif.reservaNueva = reservaNueva.length;
   for (const [cid, s] of Object.entries(sagasNuevas)) sig.sagas[cid] = s;
 
   for (const [id, r] of Object.entries(disp)) {
@@ -299,5 +362,5 @@ export function fusionar(estado, { candidatos, nuevos, reservaNueva = [], descar
       candidatos: Object.fromEntries([...candidatos].map(([id, c]) => [id, { fams: c.fams, wp: c.wp, wc: c.wc, vc: c.vc, va: c.va, pop: c.pop }])),
     };
   }
-  return { estado: sig, diferencias: dif, dispActualizada: disp };
+  return { estado: sig, diferencias: dif, dispActualizada: disp, chipActualizada: dispChip };
 }

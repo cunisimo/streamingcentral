@@ -62,6 +62,10 @@ export const claveDescubrir = (fam, v, pagina) => `descubrir:${fam}:${v[0].slice
 export const claveDetalle = (id) => `detalle:${id}`;
 export const claveDisp = (id) => `disp:${id}`;
 export const claveColeccion = (id) => `coleccion:${id}`;
+// La reserva y las filas exclusivas del chip navideño usan su PROPIO espacio de
+// claves: un `disp:` del pool no responde por la reserva ni al revés.
+export const claveDispReserva = (id) => `disp-reserva:${id}`;
+export const claveDispChip = (id) => `disp-chip:${id}`;
 
 // --- Del detalle de TMDB a una fila del pool ----------------------------------
 // Misma forma que generaban los scripts anteriores, más `release_date` y la
@@ -94,6 +98,11 @@ const sinAcentos = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "
 export function proveedoresDe(watchProviders) {
   const r = watchProviders?.results?.[REGION] ?? null;
   return [...new Set([...(r?.flatrate ?? []), ...(r?.free ?? []), ...(r?.ads ?? [])].map((p) => p.provider_name))];
+}
+
+/** Sólo suscripción (flatrate): es lo que decide si un título es servible. */
+export function flatrateDe(watchProviders) {
+  return [...new Set((watchProviders?.results?.[REGION]?.flatrate ?? []).map((p) => p.provider_name))];
 }
 
 /**
@@ -194,6 +203,24 @@ const DIA_MS = 86_400_000;
 export function dispVencida(titulo, ahoraMs, ttlDias) {
   if (!titulo.disp_at) return true;
   return ahoraMs - Date.parse(titulo.disp_at) > ttlDias * DIA_MS;
+}
+
+/**
+ * Reserva con disponibilidad vencida, lo más viejo primero (si el presupuesto
+ * corta, corta en lo más fresco). La fase del pool NO la mira: hasta diciembre
+ * de 2026 la reserva no se refrescaba nunca y se promovía (y se mandaba a
+ * Claude) con la disponibilidad con la que se enriqueció.
+ */
+export function reservaARefrescar(estado, cfg) {
+  return Object.values(estado.reserva ?? {})
+    .filter((t) => dispVencida(t, cfg.ahoraMs, cfg.ttlDispDias))
+    .sort((a, b) => (a.disp_at ?? "").localeCompare(b.disp_at ?? "") || a.tmdb_id - b.tmdb_id)
+    .slice(0, cfg.maxReserva ?? Infinity);
+}
+
+/** Ids exclusivos del chip a refrescar (salen de la foto de Producción). */
+export function chipARefrescar(cfg) {
+  return [...new Set(cfg.chipIds ?? [])].sort((a, b) => a - b).slice(0, cfg.maxChip ?? Infinity);
 }
 
 /** Datos que faltan de verdad: los que el detalle traería y la fila no tiene. */
@@ -308,6 +335,12 @@ export function planificar(estado, diario, cfg) {
   const dispObjetivo = fases.disponibilidad ? vencidas.slice(0, maxDisponibilidad) : [];
   const dispHechas = dispObjetivo.filter((t) => diario.has(claveDisp(t.tmdb_id))).length;
 
+  // 3b. Reserva y chip: cada una con su propio espacio de claves en el diario.
+  const resObj = fases.reserva ? reservaARefrescar(estado, cfg) : [];
+  const resHechas = resObj.filter((t) => diario.has(claveDispReserva(t.tmdb_id))).length;
+  const chipObj = fases.chip ? chipARefrescar(cfg) : [];
+  const chipHechas = chipObj.filter((id) => diario.has(claveDispChip(id))).length;
+
   // 4. Sagas: las de los nuevos se conocen recién con su detalle. Estimación
   // con la proporción que tiene hoy el pool.
   const conSaga = titulos.filter((t) => t.coleccion?.id);
@@ -326,6 +359,8 @@ export function planificar(estado, diario, cfg) {
     descubrir: desc.paginasPrevistas,
     detalle: fases.enriquecer ? (sel ? (sel.pendientes ? detalleCola : Math.max(0, detalleCola - detalleHechos)) : nuevos.length - detalleHechos) + faltantes.length : 0,
     disponibilidad: dispObjetivo.length - dispHechas,
+    ...(fases.reserva ? { "disponibilidad-reserva": resObj.length - resHechas } : {}),
+    ...(fases.chip ? { "disponibilidad-chip": chipObj.length - chipHechas } : {}),
     // Colecciones: las sagas que YA están sin resolver (exacto) más una
     // estimación sólo para los detalles que todavía faltan. Con la selección
     // cerrada (0 detalles pendientes) el número es exacto; antes se aplicaba
@@ -344,6 +379,8 @@ export function planificar(estado, diario, cfg) {
     nuevos: { cantidad: nuevos.length, exacto: desc.exacto && desc.paginasPrevistas === 0, yaEnriquecidos: detalleHechos },
     datosFaltantes: faltantes.length,
     disponibilidad: { vencidas: vencidas.length, vigentes, objetivo: dispObjetivo.length, yaHechas: dispHechas, ttlDias: ttlDispDias },
+    reserva: { total: Object.keys(estado.reserva ?? {}).length, objetivo: resObj.length, yaHechas: resHechas },
+    chip: { objetivo: chipObj.length, yaHechas: chipHechas },
     reutilizados: {
       metadatos: titulos.length - faltantes.length,
       disponibilidadVigente: vigentes,
@@ -369,6 +406,16 @@ export function planificar(estado, diario, cfg) {
 export function selloAR(ms) {
   const hora = new Date(ms).toLocaleTimeString("en-GB", { timeZone: "America/Argentina/Buenos_Aires", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
   return `${fechaAR(ms)}-${hora.replace(":", "")}`;
+}
+
+/**
+ * Sello con SEGUNDOS para los archivos que no se pueden pisar (SQL y respaldo
+ * del pool). Con el día solo, dos tandas del mismo día escribían el mismo
+ * `carga-ruleta-incremental-<fecha>-1.sql` y la segunda borraba la primera.
+ */
+export function selloArchivoAR(ms) {
+  const hora = new Date(ms).toLocaleTimeString("en-GB", { timeZone: "America/Argentina/Buenos_Aires", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
+  return `${fechaAR(ms)}-${hora.replaceAll(":", "")}`;
 }
 
 export function fechaAR(ms) {
@@ -430,5 +477,7 @@ export function progresoDesdeDiario(diario, estado, cfg) {
     );
     out.disponibilidad = { hechas: contar("disp:"), objetivo };
   }
+  if (cfg.fases.reserva) out.reserva = { hechas: contar("disp-reserva:"), objetivo: reservaARefrescar(estado, cfg).length };
+  if (cfg.fases.chip) out.chip = { hechas: contar("disp-chip:"), objetivo: chipARefrescar(cfg).length };
   return out;
 }

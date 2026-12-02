@@ -1,3 +1,4 @@
+import { SUPRESIONES } from "../../lib/supresiones-disponibilidad.ts";
 // Selección estratificada y determinística de títulos NUEVOS para la ruleta.
 //
 // El objetivo no es "procesar N candidatos" sino conseguir N títulos FINALES
@@ -25,16 +26,46 @@
 
 // Nombres de `watch/providers` de las plataformas de Yump: los de
 // lib/roulette-providers.ts. Hay un test que falla si divergen.
-export const NOMBRES_YUMP = [
-  "Netflix", "Disney Plus", "HBO Max", "Amazon Prime Video",
-  "Apple TV", "Apple TV Amazon Channel",
-  "Paramount Plus", "Paramount+ Amazon Channel",
-  "MUBI", "MUBI Amazon Channel",
-  "Universal+ Amazon Channel", "MovistarTV", "Claro video",
-  "VIX ", "ViX Premium Amazon Channel", "DIRECTV GO",
-  "Crunchyroll", "Crunchyroll Amazon Channel", "OnDemandKorea",
-];
+// Por código de plataforma, igual que el mapa NOMBRES de ese archivo: hace
+// falta para aplicar las supresiones, que nombran la plataforma por código.
+export const NOMBRES_POR_CODIGO = {
+  n: ["Netflix"], d: ["Disney Plus"], m: ["HBO Max"], p: ["Amazon Prime Video"],
+  at: ["Apple TV", "Apple TV Amazon Channel"],
+  pp: ["Paramount Plus", "Paramount+ Amazon Channel"],
+  mb: ["MUBI", "MUBI Amazon Channel"],
+  un: ["Universal+ Amazon Channel"], mv: ["MovistarTV"], cv: ["Claro video"],
+  vx: ["VIX ", "ViX Premium Amazon Channel"], dg: ["DIRECTV GO"],
+  cr: ["Crunchyroll", "Crunchyroll Amazon Channel"], ok: ["OnDemandKorea"],
+  sp: [],
+};
+export const NOMBRES_YUMP = Object.values(NOMBRES_POR_CODIGO).flat();
 const YUMP = new Set(NOMBRES_YUMP);
+
+// Supresiones de disponibilidad (lib/supresiones-disponibilidad.ts, issue
+// #24): lo que TMDB afirma y el dueño verificó DENTRO de la plataforma que no
+// está. Se lee el MISMO registro que usa la app (Node ≥ 23.6 importa .ts sin
+// compilar; ese archivo sólo tiene `import type`). Un título cuya única
+// plataforma de Yump está suprimida NO es servible: no se promueve ni se
+// manda a Claude. El SQL de disponibilidad sigue escribiendo lo que dice TMDB:
+// la app aplica la supresión al leer, igual que con `pv3:`.
+export function suprimidosDe(supresiones) {
+  const m = new Map();
+  for (const s of supresiones) {
+    if (!s.activa || s.region !== "AR" || !s.clave.startsWith("movie:")) continue;
+    const id = Number(s.clave.slice(6));
+    const set = m.get(id) ?? new Set();
+    for (const n of NOMBRES_POR_CODIGO[s.plataforma] ?? []) set.add(n);
+    m.set(id, set);
+  }
+  return m;
+}
+const SUPRIMIDOS = suprimidosDe(SUPRESIONES);
+
+/** Flatrate de Yump que queda después de aplicar las supresiones activas. */
+export function flatrateYumpEfectivo(t, suprimidos = SUPRIMIDOS) {
+  const quitar = suprimidos.get(Number(t?.tmdb_id));
+  return (t?.providers_flatrate ?? []).filter((p) => YUMP.has(p) && !quitar?.has(p));
+}
 
 export const DECADAS = ["<1980", "1980s", "1990s", "2000s", "2010s", "2020s"];
 export const CORTA_MAX_MIN = 90;
@@ -180,14 +211,13 @@ export function esStandUp(t) {
   return comedia && (t?.runtime ?? 999) <= 100 && RX_STAND_UP.test(t?.overview ?? "");
 }
 
-export function motivoNoServible(t, { excluidos = null } = {}) {
+export function motivoNoServible(t, { excluidos = null, suprimidos = SUPRIMIDOS } = {}) {
   if (!t) return "no-existe";
   const editorial = excluidos?.get?.(t.tmdb_id) ?? excluidos?.get?.(String(t.tmdb_id));
   if (editorial) return editorial.motivo;
   if (esAnime(t)) return "anime";
   if (esStandUp(t)) return "stand-up";
-  const flat = t.providers_flatrate ?? [];
-  if (!flat.some((p) => YUMP.has(p))) return "sin-flatrate-yump";
+  if (!flatrateYumpEfectivo(t, suprimidos).length) return "sin-flatrate-yump";
   if (!t.overview) return "sin-sinopsis";
   if (t.runtime == null) return "sin-duracion";
   if (t.year == null) return "sin-anio";

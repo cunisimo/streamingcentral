@@ -29,12 +29,14 @@ async function leerTodo(tabla, columnas, filtro) {
   }
 }
 
-const rt = await leerTodo("roulette_titles", "tmdb_id,media_type,razon,advertencia,requiere_contexto,excluido_motivo", "tmdb_id=not.is.null");
+// Votos, duración y año (desde 2026-12): con ellos --reconciliar puede
+// comprobar que los votos pendientes ya se cargaron, en vez de suponerlo.
+const rt = await leerTodo("roulette_titles", "tmdb_id,media_type,razon,advertencia,requiere_contexto,excluido_motivo,vote_count,vote_average,runtime,year", "tmdb_id=not.is.null");
 const ta = await leerTodo("title_availability", "tmdb_id,media_type,providers,checked_at", "region=eq.AR");
 const foto = {
   at: new Date().toISOString(),
   region: "AR",
-  rt: rt.map((r) => ({ id: r.tmdb_id, mt: r.media_type, razon: !!r.razon, pero: !!r.advertencia, ctx: !!r.requiere_contexto, excl: r.excluido_motivo ?? null })),
+  rt: rt.map((r) => ({ id: r.tmdb_id, mt: r.media_type, razon: !!r.razon, pero: !!r.advertencia, ctx: !!r.requiere_contexto, excl: r.excluido_motivo ?? null, vc: r.vote_count, va: r.vote_average == null ? null : Number(r.vote_average), rn: r.runtime, yr: r.year })),
   ta: ta.map((r) => ({ id: r.tmdb_id, mt: r.media_type, p: r.providers, at: r.checked_at })),
 };
 writeFileSync(salida, JSON.stringify(foto));

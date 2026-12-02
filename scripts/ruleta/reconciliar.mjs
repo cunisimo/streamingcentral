@@ -40,6 +40,20 @@ export function reconciliarConProduccion(estado, foto, { ahoraIso, motivoDe = ()
 
   const prod = new Set(foto.rt.map((r) => r.id));
   const conDisp = new Set(foto.ta.map((r) => r.id));
+  const taDe = new Map(foto.ta.map((r) => [r.id, r]));
+  const rtDe = new Map(foto.rt.map((r) => [r.id, r]));
+  // Una disponibilidad pendiente se da por CARGADA sólo si Producción tiene
+  // esos mismos proveedores con esa fecha (o una posterior). Que la fila exista
+  // no prueba nada: las 2901 filas existen desde agosto, y con la regla
+  // anterior una reconciliación hecha ANTES de aplicar el SQL vaciaba
+  // carga_pendiente y perdía el refresco entero.
+  const mismos = (a, b) => JSON.stringify([...(a ?? [])].sort()) === JSON.stringify([...(b ?? [])].sort());
+  const dispCargada = (id, local) => {
+    const r = taDe.get(id);
+    if (!r || !Array.isArray(r.p) || !local) return false;
+    if (!mismos(r.p, local.providers)) return false;
+    return !local.disp_at || (r.at != null && Date.parse(r.at) >= Date.parse(local.disp_at));
+  };
   const sig = structuredClone(estado);
   sig.reserva ??= {};
 
@@ -81,9 +95,11 @@ export function reconciliarConProduccion(estado, foto, { ahoraIso, motivoDe = ()
   const confirmados = [...new Set([...pendNuevos, ...desdeReserva])].filter((id) => prod.has(id)).sort(porId);
   const sinDisponibilidad = confirmados.filter((id) => !conDisp.has(id));
   const dispPend = [...new Set([...(pend.disponibilidad ?? []), ...desdeReserva])]
-    .filter((id) => prod.has(id) && !conDisp.has(id)).sort(porId);
-  if (dispPend.length) {
-    sig.carga_pendiente = { nuevos: [], disponibilidad: dispPend, desde: pend.desde ?? ahoraIso };
+    .filter((id) => prod.has(id) && !dispCargada(id, sig.titulos[id])).sort(porId);
+  // Filas exclusivas del chip: mismo criterio, contra chip_disponibilidad.
+  const chipPend = [...new Set(pend.chip ?? [])].filter((id) => !dispCargada(id, sig.chip_disponibilidad?.[id] && { providers: sig.chip_disponibilidad[id].providers, disp_at: sig.chip_disponibilidad[id].at })).sort(porId);
+  if (dispPend.length || chipPend.length) {
+    sig.carga_pendiente = { nuevos: [], disponibilidad: dispPend, ...(chipPend.length ? { chip: chipPend } : {}), desde: pend.desde ?? ahoraIso };
   } else delete sig.carga_pendiente;
 
   if (confirmados.length) {
@@ -93,9 +109,23 @@ export function reconciliarConProduccion(estado, foto, { ahoraIso, motivoDe = ()
     }];
   }
 
-  // 4. Metadatos pendientes: sólo de títulos que están en Producción.
+  // 4. Metadatos pendientes: sólo de títulos que están en Producción, y sólo
+  // mientras la foto no muestre ya esos valores. Una foto sin votos (formato
+  // anterior al 2026-12) no prueba nada: siguen pendientes.
   const antesMeta = (sig.metadatos_pendientes_sql ?? []).length;
-  sig.metadatos_pendientes_sql = (sig.metadatos_pendientes_sql ?? []).filter((id) => prod.has(id));
+  const votosCargados = (id) => {
+    const r = rtDe.get(id); const t = sig.titulos[id];
+    return r?.vc !== undefined && t && r.vc === t.vote_count && Number(r.va) === Number(t.vote_average);
+  };
+  const datosCargados = (id) => {
+    const r = rtDe.get(id); const t = sig.titulos[id];
+    return votosCargados(id) && r.rn !== undefined && r.rn === t.runtime && r.yr === t.year;
+  };
+  sig.metadatos_pendientes_sql = (sig.metadatos_pendientes_sql ?? []).filter((id) => prod.has(id) && !votosCargados(id));
+  if (sig.datos_pendientes_sql) {
+    sig.datos_pendientes_sql = sig.datos_pendientes_sql.filter((id) => prod.has(id) && !datosCargados(id));
+    if (!sig.datos_pendientes_sql.length) delete sig.datos_pendientes_sql;
+  }
 
   // 5. Exclusiones aplicadas en Producción (010): se registran para el plan.
   sig.excluidos_produccion = Object.fromEntries(foto.rt.filter((r) => r.excl).map((r) => [r.id, r.excl]));
@@ -136,7 +166,8 @@ export function resumenEstado(estado) {
     reservaPorMotivo: contar(estado.reserva, (t) => t.reserva_motivo ?? "?"),
     excluidosEditoriales: contar(estado.excluidos_editoriales, (x) => x.motivo),
     descartados: contar(estado.descartados, (x) => x.motivo),
-    cargaPendiente: estado.carga_pendiente ? { nuevos: estado.carga_pendiente.nuevos?.length ?? 0, disponibilidad: estado.carga_pendiente.disponibilidad?.length ?? 0 } : null,
+    cargaPendiente: estado.carga_pendiente ? { nuevos: estado.carga_pendiente.nuevos?.length ?? 0, disponibilidad: estado.carga_pendiente.disponibilidad?.length ?? 0, chip: estado.carga_pendiente.chip?.length ?? 0 } : null,
     metadatosPendientesSql: (estado.metadatos_pendientes_sql ?? []).length,
+    datosPendientesSql: (estado.datos_pendientes_sql ?? []).length,
   };
 }

@@ -92,7 +92,56 @@ node --env-file=.env.local scripts/actualizar-ruleta.mjs --ejecutar --fases disp
 
 Cada corrida deja `data/ruleta-informe-<fecha>-<HHMM>.json` y `.md` (hora argentina) (intentos HTTP
 reales, éxitos, fallos, reintentos, 429, por operación, diferencias y archivos
-escritos) y `data/carga-ruleta-incremental-<fecha>-N.sql`.
+escritos) y, si no es `--sin-sql`, `data/carga-ruleta-incremental-<fecha>-<HHMMSS>-N.sql`.
+
+#### Refresco mensual en tandas (desde 2026-12; flujo recomendado)
+
+Hasta noviembre de 2026 el SQL se nombraba sólo con la fecha: dos tandas del
+mismo día escribían el mismo `…-<fecha>-1.sql` y la segunda borraba las filas
+de la primera (y el respaldo `pool-ruleta.antes-<fecha>.json` perdía el pool
+original). Ahora el nombre lleva la hora con segundos y **ningún SQL ni
+respaldo se sobrescribe**: si el destino existe, la corrida falla antes de
+escribir nada (el diario queda; se repite el comando). El flujo recomendado es
+no emitir SQL por tanda:
+
+```bash
+# Tandas sólo de consulta: el estado acumula carga_pendiente; ningún .sql.
+node --env-file=.env.local scripts/actualizar-ruleta.mjs --ejecutar --sin-sql --fases disponibilidad --max-disponibilidad 1000 --presupuesto 1050 --ritmo-ms 500 --detener-en-429
+# Reserva (antes de mandar nada a Claude o promover): fase propia, claves propias.
+node --env-file=.env.local scripts/actualizar-ruleta.mjs --ejecutar --sin-sql --fases reserva --presupuesto 550 --ritmo-ms 500 --detener-en-429
+# Filas exclusivas del chip "Mágica Navidad" (ids = foto de Producción).
+node --env-file=.env.local scripts/actualizar-ruleta.mjs --ejecutar --sin-sql --fases chip --chip-foto data/produccion-foto-AAAA-MM-DD.json --presupuesto 110 --ritmo-ms 500 --detener-en-429
+# UN SQL consolidado con todo lo pendiente. Sin TMDB y SIN cambiar el estado.
+node scripts/actualizar-ruleta.mjs --generar-sql
+```
+
+- `--generar-sql` escribe `carga-ruleta-consolidada-<sello>-<n>-de-<N>.sql` y
+  un manifiesto `.json` (ids por sección y SHA-256 de cada parte). Se puede
+  repetir: escribe archivos nuevos. Lo pendiente se limpia recién con
+  `--reconciliar` sobre una foto tomada **después** de aplicar el SQL: una
+  disponibilidad cuenta como cargada sólo si Producción tiene esos mismos
+  proveedores con esa fecha o una posterior (antes bastaba con que la fila
+  existiera, y las 2901 existen desde agosto: reconciliar antes de aplicar
+  vaciaba el refresco entero). Los votos, igual, con la foto nueva (que desde
+  2026-12 trae `vote_count`, `vote_average`, `runtime` y `year`).
+- **Votos pendientes (`metadatos_pendientes_sql`) = sólo votos.** Los trae
+  discover (no trae duración ni año), así que su SQL toca **sólo**
+  `vote_count` y `vote_average`. Lo que corrigió un DETALLE va en
+  `datos_pendientes_sql` (duración, año y votos); antes, en una tanda
+  `--sin-sql`, se perdía.
+- **Reserva:** la fase `disponibilidad` NO la mira. La selección ya no promueve
+  reserva con disponibilidad vencida (`reservaVencida` en el progreso), y un
+  título cuyo único flatrate de Yump desapareció —o está suprimido en
+  `lib/supresiones-disponibilidad.ts`— no es servible. Para generate-copy:
+  `node scripts/actualizar-ruleta.mjs --reserva-para-textos data/reserva-textos-AAAA-MM-DD.json`
+  y después `node scripts/generate-copy.mjs --ids <ese archivo>`.
+- **Revisión mensual de plataformas (issue #24)**, con el refresco ya hecho y
+  sin una sola llamada más: `node scripts/ruleta/revision-plataformas.mjs --foto <foto anterior al refresco> --salida data/revision-plataformas-AAAA-MM-DD.md`.
+  Arma una planilla de CANDIDATOS (las supresiones activas con lo que TMDB dice
+  hoy, lo que sumó Disney+ desde la foto, una muestra fija priorizando Disney+
+  como única plataforma, y controles de Netflix, Max y Prime). El dueño cruza
+  JustWatch (sólo medición) y verifica DENTRO de la plataforma; ninguna
+  supresión se agrega ni se quita desde el script.
 
 Después, como siempre: `generate-copy.mjs` (sólo procesa los que no tienen
 texto) → `classify-context.mjs` (sólo las secuelas nuevas) →

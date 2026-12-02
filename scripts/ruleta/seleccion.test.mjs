@@ -228,6 +228,14 @@ test("NOMBRES_YUMP coincide con los nombres de lib/roulette-providers.ts", () =>
   assert.deepEqual([...new Set(nombres)].sort(), [...NOMBRES_YUMP].sort());
 });
 
+test("NOMBRES_POR_CODIGO coincide, código por código, con lib/roulette-providers.ts (lo usan las supresiones)", async () => {
+  const { NOMBRES_POR_CODIGO } = await import("./seleccion.mjs");
+  const ts = readFileSync(resolve(import.meta.dirname, "..", "..", "lib", "roulette-providers.ts"), "utf8");
+  const bloque = ts.slice(ts.indexOf("const NOMBRES:"), ts.indexOf("};", ts.indexOf("const NOMBRES:")));
+  const app = Object.fromEntries([...bloque.matchAll(/^\s*(\w+):\s*\[([^\]]*)\]/gm)].map((m) => [m[1], [...m[2].matchAll(/"([^"]+)"/g)].map((x) => x[1])]));
+  assert.deepEqual(NOMBRES_POR_CODIGO, app);
+});
+
 test("ejecutar enriquecer sin cola se niega a correr (evita procesar todo el inventario); el plan sí corre", () => {
   const dir = mkdtempSync(join(tmpdir(), "ruleta-cli-"));
   writeFileSync(join(dir, "pool-ruleta.json"), JSON.stringify({ region: "AR", generated_at: new Date(AHORA).toISOString(), titles: [] }));

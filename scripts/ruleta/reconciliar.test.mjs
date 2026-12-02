@@ -25,7 +25,9 @@ function escenario() {
 const foto = (ids, { sinDisp = [], excl = {} } = {}) => ({
   at: "2026-10-09T14:00:00.000Z",
   rt: ids.map((id) => ({ id, mt: "movie", excl: excl[id] ?? null })),
-  ta: ids.filter((id) => !sinDisp.includes(id)).map((id) => ({ id, mt: "movie" })),
+  // Con proveedores y fecha, como la foto real: desde 2026-12 que la fila
+  // exista no alcanza para dar una disponibilidad pendiente por cargada.
+  ta: ids.filter((id) => !sinDisp.includes(id)).map((id) => ({ id, mt: "movie", p: ["Netflix"], at: "2026-10-09T14:00:00.000Z" })),
 });
 
 test("el pool queda igual a Producción: lo no cargado vuelve a reserva y lo promovido sale de ella", () => {

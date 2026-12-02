@@ -477,7 +477,8 @@ test("los metadatos pendientes de un descubrimiento van en la primera carga real
   const r2 = await ejecutar({ estado: e1, diario: diarioEnMemoria(), cliente: cliente(tmdbFalso(catalogo)), cfg: CFG("p") });
   const e2 = escribirSalidas(dir, { ...r2, estadoAnterior: e1 }, iso(AHORA + DIA)).estado;
   const sql = readdirSync(dir).filter((f) => f.endsWith(".sql")).map((f) => readFileSync(join(dir, f), "utf8")).join("\n");
-  assert.match(sql, /update roulette_titles rt set[\s\S]*\(1, 120, 2001, 900, 7::numeric\)/);
+  // Desde 2026-12, sólo votos: discover no trae duración ni año (ver sqlVotos).
+  assert.match(sql, /update roulette_titles rt set\s+vote_count = v\.vote_count, vote_average = v\.vote_average[\s\S]*\(1, 900, 7::numeric\)/);
   assert.deepEqual(e2.metadatos_pendientes_sql, []);
 });
 

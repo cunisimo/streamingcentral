@@ -16,6 +16,43 @@ debajo de "Antecedentes anteriores al 09/09/2026" es histórico. Categorías de 
 pública de deployments de GitHub, estado `success`), **dueño** (informado por
 el dueño), **Producción** (comprobado contra `app.yump.ar`).
 
+**Mantenimiento de diciembre de la ruleta — fase LOCAL (02/12/2026; rama
+`maint/ruleta-diciembre-2026` desde `origin/main` = `e4f4abc`, worktree
+`wt-ruleta-diciembre`; la fase local se hizo con CERO llamadas a TMDB,
+JustWatch, Claude, Supabase, Redis o Vercel; SIN AAB).** Por pedido del dueño se
+corrigieron, con la causa demostrada y tests que fallaban antes, seis puntos
+antes de gastar cuota:
+1. **SQL por tandas:** los nombres llevaban sólo la fecha, así que dos corridas
+   del mismo día se pisaban (y el respaldo del pool también). Ahora llevan
+   `<HHMMSS>` y nunca se sobrescriben. Las tandas `--sin-sql` acumulan la carga
+   y `--generar-sql` escribe UN SQL consolidado con su manifiesto, sin tocar
+   el estado. `--reconciliar` ya no limpia una disponibilidad sólo porque la
+   fila existe: exige esos proveedores con esa fecha o una posterior.
+2. **Reserva:** fase `reserva` propia y reanudable. No se promueve reserva con
+   disponibilidad vencida, y `--reserva-para-textos` arma la lista para
+   generate-copy dejando afuera lo que no es servible.
+3. **Supresiones en la ruleta (issue #24):** la ruleta servía suprimidas a
+   quien elegía Disney+ (simulado con 60 semillas sobre la foto del 02/12: 192
+   apariciones de 13 títulos suprimidos distintos antes, 0 después). Arreglado en `lib/roulette.ts` +
+   `lib/roulette-tanda.ts`. 🔴 **Requiere deploy web** (no hay `VERSION_*` que
+   subir: el registro no cambió). Yumpeá no cambia.
+4. **Chip «Mágica Navidad»:** fase `chip` (`--chip-foto`) para refrescar sus 99
+   filas exclusivas de `title_availability`. No se ejecutó.
+5. **2345 votos pendientes desde octubre:** la carga del 08/10 fue la propuesta
+   manual, sin updates. Ahora van en el SQL consolidado tocando SÓLO
+   `vote_count` y `vote_average` (un test lo fija).
+6. **Revisión mensual del #24:** `scripts/ruleta/revision-plataformas.mjs`, sin
+   llamadas propias (ver `docs/MANTENIMIENTO.md` §1.b).
+**Verificado (código, local, sin red):** `test:ruleta` 110/110; suite completa
+2747 (2737 pasan, 0 fallan, 10 omitidas); `tsc` 0 errores; `next build` OK con
+fuentes simuladas; `data/` sin cambios. **No probado:** nada contra Producción
+ni contra TMDB; la ruleta corregida no se vio desplegada. **Plan en seco:** 2901
+(pool) + 518 (reserva) + 99 (chip) = 3518 consultas de disponibilidad como
+máximo, sin duplicados. **Siguiente paso:** la autorización del dueño para las
+llamadas a TMDB, en el orden del informe de la sesión; después el SQL
+consolidado (lo aplica el dueño), la reconciliación, los textos y la planilla
+del #24.
+
 **«Yump Play» (antes «Jugá con Don Tito») — DISEÑO APROBADO y preparación de la etapa 1 de
 implementación (21/11/2026; rama `diseno/juga-con-don-tito` desde
 `origin/main` = `25763cf`, worktree `wt-juga-don-tito`; SIN código de app, SIN backend, SIN

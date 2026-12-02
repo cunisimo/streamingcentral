@@ -14,10 +14,15 @@
  *
  * Opciones:
  *   --datos <dir>               carpeta de datos (default: data)
- *   --fases a,b,c               descubrir,enriquecer,disponibilidad (default: las tres)
+ *   --fases a,b,c               descubrir,enriquecer,disponibilidad (default: las tres);
+ *                               además, a pedido: reserva, chip (ver abajo)
  *   --ttl-disponibilidad <días> antigüedad a partir de la cual se reconsulta (default 30)
  *   --ttl-descartes <días>      cuánto vale un descarte antes de reintentarlo (default 90)
  *   --max-disponibilidad <n>    tope de títulos a reconsultar en esta corrida
+ *   --max-reserva <n>           ídem para la fase reserva
+ *   --chip-foto <foto.json>     fase chip: las filas AR de title_availability que no
+ *                               están en roulette_titles (foto de snapshot-produccion)
+ *   --max-chip <n>              ídem para la fase chip
  *   --presupuesto <n>           máximo de intentos HTTP (obligatorio con --ejecutar)
  *   --ritmo-ms <ms>             separación mínima entre pedidos (default 250 = 4/s)
  *   --ahora <ISO>               fija "hoy" (para medir o reproducir un plan)
@@ -25,6 +30,11 @@
  *   --reconciliar <foto.json>   deja el estado igual a Producción después de una
  *                               carga manual (foto de snapshot-produccion.mjs).
  *                               Sin TMDB y sin SQL; sólo escribe el estado y el pool.
+ *   --generar-sql               UN SQL consolidado con todo lo pendiente (tandas
+ *                               --sin-sql, votos, chip). Sin TMDB; no cambia el estado.
+ *   --reserva-para-textos <f>   ids + datos de la reserva servible HOY (vigente, con
+ *                               flatrate de Yump tras supresiones, sin texto), para
+ *                               generate-copy --ids <f>. Sin TMDB.
  *
  * Reanudable: lo terminado queda en <datos>/ruleta-progreso.jsonl. Correr el
  * MISMO comando retoma sin repetir. Ctrl+C corta limpio.
@@ -55,6 +65,9 @@ import { cargarExclusiones, aplicarExclusiones } from "./ruleta/exclusiones.mjs"
 import { sincronizarTextos } from "./ruleta/textos.mjs";
 import { escribirAtomico } from "./ruleta/estado.mjs";
 import { reconciliarConProduccion, colaVigente, resumenEstado } from "./ruleta/reconciliar.mjs";
+import { escribirCargaConsolidada } from "./ruleta/salidas.mjs";
+import { reservaParaTextos } from "./ruleta/reserva.mjs";
+import { idsExclusivosDeFoto } from "./ruleta/chip.mjs";
 
 const args = process.argv.slice(2);
 const arg = (f, d = null) => { const i = args.indexOf(f); return i !== -1 ? (args[i + 1] ?? d) : d; };
@@ -63,8 +76,8 @@ const numero = (f, d) => { const v = arg(f); if (v == null) return d; const n = 
 const DATOS = resolve(arg("--datos", "data"));
 const EJECUTAR = args.includes("--ejecutar");
 const fasesLista = (arg("--fases") ?? "descubrir,enriquecer,disponibilidad").split(",").map((s) => s.trim());
-for (const f of fasesLista) if (!["descubrir", "enriquecer", "disponibilidad"].includes(f)) throw new Error(`fase desconocida: ${f}`);
-const fases = { descubrir: fasesLista.includes("descubrir"), enriquecer: fasesLista.includes("enriquecer"), disponibilidad: fasesLista.includes("disponibilidad") };
+for (const f of fasesLista) if (!["descubrir", "enriquecer", "disponibilidad", "reserva", "chip"].includes(f)) throw new Error(`fase desconocida: ${f}`);
+const fases = Object.fromEntries(["descubrir", "enriquecer", "disponibilidad", "reserva", "chip"].map((f) => [f, fasesLista.includes(f)]));
 const ahoraMs = arg("--ahora") ? Date.parse(arg("--ahora")) : Date.now();
 if (!Number.isFinite(ahoraMs)) throw new Error("--ahora inválido");
 const SIN_NUEVOS_DETALLES = args.includes("--sin-nuevos-detalles");
@@ -73,7 +86,13 @@ const cfg = {
   ttlDispDias: numero("--ttl-disponibilidad", 30),
   ttlDescartesDias: numero("--ttl-descartes", 90),
   maxDisponibilidad: numero("--max-disponibilidad", Infinity),
+  maxReserva: numero("--max-reserva", Infinity),
+  maxChip: numero("--max-chip", Infinity),
 };
+if (fases.chip) {
+  if (!arg("--chip-foto")) throw new Error("la fase chip exige --chip-foto <foto de snapshot-produccion.mjs>");
+  cfg.chipIds = idsExclusivosDeFoto(JSON.parse(readFileSync(resolve(arg("--chip-foto")), "utf8")));
+}
 
 const { estado, origen } = cargarEstado(DATOS);
 const diarioPrevio = leerDiario(DATOS);
@@ -130,6 +149,29 @@ if (arg("--reconciliar")) {
   escribirAtomico(resolve(DATOS, "ruleta-estado.json"), JSON.stringify(sig));
   console.log(JSON.stringify(resumen, null, 1));
   console.log("\nNo se consultó TMDB ni Supabase. Escritos: ruleta-estado.json y pool-ruleta.json.");
+  process.exit(0);
+}
+
+// ── SQL consolidado (sin TMDB) ──────────────────────────────────────────────
+// Junta lo que dejaron pendiente las tandas --sin-sql. No cambia el estado:
+// lo pendiente se limpia con --reconciliar sobre una foto POSTERIOR a la carga.
+if (args.includes("--generar-sql")) {
+  if (origen !== "estado") throw new Error("--generar-sql necesita un ruleta-estado.json existente");
+  const out = escribirCargaConsolidada(DATOS, estado, new Date(ahoraMs).toISOString());
+  console.log(JSON.stringify({ filas: out.filas, archivos: out.escritos, manifiesto: out.manifiesto }, null, 1));
+  console.log("\nNo se consultó TMDB ni Supabase. El estado no cambió.");
+  process.exit(0);
+}
+
+// ── Reserva para generate-copy (sin TMDB) ────────────────────────────────────
+if (arg("--reserva-para-textos")) {
+  if (origen !== "estado") throw new Error("--reserva-para-textos necesita un ruleta-estado.json existente");
+  const r = reservaParaTextos(estado, { ahoraMs, ttlDispDias: cfg.ttlDispDias, excluidos: EXCLUIDOS });
+  const salida = resolve(arg("--reserva-para-textos"));
+  if (existsSync(salida)) throw new Error(`${salida} ya existe: no se sobrescribe`);
+  writeFileSync(salida, JSON.stringify({ generado_at: new Date(ahoraMs).toISOString(), ids: r.ids, omitidos: r.omitidos, titulos: r.titulos }, null, 1));
+  console.log(JSON.stringify({ ids: r.ids.length, omitidos: r.omitidos, salida }, null, 1));
+  console.log("\nNo se consultó TMDB. Usalo con: node scripts/generate-copy.mjs --ids " + salida);
   process.exit(0);
 }
 

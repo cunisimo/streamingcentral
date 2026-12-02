@@ -182,6 +182,28 @@ Queda: el fast-forward de `main` con la documentación final.
 > supresiones tenía fecha prevista el **20/10/2026** (`proximaRevision` en
 > `lib/supresiones-disponibilidad.ts`); **no hay evidencia de que se haya
 > hecho** (ni commit ni registro ni informe del dueño). Sigue pendiente.
+>
+> 🔧 **02/12/2026 (rama `maint/ruleta-diciembre-2026`, SIN merge ni deploy):**
+> 1. **La ruleta servía las 20 suprimidas.** `get_roulette_picks` filtra por
+>    `ta.providers` crudo y `lib/roulette.ts` no volvía a filtrar: la tarjeta
+>    llegaba con Disney+ quitado de `platforms` pero se servía igual a quien
+>    eligió sólo Disney+. Simulado con la foto de Producción del 02/12 y 60
+>    semillas, sólo con Disney+: 38 (corta), 51 (larga) y 10 (chicos) servidas
+>    mal, contra 0 con el arreglo (`lib/roulette-tanda.ts`: pide hasta 40 cuando
+>    hay supresiones en las plataformas elegidas y descarta las filas sin
+>    ninguna plataforma elegida restante; la tanda sigue siendo de 20).
+>    Yumpeá ya filtraba por `card.platforms` y no se tocó. Requiere deploy web;
+>    la app Android lo recibe por `/api/ruleta` sin AAB.
+> 2. **El pipeline de la ruleta respeta las supresiones**
+>    (`motivoNoServible` → `sin-flatrate-yump`), así que no promueve ni manda a
+>    textos un título cuya única plataforma de Yump está suprimida.
+> 3. **Procedimiento del cruce mensual sin llamadas repetidas:**
+>    `scripts/ruleta/revision-plataformas.mjs` reutiliza el refresco de
+>    disponibilidad de la ruleta y arma una planilla de CANDIDATOS
+>    (`docs/MANTENIMIENTO.md` §1.b). Ninguna supresión se agrega ni se quita
+>    sola; JustWatch sigue siendo sólo medición. El cruce de octubre **sigue sin
+>    hacerse**: hace falta el refresco (llamadas a TMDB pendientes de
+>    autorización) y la verificación manual del dueño.
 
 **Estado (20/09): CORREGIDO para los 20 casos confirmados, MERGEADO EN
 `main` (`594dd09`, `--no-ff` de `fix/supresiones-disney` en `d88ecbb`) Y
