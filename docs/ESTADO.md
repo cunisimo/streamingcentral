@@ -77,8 +77,22 @@ sobrescribió (respaldo previo en
 las 99 consultas, porque `chipARefrescar` no miraba si los datos ya estaban
 frescos. Corregido con el test 4b, que estuvo en rojo antes del arreglo (commit
 local, sin push; es sólo de scripts y no requiere deploy).
-**Siguiente paso:** la autorización del dueño para la reserva (518 consultas),
-después el pool (2901), el SQL consolidado (lo aplica el dueño), la foto
+**Controles previos a la reserva (02/12):** push de `d3cba5b` sólo a
+`origin/maint/ruleta-diciembre-2026` (`main` sigue en `a647ccd`, sin deploy
+nuevo); suite 2756 con 0 fallas y `tsc` limpio sobre `d3cba5b`; checkpoint
+`backups-yump/ruleta-2026-12-02-post-chip-170552`. Además, "Diferencias" no
+mostraba lo refrescado de la reserva ni del chip: corregido en `e117b1e` (local),
+con los tests 2f y 4c en rojo antes del arreglo.
+**Segunda corrida real — fase reserva (02/12, 20:11Z, autorizada):** 518
+intentos, 518 éxitos, 0 fallos, 0 reintentos, 0 respuestas 429, 262 s. Iguales
+440, ganaron 48, perdieron 18, cambiaron 12, sin ninguna plataforma 7,
+inexistentes 0. Siguen con flatrate de Yump 500 (antes del refresco eran 518),
+ninguna con supresión activa, y 447 son aptas para textos (53 ya tienen).
+Servibles por década: 2020s 239, 2010s 84, 2000s 82, 1990s 70 y 25 anteriores.
+La reserva no está en Producción, así que no suma carga SQL; siguen pendientes
+el chip (99) y los votos (2345). Ningún SQL generado y ningún archivo previo
+sobrescrito; repetir hoy las fases reserva o chip planea 0 consultas.
+**Siguiente paso:** la autorización del dueño para el pool (2901), el SQL consolidado (lo aplica el dueño), la foto
 nueva, la reconciliación, los textos y la planilla del #24 desde la foto
 posterior a la reconciliación.
 
