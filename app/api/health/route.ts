@@ -40,7 +40,7 @@ async function manejar() {
       // Copia utilizable (02/12/2026): SÓLO sumas de ESTE proceso desde que arrancó (copias
       // servidas, actualizaciones de fondo terminadas, deduplicadas y apartadas por otro proceso,
       // fallos y la última tanda). Ninguna clave ni dato de usuario.
-      swr: estadoSwr(),
+      swr: await estadoSwr(),
       ok: estado.modo === "redis" && ping.ok,
     },
     // 503 si el cache no está operativo: así se puede monitorear sin parsear.
