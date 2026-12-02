@@ -92,7 +92,22 @@ Servibles por década: 2020s 239, 2010s 84, 2000s 82, 1990s 70 y 25 anteriores.
 La reserva no está en Producción, así que no suma carga SQL; siguen pendientes
 el chip (99) y los votos (2345). Ningún SQL generado y ningún archivo previo
 sobrescrito; repetir hoy las fases reserva o chip planea 0 consultas.
-**Siguiente paso:** la autorización del dueño para el pool (2901), el SQL consolidado (lo aplica el dueño), la foto
+Push de `e117b1e` y `a2eed6f` sólo a la rama (`main` sigue en `a647ccd`, sin
+deploy). Checkpoint `backups-yump/ruleta-2026-12-02-post-reserva-203127` (19
+archivos con SHA-256, incluye las 518 refrescadas); `test:ruleta` 113/113.
+**Tercera corrida real — pool, tanda 1 de 3 (02/12, 23:32Z, autorizada sólo
+esta):** 1000 intentos, 1000 éxitos, 0 fallos, 0 reintentos, 0 respuestas 429,
+≈ 8,5 min. Iguales 558, ganaron 175, perdieron 110, cambiaron 157, sin ninguna
+plataforma 49, inexistentes 0 (dato del diario: el estado del pool no guarda
+el 404). Con plataforma de Yump: 897 antes y 856 después (854 tras
+supresiones); 89 la perdieron. Entraron 8 de los 86 excluidos (54 van en la
+tanda 2, 24 en la 3). Quedan 1901 vencidas; repetir el comando toma los 1000
+siguientes sin repetir ninguno. Ningún SQL. Pendiente para el SQL consolidado:
+disponibilidad 1000, chip 99 y votos 2345. La corrida reescribió
+`pool-ruleta.json` (respaldo `pool-ruleta.antes-2026-12-02-203253.json`) y
+`colecciones-ruleta.json` (sólo `actualizado_at`; el anterior está en el
+checkpoint).
+**Siguiente paso:** la autorización del dueño para las tandas 2 y 3 del pool (1901), el SQL consolidado (lo aplica el dueño), la foto
 nueva, la reconciliación, los textos y la planilla del #24 desde la foto
 posterior a la reconciliación.
 
