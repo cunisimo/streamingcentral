@@ -476,7 +476,25 @@ const resumenSwr = { refrescado: 0, "refresco-no-vale": 0, "refresco-fallo": 0, 
 
 function familiaDe(clave: string): string { return clave.split(":")[0]; }
 
+// Contadores ACUMULADOS de este proceso desde que arrancó (sólo sumas, sin claves): los expone
+// `/api/health` para comprobar desde afuera que el segundo plano termina en Vercel y no duplica.
+const totalSwr = {
+  desde: new Date().toISOString(),
+  copiasServidas: 0, copiasLegado: 0, copiasSinFondo: 0,
+  programadas: 0, deduplicadasEnProceso: 0,
+  actualizadas: 0, apartadasPorOtroProceso: 0, sinGuardarPorFallo: 0, conError: 0,
+  ultimaTanda: null as null | { hora: string; actualizadas: number; apartadasPorOtroProceso: number; sinGuardarPorFallo: number; conError: number; masLentaMs: number },
+};
+export function estadoSwr() { return { ...totalSwr, enCurso: dedupSwr.enCurso() }; }
+
 function avisarSwr(e: EventoSwr) {
+  if (e.tipo === "copia") totalSwr.copiasServidas++;
+  else if (e.tipo === "legado") totalSwr.copiasLegado++;
+  else if (e.tipo === "copia-sin-fondo") totalSwr.copiasSinFondo++;
+  else if (e.tipo === "refrescado") totalSwr.actualizadas++;
+  else if (e.tipo === "refresco-ya-en-curso") totalSwr.apartadasPorOtroProceso++;
+  else if (e.tipo === "refresco-no-vale") totalSwr.sinGuardarPorFallo++;
+  else if (e.tipo === "refresco-fallo") totalSwr.conError++;
   if (e.tipo === "fresco" || e.tipo === "produce") return;
   anotar((m) => { (m as unknown as { swr?: Record<string, number> }).swr ??= {}; const s = (m as unknown as { swr: Record<string, number> }).swr; s[e.tipo] = (s[e.tipo] ?? 0) + 1; });
   if (e.tipo === "refrescado" || e.tipo === "refresco-no-vale" || e.tipo === "refresco-fallo" || e.tipo === "refresco-ya-en-curso") {
@@ -491,13 +509,15 @@ function cerrarTandaSwr() {
   const total = resumenSwr.refrescado + resumenSwr["refresco-no-vale"] + resumenSwr["refresco-fallo"] + resumenSwr["refresco-ya-en-curso"];
   if (!total) return;
   const fam = [...resumenSwr.familias].map(([f, n]) => `${f}=${n}`).join(" ");
+  totalSwr.ultimaTanda = { hora: new Date().toISOString(), actualizadas: resumenSwr.refrescado, apartadasPorOtroProceso: resumenSwr["refresco-ya-en-curso"], sinGuardarPorFallo: resumenSwr["refresco-no-vale"], conError: resumenSwr["refresco-fallo"], masLentaMs: resumenSwr.ms };
   console.log(`[swr] tanda: ${resumenSwr.refrescado} actualizadas (${fam || "-"}) | ${resumenSwr["refresco-ya-en-curso"]} ya en curso en otro proceso | ${resumenSwr["refresco-no-vale"]} sin guardar (fallo) | ${resumenSwr["refresco-fallo"]} con error | la más lenta ${resumenSwr.ms} ms`);
   resumenSwr.refrescado = 0; resumenSwr["refresco-no-vale"] = 0; resumenSwr["refresco-fallo"] = 0; resumenSwr["refresco-ya-en-curso"] = 0; resumenSwr.ms = 0; resumenSwr.familias.clear();
 }
 
 function programarSwr(clave: string, tarea: () => Promise<void>): boolean {
   const envuelta = dedupSwr.envolver(clave, tarea);
-  if (!envuelta) return true;                       // ya se está actualizando en este proceso
+  if (!envuelta) { totalSwr.deduplicadasEnProceso++; return true; }   // ya se está actualizando acá
+  totalSwr.programadas++;
   const correr = async () => { try { await envuelta(); } finally { cerrarTandaSwr(); } };
   if (ENTORNO_FONDO.disponible) {
     const compuerta = compuertaDeFondo();

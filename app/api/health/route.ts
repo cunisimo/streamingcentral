@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { cacheStatus, cachePing, opsPausaHome } from "@/lib/cache";
+import { cacheStatus, cachePing, estadoSwr, opsPausaHome } from "@/lib/cache";
 import { CLAVES_PAUSA } from "@/lib/pausa-lua";
 import { saludDeLaPausa } from "@/lib/pausa-salud";
 import { conCors, opcionesCors } from "@/lib/cors";
@@ -37,6 +37,10 @@ async function manejar() {
       credenciales: { url: estado.tieneUrl, token: estado.tieneToken },
       ping,
       pausa,
+      // Copia utilizable (02/12/2026): SÓLO sumas de ESTE proceso desde que arrancó (copias
+      // servidas, actualizaciones de fondo terminadas, deduplicadas y apartadas por otro proceso,
+      // fallos y la última tanda). Ninguna clave ni dato de usuario.
+      swr: estadoSwr(),
       ok: estado.modo === "redis" && ping.ok,
     },
     // 503 si el cache no está operativo: así se puede monitorear sin parsear.
