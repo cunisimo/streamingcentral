@@ -22,7 +22,7 @@ import {
   FAMILIAS, IDIOMA, paramsDescubrir, claveDescubrir, claveDetalle, claveDisp, claveColeccion,
   claveDispReserva, claveDispChip, construirTitulo, proveedoresDe, flatrateDe, esSecuelaInferida,
   sagaDeColeccion, dispVencida, faltanDatos, descarteVigente, progresoDesdeDiario,
-  reservaARefrescar, chipARefrescar,
+  reservaARefrescar, chipARefrescar, resumenPlataformas,
 } from "./nucleo.mjs";
 import { llenarObjetivo, FIN_DE_DATOS, motivoNoServible } from "./seleccion.mjs";
 import { colaVigente } from "./reconciliar.mjs";
@@ -298,18 +298,24 @@ export function fusionar(estado, { candidatos, nuevos, reservaNueva = [], descar
   }
   // Reserva refrescada: antes de incorporar, así lo promovido entra con el dato nuevo.
   dif.reserva = { refrescadas: 0, cambiadas: [], sinFlatrateYump: [], sinCambios: 0 };
+  const paresReserva = [];
   for (const [id, r] of Object.entries(dispReserva)) {
     const t = sig.reserva?.[id];
     if (!t) continue;
     dif.reserva.refrescadas++;
+    paresReserva.push({ tmdb_id: Number(id), title: t.title, antes: [...(t.providers ?? [])], despues: [...r.providers], existe: r.existe });
     const antes = JSON.stringify([...(t.providers_flatrate ?? [])].sort());
     if (antes !== JSON.stringify([...r.providers_flatrate].sort())) dif.reserva.cambiadas.push({ tmdb_id: Number(id), title: t.title, antes: t.providers_flatrate ?? [], despues: r.providers_flatrate });
     else dif.reserva.sinCambios++;
     t.providers = r.providers; t.providers_flatrate = r.providers_flatrate; t.disp_at = r.at;
     if (motivoNoServible(t) === "sin-flatrate-yump") dif.reserva.sinFlatrateYump.push(Number(id));
   }
+  if (paresReserva.length) dif.plataformasReserva = resumenPlataformas(paresReserva);
   if (Object.keys(dispChip).length) {
     sig.chip_disponibilidad ??= {};
+    dif.plataformasChip = resumenPlataformas(Object.entries(dispChip).map(([id, r]) => ({
+      tmdb_id: Number(id), antes: sig.chip_disponibilidad[id] ? [...(sig.chip_disponibilidad[id].providers ?? [])] : null, despues: [...r.providers], existe: r.existe,
+    })));
     for (const [id, r] of Object.entries(dispChip)) sig.chip_disponibilidad[id] = { providers: r.providers, at: r.at, existe: r.existe };
   }
   const descubiertoAhora = [...candidatos.values()].some((c) => !c.reutilizado);

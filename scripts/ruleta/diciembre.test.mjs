@@ -236,6 +236,42 @@ test("2c · una corrida de reserva cortada no altera pool ni reserva y se retoma
   assert.equal(fake1.pedidos.length + fake2.pedidos.length, 3);
 });
 
+// Hallado tras la fase chip real (2026-12-02): "Diferencias" sólo mostraba la
+// disponibilidad del pool; lo refrescado de la reserva y del chip no aparecía.
+test("2f · el informe de la fase `reserva` desglosa iguales, ganadas, perdidas, cambiadas, sin plataforma e inexistentes", async () => {
+  const { informeMarkdown } = await import("./salidas.mjs");
+  const R = (title, providers) => ({ title, year: 2001, runtime: 100, providers });
+  const reserva = {
+    901: R("Igual", ["Netflix"]), 902: R("Gana", ["Netflix"]), 903: R("Pierde", ["Netflix", "HBO Max"]),
+    904: R("Cambia", ["Netflix"]), 905: R("Se queda sin nada", ["Disney Plus"]), 906: R("Ya no existe", ["Netflix"]),
+  };
+  const ahora = {
+    901: { providers: ["Netflix"] }, 902: { providers: ["Netflix", "Amazon Prime Video"] }, 903: { providers: ["Netflix"] },
+    904: { providers: ["HBO Max"] }, 905: { providers: [] },
+    // 906 no está: TMDB responde 404.
+  };
+  const e = estadoBase(POOL, { dispHace: 5 * DIA, reserva });
+  const r = await ejecutar({ estado: e, diario: diarioEnMemoria(), cliente: cliente(tmdbFalso({ ...POOL, ...ahora })), cfg: CFG("r") });
+  assert.equal(r.completo, true);
+  const p = r.diferencias.plataformasReserva;
+  assert.equal(p.consultadas, 6);
+  assert.equal(p.iguales, 1);
+  assert.deepEqual(p.ganaron.map((f) => f.tmdb_id), [902]);
+  assert.deepEqual(p.perdieron.map((f) => f.tmdb_id), [903, 905, 906]);
+  assert.deepEqual(p.cambiaron.map((f) => f.tmdb_id), [904]);
+  assert.deepEqual(p.sinNingunaPlataforma, [905, 906]);
+  assert.deepEqual(p.inexistentes, [906]);
+  assert.deepEqual(p.sumadas, { "Amazon Prime Video": 1, "HBO Max": 1 });
+  assert.deepEqual(p.perdidas, { "Disney Plus": 1, "HBO Max": 1, Netflix: 2 });
+  const md = informeMarkdown({ modo: "ejecucion", fecha: "2026-12-02", completo: true, metricas: { porOperacion: {} }, diferencias: r.diferencias, archivos: [] });
+  for (const [rotulo, n] of [["Consultadas", 6], ["Iguales", 1], ["Ganaron plataformas", 1], ["Perdieron plataformas", 3],
+    ["Cambiaron", 1], ["Quedaron sin ninguna plataforma", 2], ["Inexistentes en TMDB", 1]]) {
+    assert.match(md, new RegExp(`## Disponibilidad de la reserva[\\s\\S]*\\| ${rotulo}[^|]*\\| ${n} \\|`), `${rotulo} = ${n}`);
+  }
+  assert.match(md, /Plataformas sumadas[^\n]*Amazon Prime Video 1/);
+  assert.match(md, /Plataformas perdidas[^\n]*Netflix 2/);
+});
+
 test("2d · lo que perdió el flatrate de Yump no va a Claude ni se promueve; lo vencido tampoco", async () => {
   const { reservaParaTextos } = await import("./reserva.mjs");
   const e = estadoBase(POOL, { dispHace: 60 * DIA, reserva: RESERVA });
@@ -307,6 +343,21 @@ test("4 · la fase `chip` refresca sólo las filas exclusivas del chip, reanudab
 // Hallado al correr la fase chip real (2026-12-02): terminada la corrida, el
 // diario se borra y el plan volvía a prever las 99 consultas. Repetir el
 // comando las gastaba de nuevo. Como la reserva, el chip refresca sólo lo vencido.
+test("4c · el informe de la fase `chip` desglosa los cambios contra el dato anterior", async () => {
+  const { informeMarkdown } = await import("./salidas.mjs");
+  const e = estadoBase(POOL, { dispHace: 5 * DIA });
+  // Dato anterior del chip (corrida previa, vencida) para 801; 802 no tiene.
+  e.chip_disponibilidad = { 801: { providers: ["Netflix"], at: iso(AHORA - 40 * DIA), existe: true } };
+  const r = await ejecutar({ estado: e, diario: diarioEnMemoria(), cliente: cliente(tmdbFalso({ ...POOL, 801: { providers: [] }, 802: { providers: ["MUBI"] } })), cfg: CFG("c", { chipIds: [801, 802] }) });
+  const p = r.diferencias.plataformasChip;
+  assert.equal(p.consultadas, 2);
+  assert.equal(p.sinDatoPrevio, 1);
+  assert.deepEqual(p.perdieron.map((f) => f.tmdb_id), [801]);
+  assert.deepEqual(p.sinNingunaPlataforma, [801]);
+  const md = informeMarkdown({ modo: "ejecucion", fecha: "2026-12-02", completo: true, metricas: { porOperacion: {} }, diferencias: r.diferencias, archivos: [] });
+  assert.match(md, /## Disponibilidad del chip[\s\S]*\| Sin dato anterior[^|]*\| 1 \|/);
+});
+
 test("4b · una fase `chip` ya completa no vuelve a consultar lo que tiene fresco", async () => {
   const { planificar } = await import("./nucleo.mjs");
   const ids = [801, 802];

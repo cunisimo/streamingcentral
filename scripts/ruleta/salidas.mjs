@@ -363,6 +363,22 @@ export function informeMarkdown(inf) {
     fila("Disponibilidad cambiada", d.disponibilidad.cambiadas.length); fila("Quedaron sin plataforma", d.disponibilidad.sinPlataforma.length);
     fila("Disponibilidad sin cambios", d.disponibilidad.sinCambios); fila("Descartados nuevos", d.descartados);
     fila("Existentes que no reaparecen en discover (se conservan)", d.noReaparecen);
+    const lista = (o) => Object.entries(o ?? {}).map(([k, n]) => `${k} ${n}`).join(", ") || "—";
+    const seccion = (titulo, p, extra = []) => {
+      if (!p) return;
+      l.push("", `## ${titulo}`, "", "| | |", "|---|---|");
+      fila("Consultadas", p.consultadas); fila("Iguales", p.iguales);
+      fila("Ganaron plataformas (sin perder ninguna)", p.ganaron.length);
+      fila("Perdieron plataformas (sin ganar ninguna)", p.perdieron.length);
+      fila("Cambiaron (ganaron y perdieron)", p.cambiaron.length);
+      fila("Quedaron sin ninguna plataforma", p.sinNingunaPlataforma.length);
+      fila("Inexistentes en TMDB", p.inexistentes.length);
+      if (p.sinDatoPrevio) fila("Sin dato anterior (no se compara)", p.sinDatoPrevio);
+      for (const [rotulo, v] of extra) fila(rotulo, v);
+      l.push("", `Plataformas sumadas: ${lista(p.sumadas)}`, "", `Plataformas perdidas: ${lista(p.perdidas)}`);
+    };
+    seccion("Disponibilidad de la reserva", d.plataformasReserva, d.reserva ? [["Sin flatrate de Yump (no servibles)", d.reserva.sinFlatrateYump.length]] : []);
+    seccion("Disponibilidad del chip", d.plataformasChip);
   }
   if (inf.fallos?.length) l.push("", "## Fallos", "", ...inf.fallos.map((f) => `- ${f.clave}: ${f.error}`));
   if (inf.archivos?.length) l.push("", "## Archivos", "", ...inf.archivos.map((a) => `- ${a}`));

@@ -100,6 +100,36 @@ export function proveedoresDe(watchProviders) {
   return [...new Set([...(r?.flatrate ?? []), ...(r?.free ?? []), ...(r?.ads ?? [])].map((p) => p.provider_name))];
 }
 
+/**
+ * Desglose de un refresco de disponibilidad (reserva, chip) para el informe.
+ * Cada par es { tmdb_id, title, antes, despues, existe }; `antes: null` = no
+ * había dato anterior. Categorías por título, excluyentes: iguales, ganaron
+ * (sólo suman), perdieron (sólo pierden, incluye quedarse sin nada) y
+ * cambiaron (suman y pierden). `sinNingunaPlataforma` e `inexistentes` (TMDB
+ * respondió 404) se cuentan aparte y se superponen con las anteriores.
+ */
+export function resumenPlataformas(pares) {
+  const r = { consultadas: 0, iguales: 0, ganaron: [], perdieron: [], cambiaron: [], sinNingunaPlataforma: [], inexistentes: [], sinDatoPrevio: 0, sumadas: {}, perdidas: {} };
+  const contar = (o, k) => { o[k] = (o[k] ?? 0) + 1; };
+  for (const p of [...pares].sort((a, b) => a.tmdb_id - b.tmdb_id)) {
+    r.consultadas++;
+    if (p.existe === false) r.inexistentes.push(p.tmdb_id);
+    if (!p.despues.length) r.sinNingunaPlataforma.push(p.tmdb_id);
+    if (p.antes == null) { r.sinDatoPrevio++; continue; }
+    const suman = p.despues.filter((x) => !p.antes.includes(x));
+    const pierden = p.antes.filter((x) => !p.despues.includes(x));
+    suman.forEach((x) => contar(r.sumadas, x)); pierden.forEach((x) => contar(r.perdidas, x));
+    const fila = { tmdb_id: p.tmdb_id, title: p.title ?? null, suman, pierden };
+    if (!suman.length && !pierden.length) r.iguales++;
+    else if (!pierden.length) r.ganaron.push(fila);
+    else if (!suman.length) r.perdieron.push(fila);
+    else r.cambiaron.push(fila);
+  }
+  const ordenar = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)));
+  r.sumadas = ordenar(r.sumadas); r.perdidas = ordenar(r.perdidas);
+  return r;
+}
+
 /** Sólo suscripción (flatrate): es lo que decide si un título es servible. */
 export function flatrateDe(watchProviders) {
   return [...new Set((watchProviders?.results?.[REGION]?.flatrate ?? []).map((p) => p.provider_name))];
