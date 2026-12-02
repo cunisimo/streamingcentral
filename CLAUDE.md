@@ -311,6 +311,14 @@ directas, sin relleno, con las limitaciones reales marcadas antes de codear
   RING de 120 slots por minuto dentro de `tmdb:cubos` (acotado: ≤ 960
   campos), y PAUSAR lee `TIME` UNA vez por evento para que `429` y `pausas`
   nunca caigan en minutos distintos.
+- **Copia utilizable en la caché por título (02/12/2026, `lib/cache-swr.ts`, `cachedSwr` /
+  `cachedLocSwr`).** `pv3:` (12 h fresca / 72 h copia), `oficial:` (7 / 14 d), `card:` (3 / 30 d),
+  fuentes de «Elegidas» (7 / 14 d) y `videos:` (7 / 30 d): vencida la fresca se responde con la
+  copia y se actualiza DETRÁS de la respuesta (`waitUntil` + frontera; toda ruta pública declara
+  `conFrontera`), una vez por clave (deduplicado + `SET NX` en Redis). El sobre vive bajo `s1:`
+  para no mezclar formatos con un deploy anterior. **La tarjeta guardada no lleva plataformas**:
+  se resuelven al leer (supresiones y Top manual al momento). Sumas en `/api/health` → `swr`.
+  Motivo y tiempos: `docs/YUMP-PLAY-ETAPA3.md` §11.12–§11.13.
 - **El idioma de los títulos sale de una variable, y la configuración va DENTRO
   de la clave de cache** (`lib/idioma.ts` → `HUELLA_IDIOMA`, `lib/claves.ts`).
   `IDIOMA_TITULOS` decide el idioma base (default `es-ES`) y `FALLBACK_IDIOMA`
