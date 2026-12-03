@@ -310,9 +310,38 @@ push).** Sin TMDB, JustWatch, Claude, SQL ni escrituras externas; checkpoint
 - Tests: `test:ruleta` 128/128; suite 2759 aprobados, 0 fallas, 10 omitidos;
   `tsc` limpio.
 
-**Siguiente paso:** que el dueño decida entre generar los textos de la
-propuesta (~180–200 cargables) o sumar antes una fase de descubrimiento con
-TMDB para llegar a 300.
+**Plan de enriquecimiento DIRIGIDO (03/12, sin red; decisión del dueño: no
+generar todavía los 299 textos).** Sin rediscover: se reordena la cola ya
+descubierta que octubre no consultó (3261). `colaDirigida` deja sólo ventanas
+anteriores a 2020 (fuera 586 de 2020s y 1102 de la ventana de cortas
+2015-2029, que en octubre fue 72% de 2020s) → 1573; primero probables cortas
+con ≥300 votos, 1 de cada 5 del estrato <300, décadas de la más vieja a la más
+nueva. En la cola no queda nada anterior a 1990 (15 de los 90, en la posición
+713). Tasas REALES de octubre (`tasasObservadas`: servible, década real,
+cortas y sagas por ventana; texto por década y votos; contexto por década) y
+Monte Carlo (`simularAmpliacion`) con el 40% aplicado a lo FINAL. Pipeline:
+modo `soloReserva` (cola `soloReserva: true`) que consulta la cola entera y
+deja lo servible en la reserva, sin pool ni `carga_pendiente`, con las sagas
+resueltas. Comando `--plan-ampliacion --foto <foto>`.
+
+| Enriquecer | P (tasas oct.) | P (5% peores) | margen p50 / p10 | textos máx. |
+|---|---|---|---|---|
+| 0 | 0% | — | −91 / −100 | 298 |
+| 150 | 39% | 0,5% | −3 / −16 | 415 |
+| 200 | 99,6% | 54% | 25 / 13 | 454 |
+| **250** | **100%** | **99,6%** | **55 / 41** | **492** |
+| 300 | 100% | 100% | 83 / 70 | 531 |
+
+**Recomendado 250** (`data/ruleta-cola-dirigida-2026-12-03-2025.json`; plan
+`data/ruleta-plan-ampliacion-2026-12-03-2025.json`): 250 detalles + ~63
+colecciones (estimación del plan del pipeline; la simulación da ~41) ≈ 2,6
+min a 2/s; ~194 servibles esperadas (2000s ~92, 2010s ~102), ~52 cortas
+reales antes de textos y ~39 servibles al final. Reintentos ("sin pero",
+"no conoce") detrás de los candidatos nuevos.
+
+**Siguiente paso:** autorización del dueño para ejecutar el enriquecimiento
+dirigido de 250 (TMDB, presupuesto 350, `--ritmo-ms 500`), con respaldo
+previo; después, textos en orden de prioridad.
 
 **«Yump Play» (antes «Jugá con Don Tito») — DISEÑO APROBADO y preparación de la etapa 1 de
 implementación (21/11/2026; rama `diseno/juga-con-don-tito` desde

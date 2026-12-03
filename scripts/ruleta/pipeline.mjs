@@ -24,7 +24,7 @@ import {
   sagaDeColeccion, dispVencida, faltanDatos, descarteVigente, progresoDesdeDiario,
   reservaARefrescar, chipARefrescar, resumenPlataformas, informeTandaPool,
 } from "./nucleo.mjs";
-import { llenarObjetivo, FIN_DE_DATOS, motivoNoServible } from "./seleccion.mjs";
+import { llenarObjetivo, FIN_DE_DATOS, motivoNoServible, decadaDe } from "./seleccion.mjs";
 import { colaVigente } from "./reconciliar.mjs";
 
 /** Una consulta de la cola falló: se corta en vez de decidir sin el dato. */
@@ -142,7 +142,29 @@ export async function ejecutar({ estado, diario, cliente, cfg, detener = () => f
 
       const reservaPromovible = Object.values(reservaActual).filter((t) => !dispVencida(t, cfg.ahoraMs, cfg.ttlDispDias));
       const reservaVencida = Object.keys(reservaActual).length - reservaPromovible.length;
-      if (cfg.seleccion) {
+      if (cfg.seleccion?.soloReserva) {
+        // Enriquecimiento DIRIGIDO (ampliacion.mjs → colaDirigida): se consulta
+        // TODA la cola dada y lo servible queda en la RESERVA. Nada pasa al pool
+        // ni a carga_pendiente, y la reserva previa no se promueve: la selección
+        // final se decide después, con los textos.
+        const familiaDe = (id) => candidatos.get(id)?.familia ?? "principal";
+        const { cola } = colaVigente(cfg.seleccion.cola, estado);
+        const cont = { cortas: 0, decadas: {} };
+        let consultas = 0;
+        for (const c of cola) {
+          if (cfg.sinNuevosDetalles && !diario.tiene(claveDetalle(c.id))) break;
+          const r = await detalle(c.id, familiaDe(c.id));
+          if (!r) throw new FalloEnCola(c.id);
+          consultas++;
+          if (r.descartado) { descartados[c.id] = { motivo: r.descartado, at: ahoraIso }; continue; }
+          const motivo = motivoNoServible(r.titulo, { excluidos: cfg.seleccion.excluidos ?? null });
+          if (motivo) { descartados[c.id] = { motivo, at: ahoraIso }; continue; }
+          if (r.titulo.runtime <= 90) cont.cortas++;
+          const d = decadaDe(r.titulo.year); cont.decadas[d] = (cont.decadas[d] ?? 0) + 1;
+          reservaNueva.push({ ...r.titulo, _pos: c.pos, _motivo: cfg.seleccion.motivo ?? "ampliacion-dirigida" });
+        }
+        seleccion = { soloReserva: true, consultas, cont, cuotas: { total: cola.length }, completo: consultas === cola.length };
+      } else if (cfg.seleccion) {
         // Con COLA (el modo normal): se recorre en orden hasta llenar el
         // objetivo de títulos SERVIBLES; lo que sirve pero no entra va a reserva.
         const familiaDe = (id) => candidatos.get(id)?.familia ?? "principal";
@@ -187,7 +209,9 @@ export async function ejecutar({ estado, diario, cliente, cfg, detener = () => f
       }
 
       // Sagas de los nuevos: primero lo que ya se sabe; colección sólo si no alcanza.
-      for (const t of nuevos) {
+      // En el modo dirigido las sagas de lo que va a la reserva también se
+      // resuelven: la clasificación de contexto las necesita.
+      for (const t of seleccion?.soloReserva ? [...nuevos, ...reservaNueva] : nuevos) {
         if (!t.coleccion) continue;
         const cid = t.coleccion.id;
         let saga = sagasNuevas[cid] ?? estado.sagas[cid];

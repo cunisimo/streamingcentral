@@ -124,3 +124,183 @@ export function resumenPropuesta(lista, { plataformaDe = () => [] } = {}) {
     sagaSinClasificar: lista.filter((t) => t.necesitaContexto).length,
   };
 }
+
+// ── Enriquecimiento DIRIGIDO desde la cola ya descubierta ────────────────────
+// No se vuelve a descubrir: se reordenan los candidatos del inventario que la
+// selección de octubre no llegó a consultar (mismos filtros que construirCola:
+// fuera del pool, la reserva, los descartes vigentes y las exclusiones).
+//
+// Sólo ventanas que terminan antes de 2020. La ventana de cortas "2015-2029"
+// se deja afuera: en octubre el 72% de sus servibles fue de 2020s, y lo que
+// falta es material anterior. Orden:
+//   1. probables cortas (familia de 60–100 min) con ≥ pisoVotos;
+//   2. el resto con ≥ pisoVotos;
+//   intercalando 1 de cada `cadaMenosConocidas` del estrato < pisoVotos;
+//   en cada grupo, décadas de la más vieja a la más nueva y terciles de votos.
+import { construirCola, OBJETIVO_500 } from "./seleccion.mjs";
+
+const ventanaAnios = (v) => { const m = /^(\d{4})-(\d{4})$/.exec(v ?? ""); return m ? [Number(m[1]), Number(m[2])] : null; };
+
+export function colaDirigida(inventario, estado, { ahoraMs, ttlDescartesDias = 90, cadaMenosConocidas = 5, pisoVotos = 300, semilla = "dirigida" } = {}) {
+  const base = construirCola(inventario, estado, OBJETIVO_500, { ahoraMs, ttlDescartesDias, semilla });
+  const omitidos = { ventanaMixta: 0, de2020: 0 };
+  const grupos = { "corta-probable": [], resto: [], "menos-conocida": [] };
+  for (const c of base) {
+    const inv = inventario.candidatos[c.id];
+    const ventana = inv.wp ?? inv.wc;
+    const [ini, fin] = ventanaAnios(ventana) ?? [0, 9999];
+    if (ini >= 2020) { omitidos.de2020++; continue; }
+    if (fin >= 2020) { omitidos.ventanaMixta++; continue; }
+    const grupo = c.votos < pisoVotos ? "menos-conocida" : c.cortaProbable ? "corta-probable" : "resto";
+    grupos[grupo].push({ id: c.id, prevista: c.prevista, cortaProbable: c.cortaProbable, votos: c.votos, grupo, ventana });
+  }
+  const ordenar = (lista) => {
+    const porDecada = DECADAS.map((d) => intercalarVotos(
+      lista.filter((x) => x.prevista === d).map((x) => ({ ...x, tmdb_id: x.id, vote_count: x.votos })), semilla));
+    const out = [];
+    while (porDecada.some((l) => l.length)) for (const l of porDecada) if (l.length) { const { tmdb_id, vote_count, ...x } = l.shift(); out.push(x); }
+    return out;
+  };
+  const principal = [...ordenar(grupos["corta-probable"]), ...ordenar(grupos.resto)];
+  const menos = ordenar(grupos["menos-conocida"]);
+  const cola = [];
+  while (principal.length || menos.length) {
+    const tocaMenos = menos.length && (!principal.length || (cola.length + 1) % cadaMenosConocidas === 0);
+    cola.push({ pos: cola.length + 1, ...(tocaMenos ? menos.shift() : principal.shift()) });
+  }
+  return { cola, omitidos };
+}
+
+const votosTexto = (vc) => (vc < 300 ? "<300" : vc < 1000 ? "300-999" : "1000+");
+export const claveVentana = (inv) => `${inv.wp ?? inv.wc}|${inv.wp ? "P" : ""}${inv.fams?.includes("cortas") ? "C" : ""}`;
+
+/**
+ * Tasas REALES de octubre, contadas del estado (no supuestas):
+ *  - ventanas: de lo consultado de la cola de octubre, cuánto resultó servible
+ *    (en el pool o en la reserva), su década real, cortas reales y sagas;
+ *  - textos: de esos servibles con fila en copy-ruleta, por década y votos;
+ *  - contexto: de las sagas clasificadas, cuántas lo requieren, por década.
+ */
+export function tasasObservadas({ colaOctubre, inventario, estado, copy, contexto }) {
+  const ventanas = {}, textos = {}, ctx = {};
+  for (const c of colaOctubre) {
+    const id = c.id;
+    const t = estado.titulos?.[id] ?? estado.reserva?.[id];
+    const consultado = t || estado.descartados?.[id] || estado.excluidos_editoriales?.[id];
+    if (!consultado) continue;
+    const inv = inventario.candidatos[id];
+    if (!inv) continue;
+    const v = (ventanas[claveVentana(inv)] ??= { n: 0, servibles: 0, cortas: 0, sagas: 0, decadas: {} });
+    v.n++;
+    if (!t) continue;
+    v.servibles++;
+    if (t.runtime <= CORTA_MAX_MIN) v.cortas++;
+    if (tieneSaga(t)) v.sagas++;
+    const d = decadaDe(t.year);
+    v.decadas[d] = (v.decadas[d] ?? 0) + 1;
+    const fila = copy.get(id);
+    if (!fila) continue;
+    const x = (textos[`${d}|${votosTexto(t.vote_count)}`] ??= { n: 0, ok: 0, sinpero: 0, noconoce: 0 });
+    x.n++;
+    const e = estadoTexto(fila);
+    x[e === "listo" ? "ok" : e === "reintento-no-conoce" ? "noconoce" : "sinpero"]++;
+  }
+  for (const r of contexto.values()) {
+    const d = decadaDe(r.year);
+    if (!d) continue;
+    const x = (ctx[d] ??= { n: 0, requiere: 0 });
+    x.n++;
+    if (r.requiere_contexto) x.requiere++;
+  }
+  return { ventanas, textos, contexto: ctx };
+}
+
+/**
+ * Monte Carlo (semilla fija) de una ampliación: se enriquecen TODOS los
+ * candidatos de `cola`, y con la reserva elegible se arma la selección final:
+ * todas las anteriores a 2020 que terminen servibles, más 2020s hasta `tope2020`.
+ * Completa si hay ≥ minPrevio anteriores y ≥ objetivo en total.
+ *
+ * `prob`: { servible(c), decadaReal(c) → [[década, p]], cortaReal(c), saga(c),
+ *           texto({ decada, votos }) → { ok, sinpero, noconoce }, contexto(decada),
+ *           reintento: { [nivel]: p }, deriva }  (deriva = pérdida de disponibilidad
+ *           entre enriquecer y cargar)
+ * Percentiles: p50 y p10 (el valor que se alcanza en el 90% de las corridas).
+ */
+export function simularAmpliacion(cola, reserva, prob, { corridas = 500, semilla = 1, objetivo = 300, tope2020 = 120, minPrevio = 180 } = {}) {
+  let s = semilla >>> 0;
+  const azar = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 2 ** 32; };
+  const elegir = (pares) => { let u = azar(); for (const [k, p] of pares) { if ((u -= p) < 0) return k; } return pares.at(-1)[0]; };
+  const res = [];
+  for (let k = 0; k < corridas; k++) {
+    let previos = 0, de2020 = 0, cortas = 0, servNuevos = 0, sagasNuevas = 0, textos = 0;
+    const final = (decada, corta, conSaga) => {
+      if (conSaga && azar() < prob.contexto(decada)) return;
+      if (prob.deriva && azar() < prob.deriva) return;
+      if (decada === "2020s") de2020++; else previos++;
+      if (corta) cortas++;
+    };
+    for (const c of cola) {
+      if (azar() >= prob.servible(c)) continue;
+      const decada = elegir(prob.decadaReal(c));
+      const corta = azar() < prob.cortaReal(c);
+      const conSaga = azar() < prob.saga(c);
+      servNuevos++; textos++; if (conSaga) sagasNuevas++;
+      const tx = prob.texto({ decada, votos: c.votos });
+      if (elegir([["ok", tx.ok ?? 0], ["no", 1 - (tx.ok ?? 0)]]) === "ok") final(decada, corta, conSaga);
+    }
+    for (const t of reserva) {
+      const decada = decadaDe(t.year), corta = t.runtime <= CORTA_MAX_MIN;
+      let ok;
+      if (t.texto === "listo") ok = true;
+      else if (t.texto === "nuevo") { textos++; ok = azar() < (prob.texto({ decada, votos: t.vote_count }).ok ?? 0); }
+      else { const p = prob.reintento?.[t.texto] ?? 0; if (p > 0) textos++; ok = azar() < p; }
+      if (ok) final(decada, corta, t.necesitaContexto);
+    }
+    const disponibles = previos + Math.min(de2020, tope2020);
+    res.push({ previos, de2020, cortas, servNuevos, sagasNuevas, textos, finales: Math.min(objetivo, disponibles), margen: disponibles - objetivo, completa: previos >= minPrevio && disponibles >= objetivo });
+  }
+  const pct = (f) => { const a = res.map(f).sort((x, y) => x - y); return { p50: a[Math.floor(0.5 * (a.length - 1))], p10: a[Math.floor(0.1 * (a.length - 1))] }; };
+  return {
+    corridas, detalles: cola.length,
+    probCompleta: res.filter((r) => r.completa).length / res.length,
+    finales: pct((r) => r.finales), margen: pct((r) => r.margen), previos: pct((r) => r.previos), de2020: pct((r) => r.de2020),
+    cortas: pct((r) => r.cortas), servNuevos: pct((r) => r.servNuevos), colecciones: pct((r) => r.sagasNuevas), textos: pct((r) => r.textos),
+  };
+}
+
+/**
+ * Probabilidades para simularAmpliacion desde las tasas observadas. Un estrato
+ * con menos de `minN` casos usa el nivel más grueso (texto: sólo votos;
+ * contexto: global; ventana sin datos: la década prevista y la tasa global).
+ */
+export function probDesdeTasas(tasas, inventario, { minN = 15, deriva = 0, reintento = {} } = {}) {
+  const sum = (lista, f) => lista.reduce((a, x) => a + f(x), 0);
+  const vs = Object.values(tasas.ventanas);
+  const global = { n: sum(vs, (v) => v.n), servibles: sum(vs, (v) => v.servibles), cortas: sum(vs, (v) => v.cortas), sagas: sum(vs, (v) => v.sagas) };
+  const ventana = (c) => { const v = tasas.ventanas[claveVentana(inventario.candidatos[c.id] ?? {})]; return v && v.n >= minN ? v : null; };
+  const textoVotos = {};
+  for (const [k, x] of Object.entries(tasas.textos)) { const a = (textoVotos[k.split("|")[1]] ??= { n: 0, ok: 0, sinpero: 0, noconoce: 0 }); for (const f of ["n", "ok", "sinpero", "noconoce"]) a[f] += x[f]; }
+  const cs = Object.values(tasas.contexto);
+  const ctxGlobal = sum(cs, (x) => x.requiere) / Math.max(1, sum(cs, (x) => x.n));
+  const frac = (x) => ({ ok: x.ok / x.n, sinpero: x.sinpero / x.n, noconoce: x.noconoce / x.n });
+  return {
+    servible: (c) => { const v = ventana(c) ?? global; return v.servibles / Math.max(1, v.n); },
+    decadaReal: (c) => { const v = ventana(c); const tot = v ? sum(Object.values(v.decadas), (x) => x) : 0; return tot ? Object.entries(v.decadas).map(([d, n]) => [d, n / tot]) : [[c.prevista, 1]]; },
+    cortaReal: (c) => { const v = ventana(c) ?? global; return v.cortas / Math.max(1, v.servibles); },
+    saga: (c) => { const v = ventana(c) ?? global; return v.sagas / Math.max(1, v.servibles); },
+    texto: ({ decada, votos }) => { const k = votosTexto(votos); const x = tasas.textos[`${decada}|${k}`]; return frac(x && x.n >= minN ? x : textoVotos[k] ?? { n: 1, ok: 0, sinpero: 0, noconoce: 1 }); },
+    contexto: (decada) => { const x = tasas.contexto[decada]; return x && x.n >= minN ? x.requiere / x.n : ctxGlobal; },
+    reintento, deriva,
+  };
+}
+
+/** Las mismas probabilidades con las tasas un `f` peores (contexto: 5·f más). */
+export function probPesimista(p, f) {
+  return {
+    ...p,
+    servible: (c) => p.servible(c) * (1 - f),
+    texto: (x) => { const t = p.texto(x); return { ...t, ok: t.ok * (1 - f) }; },
+    contexto: (d) => Math.min(1, p.contexto(d) * (1 + 5 * f)),
+  };
+}

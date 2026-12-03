@@ -42,6 +42,16 @@
  *                               Exige --foto <snapshot-produccion>. Sin TMDB ni Claude;
  *                               escribe SÓLO <datos>/ruleta-propuesta-ampliacion-<sello>.json.
  *
+ *   --plan-ampliacion           plan de enriquecimiento DIRIGIDO desde la cola ya
+ *                               descubierta (sin rediscover): cola sólo anterior a 2020,
+ *                               simulación con las tasas reales de octubre para
+ *                               --tamanos a,b,c (default 100,150,200,250,300) y la
+ *                               cola del menor tamaño con P ≥ --prob-minima (0.9) con
+ *                               las tasas de octubre Y con --pesimismo (0.05) peores, en
+ *                               <datos>/ruleta-cola-dirigida-<sello>.json (se ejecuta
+ *                               con --cola <ese archivo> --fases enriquecer). Exige
+ *                               --foto. Sin TMDB ni Claude; no modifica el estado.
+ *
  *   --informe-pool [tanda]      reconstruye desde el estado el desglose de una tanda
  *                               de disponibilidad del pool (sin tanda: la lista de
  *                               tandas). Sin TMDB y sin escribir nada.
@@ -77,7 +87,7 @@ import { escribirAtomico } from "./ruleta/estado.mjs";
 import { reconciliarConProduccion, colaVigente, resumenEstado } from "./ruleta/reconciliar.mjs";
 import { escribirCargaConsolidada } from "./ruleta/salidas.mjs";
 import { reservaParaTextos } from "./ruleta/reserva.mjs";
-import { elegiblesAmpliacion, proponerAmpliacion, resumenPropuesta } from "./ruleta/ampliacion.mjs";
+import { elegiblesAmpliacion, proponerAmpliacion, resumenPropuesta, colaDirigida, tasasObservadas, probDesdeTasas, probPesimista, simularAmpliacion } from "./ruleta/ampliacion.mjs";
 import { flatrateYumpEfectivo, NOMBRES_POR_CODIGO } from "./ruleta/seleccion.mjs";
 import { createHash } from "node:crypto";
 const codigosYump = (t) => { const p = flatrateYumpEfectivo(t); return Object.entries(NOMBRES_POR_CODIGO).filter(([, l]) => l.some((n) => p.includes(n))).map(([c]) => c); };
@@ -196,6 +206,66 @@ if (args.includes("--generar-sql")) {
 }
 
 // ── Reserva para generate-copy (sin TMDB) ────────────────────────────────────
+if (args.includes("--plan-ampliacion")) {
+  if (origen !== "estado") throw new Error("--plan-ampliacion necesita un ruleta-estado.json existente");
+  if (!arg("--foto")) throw new Error("--plan-ampliacion exige --foto <foto de snapshot-produccion.mjs>");
+  const leerJson = (f) => JSON.parse(readFileSync(resolve(DATOS, f), "utf8"));
+  const foto = JSON.parse(readFileSync(resolve(arg("--foto")), "utf8"));
+  const produccion = new Set(foto.rt.map((r) => r.id));
+  if (produccion.size !== Object.keys(estado.titulos).length || Object.keys(estado.titulos).some((id) => !produccion.has(Number(id)))) throw new Error("el estado no está reconciliado con la foto: reconciliá primero");
+  const filas = (f) => new Map((leerJson(f).rows ?? []).map((r) => [r.tmdb_id, r]));
+  const copy = filas("copy-ruleta.json"), contexto = filas("contexto-ruleta.json");
+  const inventario = leerJson("ruleta-inventario.json");
+  const colaOctubre = leerJson("ruleta-cola.json").cola;
+  const tasas = tasasObservadas({ colaOctubre, inventario, estado, copy, contexto });
+  const deriva = numero("--deriva", 0.035);
+  const escenarios = {
+    "sin-reintentos": probDesdeTasas(tasas, inventario, { deriva }),
+    "con-reintentos": probDesdeTasas(tasas, inventario, { deriva, reintento: { "reintento-incompleto": 0.3, "reintento-no-conoce": 0.1 } }),
+  };
+  // Robustez: las tasas de octubre son una muestra; el recomendado tiene que
+  // aguantar que salgan un `--pesimismo` peores (default 5%).
+  const pesimismo = numero("--pesimismo", 0.05);
+  escenarios.pesimista = probPesimista(escenarios["sin-reintentos"], pesimismo);
+  const { candidatos: reserva } = elegiblesAmpliacion(estado, { produccion, copy, contexto, ahoraMs, ttlDispDias: cfg.ttlDispDias, excluidos: EXCLUIDOS });
+  const { cola, omitidos } = colaDirigida(inventario, estado, { ahoraMs, ttlDescartesDias: cfg.ttlDescartesDias, cadaMenosConocidas: numero("--cada-menos-conocidas", 5) });
+  const tamanos = (arg("--tamanos") ?? "100,150,200,250,300").split(",").map(Number).filter((n) => n > 0 && n <= cola.length);
+  const umbral = numero("--prob-minima", 0.9);
+  const p = escenarios["sin-reintentos"];
+  const esperado = (lista) => {
+    const dec = {}; let serv = 0, cortas = 0, sagas = 0;
+    for (const c of lista) { const ps = p.servible(c); serv += ps; cortas += ps * p.cortaReal(c); sagas += ps * p.saga(c); for (const [d, q] of p.decadaReal(c)) dec[d] = (dec[d] ?? 0) + ps * q; }
+    const r1 = (x) => Math.round(x * 10) / 10;
+    const contar = (f) => lista.reduce((m, c) => { const k = f(c); m[k] = (m[k] ?? 0) + 1; return m; }, {});
+    return { candidatos: lista.length, porGrupo: contar((c) => c.grupo), porDecadaPrevista: contar((c) => c.prevista), porVotos: contar((c) => (c.votos < 300 ? "<300" : c.votos < 1000 ? "300-999" : "1000+")),
+      servibles: r1(serv), cortasReales: r1(cortas), sagas: r1(sagas), decadasReales: Object.fromEntries(Object.entries(dec).map(([d, x]) => [d, r1(x)])) };
+  };
+  const comparacion = tamanos.map((n) => ({
+    tamano: n, esperado: esperado(cola.slice(0, n)),
+    ...Object.fromEntries(Object.entries(escenarios).map(([k, pr]) => [k, simularAmpliacion(cola.slice(0, n), reserva, pr, { corridas: numero("--corridas", 2000) })])),
+  }));
+  const sinNada = Object.fromEntries(Object.entries(escenarios).map(([k, pr]) => [k, simularAmpliacion([], reserva, pr, { corridas: numero("--corridas", 2000) })]));
+  const recomendado = comparacion.find((x) => x["sin-reintentos"].probCompleta >= umbral && x.pesimista.probCompleta >= umbral) ?? null;
+  const plan = {
+    generado_at: new Date(ahoraMs).toISOString(), umbral, deriva, pesimismo, colaDisponible: cola.length, omitidos, reservaElegible: reserva.length,
+    tasas, sinEnriquecer: sinNada, comparacion, recomendado: recomendado?.tamano ?? null,
+  };
+  const rutaPlan = resolve(DATOS, `ruleta-plan-ampliacion-${sello}.json`);
+  if (existsSync(rutaPlan)) throw new Error(`${rutaPlan} ya existe: no se sobrescribe`);
+  writeFileSync(rutaPlan, JSON.stringify(plan, null, 1));
+  let rutaCola = null;
+  if (recomendado) {
+    rutaCola = resolve(DATOS, `ruleta-cola-dirigida-${sello}.json`);
+    if (existsSync(rutaCola)) throw new Error(`${rutaCola} ya existe: no se sobrescribe`);
+    writeFileSync(rutaCola, JSON.stringify({ generada_at: plan.generado_at, fecha, soloReserva: true, motivo: `ampliacion-dirigida-${fecha}`, tamano: recomendado.tamano, candidatosDisponibles: cola.length, inventario_descubierto_at: inventario.descubierto_at, cola: cola.slice(0, recomendado.tamano) }, null, 1));
+  }
+  const corto = (sim) => ({ probCompleta: sim.probCompleta, finales: sim.finales, margen: sim.margen, previos: sim.previos, de2020: sim.de2020, cortas: sim.cortas, colecciones: sim.colecciones, textos: sim.textos });
+  console.log(JSON.stringify({ colaDisponible: cola.length, omitidos, reservaElegible: reserva.length, sinEnriquecer: Object.fromEntries(Object.entries(sinNada).map(([k, v]) => [k, corto(v)])),
+    comparacion: comparacion.map((x) => ({ tamano: x.tamano, esperado: x.esperado, ...Object.fromEntries(Object.keys(escenarios).map((k) => [k, corto(x[k])])) })), recomendado: plan.recomendado, rutaPlan, rutaCola }, null, 1));
+  console.log("\nNo se consultó TMDB, JustWatch ni Claude, y no se modificó el estado.");
+  process.exit(0);
+}
+
 if (arg("--proponer-ampliacion")) {
   if (origen !== "estado") throw new Error("--proponer-ampliacion necesita un ruleta-estado.json existente");
   const total = numero("--proponer-ampliacion", 0);
@@ -285,6 +355,10 @@ if (fases.enriquecer) {
       // Lo ya cargado, en reserva o excluido no se vuelve a proponer aunque la
       // cola sea de una ampliación anterior.
       const { cola, quitados } = colaVigente(c.cola, estado);
+      if (c.soloReserva) {
+        // Cola DIRIGIDA (--plan-ampliacion): se consulta entera, todo a reserva.
+        cfg.seleccion = { cola, soloReserva: true, motivo: c.motivo, cuotas: { total: cola.length }, excluidos: EXCLUIDOS, colaArmadaAt: c.generada_at, colaQuitados: quitados, colaOriginal: c.cola.length };
+      } else {
       cfg.seleccion = { cola, cuotas: c.cuotas, estimacion: c.estimacion, excluidos: EXCLUIDOS, colaArmadaAt: c.generada_at, colaQuitados: quitados, colaOriginal: c.cola.length };
       // Lo que falta se reconstruye del diario (no se resta de la estimación).
       // Sin ningún detalle en el diario no hay de qué reconstruir: se estima
@@ -292,6 +366,7 @@ if (fases.enriquecer) {
       const hayDetalles = [...diarioPrevio.keys()].some((k) => k.startsWith("detalle:"));
       if (hayDetalles) cfg.seleccion.pendientes = await estimarPendientes(cola, c.cuotas, diarioPrevio, { sinNuevosDetalles: SIN_NUEVOS_DETALLES });
       else cfg.seleccion.estimacion = await estimarConsultas(cola, c.cuotas, TASAS_SUPUESTAS);
+      }
     } else if (EJECUTAR) {
       throw new Error(`enriquecer exige una cola (${RUTA_COLA}); armala con --armar-cola`);
     }
