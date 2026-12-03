@@ -125,9 +125,37 @@ quedan sin nada, 73 pasan a MGM+, Mercado Play, Sony One y otras que Yump no
 muestra; 161 tienen texto). Lista en `data/ruleta-bajas-yump-2026-12-02.md`
 (ignorado). Las 86 exclusiones siguen con plataforma de Yump. Pool, reserva y
 chip planean 0. Pendiente para el SQL: disponibilidad 2901, chip 99, votos 2345.
-**Siguiente paso:** revisión del dueño de las 166 bajas y de la planilla del #24 antes de armar el SQL consolidado (lo aplica el dueño), la foto
-nueva, la reconciliación, los textos y la planilla del #24 desde la foto
-posterior a la reconciliación.
+**Cruce de las 166 bajas y planilla #24 (02-03/12; sin TMDB, sin Claude, sin
+escrituras).** Checkpoint `post-pool-3tandas-222858`; pool, reserva y chip
+planean 0. Lecturas: Supabase sólo SELECT (`top_rankings`/`top_ranking_entries`,
+`title_availability` —coincide 166/166 con la foto—, `roulette_titles`,
+`chip_titles`, `netflix_top10`); **Redis NO se leyó: no hay credenciales de
+Upstash en el entorno local** (la evidencia `oficial:` y las cachés quedan sin
+cruzar; igual no intervienen en la ruleta, que lee sólo `title_availability`).
+JustWatch AR como **medición** (GraphQL público, match por tmdbId, FLATRATE,
+criterio del 20/09): 413 títulos, 427 consultas, 0 errores, 0 respuestas 429,
+394 con match. **Resultado:** 142 `baja_corroborada` (TMDB + JustWatch; *Fargo* y
+*El show de Truman* también con la revisión del dueño del 02/12), 0
+`rescatada_por_evidencia` (excepciones vacías, ninguna supresión, el único Top
+manual —*La caza*, Max, capturas 09 y 19/10— está vencido), 24
+`requiere_verificacion_manual` (8 pérdidas de varios servicios a la vez con
+JustWatch coincidente, *La caza*, 15 sin match en JustWatch). JustWatch no
+ubica en Yump a NINGUNA de las 166 (0 contradicciones directas). Tras el SQL
+dejarían de servirse en la ruleta 132 y en las salas 157; chip 0. **Planilla #24**
+(`data/revision-plataformas-2026-12.md`, foto anterior al refresco a pedido del
+dueño): 20 supresiones, JustWatch ausente en 19 y sin match en *In Time*; 45
+sumaron Disney+ desde la foto, 8 discrepancias (Jurassic Park I-III, Jurassic
+World, Casper, Mascotas 1-2, Déjame salir; todas con otra plataforma de Yump);
+muestra de 100: 96 presentes y 4 sin match; controles Netflix/Max/Prime 90/90
+coinciden. Ninguna supresión se agregó ni retiró. Salidas fechadas (ignoradas
+por git): `data/bajas-yump-cruce-2026-12-02.*`,
+`data/revision-plataformas-2026-12-justwatch.*`,
+`data/lista-manual-2026-12-02.md`, `data/justwatch-medicion-2026-12-02.jsonl`;
+herramientas, insumos y salidas con SHA-256 en
+`backups-yump/auditoria-bajas-2026-12-02/`.
+**Siguiente paso:** el dueño verifica dentro de las plataformas la lista manual
+(24 bajas + 8 discrepancias de Disney+) y decide; después, el SQL consolidado
+(lo aplica el dueño), la foto nueva, la reconciliación y los textos.
 
 **«Yump Play» (antes «Jugá con Don Tito») — DISEÑO APROBADO y preparación de la etapa 1 de
 implementación (21/11/2026; rama `diseno/juga-con-don-tito` desde
