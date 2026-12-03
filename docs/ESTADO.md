@@ -240,16 +240,27 @@ Detalle en `docs/medidas/2026-12-03-carga-ruleta-sql-auditoria.md`.
 - desaparecen "JustWatch TV", "FilmBox+" y "Shahid VIP";
 - no se pierde ningún título.
 
-Queda pendiente actualizar la lista de exclusiones deliberadas de
-`lib/roulette-providers.ts`.
+Los cuatro nombres nuevos se agregaron a `NOMBRES_EXCLUIDOS` de
+`lib/roulette-providers.ts` (pedido del dueño, 03/12). Las plataformas
+soportadas no cambiaron.
 
-**Siguiente paso:**
+`lib/roulette-providers.test.ts` suma tres tests:
 
-1. Integrar a `main` los commits documentales y la corrección de
-   `reconciliar.mjs`, con autorización del dueño y sólo por fast-forward. Son
-   scripts offline y documentación: no cambian la app.
-2. La lista de exclusiones del mapa.
-3. Los textos de la reserva.
+- los cuatro nombres están excluidos y no son soportados (falló antes del
+  cambio y pasa después);
+- ningún nombre soportado se repite, sin contar los comentarios;
+- ningún excluido da un código con el mapeo inverso exacto.
+
+Verificación:
+
+- `test:ruleta` 119/119;
+- suite 2888 tests: 2878 aprobados, 0 fallas, 10 omitidos;
+- `tsc` limpio y `next build` OK.
+
+Con autorización del dueño se integra a `main` por fast-forward, junto con la
+corrección de `reconciliar.mjs` y los documentos del SQL.
+
+**Siguiente paso:** los textos de la reserva.
 
 **«Yump Play» (antes «Jugá con Don Tito») — DISEÑO APROBADO y preparación de la etapa 1 de
 implementación (21/11/2026; rama `diseno/juga-con-don-tito` desde

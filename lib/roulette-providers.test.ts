@@ -38,3 +38,34 @@ test("las plataformas soportadas no cambian", () => {
     "Universal+ Amazon Channel", "VIX ", "ViX Premium Amazon Channel",
   ].sort());
 });
+
+// 2026-12-03: la foto posterior a la carga consolidada trajo cuatro nombres
+// nuevos de servicios que Yump no ofrece (JustWatch TV Beta 40 títulos,
+// Diamond Films Plus Amazon Channel 37, Tencent Video 11, Univer Video 2).
+const NUEVOS_2026_12_03 = ["JustWatch TV Beta", "Diamond Films Plus Amazon Channel", "Tencent Video", "Univer Video"];
+
+test("los cuatro nombres del 2026-12-03 están excluidos explícitamente y no son soportados", () => {
+  for (const n of NUEVOS_2026_12_03) {
+    assert.ok(excluidos.includes(n), n);
+    assert.ok(!soportados.has(n), n);
+  }
+});
+
+test("ningún nombre soportado se repite (ni dentro de un código ni entre códigos)", () => {
+  // Sin comentarios: ahí se citan nombres ("Apple TV", "VIX ") para explicarlos.
+  const i = src.indexOf("const NOMBRES: Record");
+  const cuerpo = src.slice(i, src.indexOf("};", i)).replace(/\/\/.*$/gm, "");
+  const crudos = [...cuerpo.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(crudos.length >= 19);
+  assert.equal(new Set(crudos).size, crudos.length, `repetidos: ${crudos.filter((n, i) => crudos.indexOf(n) !== i)}`);
+});
+
+test("ningún excluido produce un código con el mapeo inverso (comparación exacta, como codigosDeNombresRuleta)", async () => {
+  const { NOMBRES_POR_CODIGO } = await import("../scripts/ruleta/seleccion.mjs");
+  const codigos = (nombres: string[]) => Object.entries(NOMBRES_POR_CODIGO as Record<string, string[]>)
+    .filter(([, lista]) => lista.some((n) => nombres.includes(n))).map(([c]) => c);
+  for (const n of excluidos) assert.deepEqual(codigos([n]), [], n);
+  assert.deepEqual(codigos(NUEVOS_2026_12_03), []);
+  // Un parecido de nombre no basta: "JustWatch TV Beta" no es "JustWatch TV", y ninguno de los dos es Yump.
+  assert.deepEqual(codigos(["JustWatch TV Beta", "Netflix"]), ["n"]);
+});

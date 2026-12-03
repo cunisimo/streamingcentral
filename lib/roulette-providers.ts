@@ -37,6 +37,13 @@ import { ALL_CODES } from "./providers-ar";
 // 2026-10-08 (ampliación incremental de la ruleta): aparecieron cuatro
 // channels de Amazon que tampoco son plataformas de Yump: Looke, Lionsgate+,
 // Filmelier Plus y Cindie. Van a NOMBRES_EXCLUIDOS.
+//
+// 2026-12-03 (foto posterior a la carga consolidada): cuatro nombres nuevos,
+// ninguno es plataforma de Yump: JustWatch TV Beta 40 · Diamond Films Plus
+// Amazon Channel 37 · Tencent Video 11 · Univer Video 2. Ningún título se
+// pierde por ellos (todos los afectados se cuentan igual por sus otras
+// plataformas o no tienen ninguna de Yump). Desaparecieron JustWatch TV,
+// FilmBox+ y Shahid VIP; se conservan en la lista por si vuelven.
 
 /**
  * Nombres que aparecen en `title_availability` y se dejan afuera A PROPÓSITO.
@@ -51,6 +58,8 @@ export const NOMBRES_EXCLUIDOS: readonly string[] = [
   "Curiosity Stream", "Dekkoo", "FOUND TV", "Shahid VIP",
   "Looke Amazon Channel", "Lionsgate+ Amazon Channel",
   "Filmelier Plus Amazon Channel", "Cindie Amazon Channel",
+  "JustWatch TV Beta", "Diamond Films Plus Amazon Channel", "Tencent Video",
+  "Univer Video",
 ];
 
 const NOMBRES: Record<PlatformCode, string[]> = {
