@@ -107,7 +107,25 @@ disponibilidad 1000, chip 99 y votos 2345. La corrida reescribió
 `pool-ruleta.json` (respaldo `pool-ruleta.antes-2026-12-02-203253.json`) y
 `colecciones-ruleta.json` (sólo `actualizado_at`; el anterior está en el
 checkpoint).
-**Siguiente paso:** la autorización del dueño para las tandas 2 y 3 del pool (1901), el SQL consolidado (lo aplica el dueño), la foto
+**Corrección previa a las tandas 2 y 3 (`6e170e4`, en la rama):** el informe del
+pool desglosa como el de la reserva; cada título guarda `disp_registro` (tanda,
+404, dato anterior) y el informe se reconstruye desde el estado
+(`--informe-pool [tanda]`); `colecciones-ruleta.json` ya no se reescribe sin
+cambios (si cambia, respaldo `colecciones-ruleta.antes-<sello>.json`). Tests 7a-7e
+en rojo antes. La tanda 1 se completó en el estado desde el checkpoint
+post-reserva y la copia del diario (999 líneas; `11969` sin línea, existe porque
+tiene plataformas) y reconstruida suma 1000. Checkpoints `post-pool-tanda1`,
+`pre-pool-tanda2` y `pre-pool-tanda3`.
+**Tandas 2 y 3 (03/12, 00:03Z y 00:12Z):** 1000 y 901 consultas, 0 fallos,
+0 reintentos, 0 respuestas 429; sin ids repetidos; ningún SQL. **Consolidado de
+las 2901:** iguales 1885, ganaron 465, perdieron 234, cambiaron 317, sin ninguna
+plataforma 100, inexistentes 0. Con plataforma de Yump: 2667 antes y 2573
+después (2570 tras supresiones); **166 perdieron toda plataforma de Yump** (93
+quedan sin nada, 73 pasan a MGM+, Mercado Play, Sony One y otras que Yump no
+muestra; 161 tienen texto). Lista en `data/ruleta-bajas-yump-2026-12-02.md`
+(ignorado). Las 86 exclusiones siguen con plataforma de Yump. Pool, reserva y
+chip planean 0. Pendiente para el SQL: disponibilidad 2901, chip 99, votos 2345.
+**Siguiente paso:** revisión del dueño de las 166 bajas y de la planilla del #24 antes de armar el SQL consolidado (lo aplica el dueño), la foto
 nueva, la reconciliación, los textos y la planilla del #24 desde la foto
 posterior a la reconciliación.
 
