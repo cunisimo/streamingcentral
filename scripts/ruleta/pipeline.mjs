@@ -148,7 +148,7 @@ export async function ejecutar({ estado, diario, cliente, cfg, detener = () => f
         // ni a carga_pendiente, y la reserva previa no se promueve: la selección
         // final se decide después, con los textos.
         const familiaDe = (id) => candidatos.get(id)?.familia ?? "principal";
-        const { cola } = colaVigente(cfg.seleccion.cola, estado);
+        const { cola } = colaVigente(cfg.seleccion.cola, estado, { ahoraMs: cfg.ahoraMs, ttlDescartesDias: cfg.ttlDescartesDias });
         const cont = { cortas: 0, decadas: {} };
         let consultas = 0;
         for (const c of cola) {
@@ -170,7 +170,7 @@ export async function ejecutar({ estado, diario, cliente, cfg, detener = () => f
         const familiaDe = (id) => candidatos.get(id)?.familia ?? "principal";
         // Defensa: aunque la cola venga vieja, nada del pool, la reserva o los
         // excluidos se vuelve a proponer como nuevo.
-        const { cola } = colaVigente(cfg.seleccion.cola, estado);
+        const { cola } = colaVigente(cfg.seleccion.cola, estado, { ahoraMs: cfg.ahoraMs, ttlDescartesDias: cfg.ttlDescartesDias });
         seleccion = await llenarObjetivo(cola, cfg.seleccion.cuotas, async (c) => {
           // --sin-nuevos-detalles: sólo lo que ya está en el diario. Lo demás
           // termina el recorrido (y el cliente además prohíbe "detalle").

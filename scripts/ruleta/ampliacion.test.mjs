@@ -285,3 +285,36 @@ test("escenario pesimista: servible y texto bajan una fracción; contexto sube 5
   assert.equal(probPesimista({ ...base, contexto: () => 0.9 }, 0.1).contexto("x"), 1);
   assert.equal(p.cortaReal, base.cortaReal, "lo demás no cambia");
 });
+
+import { colaVigente } from "./reconciliar.mjs";
+
+test("colaVigente con reloj: saca los descartes vigentes y los permanentes; un descarte vencido vuelve", () => {
+  const estado = { titulos: {}, reserva: {}, excluidos_editoriales: {}, descartados: {
+    1: { motivo: "sin-flatrate-yump", at: "2026-12-03T20:00:00Z" },  // vigente
+    2: { motivo: "sin-flatrate-yump", at: "2026-08-01T00:00:00Z" },  // vencido (> 90 días)
+    3: { motivo: "anime", at: "2026-01-01T00:00:00Z" },               // permanente
+  } };
+  const cola = [1, 2, 3, 4].map((id) => ({ id }));
+  assert.deepEqual(colaVigente(cola, estado, { ahoraMs: AHORA, ttlDescartesDias: 90 }).cola.map((c) => c.id), [2, 4]);
+  assert.deepEqual(colaVigente(cola, estado).cola.map((c) => c.id), [1, 2, 3, 4], "sin reloj, el comportamiento anterior");
+});
+
+test("enriquecimiento dirigido repetido con la MISMA cola: no vuelve a consultar ni servibles ni descartados", async () => {
+  const fichas = { 1: { year: 2005, flat: ["Netflix"] }, 2: { year: 2012, flat: ["Cultpix"] } };
+  const pedidos = [];
+  const fetchImpl = async (url) => {
+    const u = new URL(url); pedidos.push(u.pathname);
+    const m = u.pathname.match(/\/movie\/(\d+)$/); const f = m && fichas[m[1]];
+    const body = f ? { id: Number(m[1]), title: `T${m[1]}`, original_title: "t", release_date: `${f.year}-01-01`, overview: "s", genres: [{ name: "Drama" }], runtime: 100, vote_count: 400, vote_average: 7, popularity: 1, release_dates: { results: [] }, belongs_to_collection: null, "watch/providers": { results: { AR: { flatrate: f.flat.map((n) => ({ provider_name: n })) } } } } : {};
+    return { status: f ? 200 : 404, ok: !!f, headers: { get: () => null }, json: async () => body };
+  };
+  let t = AHORA;
+  const cli = () => crearClienteTmdb({ token: "x", fetchImpl, ahora: () => t, esperar: async (ms) => { t += ms; }, ritmoMs: 0 });
+  const cola = [1, 2].map((id, i) => ({ pos: i + 1, id, prevista: "2000s", cortaProbable: true }));
+  const cfg = { fases: { descubrir: false, enriquecer: true, disponibilidad: false }, ttlDispDias: 30, ttlDescartesDias: 90, ahoraMs: AHORA, seleccion: { cola, soloReserva: true } };
+  const r1 = await ejecutar({ estado: { region: "AR", titulos: {}, sagas: {}, descartados: {}, reserva: {}, descubrimiento: null }, diario: diarioEnMemoria(), cliente: cli(), cfg });
+  assert.equal(pedidos.length, 2);
+  const r2 = await ejecutar({ estado: r1.estado, diario: diarioEnMemoria(), cliente: cli(), cfg });
+  assert.equal(r2.completo, true);
+  assert.equal(pedidos.length, 2, "ni el servible (reserva) ni el descartado se piden otra vez");
+});

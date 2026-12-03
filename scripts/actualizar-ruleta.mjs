@@ -354,7 +354,7 @@ if (fases.enriquecer) {
       const c = JSON.parse(readFileSync(RUTA_COLA, "utf8"));
       // Lo ya cargado, en reserva o excluido no se vuelve a proponer aunque la
       // cola sea de una ampliación anterior.
-      const { cola, quitados } = colaVigente(c.cola, estado);
+      const { cola, quitados } = colaVigente(c.cola, estado, { ahoraMs, ttlDescartesDias: cfg.ttlDescartesDias });
       if (c.soloReserva) {
         // Cola DIRIGIDA (--plan-ampliacion): se consulta entera, todo a reserva.
         cfg.seleccion = { cola, soloReserva: true, motivo: c.motivo, cuotas: { total: cola.length }, excluidos: EXCLUIDOS, colaArmadaAt: c.generada_at, colaQuitados: quitados, colaOriginal: c.cola.length };

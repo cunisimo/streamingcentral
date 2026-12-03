@@ -339,9 +339,29 @@ min a 2/s; ~194 servibles esperadas (2000s ~92, 2010s ~102), ~52 cortas
 reales antes de textos y ~39 servibles al final. Reintentos ("sin pero",
 "no conoce") detrás de los candidatos nuevos.
 
-**Siguiente paso:** autorización del dueño para ejecutar el enriquecimiento
-dirigido de 250 (TMDB, presupuesto 350, `--ritmo-ms 500`), con respaldo
-previo; después, textos en orden de prioridad.
+**Enriquecimiento dirigido EJECUTADO (03/12, autorizado por el dueño).**
+Respaldo previo `backups-yump/ruleta-2026-12-03-pre-enriquecer-dirigido-204250`
+(77/77 por hash); estado `f1a83f8e`, `carga_pendiente` vacía, cola de 250
+sin títulos del pool ni de la reserva. Comando con `--presupuesto 350
+--ritmo-ms 500 --detener-en-429 --sin-sql`: 278 intentos HTTP (250 detalles
++ 28 colecciones), 0 fallos, 0 reintentos, 0 respuestas 429, 140,8 s.
+Resultado: **203 servibles a la reserva** (motivo
+`ampliacion-dirigida-2026-12-03`; 103 de 2000s y 100 de 2010s; 64 cortas
+reales; votos <100 17, 100–299 16, 300–999 80, 1000–2999 72, 3000+ 18; 48 con
+colección en 44 sagas, 25 secuelas) y 47 descartados (27 sin flatrate de
+Yump, 7 sin plataforma, 5 anime, 4 fuera de rango de duración, 4 sin
+sinopsis). Reserva 518 → 721 (las 518 previas intactas); pool y
+`pool-ruleta.json` sin cambios; `carga_pendiente` vacía; estado nuevo
+`7e08fcf2`. Sin descubrir, JustWatch, Claude, SQL ni escrituras externas.
+**Defecto corregido al repetir el plan:** con la MISMA cola, `colaVigente`
+no sacaba los descartes y se habrían vuelto a pedir los 47; ahora los saca
+(permanentes siempre; los demás mientras estén vigentes). Repetido: 0
+detalles. Recalculada, la cola dirigida tiene 1323 candidatos y ninguno de
+los 250. Tests: `test:ruleta` 138/138; suite 2759 aprobados, 0 fallas, 10
+omitidos; `tsc` limpio.
+
+**Siguiente paso:** textos y clasificación de contexto (requieren
+autorización: Claude).
 
 **«Yump Play» (antes «Jugá con Don Tito») — DISEÑO APROBADO y preparación de la etapa 1 de
 implementación (21/11/2026; rama `diseno/juga-con-don-tito` desde

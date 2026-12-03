@@ -168,9 +168,22 @@ export function reconciliarConProduccion(estado, foto, { ahoraIso, motivoDe = ()
   return { estado: sig, resumen };
 }
 
-/** La cola deja afuera lo que ya está en el pool, en la reserva o excluido. */
-export function colaVigente(cola, estado) {
-  const fuera = (id) => !!estado.titulos[id] || !!estado.reserva?.[id] || !!estado.excluidos_editoriales?.[id];
+/**
+ * La cola deja afuera lo que ya está en el pool, en la reserva o excluido.
+ * Con reloj (`ahoraMs`) también los DESCARTES: los editoriales (anime,
+ * stand-up, especial) siempre, y los demás mientras estén vigentes. Sin eso,
+ * repetir una cola ya recorrida volvía a pedir el detalle de lo descartado.
+ */
+const DESCARTES_PERMANENTES = new Set(["anime", "stand-up", "especial-no-narrativo"]);
+export function colaVigente(cola, estado, { ahoraMs = null, ttlDescartesDias = 90 } = {}) {
+  const descartado = (id) => {
+    if (ahoraMs == null) return false;
+    const d = estado.descartados?.[id];
+    if (!d) return false;
+    if (DESCARTES_PERMANENTES.has(d.motivo)) return true;
+    return !!d.at && ahoraMs - Date.parse(d.at) <= ttlDescartesDias * 86_400_000;
+  };
+  const fuera = (id) => !!estado.titulos[id] || !!estado.reserva?.[id] || !!estado.excluidos_editoriales?.[id] || descartado(id);
   const vigente = cola.filter((c) => !fuera(c.id));
   return { cola: vigente, quitados: cola.length - vigente.length };
 }
