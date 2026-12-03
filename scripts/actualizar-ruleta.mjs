@@ -36,6 +36,10 @@
  *                               flatrate de Yump tras supresiones, sin texto), para
  *                               generate-copy --ids <f>. Sin TMDB.
  *
+ *   --informe-pool [tanda]      reconstruye desde el estado el desglose de una tanda
+ *                               de disponibilidad del pool (sin tanda: la lista de
+ *                               tandas). Sin TMDB y sin escribir nada.
+ *
  * Reanudable: lo terminado queda en <datos>/ruleta-progreso.jsonl. Correr el
  * MISMO comando retoma sin repetir. Ctrl+C corta limpio.
  */
@@ -60,7 +64,7 @@ import { cargarEstado, leerDiario, crearDiario } from "./ruleta/estado.mjs";
 import { planificar, fechaAR, selloAR } from "./ruleta/nucleo.mjs";
 import { crearClienteTmdb } from "./ruleta/cliente-tmdb.mjs";
 import { ejecutar } from "./ruleta/pipeline.mjs";
-import { escribirSalidas, informeMarkdown, archivosDeSalida, poolLegado } from "./ruleta/salidas.mjs";
+import { escribirSalidas, informeMarkdown, archivosDeSalida, poolLegado, tandasPool, informeTandaPool } from "./ruleta/salidas.mjs";
 import { cargarExclusiones, aplicarExclusiones } from "./ruleta/exclusiones.mjs";
 import { sincronizarTextos } from "./ruleta/textos.mjs";
 import { escribirAtomico } from "./ruleta/estado.mjs";
@@ -121,6 +125,24 @@ if (args.includes("--sincronizar-textos")) {
   const conTexto = (g) => Object.values(g ?? {}).filter((t) => t.con_texto).length;
   console.log(JSON.stringify({ cambios, poolConTexto: conTexto(sig.titulos), pool: Object.keys(sig.titulos).length, reservaConTexto: conTexto(sig.reserva), reserva: Object.keys(sig.reserva ?? {}).length }, null, 1));
   console.log("\nNo se consultó TMDB. Escrito: ruleta-estado.json.");
+  process.exit(0);
+}
+
+// ── Informe de una tanda del pool, desde el estado (sin TMDB, sin escribir) ──
+if (args.includes("--informe-pool")) {
+  if (origen !== "estado") throw new Error("--informe-pool necesita un ruleta-estado.json existente");
+  const tandas = tandasPool(estado);
+  const pedida = arg("--informe-pool");
+  if (!pedida || pedida.startsWith("--")) {
+    console.log(JSON.stringify(tandas, null, 1));
+    process.exit(0);
+  }
+  if (!tandas.some((t) => t.tanda === pedida)) throw new Error(`no hay ninguna tanda ${pedida} en el estado`);
+  const p = informeTandaPool(estado, pedida);
+  const md = informeMarkdown({ modo: "reconstruido", fecha: pedida, completo: true, metricas: { porOperacion: {} }, archivos: [], diferencias: { incorporados: [], datosCompletados: [], disponibilidad: { cambiadas: [], sinPlataforma: [], sinCambios: 0 }, plataformasPool: p } });
+  console.log(md.slice(md.indexOf("## Disponibilidad del pool")).split("\n## ")[0]);
+  console.log(JSON.stringify({ tanda: pedida, consultadas: p.consultadas, iguales: p.iguales, ganaron: p.ganaron.length, perdieron: p.perdieron.length, cambiaron: p.cambiaron.length, sinNingunaPlataforma: p.sinNingunaPlataforma.length, inexistentes: p.inexistentes.length, sinDatoPrevio: p.sinDatoPrevio }, null, 1));
+  console.log("\nNo se consultó TMDB y no se escribió nada.");
   process.exit(0);
 }
 

@@ -22,7 +22,7 @@ import {
   FAMILIAS, IDIOMA, paramsDescubrir, claveDescubrir, claveDetalle, claveDisp, claveColeccion,
   claveDispReserva, claveDispChip, construirTitulo, proveedoresDe, flatrateDe, esSecuelaInferida,
   sagaDeColeccion, dispVencida, faltanDatos, descarteVigente, progresoDesdeDiario,
-  reservaARefrescar, chipARefrescar, resumenPlataformas,
+  reservaARefrescar, chipARefrescar, resumenPlataformas, informeTandaPool,
 } from "./nucleo.mjs";
 import { llenarObjetivo, FIN_DE_DATOS, motivoNoServible } from "./seleccion.mjs";
 import { colaVigente } from "./reconciliar.mjs";
@@ -356,9 +356,20 @@ export function fusionar(estado, { candidatos, nuevos, reservaNueva = [], descar
       });
       if (!despues.length) dif.disponibilidad.sinPlataforma.push(Number(id));
     } else dif.disponibilidad.sinCambios++;
+    // Registro de la consulta EN el estado (el diario se borra al terminar):
+    // a qué tanda pertenece, si TMDB respondió 404 y qué había antes. Con eso
+    // el informe de la tanda se reconstruye entero desde el estado.
+    t.disp_registro = {
+      tanda: ahoraIso,
+      existe: r.existe ?? null,
+      anterior: { providers: [...(t.providers ?? [])], at: t.disp_at ?? null },
+    };
     t.providers = r.providers;
     t.disp_at = r.at;
   }
+  // El desglose sale del estado mismo, no de una cuenta aparte: lo que dice el
+  // informe es exactamente lo que se puede reconstruir después.
+  if (Object.keys(disp).length) dif.plataformasPool = informeTandaPool(sig, ahoraIso);
 
   sig.metadatos_pendientes_sql = [...pendientes].sort((a, b) => a - b);
   sig.ultima_corrida = { at: ahoraIso, ttl_disp_dias: cfg.ttlDispDias };

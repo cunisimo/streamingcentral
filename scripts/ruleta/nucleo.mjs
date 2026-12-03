@@ -130,6 +130,33 @@ export function resumenPlataformas(pares) {
   return r;
 }
 
+/**
+ * Tandas de disponibilidad del pool que el estado puede reconstruir: cada
+ * título guarda en `disp_registro` la tanda de su ÚLTIMA consulta, si existía
+ * y lo que tenía antes. Un título reconsultado en una tanda posterior cuenta
+ * sólo en esa.
+ */
+export function tandasPool(estado) {
+  const n = new Map();
+  for (const t of Object.values(estado.titulos ?? {})) {
+    const k = t.disp_registro?.tanda;
+    if (k) n.set(k, (n.get(k) ?? 0) + 1);
+  }
+  return [...n].sort(([a], [b]) => a.localeCompare(b)).map(([tanda, titulos]) => ({ tanda, titulos }));
+}
+
+/** Desglose de una tanda del pool, sólo desde el estado (sin diario). */
+export function informeTandaPool(estado, tanda) {
+  return resumenPlataformas(Object.values(estado.titulos ?? {})
+    .filter((t) => t.disp_registro?.tanda === tanda)
+    .map((t) => ({
+      tmdb_id: t.tmdb_id, title: t.title,
+      antes: t.disp_registro.anterior ? [...(t.disp_registro.anterior.providers ?? [])] : null,
+      despues: [...(t.providers ?? [])],
+      existe: t.disp_registro.existe ?? undefined,
+    })));
+}
+
 /** Sólo suscripción (flatrate): es lo que decide si un título es servible. */
 export function flatrateDe(watchProviders) {
   return [...new Set((watchProviders?.results?.[REGION]?.flatrate ?? []).map((p) => p.provider_name))];

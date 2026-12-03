@@ -12,6 +12,7 @@
 
 import { escribirAtomico, archivos } from "./estado.mjs";
 import { fechaAR, selloArchivoAR } from "./nucleo.mjs";
+export { tandasPool, informeTandaPool } from "./nucleo.mjs";
 import { readFileSync, existsSync, copyFileSync, constants as fsc } from "node:fs";
 import { join, basename } from "node:path";
 import { createHash } from "node:crypto";
@@ -99,7 +100,7 @@ export function armarCargaIncremental({ nuevos, metadatos, votos = [], disponibi
 /** Lo que leen generate-copy y build-roulette-sql: misma forma de siempre. */
 export function poolLegado(estado, poolAnterior, ahoraIso) {
   const titles = Object.values(estado.titulos)
-    .map(({ con_texto, meta_at, disp_at, coleccion, es_secuela, coleccion_at, familia, release_date, ...t }) => t)
+    .map(({ con_texto, meta_at, disp_at, disp_registro, coleccion, es_secuela, coleccion_at, familia, release_date, ...t }) => t)
     .sort((a, b) => (b.vote_count ?? 0) - (a.vote_count ?? 0) || a.tmdb_id - b.tmdb_id);
   return { ...(poolAnterior ?? {}), region: estado.region, generated_at: ahoraIso, incremental: true, total: titles.length, titles };
 }
@@ -133,6 +134,7 @@ export function archivosDeSalida(dir, fecha, sello = fecha, selloArchivo = sello
     // respaldo (y perdía el pool original) y los SQL de la primera.
     poolRespaldo: join(dir, `pool-ruleta.antes-${selloArchivo}.json`),
     colecciones: a.colecciones,
+    coleccionesRespaldo: join(dir, `colecciones-ruleta.antes-${selloArchivo}.json`),
     sql: (n) => join(dir, `carga-ruleta-incremental-${selloArchivo}-${n}.sql`),
     inventario: join(dir, "ruleta-inventario.json"),
     informeJson: join(dir, `ruleta-informe-${sello}.json`),
@@ -211,6 +213,14 @@ export function escribirSalidas(dir, { estado, diferencias, dispActualizada, chi
     // votos que discover actualizó quedan en `metadatos_pendientes_sql` y van
     // en la primera carga real.
     const poolAnterior = tocaPool ? leer(s.pool) : null;
+    // colecciones-ruleta.json sólo cambia si se AGREGAN filas (incorporados).
+    // Una tanda de disponibilidad lo reescribía igual, sólo para mover
+    // `actualizado_at`, y sin respaldo: ahora no se toca, y cuando cambia de
+    // verdad el anterior queda copiado al lado, como el pool.
+    const colAnterior = tocaPool ? leer(s.colecciones) : null;
+    const colSiguiente = tocaPool ? coleccionesLegado(colAnterior, diferencias.incorporados, estado, ahoraIso) : null;
+    const cambiaCol = !!colSiguiente && (!colAnterior || colSiguiente.rows.length !== (colAnterior.rows ?? []).length);
+    const respaldarCol = cambiaCol && existsSync(s.colecciones);
     // Votos que trajo discover (pendientes) → sólo votos. Lo que cambió por
     // DETALLE (duración, año, o votos sin pasar por discover) → datos completos.
     const pendientes = new Set(estado.metadatos_pendientes_sql ?? []);
@@ -225,12 +235,13 @@ export function escribirSalidas(dir, { estado, diferencias, dispActualizada, chi
     // .sql y lo pendiente sigue pendiente para la carga que se autorice.
     const sql = conSql ? armarCargaIncremental({ nuevos: incorporados, metadatos: datos, votos, disponibilidad: [...disponibilidad, ...chipFilas] }, { region: estado.region }) : [];
     // Nada se escribe si algún destino ya existe (antes de tocar ningún archivo).
-    exigirInexistentes([...sql.map((_, i) => s.sql(i + 1)), ...(poolAnterior ? [s.poolRespaldo] : [])]);
+    exigirInexistentes([...sql.map((_, i) => s.sql(i + 1)), ...(poolAnterior ? [s.poolRespaldo] : []), ...(respaldarCol ? [s.coleccionesRespaldo] : [])]);
     if (poolAnterior) { copyFileSync(s.pool, s.poolRespaldo, fsc.COPYFILE_EXCL); escritos.push(s.poolRespaldo); }
+    if (respaldarCol) { copyFileSync(s.colecciones, s.coleccionesRespaldo, fsc.COPYFILE_EXCL); escritos.push(s.coleccionesRespaldo); }
     sql.forEach((contenido, i) => { escribirAtomico(s.sql(i + 1), contenido); escritos.push(s.sql(i + 1)); });
     if (tocaPool) {
       escribirAtomico(s.pool, JSON.stringify(poolLegado(estado, poolAnterior, ahoraIso), null, 2)); escritos.push(s.pool);
-      escribirAtomico(s.colecciones, JSON.stringify(coleccionesLegado(leer(s.colecciones), diferencias.incorporados, estado, ahoraIso), null, 2)); escritos.push(s.colecciones);
+      if (cambiaCol) { escribirAtomico(s.colecciones, JSON.stringify(colSiguiente, null, 2)); escritos.push(s.colecciones); }
     }
     if (conSql) {
       const { carga_pendiente, datos_pendientes_sql, ...resto } = estado;
@@ -377,6 +388,7 @@ export function informeMarkdown(inf) {
       for (const [rotulo, v] of extra) fila(rotulo, v);
       l.push("", `Plataformas sumadas: ${lista(p.sumadas)}`, "", `Plataformas perdidas: ${lista(p.perdidas)}`);
     };
+    seccion("Disponibilidad del pool", d.plataformasPool);
     seccion("Disponibilidad de la reserva", d.plataformasReserva, d.reserva ? [["Sin flatrate de Yump (no servibles)", d.reserva.sinFlatrateYump.length]] : []);
     seccion("Disponibilidad del chip", d.plataformasChip);
   }
