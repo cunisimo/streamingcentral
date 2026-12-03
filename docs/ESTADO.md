@@ -257,8 +257,25 @@ Verificación:
 - suite 2888 tests: 2878 aprobados, 0 fallas, 10 omitidos;
 - `tsc` limpio y `next build` OK.
 
-Con autorización del dueño se integra a `main` por fast-forward, junto con la
-corrección de `reconciliar.mjs` y los documentos del SQL.
+**Integrado y desplegado (03/12, autorizado por el dueño):** `main` avanzó por
+fast-forward `4fc2fc4..0d7013c`, sin force. Entraron la corrección de
+`reconciliar.mjs`, los documentos del SQL y estas exclusiones. Vercel publicó
+el build `mzNWA6EDJ0D7zmyRmJvGD` a las 20:54:10Z; antes era
+`ciVpLiKqvJnngw9Am9lU5`. Comprobado en `app.yump.ar` por el `buildId` de `/`,
+`/buscar` y `/top`.
+
+Comprobación corta en Producción, sólo GET: 0 problemas.
+
+- las 28 cards salen sin `d`, y las fichas de las 8 dan 200;
+- la ruleta, con `d` y con `d,p` en los tres escenarios, no sirve ninguna
+  suprimida como Disney+;
+- la ruleta, cruzada con la foto posterior, no sirve ninguna baja, ni títulos
+  sin plataforma elegida o fuera de escenario;
+- Home, búsqueda, Top, Próximamente, recomendaciones y últimos responden 200
+  sin Disney+ en las suprimidas.
+
+Este párrafo se agregó después del deploy, en un commit sólo de
+documentación que está en la rama y no en `main`.
 
 **Siguiente paso:** los textos de la reserva.
 
