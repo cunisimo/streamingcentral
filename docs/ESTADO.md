@@ -274,10 +274,45 @@ Comprobación corta en Producción, sólo GET: 0 problemas.
 - Home, búsqueda, Top, Próximamente, recomendaciones y últimos responden 200
   sin Disney+ en las suprimidas.
 
-Este párrafo se agregó después del deploy, en un commit sólo de
-documentación que está en la rama y no en `main`.
+Este párrafo se agregó después del deploy; el dueño autorizó llevarlo a `main`
+(fast-forward `0d7013c..a024249`, build `fPWUsQBKze3NaHhYBqobq` a las 22:35Z,
+salud mínima OK: `/`, `/buscar`, `/top`, `/api/health`, `/api/home` y
+`/api/ruleta` en 200).
 
-**Siguiente paso:** los textos de la reserva.
+**Segunda ampliación (300 películas) — PROPUESTA LOCAL, sin textos ni carga
+(03/12, rama `feat/ruleta-ampliacion-diciembre-2026` desde `a024249`, sin
+push).** Sin TMDB, JustWatch, Claude, SQL ni escrituras externas; checkpoint
+`ruleta-2026-12-03-post-sql-reconciliado-172839` íntegro (74/74 por hash) y
+`ruleta-estado.json` intacto (`f1a83f8e`).
+
+- **Auditoría del selector de octubre** (`construirCola` + `llenarObjetivo`):
+  recorre el inventario de discover pidiendo detalles a TMDB, con cupos
+  absolutos por década (2020s = 18% del objetivo) que se redistribuyen al
+  agotarse una década, y un último recurso de cortas que ignora los cupos. No
+  elige de la reserva ni garantiza un tope porcentual.
+- **Selector nuevo** `scripts/ruleta/ampliacion.mjs` (tests antes del código,
+  `ampliacion.test.mjs`): elegibles de la reserva (fuera de Producción,
+  disponibilidad vigente, servibles hoy, sin contexto requerido ya
+  clasificado), tope DURO `floor(pct·N)` por década, orden nivel de texto →
+  cortas → décadas de la más vieja a la más nueva → terciles de votos; la nota
+  no interviene. Comando: `actualizar-ruleta.mjs --proponer-ampliacion 300
+  --foto <foto>` (escribe sólo `data/ruleta-propuesta-ampliacion-<sello>.json`).
+- **Resultado** (`data/ruleta-propuesta-ampliacion-2026-12-03-2005.json`):
+  479 elegibles (250 anteriores a 2020); 300 exactos con 120 de 2020s (40%);
+  sólo 17 cortas (5,7%), todas reintentos sin "pero": en la reserva no queda
+  ninguna corta sin intentar. 16 con texto completo, 253 nuevas para generar,
+  31 reintentos sin "pero"; 46 sagas sin clasificar. Reserva restante 179
+  (105 "no conoce").
+- **Riesgo:** con las tasas de octubre salen ~196–211 servibles, y con el
+  tope del 40% sobre lo cargado, ~177–202. **300 finales no se alcanzan sólo
+  con la reserva**: falta material anterior a 2020 y de cortas, que exige
+  descubrir/enriquecer con TMDB (decisión del dueño).
+- Tests: `test:ruleta` 128/128; suite 2759 aprobados, 0 fallas, 10 omitidos;
+  `tsc` limpio.
+
+**Siguiente paso:** que el dueño decida entre generar los textos de la
+propuesta (~180–200 cargables) o sumar antes una fase de descubrimiento con
+TMDB para llegar a 300.
 
 **«Yump Play» (antes «Jugá con Don Tito») — DISEÑO APROBADO y preparación de la etapa 1 de
 implementación (21/11/2026; rama `diseno/juga-con-don-tito` desde

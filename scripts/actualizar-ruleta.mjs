@@ -36,6 +36,12 @@
  *                               flatrate de Yump tras supresiones, sin texto), para
  *                               generate-copy --ids <f>. Sin TMDB.
  *
+ *   --proponer-ampliacion <N>   propuesta determinística de N títulos de la RESERVA
+ *                               (no en Producción, vigentes, servibles, sin contexto
+ *                               requerido), con --tope-2020 <fracción> (default 0.4).
+ *                               Exige --foto <snapshot-produccion>. Sin TMDB ni Claude;
+ *                               escribe SÓLO <datos>/ruleta-propuesta-ampliacion-<sello>.json.
+ *
  *   --informe-pool [tanda]      reconstruye desde el estado el desglose de una tanda
  *                               de disponibilidad del pool (sin tanda: la lista de
  *                               tandas). Sin TMDB y sin escribir nada.
@@ -71,6 +77,10 @@ import { escribirAtomico } from "./ruleta/estado.mjs";
 import { reconciliarConProduccion, colaVigente, resumenEstado } from "./ruleta/reconciliar.mjs";
 import { escribirCargaConsolidada } from "./ruleta/salidas.mjs";
 import { reservaParaTextos } from "./ruleta/reserva.mjs";
+import { elegiblesAmpliacion, proponerAmpliacion, resumenPropuesta } from "./ruleta/ampliacion.mjs";
+import { flatrateYumpEfectivo, NOMBRES_POR_CODIGO } from "./ruleta/seleccion.mjs";
+import { createHash } from "node:crypto";
+const codigosYump = (t) => { const p = flatrateYumpEfectivo(t); return Object.entries(NOMBRES_POR_CODIGO).filter(([, l]) => l.some((n) => p.includes(n))).map(([c]) => c); };
 import { idsExclusivosDeFoto } from "./ruleta/chip.mjs";
 
 const args = process.argv.slice(2);
@@ -186,6 +196,41 @@ if (args.includes("--generar-sql")) {
 }
 
 // ── Reserva para generate-copy (sin TMDB) ────────────────────────────────────
+if (arg("--proponer-ampliacion")) {
+  if (origen !== "estado") throw new Error("--proponer-ampliacion necesita un ruleta-estado.json existente");
+  const total = numero("--proponer-ampliacion", 0);
+  if (!Number.isInteger(total) || total < 1) throw new Error("--proponer-ampliacion espera un entero positivo");
+  const tope = numero("--tope-2020", 0.4);
+  if (!arg("--foto")) throw new Error("--proponer-ampliacion exige --foto <foto de snapshot-produccion.mjs>");
+  const rutaFoto = resolve(arg("--foto"));
+  const foto = JSON.parse(readFileSync(rutaFoto, "utf8"));
+  const produccion = new Set(foto.rt.map((r) => r.id));
+  const fueraDeFoto = Object.keys(estado.titulos).map(Number).filter((id) => !produccion.has(id));
+  if (fueraDeFoto.length || produccion.size !== Object.keys(estado.titulos).length) {
+    throw new Error(`el estado no está reconciliado con la foto (${Object.keys(estado.titulos).length} en el estado, ${produccion.size} en la foto): reconciliá primero`);
+  }
+  const filas = (f) => new Map((JSON.parse(readFileSync(resolve(DATOS, f), "utf8")).rows ?? []).map((r) => [r.tmdb_id, r]));
+  const { candidatos, omitidos } = elegiblesAmpliacion(estado, { produccion, copy: filas("copy-ruleta.json"), contexto: filas("contexto-ruleta.json"), ahoraMs, ttlDispDias: cfg.ttlDispDias, excluidos: EXCLUIDOS });
+  const r = proponerAmpliacion(candidatos, { total, topes: { "2020s": tope } });
+  const plataformaDe = (t) => codigosYump(t);
+  const ficha = (t) => ({ tmdb_id: t.tmdb_id, title: t.title, year: t.year, runtime: t.runtime, vote_count: t.vote_count, texto: t.texto, necesita_contexto: t.necesitaContexto, plataformas: plataformaDe(t) });
+  const salida = resolve(DATOS, `ruleta-propuesta-ampliacion-${sello}.json`);
+  if (existsSync(salida)) throw new Error(`${salida} ya existe: no se sobrescribe`);
+  const huella = (f) => createHash("sha256").update(readFileSync(f)).digest("hex");
+  const informe = {
+    generado_at: new Date(ahoraMs).toISOString(), objetivo: total, topes: r.topes, completa: r.completa, faltan: r.faltan,
+    entradas: { estado: huella(resolve(DATOS, "ruleta-estado.json")), foto: huella(rutaFoto), copy: huella(resolve(DATOS, "copy-ruleta.json")), contexto: huella(resolve(DATOS, "contexto-ruleta.json")) },
+    elegibles: candidatos.length, omitidos,
+    resumen: resumenPropuesta(r.elegidos, { plataformaDe }), resumen_reserva: resumenPropuesta(r.reserva, { plataformaDe }),
+    cortas_fuera_por_tope: r.cortasFueraPorTope.map(ficha),
+    ids: r.elegidos.map((t) => t.tmdb_id), elegidos: r.elegidos.map(ficha), reserva: r.reserva.map(ficha),
+  };
+  writeFileSync(salida, JSON.stringify(informe, null, 1));
+  console.log(JSON.stringify({ ...informe, ids: undefined, elegidos: undefined, reserva: undefined, cortas_fuera_por_tope: informe.cortas_fuera_por_tope.length, salida }, null, 1));
+  console.log("\nNo se consultó TMDB, JustWatch ni Claude, y no se modificó el estado.");
+  process.exit(0);
+}
+
 if (arg("--reserva-para-textos")) {
   if (origen !== "estado") throw new Error("--reserva-para-textos necesita un ruleta-estado.json existente");
   const r = reservaParaTextos(estado, { ahoraMs, ttlDispDias: cfg.ttlDispDias, excluidos: EXCLUIDOS });
