@@ -162,9 +162,33 @@ sigue el dato de TMDB; Redis no se busca. Detalle en ISSUES #24 y
 `docs/medidas/2026-12-03-revision-24-disney.md`. Tests rojos antes / verdes
 después; suite 2866 aprobadas, 0 fallas, 18 omitidas; `test:ruleta` 118/118;
 `tsc` limpio; `next build` OK. Checkpoint `pre-supresiones-deploy-162539`.
-**Siguiente paso:** fast-forward a `main`, deploy y verificación en Producción;
-después, el SQL consolidado (lo aplica el dueño), la foto nueva, la
-reconciliación y los textos.
+**Deploy (03/12):** `origin/main` avanzó por fast-forward `a647ccd..4fc2fc4`.
+Vercel lo publicó, comprobado en `app.yump.ar`. La verificación en Producción
+dio 0 problemas:
+
+- las 28 cards salen sin `d`, con sus otras plataformas;
+- fichas, Home, búsqueda, Top, Próximamente, recomendaciones y últimos no
+  muestran ninguna suprimida con `d`;
+- ruleta corta, larga y chicos, 4 tandas cada una: 0 suprimidas servidas como
+  Disney+. Con `d,p` salen sin `d`. Con sólo `d`, la corta agota su pool en 33.
+
+No probado: Yumpeá de punta a punta. `/api/sala/preparar` exige sesión
+(401); lo cubren los tests de `lib/sala/supresiones-sala.test.ts`.
+
+**SQL consolidado generado y auditado, SIN EJECUTAR (03/12):** sello
+`2026-12-03-163119`, 14 partes:
+
+- 2345 actualizaciones de votos;
+- 2901 de disponibilidad del pool y 99 del chip;
+- 0 títulos nuevos y 0 metadatos;
+- no toca columnas editoriales ni `title`, `year`, `runtime`, `apto_chicos`.
+
+Incluye verificaciones previas y posteriores, y una reversión simulada exacta.
+Respaldo en `backups-yump/ruleta-2026-12-03-pre-sql-163720/`. Hashes, conteos
+e instrucciones en `docs/medidas/2026-12-03-carga-ruleta-sql-auditoria.md`.
+**Siguiente paso (dueño):** aplicar el SQL a mano tras revisarlo, empezando
+por las verificaciones previas. Después vienen la foto nueva, el diff del mapa
+de plataformas, la reconciliación y los textos.
 
 **«Yump Play» (antes «Jugá con Don Tito») — DISEÑO APROBADO y preparación de la etapa 1 de
 implementación (21/11/2026; rama `diseno/juga-con-don-tito` desde
