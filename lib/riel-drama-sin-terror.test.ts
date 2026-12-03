@@ -117,7 +117,10 @@ test("Home: la ventana del riel Y la página extra llevan la misma exclusión y 
 });
 
 test("Home: subir VERSION_HOME invalida los payloads y últimos buenos que traían It 2", () => {
-  assert.match(codigo("lib/claves.ts"), /export const VERSION_HOME: number =[\s\S]*?: 8;/);
+  // Lo que importa es haber pasado la v7 (la última con It 2 en Drama); la v9
+  // (2026-12-03) subió por las supresiones del #24 y también la deja atrás.
+  const m = /export const VERSION_HOME: number =[\s\S]*?: (\d+);/.exec(codigo("lib/claves.ts"));
+  assert.ok(m && Number(m[1]) >= 8, `VERSION_HOME tiene que ser ≥ 8, es ${m?.[1]}`);
 });
 
 test("«Ver todas»: /categoria pide riel=1 en todos sus rieles y la ruta lo aplica", () => {

@@ -65,6 +65,9 @@ const marcar = (s: string) => s as ClaveLocalizada;
  * lib/categories.ts). Un `v7` cacheado —fresca 6 h, último bueno hasta 36 h—
  * seguiría mostrando It: Capítulo 2 en Drama después de deployar.
  *
+ * `v9`: 8 supresiones nuevas de Disney+ AR (2026-12-03; Jurassic Park I-III,
+ * Jurassic World, Casper, Mascotas 1-2, Déjame salir). Sube con `d2`.
+ *
  * Etapa 2 (#17): las CINCO familias del Home la comparten —fresca, último
  * bueno, generación, degradado compartido y turno—, porque el último bueno y el
  * degradado son el MISMO contrato de payload que la fresca. Subirla las
@@ -76,7 +79,7 @@ const marcar = (s: string) => s as ClaveLocalizada;
 export const VERSION_HOME: number =
   process.env.YUMP_BANCO === "1" && /^\d+$/.test(process.env.YUMP_BANCO_VERSION_HOME ?? "")
     ? Number(process.env.YUMP_BANCO_VERSION_HOME)
-    : 8;
+    : 9;
 
 /**
  * La versión de las PLATAFORMAS RESUELTAS que viaja en cuatro familias: card,
@@ -91,8 +94,9 @@ export const VERSION_HOME: number =
  * `pv3:` NUNCA: es el dato crudo de TMDB, y la supresión se aplica al leerlo.
  *
  * `d1`: las 20 supresiones de Disney+ AR del 2026-09-20.
+ * `d2`: 8 supresiones más de Disney+ AR (revisión mensual del 2026-12-03), 28 en total.
  */
-export const VERSION_DISPONIBILIDAD = 1;
+export const VERSION_DISPONIBILIDAD = 2;
 const dv = `d${VERSION_DISPONIBILIDAD}`;
 
 /**

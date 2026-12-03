@@ -153,9 +153,18 @@ por git): `data/bajas-yump-cruce-2026-12-02.*`,
 `data/lista-manual-2026-12-02.md`, `data/justwatch-medicion-2026-12-02.jsonl`;
 herramientas, insumos y salidas con SHA-256 en
 `backups-yump/auditoria-bajas-2026-12-02/`.
-**Siguiente paso:** el dueño verifica dentro de las plataformas la lista manual
-(24 bajas + 8 discrepancias de Disney+) y decide; después, el SQL consolidado
-(lo aplica el dueño), la foto nueva, la reconciliación y los textos.
+**Verificación del dueño (03/12) y decisiones:** las 8 discrepancias de Disney+
+no están dentro de Disney+ Argentina → **8 supresiones nuevas, 28 en total**
+(`VERSION_DISPONIBILIDAD` 2, `VERSION_HOME` 9; la ruleta hace una segunda
+vuelta a la RPC si las supresiones dejan corta la primera, `armarTanda`). Se
+aceptan las 166 bajas del pool: sin excepciones positivas; lo no comprobado
+sigue el dato de TMDB; Redis no se busca. Detalle en ISSUES #24 y
+`docs/medidas/2026-12-03-revision-24-disney.md`. Tests rojos antes / verdes
+después; suite 2866 aprobadas, 0 fallas, 18 omitidas; `test:ruleta` 118/118;
+`tsc` limpio; `next build` OK. Checkpoint `pre-supresiones-deploy-162539`.
+**Siguiente paso:** fast-forward a `main`, deploy y verificación en Producción;
+después, el SQL consolidado (lo aplica el dueño), la foto nueva, la
+reconciliación y los textos.
 
 **«Yump Play» (antes «Jugá con Don Tito») — DISEÑO APROBADO y preparación de la etapa 1 de
 implementación (21/11/2026; rama `diseno/juga-con-don-tito` desde

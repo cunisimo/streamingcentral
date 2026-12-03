@@ -67,6 +67,18 @@ const disneyAR20260920 = (id: number): SupresionManual => ({
   proximaRevision: "2026-10-20",
 });
 
+// Las 8 del cruce mensual del 2026-12-03, mismo criterio. La revisión sigue la
+// convención: un mes después de la verificación.
+const disneyAR20261203 = (id: number): SupresionManual => ({
+  clave: `movie:${id}`,
+  region: "AR",
+  plataforma: "d",
+  verificado: "2026-12-03",
+  evidencia: "verificación manual del dueño dentro de Disney+ Argentina",
+  activa: true,
+  proximaRevision: "2027-01-03",
+});
+
 /** El registro. Ver el encabezado antes de tocarlo. */
 export const SUPRESIONES: SupresionManual[] = [
   disneyAR20260920(949),     // Heat
@@ -89,6 +101,18 @@ export const SUPRESIONES: SupresionManual[] = [
   disneyAR20260920(340837),  // A Cure for Wellness
   disneyAR20260920(10731),   // The Client
   disneyAR20260920(8092),    // This Boy's Life
+  // Revisión mensual del #24 (2026-12-03): TMDB las sumó a Disney+ AR desde la
+  // foto del 02/12, JustWatch AR no las ubica ahí (sólo medición) y el dueño
+  // las buscó dentro de Disney+ Argentina: no están. Todas conservan otra
+  // plataforma de Yump. Ver docs/medidas/2026-12-03-revision-24-disney.md.
+  disneyAR20261203(329),     // Jurassic Park
+  disneyAR20261203(330),     // El mundo perdido: Jurassic Park
+  disneyAR20261203(331),     // Jurassic Park III
+  disneyAR20261203(135397),  // Jurassic World
+  disneyAR20261203(8839),    // Casper
+  disneyAR20261203(328111),  // Mascotas (La vida secreta de tus mascotas)
+  disneyAR20261203(412117),  // Mascotas 2 (La vida secreta de tus mascotas 2)
+  disneyAR20261203(419430),  // Déjame salir
 ];
 
 /**

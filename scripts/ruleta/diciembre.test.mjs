@@ -399,7 +399,7 @@ test("6 · la revisión de plataformas reutiliza el refresco: sólo candidatos, 
   ] };
   const r = armarRevision(e, foto, SUPRESIONES, { ahoraMs: AHORA, muestra: 10, controles: 5 });
   const s = (id) => r.supresiones.find((x) => x.id === id);
-  assert.equal(r.supresiones.length, 20);
+  assert.equal(r.supresiones.length, 28);
   assert.equal(s(241).tmdbHoy, "sigue afirmándolo");
   assert.equal(s(2118).tmdbHoy, "ya no lo afirma");
   assert.equal(s(949).tmdbHoy, "sin dato fresco", "fuera del pool: no se inventa el dato ni se consulta");

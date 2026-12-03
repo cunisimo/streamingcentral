@@ -1,7 +1,7 @@
 import "server-only";
 import { cardsByIds } from "./enrich";
 import { roulettePlatformNames, codigosDeNombresRuleta } from "./roulette-providers";
-import { limiteRpc, filasDeLaTanda, type FilaRpc } from "./roulette-tanda";
+import { armarTanda, type FilaRpc } from "./roulette-tanda";
 import { supabaseServer } from "./supabase";
 import { dailySeed } from "./cache";
 import type { MediaType, PlatformCode } from "./types";
@@ -78,19 +78,22 @@ export async function getRoulettePicks(opts: {
   // la URL crece sin límite en una sesión larga.
   const excluir = [...new Set(opts.excluir)].slice(0, MAX_EXCLUIR);
 
-  const { data, error } = await db.rpc("get_roulette_picks", {
-    p_providers: nombres,
-    p_escenario: opts.escenario,
-    p_excluir: excluir,
-    p_region: "AR",
-    // La MISMA semilla del día que usa el resto de la app: compartida a
-    // propósito, es lo que permite que el cache sirva a varios usuarios.
-    p_seed: String(dailySeed()),
-    p_limit: limiteRpc(opts.providers),
-  });
-  if (error) throw new Error(`get_roulette_picks falló: ${error.message}`);
-
-  const filas = filasDeLaTanda((data ?? []) as FilaRpc[], opts.providers, codigosDeNombresRuleta);
+  // `armarTanda` hace una vuelta más (excluyendo lo ya visto) sólo si las
+  // supresiones dejaron la primera corta: ver lib/roulette-tanda.ts.
+  const filas = await armarTanda(async (excluirExtra, limite) => {
+    const { data, error } = await db.rpc("get_roulette_picks", {
+      p_providers: nombres,
+      p_escenario: opts.escenario,
+      p_excluir: [...excluir, ...excluirExtra],
+      p_region: "AR",
+      // La MISMA semilla del día que usa el resto de la app: compartida a
+      // propósito, es lo que permite que el cache sirva a varios usuarios.
+      p_seed: String(dailySeed()),
+      p_limit: limite,
+    });
+    if (error) throw new Error(`get_roulette_picks falló: ${error.message}`);
+    return (data ?? []) as FilaRpc[];
+  }, opts.providers, codigosDeNombresRuleta);
   if (!filas.length) return { picks: [], total: 0 };
 
   // Enriquecido con la misma función cacheada en Redis que usan los rieles del

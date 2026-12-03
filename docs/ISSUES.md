@@ -204,6 +204,24 @@ Queda: el fast-forward de `main` con la documentación final.
 >    sola; JustWatch sigue siendo sólo medición. El cruce de octubre **sigue sin
 >    hacerse**: hace falta el refresco (llamadas a TMDB pendientes de
 >    autorización) y la verificación manual del dueño.
+>
+> ✅ **Revisión mensual de diciembre (02-03/12/2026; la primera que se hace).**
+> Planilla `data/revision-plataformas-2026-12.md` (foto del 02/12 contra el
+> refresco) cruzada con JustWatch AR como medición: las 20 supresiones siguen
+> ausentes en JustWatch (19; *In Time* sin match) y ninguna se retira; de 45
+> títulos que sumaron Disney+ desde la foto, 8 discrepancias, y **el dueño las
+> buscó dentro de Disney+ Argentina el 03/12: no están**. Se cargaron como
+> supresiones (verificado `2026-12-03`, revisión `2027-01-03`): Jurassic Park
+> (329), El mundo perdido (330), Jurassic Park III (331), Jurassic World
+> (135397), Casper (8839), Mascotas (328111), Mascotas 2 (412117) y Déjame salir
+> (419430). **28 en total.** `VERSION_DISPONIBILIDAD` 1 → 2 (`d2`) y
+> `VERSION_HOME` 8 → 9. Como 20 + 28 supera el tope silencioso de 40 de
+> `get_roulette_picks`, `armarTanda` (lib/roulette-tanda.ts) hace una segunda
+> vuelta excluyendo lo ya visto cuando la primera no alcanza (máximo 2 vueltas;
+> un test fija que alcancen). Muestra fija: 96/100 presentes, 4 sin match;
+> controles Netflix/Max/Prime 90/90. Informe:
+> `docs/medidas/2026-12-03-revision-24-disney.md`. Próxima revisión: enero de
+> 2027.
 
 **Estado (20/09): CORREGIDO para los 20 casos confirmados, MERGEADO EN
 `main` (`594dd09`, `--no-ff` de `fix/supresiones-disney` en `d88ecbb`) Y

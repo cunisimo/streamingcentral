@@ -102,6 +102,44 @@ test("las 20 entradas de Disney+ AR del 2026-09-20 están, una por película", (
   assert.deepEqual([...claves].sort(), IDS_2026_09_20.map((id) => `movie:${id}`).sort());
 });
 
+// Revisión mensual del issue #24 (2026-12-03): TMDB las sumó a Disney+ AR desde
+// la foto del 02/12, JustWatch AR no las ubica ahí y el dueño las buscó dentro
+// de Disney+ Argentina: no están. Ver docs/medidas/2026-12-03-revision-24-disney.md.
+const IDS_2026_12_03 = [
+  329,     // Jurassic Park
+  330,     // El mundo perdido: Jurassic Park
+  331,     // Jurassic Park III
+  135397,  // Jurassic World
+  8839,    // Casper
+  328111,  // Mascotas
+  412117,  // Mascotas 2
+  419430,  // Déjame salir
+];
+
+test("las 8 entradas de Disney+ AR del 2026-12-03 están, activas y con la evidencia del dueño", () => {
+  const nuevas = SUPRESIONES.filter((s) => s.verificado === "2026-12-03");
+  assert.deepEqual(nuevas.map((s) => s.clave).sort(), IDS_2026_12_03.map((id) => `movie:${id}`).sort());
+  for (const s of nuevas) {
+    assert.equal(s.region, "AR");
+    assert.equal(s.plataforma, "d");
+    assert.equal(s.activa, true, `${s.clave} está inactiva`);
+    assert.equal(s.evidencia, "verificación manual del dueño dentro de Disney+ Argentina");
+    assert.equal(s.proximaRevision, "2027-01-03", `${s.clave}: la revisión es mensual`);
+  }
+});
+
+test("el registro conserva las 20 anteriores y suma 28", () => {
+  assert.equal(SUPRESIONES.length, 28);
+  assert.equal(SUPRESIONES.filter((s) => s.activa && s.plataforma === "d" && s.region === "AR").length, 28);
+});
+
+test("cada una de las 8 nuevas pierde Disney+ y conserva su otra plataforma", () => {
+  for (const id of IDS_2026_12_03) {
+    assert.deepEqual(suprimirPlataformas(`movie:${id}`, "AR", ["d"] as PlatformCode[]), [], `movie:${id} sigue en Disney+`);
+    assert.deepEqual(suprimirPlataformas(`movie:${id}`, "AR", ["p", "d", "m"] as PlatformCode[]), ["p", "m"]);
+  }
+});
+
 test("cada entrada es válida y completa", () => {
   const FECHA = /^\d{4}-\d{2}-\d{2}$/;
   for (const s of SUPRESIONES) {
