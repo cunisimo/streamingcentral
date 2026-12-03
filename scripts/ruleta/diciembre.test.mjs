@@ -186,6 +186,26 @@ test("5 · los votos pendientes van SÓLO a vote_count/vote_average: nunca texto
   assert.deepEqual(reconciliarConProduccion(e, vieja, { ahoraIso: iso(AHORA) }).estado.metadatos_pendientes_sql, [1, 2, 3]);
 });
 
+// 2026-12-03: roulette_titles.vote_average es numeric(3,1) (migración 002), así
+// que Postgres guarda 8.207 como 8.2. Comparar exacto dejaba 1420 de los 2345
+// votos aplicados como pendientes y el próximo --generar-sql los repetía.
+test("5b · votos cargados en una columna numeric(3,1): se comparan con el redondeo de Postgres", () => {
+  const e = estadoBase(POOL, { dispHace: 5 * DIA });
+  const ids = Object.keys(e.titulos).map(Number).slice(0, 3);
+  const va = [8.207, 7.95, 6.04];
+  ids.forEach((id, i) => { e.titulos[id].vote_average = va[i]; });
+  e.metadatos_pendientes_sql = [...ids];
+  const foto = (vaProd) => ({
+    at: iso(AHORA),
+    rt: Object.values(e.titulos).map((t) => ({ id: t.tmdb_id, mt: "movie", excl: null, vc: t.vote_count, va: ids.includes(t.tmdb_id) ? vaProd[ids.indexOf(t.tmdb_id)] : t.vote_average })),
+    ta: Object.values(e.titulos).map((t) => ({ id: t.tmdb_id, mt: "movie", p: t.providers, at: t.disp_at })),
+  });
+  // Lo que Postgres guarda: redondeo a un decimal, la mitad hacia arriba.
+  assert.deepEqual(reconciliarConProduccion(e, foto([8.2, 8, 6]), { ahoraIso: iso(AHORA) }).estado.metadatos_pendientes_sql, []);
+  // Un valor que NO es el redondeo sigue pendiente (no se afloja de más).
+  assert.deepEqual(reconciliarConProduccion(e, foto([8.1, 8, 6]), { ahoraIso: iso(AHORA) }).estado.metadatos_pendientes_sql, [ids[0]]);
+});
+
 // ── 2. Disponibilidad de la reserva ────────────────────────────────────────
 
 const RESERVA = {

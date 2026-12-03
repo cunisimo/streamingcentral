@@ -30,6 +30,25 @@ export class ConflictoReconciliacion extends Error {
 const porId = (a, b) => a - b;
 
 /**
+ * Redondeo de Postgres a numeric(3,1): un decimal, la mitad lejos del cero.
+ * Sobre el texto decimal, sin coma flotante (8.05 * 10 no es 80.5 exacto).
+ */
+export function redondeoNumeric31(v) {
+  if (v == null || v === "") return null;
+  const s = typeof v === "number" ? v.toFixed(6) : String(v).trim();
+  const m = /^(-?)(\d+)(?:\.(\d*))?$/.exec(s);
+  if (!m) return Number.NaN;
+  const dec = ((m[3] ?? "") + "00").slice(0, 2);
+  const decimas = (BigInt(m[2] + dec) + 5n) / 10n; // redondea en la segunda cifra decimal
+  return (m[1] ? -1 : 1) * Number(decimas) / 10;
+}
+const mismoNumeric31 = (prod, local) => {
+  const a = redondeoNumeric31(prod), b = redondeoNumeric31(local);
+  if (a === null || b === null) return a === b; // sin promedio en los dos lados
+  return !Number.isNaN(a) && a === b;
+};
+
+/**
  * @param estado  ruleta-estado.json
  * @param foto    { at, rt: [{ id, mt, excl }], ta: [{ id, mt }] } (sólo región AR)
  * @param opts    { ahoraIso, motivoDe?: (id) => string }  motivo para lo que vuelve a reserva
@@ -113,9 +132,12 @@ export function reconciliarConProduccion(estado, foto, { ahoraIso, motivoDe = ()
   // mientras la foto no muestre ya esos valores. Una foto sin votos (formato
   // anterior al 2026-12) no prueba nada: siguen pendientes.
   const antesMeta = (sig.metadatos_pendientes_sql ?? []).length;
+  // vote_average es numeric(3,1) en roulette_titles (migración 002): Postgres
+  // guarda el valor del estado redondeado a un decimal. Se compara contra ESE
+  // redondeo, nunca con tolerancia: un valor distinto sigue pendiente.
   const votosCargados = (id) => {
     const r = rtDe.get(id); const t = sig.titulos[id];
-    return r?.vc !== undefined && t && r.vc === t.vote_count && Number(r.va) === Number(t.vote_average);
+    return r?.vc !== undefined && t && r.vc === t.vote_count && mismoNumeric31(r.va, t.vote_average);
   };
   const datosCargados = (id) => {
     const r = rtDe.get(id); const t = sig.titulos[id];

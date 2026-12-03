@@ -1,7 +1,11 @@
 # 2026-12-03 — Auditoría de la carga consolidada de la ruleta (sello `2026-12-03-163119`)
 
-**Estado: GENERADA Y AUDITADA, SIN EJECUTAR.** La aplica a mano el dueño
-después de revisarla. Nadie corrió SQL contra Supabase en esta sesión.
+**Estado: APLICADA por el dueño el 03/12/2026 y VERIFICADA.** El dueño corrió
+a mano las 14 partes, y todas respondieron «Success. No rows returned». Las
+verificaciones posteriores dieron los valores esperados. La comprobación
+independiente con una foto posterior está en la sección
+[Aplicación y verificación](#aplicación-y-verificación-0312). La sesión que la
+generó no corrió SQL contra Supabase: sólo lecturas.
 
 Generada con `node scripts/actualizar-ruleta.mjs --generar-sql` después del deploy
 de `4fc2fc4` (28 supresiones) y su verificación en Producción. Insumo: el estado
@@ -147,3 +151,72 @@ volver a dar la huella `75e53cc8…` y la suma 12050929.
 
 Los CSV son la exportación del 08/10. La referencia del estado actual es la
 foto pre-SQL.
+
+## Aplicación y verificación (03/12)
+
+**Informado por el dueño.** Aplicó las 14 partes y todas respondieron
+«Success. No rows returned». Las posteriores dieron:
+
+- 2901 filas en `roulette_titles` y 3000 en `title_availability` AR;
+- suma de `vote_count` 12263873 y huella `9c4d6919…`;
+- 2573 títulos con plataforma de Yump;
+- chicos 258, corta 276, larga 1282;
+- 0 filas inesperadas;
+- 2759 con razón, 2282 con advertencia, 144 que requieren contexto y 86
+  excluidos;
+- las 8 conservan "Disney Plus" en el dato crudo.
+
+**Comprobado por la sesión, sólo con lectura** (foto posterior
+`data/produccion-foto-2026-12-03-post-sql.json`, 20:22:27Z, GET a PostgREST):
+
+- **Valores:** todos los anteriores coinciden. La comparación con la foto
+  previa está en `data/comparacion-foto-pre-post-sql-2026-12-03.json`.
+- **Filas:** son las mismas en las dos tablas, sin altas ni bajas.
+- **Disponibilidad:** las 3000 filas tienen exactamente los `providers` y el
+  `checked_at` del SQL. Ninguna fila fuera de la carga cambió. Cambiaron los
+  proveedores de 1036 filas.
+- **Votos:** los 2345 `vote_count` coinciden exactamente. `vote_average`
+  coincide con el valor del SQL **redondeado a un decimal**: la columna es
+  `numeric(3,1)` (migración 002), así que 8.207 queda guardado como 8.2. Por
+  ese redondeo cambiaron 2313 filas, no las 2315 que se calcularon antes;
+  ningún voto fuera de la carga cambió.
+- **Columnas que no debían cambiar:** razón, advertencia, contexto, exclusión,
+  duración y año quedaron idénticos en las 2901. La foto no lee `title`,
+  `atencion` ni `apto_chicos`; como el SQL no las nombra, no pueden haber
+  cambiado.
+- **Las 166 bajas:** ninguna conserva plataforma de Yump.
+
+**Hallazgo del redondeo.** `--reconciliar` comparaba `vote_average` en forma
+exacta, contra los 3 decimales del estado. Así habría dejado 1420 votos ya
+aplicados como pendientes, y el próximo `--generar-sql` los repetía. Se
+corrigió en `scripts/ruleta/reconciliar.mjs`: compara contra el redondeo de
+Postgres, sin tolerancia. El test `5b` de `scripts/ruleta/diciembre.test.mjs`
+falló antes de la corrección y pasa después; `test:ruleta` da 119/119.
+
+**Reconciliación** (`--reconciliar` sobre la foto posterior, sin red):
+
+- `carga_pendiente` quedó vacía y `metadatos_pendientes_sql` en 0;
+- `produccion_verificada` apunta a la foto de las 20:22Z;
+- el estado pasó de `7c5fde44…` a `f1a83f8e…`;
+- `--generar-sql`, probado sobre una copia, responde «no hay nada pendiente de
+  SQL»;
+- el plan de disponibilidad da 0 vencidas y 2901 vigentes, o sea 0 consultas.
+
+**Producción por API pública, sólo GET:**
+
+- **Cards y fichas:** las 28 cards salen sin `d`; las fichas de las 8 dan 200
+  con las plataformas esperadas.
+- **Superficies:** Home, búsqueda, Top, Próximamente, recomendaciones y
+  últimos no muestran ninguna suprimida como Disney+.
+- **Ruleta:** se probó con `d`, `n`, `m`, `p`, `n,d,m,p` y todas las
+  plataformas, en los tres escenarios, con tandas encadenadas. Cada título
+  servido se cruzó con la foto posterior: 0 de las 166 bajas, 0 sin una
+  plataforma elegida, 0 no servibles, 0 fuera de su escenario y 0 suprimidas
+  como Disney+. Con sólo `d`, la corta se agota en 34.
+- **Salidas:** `data/verificacion-prod-post-sql-2026-12-03.json` y
+  `data/verificacion-ruleta-vigente-2026-12-03.json`.
+- **No probado:** Yumpeá de punta a punta; esta vez no se envió ningún POST.
+
+**Respaldos:** se validaron los hashes de los diez respaldos de diciembre
+(302 archivos y los CSV): todos coinciden. El checkpoint nuevo es
+`backups-yump/ruleta-2026-12-03-post-sql-reconciliado-172839/`.

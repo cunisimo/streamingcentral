@@ -175,8 +175,8 @@ dio 0 problemas:
 No probado: Yumpeá de punta a punta. `/api/sala/preparar` exige sesión
 (401); lo cubren los tests de `lib/sala/supresiones-sala.test.ts`.
 
-**SQL consolidado generado y auditado, SIN EJECUTAR (03/12):** sello
-`2026-12-03-163119`, 14 partes:
+**SQL consolidado generado y auditado (03/12), APLICADO por el dueño y
+VERIFICADO el mismo día:** sello `2026-12-03-163119`, 14 partes:
 
 - 2345 actualizaciones de votos;
 - 2901 de disponibilidad del pool y 99 del chip;
@@ -186,9 +186,70 @@ No probado: Yumpeá de punta a punta. `/api/sala/preparar` exige sesión
 Incluye verificaciones previas y posteriores, y una reversión simulada exacta.
 Respaldo en `backups-yump/ruleta-2026-12-03-pre-sql-163720/`. Hashes, conteos
 e instrucciones en `docs/medidas/2026-12-03-carga-ruleta-sql-auditoria.md`.
-**Siguiente paso (dueño):** aplicar el SQL a mano tras revisarlo, empezando
-por las verificaciones previas. Después vienen la foto nueva, el diff del mapa
-de plataformas, la reconciliación y los textos.
+**Aplicación (informada por el dueño, 03/12):** el dueño corrió las 14 partes,
+todas con «Success. No rows returned». Sus verificaciones posteriores dieron:
+
+- 2901 / 3000 filas;
+- suma de votos 12263873 y huella `9c4d6919…`;
+- 2573 títulos con Yump;
+- chicos 258, corta 276, larga 1282;
+- 0 filas inesperadas;
+- 2759 con razón, 2282 con advertencia, 144 con contexto, 86 excluidos.
+
+**Comprobado por la sesión, sólo con lectura** (foto posterior 20:22:27Z,
+GET a PostgREST; no se escribió en Supabase ni se llamó a TMDB, JustWatch ni
+Claude):
+
+- **Valores:** coinciden todos.
+- **Disponibilidad:** las 3000 filas tienen los `providers` y el `checked_at`
+  del SQL.
+- **Votos:** los 2345 `vote_count` son exactos. `vote_average` coincide
+  redondeado a un decimal: la columna es `numeric(3,1)`.
+- **Resto:** fuera de la carga no cambió nada. Las columnas editoriales,
+  `runtime` y `year` siguen idénticas. Ninguna de las 166 bajas conserva Yump.
+- **Ruleta por API pública:** se probó con `d`, `n`, `m`, `p`, `n,d,m,p` y
+  todas las plataformas, en los tres escenarios, cruzando cada título servido
+  con la foto posterior. Dio 0 bajas servidas, 0 sin plataforma elegida, 0
+  fuera de escenario y 0 suprimidas como Disney+.
+- **Supresiones:** las 28 siguen aplicándose en cards, fichas y superficies.
+
+Yumpeá no se probó de punta a punta.
+
+**Hallazgo y corrección:** `--reconciliar` comparaba `vote_average` exacto,
+contra los 3 decimales del estado. Habría dejado 1420 votos aplicados como
+pendientes y `--generar-sql` los repetía. Ahora compara contra el redondeo
+de Postgres (`scripts/ruleta/reconciliar.mjs`). El test `5b` fue rojo antes y
+verde después; `test:ruleta` da 119/119.
+
+**Reconciliado** (sin red): `carga_pendiente` quedó vacía, 0 metadatos
+pendientes y `produccion_verificada` apunta a 20:22Z. `--generar-sql` responde
+«no hay nada pendiente de SQL» y el plan da 0 disponibilidades vencidas.
+
+**Respaldos:**
+
+- validados los hashes de los diez respaldos de diciembre;
+- checkpoint nuevo `backups-yump/ruleta-2026-12-03-post-sql-reconciliado-172839/`.
+
+Detalle en `docs/medidas/2026-12-03-carga-ruleta-sql-auditoria.md`.
+
+**Diff del mapa de plataformas** (foto posterior, sin consulta nueva):
+
+- aparecen 4 nombres, todos de plataformas que Yump no maneja: "JustWatch TV
+  Beta" (40 títulos), "Diamond Films Plus Amazon Channel" (37), "Tencent
+  Video" (11) y "Univer Video" (2);
+- desaparecen "JustWatch TV", "FilmBox+" y "Shahid VIP";
+- no se pierde ningún título.
+
+Queda pendiente actualizar la lista de exclusiones deliberadas de
+`lib/roulette-providers.ts`.
+
+**Siguiente paso:**
+
+1. Integrar a `main` los commits documentales y la corrección de
+   `reconciliar.mjs`, con autorización del dueño y sólo por fast-forward. Son
+   scripts offline y documentación: no cambian la app.
+2. La lista de exclusiones del mapa.
+3. Los textos de la reserva.
 
 **«Yump Play» (antes «Jugá con Don Tito») — DISEÑO APROBADO y preparación de la etapa 1 de
 implementación (21/11/2026; rama `diseno/juga-con-don-tito` desde
