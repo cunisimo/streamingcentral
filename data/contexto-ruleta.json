@@ -4751,8 +4751,8 @@
       "title": "Maravilloso desastre",
       "year": 2023,
       "saga": "Beautiful Disaster Collection",
-      "requiere_contexto": true,
-      "motivo": "Continúa directamente la historia de pareja de la primera película"
+      "requiere_contexto": false,
+      "motivo": "Primera de su saga, se sostiene sola: presenta a Travis y Abby de cero; Beautiful Wedding es su secuela (corregido 04/12, decisión del dueño: el motivo hablaba de una primera película inexistente)"
     },
     {
       "tmdb_id": 643882,

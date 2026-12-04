@@ -36,5 +36,44 @@ test("Guardianes de la noche (3040): corregida a autoconclusiva; las otras dos d
   assert.match(g.motivo, /corregido/i);
   // Hablan de su propia dependencia (serie previa / película anterior): no se tocan.
   assert.equal(filas.get(722149).requiere_contexto, true, "Luther: Cae la noche");
-  assert.equal(filas.get(1016121).requiere_contexto, true, "Maravilloso desastre (pendiente del dueño)");
+});
+
+// 04/12 (decisión del dueño): "Maravilloso desastre" es la PRIMERA de su saga
+// (Beautiful Wedding es la secuela) y había salido requiere_contexto=true con un
+// motivo sobre "la primera película". Mismo error que Guardianes: posición sin
+// determinar leída como secuela.
+test("Maravilloso desastre (1016121): primera de su saga, no requiere contexto", () => {
+  const filas = new Map(JSON.parse(readFileSync("data/contexto-ruleta.json", "utf8")).rows.map((r) => [r.tmdb_id, r]));
+  const m = filas.get(1016121);
+  assert.equal(m.requiere_contexto, false);
+  assert.match(m.motivo, /Primera de su saga/);
+  assert.match(m.motivo, /Beautiful Wedding/);
+});
+
+// Regresión: una posición SIN DETERMINAR (es_secuela null) no alcanza para
+// requerir contexto. Si la película es la primera de su colección entre las que
+// conocemos, requiere_contexto=true sólo vale con evidencia propia de ESTA
+// película, enumerada acá con su motivo. Cualquier caso nuevo falla hasta que
+// alguien lo revise.
+const DEPENDENCIA_VERIFICADA = new Map([
+  [736074, "Batman: El largo Halloween, Parte 2: el título dice que es la segunda parte"],
+  [1135408, "La chica que mató a sus padres: Confesión: continúa un caso ya narrado en las entregas previas"],
+  [722149, "Luther: Cae la noche: cierre de la serie Luther (depende de la serie, no de una película)"],
+]);
+
+test("posición sin determinar no se trata como secuela: primera local con true exige evidencia propia", () => {
+  const estado = JSON.parse(readFileSync("data/ruleta-estado.json", "utf8"));
+  const todos = [...Object.values(estado.titulos), ...Object.values(estado.reserva)];
+  const ctx = JSON.parse(readFileSync("data/contexto-ruleta.json", "utf8")).rows;
+  const sinRespaldo = [];
+  for (const r of ctx) {
+    if (!r.requiere_contexto) continue;
+    const t = estado.titulos[r.tmdb_id] ?? estado.reserva[r.tmdb_id];
+    if (!t || t.es_secuela != null || !t.coleccion) continue;
+    const previas = todos.filter((o) => o.coleccion?.id === t.coleccion.id && o.tmdb_id !== t.tmdb_id && (o.release_date ?? "") < (t.release_date ?? ""));
+    if (previas.length === 0 && !DEPENDENCIA_VERIFICADA.has(r.tmdb_id)) sinRespaldo.push(`${r.tmdb_id} ${r.title}`);
+  }
+  assert.deepEqual(sinRespaldo, []);
+  // Y la función de posición no confunde "sin determinar" con "secuela".
+  assert.equal(posicionEnSaga({ es_secuela: true, es_secuela_estado: null }), "sin determinar");
 });

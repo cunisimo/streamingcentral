@@ -44,6 +44,10 @@ import { ALL_CODES } from "./providers-ar";
 // pierde por ellos (todos los afectados se cuentan igual por sus otras
 // plataformas o no tienen ninguna de Yump). Desaparecieron JustWatch TV,
 // FilmBox+ y Shahid VIP; se conservan en la lista por si vuelven.
+//
+// 2026-12-04 (auditoría de la ampliación de 300): Magellan TV, documentales,
+// no es plataforma de Yump. Aparece en un solo título (262481, Un mentiroso
+// honesto), que sigue servible por MovistarTV.
 
 /**
  * Nombres que aparecen en `title_availability` y se dejan afuera A PROPÓSITO.
@@ -59,7 +63,7 @@ export const NOMBRES_EXCLUIDOS: readonly string[] = [
   "Looke Amazon Channel", "Lionsgate+ Amazon Channel",
   "Filmelier Plus Amazon Channel", "Cindie Amazon Channel",
   "JustWatch TV Beta", "Diamond Films Plus Amazon Channel", "Tencent Video",
-  "Univer Video",
+  "Univer Video", "Magellan TV",
 ];
 
 const NOMBRES: Record<PlatformCode, string[]> = {

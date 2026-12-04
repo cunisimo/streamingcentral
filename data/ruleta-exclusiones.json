@@ -18,6 +18,12 @@
    "titulo": "Mis vecinos los Yamada",
    "regla": "automática (Crunchyroll o Animación + ja)"
   },
+  "16239": {
+   "motivo": "especial-no-narrativo",
+   "titulo": "Will Ferrell: You're Welcome America - A Final Night with George W. Bush",
+   "nota": "grabación de un espectáculo unipersonal de Broadway, no una película narrativa (decisión del dueño, 2026-12-04)",
+   "regla": "manual"
+  },
   "20837": {
    "motivo": "stand-up",
    "titulo": "Jim Gaffigan: King Baby",

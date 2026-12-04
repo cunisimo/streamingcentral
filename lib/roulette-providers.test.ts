@@ -51,6 +51,21 @@ test("los cuatro nombres del 2026-12-03 están excluidos explícitamente y no so
   }
 });
 
+test("Magellan TV (2026-12-04) está excluido, no es soportado y no tapa a MovistarTV", async () => {
+  assert.ok(excluidos.includes("Magellan TV"));
+  assert.ok(!soportados.has("Magellan TV"));
+  // Mismo mapeo inverso que codigosDeNombresRuleta (otro test exige que coincidan).
+  const { NOMBRES_POR_CODIGO, flatrateYumpEfectivo } = await import("../scripts/ruleta/seleccion.mjs");
+  const codigos = (nombres: string[]) => Object.entries(NOMBRES_POR_CODIGO as Record<string, string[]>)
+    .filter(([, lista]) => lista.some((n) => nombres.includes(n))).map(([c]) => c);
+  assert.deepEqual(codigos(["Magellan TV"]), []);
+  // Un mentiroso honesto (262481): servible por MovistarTV, no por Magellan TV.
+  assert.deepEqual(codigos(["MovistarTV", "Curiosity Stream", "Magellan TV"]), ["mv"]);
+  const t = { tmdb_id: 262481, media_type: "movie", providers_flatrate: ["MovistarTV", "Curiosity Stream", "Magellan TV"] };
+  assert.deepEqual(flatrateYumpEfectivo(t), ["MovistarTV"]);
+  assert.deepEqual(flatrateYumpEfectivo({ ...t, providers_flatrate: ["Magellan TV"] }), []);
+});
+
 test("ningún nombre soportado se repite (ni dentro de un código ni entre códigos)", () => {
   // Sin comentarios: ahí se citan nombres ("Apple TV", "VIX ") para explicarlos.
   const i = src.indexOf("const NOMBRES: Record");

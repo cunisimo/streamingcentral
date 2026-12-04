@@ -155,6 +155,15 @@ test("auditoría 2026-12-04 de los 320: los especiales de stand-up de Gaffigan q
   }
 });
 
+test("decisión del dueño 2026-12-04: el especial de Will Ferrell (16239) es no narrativo y no es servible", () => {
+  const lista = JSON.parse(readFileSync(new URL("../../data/ruleta-exclusiones.json", import.meta.url), "utf8"));
+  const excluidos = new Map(Object.entries(lista.excluidos).map(([id, x]) => [Number(id), x]));
+  assert.equal(lista.excluidos[16239]?.motivo, "especial-no-narrativo");
+  assert.equal(lista.excluidos[16239]?.regla, "manual");
+  const t = base({ tmdb_id: 16239, genres: ["Comedia"], runtime: 90, overview: "Especial grabado por el cómico Will Ferrell basado en su actuación teatral en Broadway." });
+  assert.equal(motivoNoServible(t, { excluidos }), "especial-no-narrativo");
+});
+
 test("un título promovido desde la reserva sale de la reserva al incorporarse", async () => {
   const { fusionar } = await import("./pipeline.mjs");
   const t = base({ tmdb_id: 9 });
