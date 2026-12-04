@@ -1,6 +1,6 @@
 # Estado de Yump
 
-> **Estado canónico. Actualizado el 2 de diciembre de 2026.**
+> **Estado canónico. Actualizado el 4 de diciembre de 2026.**
 > Leer este bloque antes de los antecedentes históricos. Arquitectura y reglas:
 > [`CLAUDE.md`](../CLAUDE.md). Problemas históricos: [`ISSUES.md`](ISSUES.md).
 > No duplicar este estado en otros manuales: enlazarlo.
@@ -722,6 +722,21 @@ comprobación final:
 **26/11 (tarde): la ETAPA 2 está APROBADA** (informado por el dueño; `YUMP-PLAY.md` §23): probó
 las últimas correcciones, círculo de la llamita incluido, y dio por aprobada la prueba manual.
 Sigue sólo en local (migraciones 026 y 027 sin aplicar en Producción).
+
+**04/12: YUMP PLAY ABIERTO AL PÚBLICO EN WEB** (16:00 UTC; autorizado por el dueño; detalle en
+`YUMP-PLAY-ETAPA3.md` §11.14).
+- **Hecho:** área encendida y lista de prueba vaciada (una transacción); tandas armadas por el
+  panel para el 5/12 y el 6/12 con las 10 preguntas de prueba; **excepción única autorizada**: la
+  del 6/12 pasó a hoy (4/12). La regla de programación no cambió (comprobado). El 6/12 queda sin
+  tanda y no quedan preguntas libres.
+- **Comprobado:** permisos iguales a las migraciones; botón con y sin sesión (debajo de «Ruleta
+  Yump», bajada sólo en escritorio); partida de invitado completa sin escribir en la base; una
+  cuenta común compite y se suma a un torneo (simulado); panel y funciones de administración
+  cerrados para cuentas comunes, admin sin MFA y sin sesión.
+- **Sin popup de lanzamiento ni AAB.** La limpieza de la prueba ya no aplica (aborta con el área
+  abierta) y no se ejecutó.
+- **Pendiente:** el dueño carga más preguntas (el 6/12 no tiene tanda); próximo AAB con Yump
+  Play, «¿Sabías que?» y «Su música».
 
 **02/12: COPIA UTILIZABLE EN LA CACHÉ, PUBLICADA** (PR #17 → `e6c39e5`, #18 y #19 → `9e10a74`, deploys
 `success`; detalle en `YUMP-PLAY-ETAPA3.md` §11.13).

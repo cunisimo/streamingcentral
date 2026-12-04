@@ -1158,3 +1158,45 @@ páginas de discover, el Home, la búsqueda, «Últimos» y el riel de «Elegida
 las del formato anterior); concurrencia real de dos procesos sobre la misma clave (cubierta por
 pruebas, no observada en Producción); Android (el servidor es el mismo: la app publicada se
 beneficia sin AAB).
+
+### 11.14 Apertura pública en web (04/12/2026, 16:00 UTC)
+
+Autorizada por el dueño: acceso del Home para todos (con y sin sesión), área habilitada, sin la
+lista de prueba, invitado con sus reglas aprobadas y competencia y torneos para cualquier cuenta
+registrada. «No vuelvas a dejarlo oculto por ser una prueba.» Sin popup de lanzamiento (no existe
+ninguno en el código) y sin AAB: la app Android publicada todavía no trae Yump Play.
+
+**Tandas.** No había ninguna. Con las 10 preguntas de prueba se armaron dos por las funciones del
+panel (crear → armar → revisar → programar): **5/12** y **6/12**. La regla aprobada impide
+programar para el mismo día (`trivia_fecha_no_futura`); el dueño autorizó **una excepción única**:
+la tanda revisada del 6/12 (id 5) pasó a **hoy, 4/12**, con un cambio de fecha directo en la base.
+**La regla no cambió**: comprobado después, `trivia_admin_programar` sigue rechazando hoy y ayer.
+Quedan la de hoy (4/12) y la de mañana (5/12); **el 6/12 no tiene tanda** y el banco quedó sin
+preguntas libres: el dueño carga más.
+
+**Apertura** (una transacción, ensayada antes con ROLLBACK): interruptor público encendido con
+`juegos_admin_area(true)` (identidad de la cuenta de administración) y `juegos_acceso_prueba`
+vaciada. Con la lista vacía las compuertas vuelven a las reglas aprobadas, sin excepciones.
+
+**Comprobado en Producción:**
+- permisos efectivos **iguales a los de las migraciones** (`comparar-permisos`);
+- sin sesión: `juegos_estado` → `acceso: true`; `trivia_hoy` → activa, desafío de hoy; el botón
+  aparece debajo de «Ruleta Yump», ícono 🎮, enlace a `/jugar`, bajada visible a 1024 px y oculta
+  a 375 px; **partida completa como invitado** (5/5, 38,1 s, «queda sólo en este dispositivo») sin
+  escribir nada en la base (0 partidas, 0 respuestas);
+- con la sesión del dueño (Chrome): el botón aparece en el mismo lugar;
+- simulado en la base con ROLLBACK: una cuenta común que no estaba en la lista **empieza la
+  partida**, **ve la invitación** y **se suma** a un torneo; `juegos_admin_area` y
+  `trivia_admin_crear_tanda` la rechazan (`trivia_sin_permiso`), y también a un administrador sin
+  MFA (`aal1`); sin sesión, `trivia_empezar` → 401;
+- panel: `/api/admin/curiosidades`, `/api/admin/top` y `/api/admin-search` → 401 «sin sesión»;
+  las funciones de administración → 401 para `anon`; las tablas del banco → 401.
+
+**La limpieza de la prueba ya no corre** (`scripts/trivia/limpiar-prueba-produccion.sql`): aborta
+a propósito con el interruptor encendido o la lista vacía, porque desde ahora no se distingue la
+prueba del uso real. No se ejecutó. Las tandas y las preguntas de prueba quedan como contenido
+publicado; las cuentas, preferencias, partidas y torneos se conservaron.
+
+**No probado en un dispositivo real:** jugar con una cuenta registrada en la web (se simuló en la
+base), WhatsApp, confirmación de correo y enlaces en el teléfono. Android sigue sin Yump Play
+hasta el próximo AAB (con «¿Sabías que?» y «Su música»).
