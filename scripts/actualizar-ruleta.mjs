@@ -39,6 +39,7 @@
  *   --proponer-ampliacion <N>   propuesta determinística de N títulos de la RESERVA
  *                               (no en Producción, vigentes, servibles, sin contexto
  *                               requerido), con --tope-2020 <fracción> (default 0.4).
+ *                               --solo-listos: sólo texto completo y contexto resuelto.
  *                               Exige --foto <snapshot-produccion>. Sin TMDB ni Claude;
  *                               escribe SÓLO <datos>/ruleta-propuesta-ampliacion-<sello>.json.
  *   --cola-textos <N> --foto <f>  cola determinista de hasta N títulos de la reserva que
@@ -285,7 +286,10 @@ if (arg("--proponer-ampliacion")) {
   }
   const filas = (f) => new Map((JSON.parse(readFileSync(resolve(DATOS, f), "utf8")).rows ?? []).map((r) => [r.tmdb_id, r]));
   const { candidatos, omitidos } = elegiblesAmpliacion(estado, { produccion, copy: filas("copy-ruleta.json"), contexto: filas("contexto-ruleta.json"), ahoraMs, ttlDispDias: cfg.ttlDispDias, excluidos: EXCLUIDOS });
-  const r = proponerAmpliacion(candidatos, { total, topes: { "2020s": tope } });
+  // --solo-listos: sólo lo cargable YA (texto completo y contexto resuelto, sin requerirlo).
+  const soloListos = args.includes("--solo-listos");
+  const base = soloListos ? candidatos.filter((t) => t.texto === "listo" && !t.necesitaContexto) : candidatos;
+  const r = proponerAmpliacion(base, { total, topes: { "2020s": tope } });
   const plataformaDe = (t) => codigosYump(t);
   const ficha = (t) => ({ tmdb_id: t.tmdb_id, title: t.title, year: t.year, runtime: t.runtime, vote_count: t.vote_count, texto: t.texto, necesita_contexto: t.necesitaContexto, plataformas: plataformaDe(t) });
   const salida = resolve(DATOS, `ruleta-propuesta-ampliacion-${sello}.json`);
@@ -294,7 +298,7 @@ if (arg("--proponer-ampliacion")) {
   const informe = {
     generado_at: new Date(ahoraMs).toISOString(), objetivo: total, topes: r.topes, completa: r.completa, faltan: r.faltan,
     entradas: { estado: huella(resolve(DATOS, "ruleta-estado.json")), foto: huella(rutaFoto), copy: huella(resolve(DATOS, "copy-ruleta.json")), contexto: huella(resolve(DATOS, "contexto-ruleta.json")) },
-    elegibles: candidatos.length, omitidos,
+    elegibles: candidatos.length, omitidos, solo_listos: soloListos, base: base.length,
     resumen: resumenPropuesta(r.elegidos, { plataformaDe }), resumen_reserva: resumenPropuesta(r.reserva, { plataformaDe }),
     cortas_fuera_por_tope: r.cortasFueraPorTope.map(ficha),
     ids: r.elegidos.map((t) => t.tmdb_id), elegidos: r.elegidos.map(ficha), reserva: r.reserva.map(ficha),

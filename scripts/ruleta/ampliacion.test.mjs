@@ -41,9 +41,10 @@ test("elegibles: fuera Producción, disponibilidad vencida, sin flatrate Yump, a
       3: peli({ tmdb_id: 3, providers: ["Pluto TV"], providers_flatrate: ["Pluto TV"] }), // sin Yump
       4: peli({ tmdb_id: 4, genres: ["Animación"], original_language: "ja" }),        // anime
       5: peli({ tmdb_id: 5, coleccion: { id: 9, name: "Saga" } }),                    // pide contexto
-      6: peli({ tmdb_id: 6, coleccion: { id: 9, name: "Saga" } }),                    // saga sin clasificar
+      6: peli({ tmdb_id: 6, coleccion: { id: 9, name: "Saga" }, es_secuela: null }),  // saga sin resolver
       7: peli({ tmdb_id: 7, es_secuela: true }),                                      // secuela que funciona sola
       8: peli({ tmdb_id: 8 }),
+      9: peli({ tmdb_id: 9, coleccion: { id: 9, name: "Saga" }, es_secuela: false }), // primera de su saga: resuelta
     },
   };
   const copia = structuredClone(estado);
@@ -54,8 +55,8 @@ test("elegibles: fuera Producción, disponibilidad vencida, sin flatrate Yump, a
     ahoraMs: AHORA,
   });
   assert.deepEqual(estado, copia);
-  assert.deepEqual(r.candidatos.map((t) => t.tmdb_id), [6, 7, 8]);
-  assert.deepEqual(r.candidatos.map((t) => t.necesitaContexto), [true, false, false]);
+  assert.deepEqual(r.candidatos.map((t) => t.tmdb_id), [6, 7, 8, 9]);
+  assert.deepEqual(r.candidatos.map((t) => t.necesitaContexto), [true, false, false, false]);
   assert.equal(r.candidatos.find((t) => t.tmdb_id === 8).texto, "listo");
   assert.deepEqual(r.omitidos, { enProduccion: 1, dispVencida: 1, requiereContexto: 1, noServible: { "sin-flatrate-yump": 1, anime: 1 } });
 });

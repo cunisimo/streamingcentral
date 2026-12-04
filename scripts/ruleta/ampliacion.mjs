@@ -34,7 +34,9 @@ export function estadoTexto(fila) {
   return "reintento-incompleto";
 }
 
-const tieneSaga = (t) => !!t.coleccion || !!t.es_secuela;
+// Pide clasificar: una secuela, o una película de colección cuyo lugar en la saga
+// no se resolvió (es_secuela null). La primera de su saga (false) ya está resuelta.
+const tieneSaga = (t) => t.es_secuela === true || (!!t.coleccion && t.es_secuela == null);
 
 /**
  * @param estado  ruleta-estado.json (no se modifica)

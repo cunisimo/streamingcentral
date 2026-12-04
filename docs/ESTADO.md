@@ -393,10 +393,39 @@ omitidos; `tsc` limpio.
 - Tests: `test:ruleta` 141/141; suite 2759 aprobados, 0 fallas, 10 omitidos;
   `tsc` limpio.
 
-**Siguiente paso:** que el dueño renueve el login del CLI `claude`
-(suscripción) y autorice reanudar el tramo con la misma cola (sonda, lotes de
-40, máx. 5, uso medido entre lotes); después sincronizar textos, propuesta
-provisoria y contexto de las sagas con texto.
+**Primer tramo REANUDADO y COMPLETO (04/12, tras renovar el dueño el login).**
+- Sonda real OK: `apiKeySource=none`, `claude-sonnet-5`, respuesta exitosa;
+  quitada del hijo `ANTHROPIC_BASE_URL`. Uso medido con la tarjeta de uso de
+  la app antes y después de cada lote.
+- 5/5 lotes de 40 con la misma cola, 0 reintentos, 0 fallos. Por lote
+  (completos / "no conoce" / sin "pero"): 35/4/1, 24/8/8, 36/4/0, 31/8/1,
+  36/4/0 → **162 completos, 28 "no conoce", 10 sin "pero"**. Costo informado
+  (de la cuota) USD 0,94 / 0,57 / 1,19 / 0,52 / 1,24. Uso 5 h 4 % → 12 %
+  (lote 3 marcó +4 por redondeo: el lote 1 había marcado +0; total
+  consistente), semanal 4 % → 5 %; uso extra deshabilitado. Las 3136 filas
+  previas de `copy-ruleta.json`, intactas; 200 nuevas, todas de la cola.
+- `--sincronizar-textos`: 318 a `con_texto`; estado `b3ec4355`.
+- **Contexto:** `elegiblesAmpliacion` contaba como "saga sin clasificar" a la
+  primera de su saga (`es_secuela=false`); corregido con test (sólo secuelas y
+  colecciones con `es_secuela` sin resolver). De los 178 con texto completo,
+  34 sagas sin resolver (20 secuelas, 14 sin determinar) se clasificaron con
+  `classify-context --entrada data/ruleta-contexto-entrada-2026-12-04.json
+  --sin-sql` (1 lote, sonda OK, modelo `claude-sonnet-5-5`, sin SQL, sin
+  pisar las 547 previas): **7 requieren contexto** (Ginger Snaps II, [REC]²,
+  Godzilla vs Destoroyah, La película de Stitch, Halloweentown 3, Enredados
+  otra vez, Un príncipe de Navidad: Bebé real), 27 se sostienen solas. Uso
+  5 h 13 %, sin cambio.
+- **Propuesta provisoria** (`--proponer-ampliacion 300 --solo-listos`,
+  `data/ruleta-propuesta-ampliacion-2026-12-04-1311.json`): 171 cargables
+  (máximo válido hoy), incompleta, faltan 129. Décadas <1980 3, 1980s 1,
+  1990s 38, 2000s 69, 2010s 51, 2020s 9; 45 cortas; votos <100 14, 100–299
+  13, 300–999 77, 1000–2999 60, 3000+ 7.
+- Tests: `test:ruleta` 141/141; suite 2759/0/10 omitidos; `tsc` limpio.
+
+**Siguiente paso:** segundo tramo (requiere autorización): `--cola-textos 200`
+da hoy los 143 nuevos anteriores a 2020 que quedan + 57 nuevos de 2020s
+(ninguna corta: ya se usaron las 63), 5 lotes de 40. Faltan 129 cargables
+(≥ 18 anteriores a 2020; hasta 111 de 2020s).
 
 **«Yump Play» (antes «Jugá con Don Tito») — DISEÑO APROBADO y preparación de la etapa 1 de
 implementación (21/11/2026; rama `diseno/juga-con-don-tito` desde

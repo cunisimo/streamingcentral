@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-10-08T19:06:46.560Z",
+  "generated_at": "2026-12-04T16:08:49.434Z",
   "modelo": "sonnet",
-  "total": 3136,
-  "con_texto": 2888,
+  "total": 3336,
+  "con_texto": 3060,
   "rows": [
     {
       "tmdb_id": 19,
@@ -28231,6 +28231,1806 @@
       "razon": "Cronenberg vuelve al body horror después de años filmando dramas más convencionales. Viggo Mortensen y Léa Seydoux hacen de artistas que usan la cirugía como forma de expresión, en un mundo donde el dolor físico desapareció.",
       "advertencia": "Las imágenes de cirugías y mutaciones son explícitas y pueden resultar muy fuertes para quien no conoce su estilo.",
       "atencion": "alta"
+    },
+    {
+      "tmdb_id": 14059,
+      "title": "Snow Buddies",
+      "year": 2008,
+      "conoce": true,
+      "razon": "Es la cuarta entrega de la saga Buddies y repite la fórmula al pie de la letra: cachorros que hablan y un desafío en equipo. Funciona bien como entretenimiento para chicos chiquitos, sin vueltas ni sustos.",
+      "advertencia": "Si ya viste alguna de las otras Buddies, no vas a encontrar nada que no hayas visto antes.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 59981,
+      "title": "El regreso de Dorothy al mundo de Oz",
+      "year": 2014,
+      "conoce": true,
+      "razon": "Es una continuación animada del clásico de Oz que no logró enganchar ni a la crítica ni al público cuando se estrenó. Sirve como entretenimiento liviano para chicos fans del universo de Oz, sin la magia del original.",
+      "advertencia": "La música y el guión no están a la altura del clásico que la inspira.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 15653,
+      "title": "Explosivamente Goofy",
+      "year": 2000,
+      "conoce": true,
+      "razon": "Siguiendo a 'Goofy e hijo', esta secuela manda a Max a la universidad y a Goofy detrás, en una comedia sobre separarse sin dejar de ser familia. Tiene bastante humor físico y un gag recurrente con los deportes extremos que todavía causa gracia.",
+      "advertencia": "Es una secuela hecha para video y se nota en la animación, más simple que la de la primera película.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 323661,
+      "title": "Mune, el guardián de la luna",
+      "year": 2015,
+      "conoce": true,
+      "razon": "Es una producción francesa con una estética bien distinta a la de las animadas más masivas: texturas, colores y diseños que no se parecen a nada de Pixar o Dreamworks. La historia es simple, pero visualmente vale la pena.",
+      "advertencia": "El guión es bastante más flojo que la parte visual, así que si buscás una trama sólida te puede dejar frío.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 26266,
+      "title": "James Mono: Súper detective",
+      "year": 2006,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 7985,
+      "title": "Penélope",
+      "year": 2006,
+      "conoce": true,
+      "razon": "Es un cuento de hadas moderno con un tono ligero, a medio camino entre la comedia romántica y la fábula. Christina Ricci lleva bien el tono extraño de la premisa sin caer en el ridículo.",
+      "advertencia": "Si esperás un romance convencional, el tono entre fábula y comedia te va a resultar raro.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 318256,
+      "title": "Hot Girls Wanted",
+      "year": 2015,
+      "conoce": true,
+      "razon": "Sigue de cerca a una chica que se mete en el porno amateur buscando plata fácil y, de paso, muestra el costado menos glamoroso del negocio. Generó bastante polémica entre las propias actrices del rubro, que cuestionaron qué tan representativo es el recorte que hace la película.",
+      "advertencia": "Algunas de las protagonistas reales cuestionaron después cómo las mostró el documental, así que no lo tomes como el relato definitivo del tema.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 34560,
+      "title": "Halloweentown 3: Academia de brujas",
+      "year": 2004,
+      "conoce": true,
+      "razon": "Es la tercera de la saga de Halloweentown, pensada para quienes ya le tienen cariño a Marnie y sus amigos de las películas anteriores. El tono es de comedia de Disney Channel de los 2000, con ese costado naif que la hizo de culto.",
+      "advertencia": "Si no viste las dos primeras, varios chistes y personajes no te van a decir nada.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 95608,
+      "title": "Canción de Nueva York",
+      "year": 2017,
+      "conoce": true,
+      "razon": "Es una historia de iniciación neoyorquina con ecos de Salinger y Woody Allen, parecida a otras películas del mismo estilo. Jeff Bridges aparece como el vecino sabio que empuja al protagonista a tomar decisiones.",
+      "advertencia": "La historia no aporta mucho que no hayas visto antes en este tipo de relato de iniciación neoyorquina.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 263111,
+      "title": "Jim Gaffigan: Obsessed",
+      "year": 2014,
+      "conoce": true,
+      "razon": "Gaffigan hace humor de observación bien familiar, sin groserías ni temas picantes, centrado en la comida y la vida con hijos. Es ideal si buscás algo liviano para reírte sin pensar mucho.",
+      "advertencia": "Si ya viste otro especial de Gaffigan, buena parte de los chistes sobre comida te van a sonar repetidos.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 13205,
+      "title": "Bambi II",
+      "year": 2006,
+      "conoce": true,
+      "razon": "Pasa entre el primer y el segundo acto de 'Bambi' original, centrada en la relación entre Bambi y su padre. Es más chica y más simple que la película original, pensada para un público bien chico.",
+      "advertencia": "La animación y el ritmo están un escalón por debajo de la película original de 1942.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 286987,
+      "title": "El Chico Ideal",
+      "year": 2014,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 16577,
+      "title": "Astro Boy",
+      "year": 2009,
+      "conoce": true,
+      "razon": "Adapta al clásico personaje de Tezuka con una mezcla de aventura espacial y una historia de fondo bastante más triste: un robot que tiene que llenar el lugar de un hijo muerto. Funciona bien tanto para chicos como para quien conozca el material original.",
+      "advertencia": "Si vas a verla con chicos muy chiquitos, la parte sobre la pérdida del hijo del científico pega bastante fuerte.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 49953,
+      "title": "Las aventuras de Sammy",
+      "year": 2010,
+      "conoce": true,
+      "razon": "Sigue a una tortuga centenaria que atraviesa, sin querer, algunos de los momentos más importantes del siglo XX. Es una producción europea con una mirada distinta sobre la historia reciente.",
+      "advertencia": "La animación es bastante más simple que la de Pixar o Dreamworks, así que no esperes ese nivel de detalle.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 20837,
+      "title": "Jim Gaffigan: King Baby",
+      "year": 2009,
+      "conoce": true,
+      "razon": "Es un especial grabado en vivo en Austin, con el mismo estilo de humor costumbrista de Gaffigan sobre comida y vida cotidiana. Bien para tener de fondo mientras hacés otra cosa.",
+      "advertencia": "Si ya viste otro especial suyo, los chistes sobre comida te van a sonar parecidos.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 32293,
+      "title": "Chicas Guepardo: Todo por un sueño",
+      "year": 2003,
+      "conoce": true,
+      "razon": "Es la primera película de 'Chicas Guepardo', la que arrancó la franquicia musical de Disney Channel de los 2000. Tiene esa mezcla de canciones pegadizas y mensaje sobre la amistad típica del sello.",
+      "advertencia": null,
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 349067,
+      "title": "Vuelven",
+      "year": 2017,
+      "conoce": true,
+      "razon": "Issa López mezcla el cuento de hadas con la violencia del narco visto desde los ojos de una nena, y el resultado impactó tanto que Guillermo del Toro la recomendó públicamente. Es fantasía y es denuncia social, sin suavizar ninguna de las dos partes.",
+      "advertencia": "La violencia hacia los chicos es bastante más cruda que lo que sugiere la estética de cuento de hadas.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 20178,
+      "title": "El mejor padre del mundo",
+      "year": 2009,
+      "conoce": true,
+      "razon": "Bobcat Goldthwait dirige una comedia negra sobre la fama y la mentira, con un Robin Williams corriéndose bastante de sus papeles habituales. Es una sátira incómoda, pensada para quien banque el humor negro sin filtro.",
+      "advertencia": "El humor es bastante más oscuro de lo que el título sugiere, no es una comedia familiar.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 85373,
+      "title": "Street Dance 2",
+      "year": 2012,
+      "conoce": true,
+      "razon": "Es la secuela de 'StreetDance, ¡a bailar!' y repite la fórmula de equipo humillado que entrena para la revancha. Lo que vale la pena son las coreografías, más que la trama.",
+      "advertencia": "La historia es la excusa para las coreografías, así que si buscás algo más que eso te vas a quedar corto.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 87440,
+      "title": "Struck by Lightning",
+      "year": 2013,
+      "conoce": true,
+      "razon": "Chris Colfer escribe y protagoniza esta comedia negra sobre un adolescente ambicioso que extorsiona a sus compañeros para armar una revista literaria, contada después de su propia muerte. Tiene ese tono ácido de las comedias de instituto que se la bancan contra el resto del mundo.",
+      "advertencia": "El protagonista es bastante antipático a propósito, así que si necesitás empatizar con él para disfrutar la peli, te va a costar.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 16119,
+      "title": "La Cenicienta III: Qué pasaría si…",
+      "year": 2007,
+      "conoce": true,
+      "razon": "Juega con la historia de Cenicienta cambiando el pasado, algo distinto a lo que suelen hacer las secuelas directas a video de Disney. Si de chico te gustó el cuento original, la vuelta de tuerca entretiene.",
+      "advertencia": "La animación es la típica de secuela hecha para video, más simple que la de la película original de 1950.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 474395,
+      "title": "Teen Titans Go! La película",
+      "year": 2018,
+      "conoce": true,
+      "razon": "Es una sátira bien autoconsciente del género de superhéroes, hecha por el equipo de la serie que ya se ríe de sí misma todo el tiempo. Tiene chistes para los chicos y guiños para quien conozca el universo DC de memoria.",
+      "advertencia": "Si no viste la serie, el humor meta sobre DC y Batman pierde bastante gracia.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 19405,
+      "title": "La Banda del Patio: La película",
+      "year": 2001,
+      "conoce": true,
+      "razon": "Es la versión para cine de la serie 'Recess', con el mismo humor de patio de escuela pero con una trama de ciencia ficción más grande. Funciona mejor si ya conocés a los personajes de la serie.",
+      "advertencia": "Si nunca viste la serie, algunos chistes sobre los personajes no te van a caer igual de bien.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 438747,
+      "title": "Enredados otra vez",
+      "year": 2017,
+      "conoce": true,
+      "razon": "Es el especial que lanzó la serie de 'Enredados' en Disney Channel, pensado para explicar por qué a Rapunzel le vuelve a crecer el pelo mágico. Funciona como puerta de entrada a la serie, más que como película independiente.",
+      "advertencia": "Si no vas a seguir con la serie después, te vas a quedar con una historia que apenas arranca.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 15044,
+      "title": "Einstein",
+      "year": 2008,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 22620,
+      "title": "Scooby-Doo: Comienza el misterio",
+      "year": 2009,
+      "conoce": true,
+      "razon": "Es la precuela en acción real que cuenta cómo se conocieron los chicos de Mystery Inc. y cómo Scooby pasó de perro común a detective. Tiene un tono más de Disney Channel que las películas de cine anteriores.",
+      "advertencia": "Si esperás el tono de las películas de cine con Freddie Prinze Jr., este es bastante más infantil.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 587693,
+      "title": "Un príncipe de Navidad: Bebé real",
+      "year": 2019,
+      "conoce": true,
+      "razon": "Es la tercera de la saga de 'Un príncipe de Navidad', con la misma fórmula de romance real y crisis de último momento que ya conocés si viste las anteriores. El tono es liviano y la trama no se toma en serio a sí misma.",
+      "advertencia": "Si no viste las dos primeras, te perdés el contexto de buena parte de los personajes y el romance central.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 19959,
+      "title": "Los sustitutos",
+      "year": 2009,
+      "conoce": true,
+      "razon": "Plantea una idea potente -vivir a través de un robot perfecto mientras el cuerpo real se queda en casa- pero la resuelve como thriller de acción convencional. Bruce Willis hace del policía escéptico que tiene que resolver el misterio antes de que sea tarde.",
+      "advertencia": "La premisa da para mucho más de lo que la película se anima a explorar.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 529962,
+      "title": "La perfección",
+      "year": 2018,
+      "conoce": true,
+      "razon": "Arranca como drama sobre música clásica y de a poco se convierte en otra cosa completamente distinta, con giros que cambian el género sobre la marcha. Netflix la vendió como terror, pero la sorpresa está en la estructura, no solo en los sustos.",
+      "advertencia": "Tiene escenas de gore bastante explícitas que no calzan con el tono elegante del arranque.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 262481,
+      "title": "Un mentiroso honesto",
+      "year": 2014,
+      "conoce": true,
+      "razon": "Cuenta la vida de James Randi, el ilusionista que se pasó décadas desenmascarando a videntes y curanderos de feria. El documental mete temas personales de Randi que no esperás de algo sobre magia.",
+      "advertencia": "La segunda mitad se corre del tema de la magia hacia la vida personal de Randi, así que si buscás solo trucos te va a descolocar.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 16340,
+      "title": "Rugrats en París: La película",
+      "year": 2000,
+      "conoce": true,
+      "razon": "Es una de las mejores películas de la franquicia Rugrats, con Chuckie buscando una nueva mamá en medio de un parque temático parodia de Disney. Tiene gags para los chicos y chistes que los adultos van a captar mejor.",
+      "advertencia": "Si no conocés a los personajes de la serie, el humor sobre cada uno pierde gracia.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 253279,
+      "title": "Los límites de la verdad",
+      "year": 2013,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 11427,
+      "title": "Dead End: Atajo al infierno",
+      "year": 2003,
+      "conoce": true,
+      "razon": "Es una comedia de terror de culto sobre un viaje familiar de Nochebuena que se tuerce en una ruta que no debería existir. El tono mezcla humor negro y momentos de terror real sin que uno le gane al otro.",
+      "advertencia": "Si buscás terror derecho sin ironía, el humor negro sobre la familia te va a incomodar.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 474331,
+      "title": "Bajo arresto",
+      "year": 2018,
+      "conoce": true,
+      "razon": "Quentin Dupieux lleva su humor absurdo a una comisaría de los años setenta, con un interrogatorio que se vuelve cada vez más irracional. Es de esas comedias que no explican nada y confían en que te rías de la lógica rota.",
+      "advertencia": "Si necesitás que la trama tenga sentido lógico de principio a fin, el estilo de Dupieux te va a frustrar.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 16239,
+      "title": "Will Ferrell: You're Welcome America - A Final Night with George W. Bush",
+      "year": 2009,
+      "conoce": true,
+      "razon": "Es la grabación del show de Broadway donde Will Ferrell repasa toda la presidencia de Bush con la imitación que hizo famosa en Saturday Night Live. Funciona mejor si te acordás del clima político de esos años.",
+      "advertencia": "Si no seguiste la presidencia de Bush de cerca, buena parte de los chistes políticos no te van a cerrar.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 2196,
+      "title": "Un funeral de muerte",
+      "year": 2007,
+      "conoce": true,
+      "razon": "Es una comedia de enredos británica clásica: un funeral familiar que se desarma a medida que salen secretos y aparece un invitado inesperado. El humor físico y los malentendidos se acumulan sin parar.",
+      "advertencia": "Si preferís el humor más sutil, el tramo de comedia física te va a resultar demasiado bruto.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 462883,
+      "title": "El pájaro loco: La película",
+      "year": 2017,
+      "conoce": true,
+      "razon": "Es una versión moderna del clásico Pájaro Loco, con la fórmula de humano adulto contra animal travieso en su propia casa. Apunta directo a los más chicos, sin mucho guiño para quien creció con los cortos originales.",
+      "advertencia": "Si esperás algo del espíritu de los cortos clásicos, te vas a encontrar con un chiste mucho más plano.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 13768,
+      "title": "El bosque mágico de Tuck",
+      "year": 2002,
+      "conoce": true,
+      "razon": "Adapta la novela de Natalie Babbitt sobre una familia inmortal, con un ritmo pausado más cercano al drama romántico que a la aventura fantástica. La atmósfera del bosque pesa más que la acción.",
+      "advertencia": "El ritmo es lento y contemplativo, así que si buscás aventura con más acción te va a quedar corto.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 114955,
+      "title": "¡Voy a brillar!",
+      "year": 2012,
+      "conoce": true,
+      "razon": "Es una versión adolescente de Cyrano de Bergerac producida por Nickelodeon: un chico tímido le presta la voz a otro para conquistar a una chica a través de canciones. Apunta de lleno al público de musicales de cadena.",
+      "advertencia": "Si no te gusta el formato de musical adolescente de cadena, la premisa se te hace forzada.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 142308,
+      "title": "Santa Can 2: Los cachorros de Santa Can",
+      "year": 2012,
+      "conoce": true,
+      "razon": "Es parte de la rama navideña de la saga de perritos que hablan de Disney, con un mensaje bien directo sobre no perder el espíritu de la Navidad. Pensada para mirar en familia con chicos chiquitos, sin sustos ni vueltas.",
+      "advertencia": "Si ya viste otra película de esta subsaga navideña, la trama te va a resultar muy conocida.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 15567,
+      "title": "La película de Stitch",
+      "year": 2003,
+      "conoce": true,
+      "razon": "Repite la fórmula de la primera pero con menos sorpresa: acá ya conocés a Lilo, Stitch y toda la manada de experimentos de Jumba. Funciona bien para mirar con chicos chicos, con gags cortos y ritmo liviano. Si ya vieron la original, se siente más como un capítulo extra que como una película nueva.",
+      "advertencia": "Repite casi el mismo armado de conflicto de la primera, así que sorprende poco a quien ya la vio.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 531438,
+      "title": "Safari por Navidad",
+      "year": 2019,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 10898,
+      "title": "La sirenita 2: Regreso al mar",
+      "year": 2000,
+      "conoce": true,
+      "razon": "Es la Sirenita pensada para quienes ya eran chicos grandes en los 2000, con Melody como protagonista en lugar de Ariel. Es una producción más chica que la original, pero cumple como continuación familiar. Funciona mejor si la ves de corrido con la primera, no como película independiente.",
+      "advertencia": "Se nota la caída de presupuesto en la animación comparada con la original, sobre todo en los fondos.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 309886,
+      "title": "Blood Father",
+      "year": 2016,
+      "conoce": true,
+      "razon": "Mel Gibson hace de padre ex tatuador y ex preso que se la juega por su hija, en un policial chico y seco, sin relleno. Dura menos de 90 minutos y no se anda con vueltas: va directo a la persecución. Funciona para quien quiere acción sucia y actuaciones gastadas, no un thriller prolijo.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 108930,
+      "title": "Jim Gaffigan: Beyond the Pale",
+      "year": 2006,
+      "conoce": true,
+      "razon": "Stand-up de Gaffigan en su estilo de siempre: humor bajo, autodepreciativo, centrado en comida chatarra y la pereza como forma de vida. No hay chistes políticos ni referencias que envejezcan rápido. Sirve para reírse sin pensar mucho, no busca sorprender con nada nuevo.",
+      "advertencia": "Si ya viste otros especiales de Gaffigan, los temas y el tono se repiten bastante.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 2185,
+      "title": "El gran lío",
+      "year": 2002,
+      "conoce": true,
+      "razon": "Comedia coral al estilo Elmore Leonard, con un montón de personajes que se van cruzando por una valija y un arma casera. Quedó marcada por salir meses después del 11-S, porque tiene una escena de avión que en su momento generó polémica. Funciona si te gustan las tramas con muchos hilos que se enredan hasta el final.",
+      "advertencia": "Con tantos personajes cruzados, cuesta ubicarse en los primeros veinte minutos.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 48186,
+      "title": "La leyenda del hombre lobo",
+      "year": 2010,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 22327,
+      "title": "Rebelión adolescente",
+      "year": 2009,
+      "conoce": true,
+      "razon": "Michael Cera hace doble personaje: el pibe tímido de siempre y el alter ego que se inventa para animarse. Tiene pasajes animados que cortan la acción real, algo poco común en comedias adolescentes. Funciona para quien banca el humor incómodo y raro, no para comedia romántica convencional.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 422803,
+      "title": "La oveja Shaun, la película Granjaguedón",
+      "year": 2019,
+      "conoce": true,
+      "razon": "Stop-motion de Aardman, con el humor visual de siempre: nada de diálogo, todo gags físicos y referencias a películas de alienígenas. Funciona tanto para chicos como para adultos que entienden las citas a ET y compañía. Es una de las más prolijas técnicamente de la franquicia Shaun.",
+      "advertencia": null,
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 72334,
+      "title": "Chimpancés",
+      "year": 2012,
+      "conoce": true,
+      "razon": "Documental de Disneynature con la fórmula de siempre: imágenes espectaculares de naturaleza narradas como si fueran un cuento con personajes buenos y malos. Está pensado para que los chicos se encariñen con Oscar, no para un documental científico riguroso. Sirve para una tarde tranquila en familia.",
+      "advertencia": "Si buscás un documental de naturaleza sin dramatización ni voz en off que arme una historia, esta no es.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 10665,
+      "title": "Los extraños",
+      "year": 2008,
+      "conoce": true,
+      "razon": "Terror de invasión hogareña con muy poca explicación: no hay motivo claro, solo una amenaza que no para. Juega todo a la tensión lenta y los sonidos fuera de cuadro, no a los sustos baratos. Funciona mejor de noche, solo, sin distracciones.",
+      "advertencia": "El ritmo es lento y pide paciencia en el primer tramo, antes de que arranque el asedio.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 46169,
+      "title": "Las gemelas vuelven a hechizar",
+      "year": 2007,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 22494,
+      "title": "Preguntas frecuentes sobre viajes en el tiempo",
+      "year": 2009,
+      "conoce": true,
+      "razon": "Comedia británica de bajo presupuesto que resuelve los viajes en el tiempo discutiendo en un bar, sin efectos especiales ni vueltas pseudocientíficas. El humor es más de diálogo rápido entre amigos que de acción. Es de culto entre quienes aman el género, pero pasó bastante desapercibida en su estreno.",
+      "advertencia": "El presupuesto bajo se nota en la puesta, así que no esperes nada visualmente vistoso.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 10664,
+      "title": "[REC]²",
+      "year": 2009,
+      "conoce": true,
+      "razon": "Arranca literalmente donde termina la primera y cambia el eje: de sobrevivir a un contagio a enfrentar algo con explicación religiosa. Sigue en formato de cámara en mano, pero con más acción y menos sensación de encierro puro. Conviene haber visto [REC] antes, porque no se detiene a explicar nada.",
+      "advertencia": "Si no viste la primera [REC], te perdés buena parte de las referencias y el arranque cuesta de entender.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 35837,
+      "title": "Boogie, el Aceitoso",
+      "year": 2009,
+      "conoce": true,
+      "razon": "Animación argentina basada en el personaje de Fontanarrosa, con el mismo humor negro y violento del cómic, nada pensado para chicos pese al formato dibujos animados. La sátira apunta contra la hipocresía social y policial con un sicario como antihéroe protagonista. Es una rareza local, distinta a cualquier animación que encuentres en streaming.",
+      "advertencia": "El humor es deliberadamente grosero y violento, así que no es animación para ver con chicos pese al formato.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 13968,
+      "title": "¡Salta!",
+      "year": 2007,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 13654,
+      "title": "101 dálmatas 2",
+      "year": 2003,
+      "conoce": true,
+      "razon": "Secuela directa a video centrada en Patch, uno de los cachorros, que quiere ser como su ídolo de tele en vez de uno más de la manada. Es una producción más chica que la original, pensada para sumar más Cruella y más perritos. Cumple como entretenimiento familiar liviano, sin aspirar a más.",
+      "advertencia": "La animación es notoriamente más simple que la de la película original de los años 60.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 15657,
+      "title": "Tarzán 2",
+      "year": 2005,
+      "conoce": true,
+      "razon": "Es una precuela más que una secuela: muestra a Tarzán de chico, antes de ser el personaje que ya conocés. La animación es más chata que la de la primera película de Disney, típica de las secuelas directas a video. Sirve para completar la historia con los más chicos de la casa.",
+      "advertencia": "La música y la animación quedan bastante por debajo del nivel de la película original de 1999.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 25642,
+      "title": "Ben 10: Alien Swarm",
+      "year": 2009,
+      "conoce": true,
+      "razon": "Es una de las dos películas de acción real de Ben 10, un cambio brusco frente al dibujo animado de la serie. Apunta a los fans chicos de la franquicia más que a sumar espectadores nuevos. Si no conocés el universo de Ben 10 de antes, varios chistes y referencias no te van a cerrar.",
+      "advertencia": "El cambio a actores reales le quita bastante de la gracia visual que tenía la serie animada.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 127651,
+      "title": "Atrapada en el infierno",
+      "year": 2012,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 4515,
+      "title": "Leones por corderos",
+      "year": 2007,
+      "conoce": true,
+      "razon": "Tres historias que se cruzan por teléfono y recuerdos, con mucho más diálogo político que acción bélica pese al póster. Redford dirige un debate sobre la guerra de Afganistán armado casi como una obra de teatro. Funciona para quien quiere pensar la guerra desde el discurso, no para buscar tensión o combate.",
+      "advertencia": "Si esperás una película de guerra con acción, la mayor parte transcurre en diálogos de oficina y aula.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 289198,
+      "title": "Redentor",
+      "year": 2014,
+      "conoce": true,
+      "razon": "Acción chilena con Marko Zaror, conocido por sus propias coreografías de artes marciales más que por el drama que arrastra el personaje. La trama de justiciero es la excusa para las peleas, no al revés. Funciona para quien busca cine de acción de la región con pelea cuerpo a cuerpo bien hecha.",
+      "advertencia": "El guion queda en segundo plano frente a las secuencias de pelea, sin mucha profundidad dramática.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 284274,
+      "title": "Iron Man y Capitán América: Héroes Unidos",
+      "year": 2014,
+      "conoce": true,
+      "razon": "Animación directa a video de Marvel, pensada para acompañar el lanzamiento de juguetes, no para encajar con las películas del UCM. El dibujo es más simple que el de las series de Marvel más conocidas. Sirve para los más chicos fans de los superhéroes, no para quien busca continuidad con las películas grandes.",
+      "advertencia": "La animación es bastante más básica que la de otras producciones de Marvel.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 1678,
+      "title": "Godzilla. Japón bajo el terror del monstruo",
+      "year": 1954,
+      "conoce": true,
+      "razon": "La Godzilla original, filmada apenas nueve años después de Hiroshima, con el monstruo como metáfora directa de la bomba atómica. El tono es sombrío, casi de duelo, muy distinto al de las secuelas con monstruos peleando entre sí. Para entender de dónde viene toda la franquicia, es la película para arrancar.",
+      "advertencia": "Si vas buscando la pelea de monstruos de las secuelas, acá el foco está en el drama humano y el miedo.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 21349,
+      "title": "A cualquier otro lugar",
+      "year": 1999,
+      "conoce": true,
+      "razon": "Drama de madre e hija con Susan Sarandon y Natalie Portman, sobre el choque entre los sueños de la madre y los de la hija adolescente. Es más drama de personajes que comedia, pese a estar clasificada como las dos cosas. Funciona para quien quiere ver actuaciones por encima de la trama.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 31175,
+      "title": "Soul Kitchen",
+      "year": 2009,
+      "conoce": true,
+      "razon": "Fatih Akin en su registro más liviano, lejos del drama duro de otras películas suyas. Mezcla comida, música y el quilombo de un restaurante que se cae a pedazos, con tono de comedia agridulce. Funciona para quien conoce a Akin por películas más densas y quiere verlo en otra onda.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 528985,
+      "title": "La invasión",
+      "year": 2019,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 83354,
+      "title": "La Verdadera Historia De Jesse James",
+      "year": 1957,
+      "conoce": true,
+      "razon": "Nicholas Ray filma a Jesse James como un tipo empujado a la vida criminal por necesidad, no como leyenda del Oeste. Es un western más chico y menos vistoso que otros del director, hecho como producción de estudio sin grandes ambiciones. Interesa más por la mirada revisionista que por la acción.",
+      "advertencia": "Es un western de bajo presupuesto, así que no tiene la escala de otros clásicos del género.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 11229,
+      "title": "Sin salida",
+      "year": 1996,
+      "conoce": true,
+      "razon": "Reescribe Caperucita Roja como thriller ácido, con Reese Witherspoon en un papel que la lanzó antes de sus comedias románticas. El tono mezcla humor negro con violencia real, nada liviano pese a la premisa de cuento. Funciona para quien banca cine incómodo y no busca un thriller prolijo.",
+      "advertencia": "El humor negro y la violencia son más fuertes de lo que sugiere la premisa de cuento de hadas.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 3172,
+      "title": "Bandits (Bandidos)",
+      "year": 2001,
+      "conoce": true,
+      "razon": "Barry Levinson dirige un robo de bancos que es más comedia de pareja que thriller, con Willis y Thornton de dúo opuesto. Cate Blanchett se roba varias escenas como la que se suma al plan por aburrimiento de su vida. Funciona para quien quiere un heist liviano, sin tensión real.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 43549,
+      "title": "El experimento",
+      "year": 2010,
+      "conoce": true,
+      "razon": "Remake americano de la película alemana sobre el experimento de la cárcel de Stanford, con Adrien Brody y Forest Whitaker. Es más violento y más directo que la versión alemana original, con menos interés en la psicología y más en la tensión física. Funciona si ya conocés la premisa y buscás una versión más cruda.",
+      "advertencia": "Si viste la versión alemana original, esta es notoriamente más violenta y menos sutil.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 468,
+      "title": "Mi Idaho privado",
+      "year": 1991,
+      "conoce": true,
+      "razon": "Gus Van Sant filma la vida de dos chaperos en Portland con un tono entre documental callejero y poesía, lejos del melodrama esperable. River Phoenix construye uno de sus papeles más recordados, poco antes de morir joven. Funciona para quien busca cine indie de los 90 con ritmo libre, no una trama cerrada.",
+      "advertencia": "La estructura es fragmentada y no sigue una trama lineal clásica, así que pide paciencia.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 11613,
+      "title": "... Como el perro y el gato",
+      "year": 1983,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 5255,
+      "title": "Polar Express",
+      "year": 2004,
+      "conoce": true,
+      "razon": "Zemeckis usa captura de movimiento para animar todo, incluido Tom Hanks haciendo de varios personajes a la vez. La textura de los personajes generó polémica en su momento por verse demasiado rígida, lo que después se conoció como el valle inquietante. Se volvió clásico de Navidad igual, más por la mística que por la técnica.",
+      "advertencia": "Los personajes humanos tienen una textura rígida que a muchos les resulta incómoda de mirar.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 49526,
+      "title": "Sin frenos",
+      "year": 2012,
+      "conoce": true,
+      "razon": "Joseph Gordon-Levitt de mensajero en bici sin frenos, perseguido por un policía corrupto en una persecución que no se detiene. Las escenas de bici son reales, sin tanto efecto digital, lo que le da otra textura frente a otras películas de acción urbana. Es entretenimiento directo, sin pretensión de ser más que eso.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 10643,
+      "title": "Godzilla 2000",
+      "year": 1999,
+      "conoce": true,
+      "razon": "Intento japonés de recuperar la franquicia después del fracaso de la versión americana de 1998, con un tono más cercano a los clásicos ochenteros. Es más espectáculo de monstruos peleando que drama, pensado para fans de la saga. Funciona si ya conocés a Godzilla y querés ver otra batalla más.",
+      "advertencia": "Si venís del Godzilla original de 1954, el tono acá es mucho más liviano y menos reflexivo.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 28053,
+      "title": "Asuntos de familia",
+      "year": 2009,
+      "conoce": true,
+      "razon": "Andy García lidera una comedia dramática sobre una familia de Nueva York donde todos esconden algo. El humor sale de los secretos cruzados más que de chistes directos, con actuaciones por encima del promedio del género. Funciona para quien quiere drama con humor, no comedia pura.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 6980,
+      "title": "Granjero de ciudad",
+      "year": 1999,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 72432,
+      "title": "Adicto",
+      "year": 2011,
+      "conoce": true,
+      "razon": "Chris Evans antes del Capitán América, haciendo de abogado adicto a la heroína que se mete en una demanda contra una corporación farmacéutica. Está basada en un caso real de Houston sobre agujas hipodérmicas seguras. Funciona para quien quiere ver a Evans en un registro dramático bien alejado de los superhéroes.",
+      "advertencia": "El protagonista es un adicto activo durante buena parte de la película, así que no es cómoda de ver.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 10858,
+      "title": "Nixon",
+      "year": 1995,
+      "conoce": true,
+      "razon": "Oliver Stone filma a Nixon como tragedia shakespeareana, con Anthony Hopkins construyendo un personaje más atormentado que villano de caricatura. Es una de las películas más ambiciosas y densas de Stone, con saltos temporales y mucho diálogo político. Funciona para quien ya tiene algo de contexto sobre Watergate y la política de esa época.",
+      "advertencia": "Dura 192 minutos y pide tener algo de contexto histórico previo sobre Nixon y Watergate.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 23963,
+      "title": "Frecuencia macabra (Pontypool)",
+      "year": 2009,
+      "conoce": true,
+      "razon": "La premisa es rara: el virus no se contagia por contacto sino por el lenguaje, por ciertas palabras en inglés. Casi toda la película pasa adentro de una cabina de radio, con la voz del locutor como único vínculo con el caos de afuera. Funciona por el guion y las actuaciones, no por efectos especiales.",
+      "advertencia": "Si buscás terror con sustos y gore, esta se queda corta porque todo pasa en diálogos y radio.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 65218,
+      "title": "Lemonade Mouth",
+      "year": 2011,
+      "conoce": true,
+      "razon": "Es un musical adolescente de Disney Channel, pensado para fans del formato: una banda que se forma en detención y canta para defender causas propias. Cumple exactamente lo que promete, sin sorpresas fuera del molde. Las canciones son el motor, más que la trama.",
+      "advertencia": "Si no te gusta el formato Disney Channel con mensaje y números musicales, esta no te va a cambiar la cabeza.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 47383,
+      "title": "El hombre de al lado",
+      "year": 2009,
+      "conoce": true,
+      "razon": "Es una comedia incómoda sobre el choque de clases disfrazado de conflicto por una ventana. Spregelburd y Aráoz construyen dos personajes que se irritan mutuamente y nos irritan a nosotros con ellos. Cohn y Duprat usan la casa de Le Corbusier en La Plata como escenario real, lo que le da un contraste visual filoso.",
+      "advertencia": "Si te cae mal ver personajes insoportables sostenidos durante toda la película, el protagonista te va a sacar de las casillas.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 8649,
+      "title": "Al límite",
+      "year": 1999,
+      "conoce": true,
+      "razon": "Scorsese y Nicolas Cage llevan el formato de ambulancia nocturna a un terreno casi alucinado, con Nueva York filmada como un purgatorio urbano. Es más sensorial que narrativa: la cámara y el montaje transmiten el agotamiento del protagonista mejor que cualquier diálogo. Para quienes conocen al Scorsese de ritmo frenético, esta es una vuelta de tuerca más introspectiva.",
+      "advertencia": "El ritmo es irregular y el tono alucinado puede marear si esperás una trama policial convencional.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 12180,
+      "title": "Star Wars: Clone Wars",
+      "year": 2008,
+      "conoce": true,
+      "razon": "Es la película que funcionó como piloto de la serie animada, así que tiene estructura de episodio largo más que de film cerrado. Para fans de Star Wars es un buen punto de entrada a la dinámica entre Anakin y Ahsoka. Fuera de ese círculo, pesa menos.",
+      "advertencia": "Si no vas a seguir con la serie, se siente como un capítulo suelto, no como una película redonda.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 535292,
+      "title": "Manhattan sin salida",
+      "year": 2019,
+      "conoce": true,
+      "razon": "Chadwick Boseman carga una película de policías corruptos construida sobre una premisa simple y efectiva: cerrar toda una isla para atrapar a dos sospechosos. Funciona como thriller de acción nocturno, sin pretensiones de ir más allá del género. Ideal para una noche de poca exigencia con algo de tensión.",
+      "advertencia": "La trama de conspiración se resuelve de forma bastante previsible si ya viste varias de este estilo.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 26255,
+      "title": "Poción de amor nº9",
+      "year": 1992,
+      "conoce": true,
+      "razon": "Es una comedia romántica noventosa con una premisa de sitcom: una poción que vuelve irresistible a quien la toma. Sandra Bullock y Tate Donovan hacen que la torpeza funcione, pero el libreto no busca más que el chiste fácil. Sirve para ver sin pensar mucho.",
+      "advertencia": "El chiste de la poción se estira más de lo que da, sobre todo en el tramo medio.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 70712,
+      "title": "Te Presento a Laura",
+      "year": 2010,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 14055,
+      "title": "Un chico listo",
+      "year": 2006,
+      "conoce": true,
+      "razon": "Sigue el molde típico de comedia universitaria inglesa ambientada en los años 80, con James McAvoy todavía lejos de la fama que tendría después. El gancho es un programa de preguntas y respuestas de la tele, algo poco explotado en el género. Es liviana y nostálgica para quien atravesó esa edad.",
+      "advertencia": "Si no te interesa el ambiente universitario ochentoso ni el coming of age, la trama no tiene mucho más para ofrecer.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 296360,
+      "title": "Amor y amistad",
+      "year": 2016,
+      "conoce": true,
+      "razon": "Whit Stillman adapta un texto corto y menor de Jane Austen. Encuentra en Kate Beckinsale a una villana deliciosa que manipula a todos sin perder la compostura. El humor es verbal y seco, con diálogos que premian estar atento.",
+      "advertencia": "Si no estás acostumbrado al humor de época con diálogos rápidos, cuesta entrar en el primer tramo.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 25189,
+      "title": "El amor tiene dos caras",
+      "year": 1996,
+      "conoce": true,
+      "razon": "Barbra Streisand dirige y protagoniza esta comedia romántica sobre una pareja que discute si el deseo sexual arruina las relaciones. Jeff Bridges hace de intelectual que prefiere evitarlo, y la química entre los dos sostiene algo que podría ser solo una tesis. Es una película de diálogo, no de situaciones.",
+      "advertencia": "Dura más de dos horas para una comedia romántica, y el tramo central se estanca en la misma discusión.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 10362,
+      "title": "Two Lovers",
+      "year": 2008,
+      "conoce": true,
+      "razon": "James Gray filma a Joaquin Phoenix en un rol de fragilidad real, atrapado entre dos mujeres que representan dos vidas posibles. Es un drama romántico sin heroísmo: el protagonista toma decisiones que no siempre entendemos pero sí reconocemos. Gwyneth Paltrow construye un personaje genuinamente ambiguo.",
+      "advertencia": "Si necesitás que el protagonista te caiga bien para enganchar, Leonard te va a probar la paciencia.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 40141,
+      "title": "Las pistolas cantaron la muerte",
+      "year": 1966,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 209263,
+      "title": "Sobran las palabras",
+      "year": 2013,
+      "conoce": true,
+      "razon": "James Gandolfini hace uno de sus últimos papeles, en un registro opuesto al de Tony Soprano: tierno, gracioso, inseguro. La comedia nace de una situación incómoda muy específica: ella no sabe que su nueva pareja es el ex de una amiga. Holofcener saca humor de ahí sin golpes bajos, en una película adulta sobre el miedo a volver a empezar.",
+      "advertencia": "Si buscás comedia de ritmo rápido, esta es más bien pausada y centrada en charlas.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 11087,
+      "title": "La mano que mece la cuna",
+      "year": 1992,
+      "conoce": true,
+      "razon": "Es el thriller doméstico que fijó el molde de \"niñera psicópata\" para toda una generación de imitadoras. Rebecca De Mornay construye la amenaza de forma gradual, metiéndose en la vida de la familia antes de mostrar las cartas. Funciona por la tensión de lo cotidiano vuelto peligroso.",
+      "advertencia": "El villano tiene motivaciones bastante esquemáticas si lo pensás más allá del momento.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 9759,
+      "title": "Cellular",
+      "year": 2004,
+      "conoce": true,
+      "razon": "Es un thriller de premisa simple, filmado casi en tiempo real. Un pibe recibe el llamado de una secuestrada y tiene que resolverlo todo antes de que se corte la comunicación. La gracia está en los obstáculos que se acumulan, más que en la profundidad de los personajes.",
+      "advertencia": "La lógica de algunas escenas no resiste mucho análisis si lo mirás con calma.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 23048,
+      "title": "Jacuzzi al pasado",
+      "year": 2010,
+      "conoce": true,
+      "razon": "Es una comedia de viaje en el tiempo que apuesta al humor grosero y a la nostalgia ochentosa. John Cusack hace de ancla medianamente seria en medio del desastre de sus amigos. Funciona mejor entre quienes ya tienen cariño por ese tipo de comedia.",
+      "advertencia": "Si el humor subido de tono no te genera gracia, la película se queda sin mucho más para ofrecer.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 19621,
+      "title": "La venganza (The Hit)",
+      "year": 1984,
+      "conoce": true,
+      "razon": "Stephen Frears filma un policial español de ritmo lento, con tres actores en estado de gracia. Terence Stamp hace de delator resignado a morir, John Hurt de asesino profesional y Tim Roth debuta como el novato nervioso. Es un viaje por carretera hacia la muerte, filmado con una calma inusual para el género.",
+      "advertencia": "El ritmo pausado puede frustrar si esperás un thriller de acción.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 10359,
+      "title": "Resurrección",
+      "year": 1999,
+      "conoce": true,
+      "razon": "Christopher Lambert investiga un asesino que reconstruye el cuerpo de Cristo pieza por pieza. Es una premisa de terror religioso más grotesca que la mayoría de los policiales de la época. Funciona para quienes buscan algo más duro y menos elegante que el thriller promedio de los noventa.",
+      "advertencia": "Las escenas de violencia son bastante explícitas y el tono religioso resulta excesivo si no te interesa esa mitología.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 9685,
+      "title": "La gran caída de Igby",
+      "year": 2002,
+      "conoce": true,
+      "razon": "Kieran Culkin hace de adolescente sarcástico que no encuentra lugar en una familia disfuncional de clase alta. Susan Sarandon aporta una madre fría que nunca cae en el cliché de villana. El humor negro convive con momentos genuinamente tristes.",
+      "advertencia": "Si necesitás un protagonista simpático para engancharte, Igby no te lo va a dar: es insoportable a propósito.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 360606,
+      "title": "Canguros en apuros",
+      "year": 2016,
+      "conoce": true,
+      "razon": "Es el remake de Disney Channel de la clásica comedia de niñeras ochentosa, con Sabrina Carpenter y Sofia Carson como rivales que terminan asociándose. Mantiene la estructura de una noche de descontrol urbano buscando a un chico perdido, pero con el tono amable propio del canal. Funciona como entretenimiento liviano, sin pretensión de superar al original.",
+      "advertencia": "Si ya tenés más de doce años, el tono amable y previsible se va a sentir demasiado liviano.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 10657,
+      "title": "La tienda",
+      "year": 1993,
+      "conoce": true,
+      "razon": "Max von Sydow hace del diablo convertido en comerciante de pueblo, vendiendo lo que cada vecino desea a cambio de favores cada vez más oscuros. Es Stephen King en registro de fábula moral sobre la codicia colectiva, con un pueblo entero devorándose a sí mismo. Ed Harris pone el ancla de cordura en medio del delirio.",
+      "advertencia": "La adaptación resume mucho la novela y pierde profundidad en los personajes secundarios.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 407,
+      "title": "Corto y con filo",
+      "year": 1998,
+      "conoce": true,
+      "razon": "Es el debut de Fatih Akin, filmado en el Hamburgo de inmigrantes turcos, serbios y griegos que él conocía de primera mano. Tiene la energía cruda de un director joven filmando su propio barrio, sin la prolijidad de sus trabajos posteriores. La amistad entre los tres protagonistas pesa más que cualquier giro del policial.",
+      "advertencia": "Si no conocés el contexto turco-alemán de los 90, algunas tensiones del grupo quedan sin explicar del todo.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 14207,
+      "title": "El bibliotecario: En busca de la lanza perdida",
+      "year": 2004,
+      "conoce": true,
+      "razon": "Es una película para tele con tono de aventura liviana, a medio camino entre Indiana Jones y una comedia de torpe que se vuelve héroe. Noah Wyle construye un personaje genuinamente simpático, un bibliotecario que nunca salió de su zona de confort. No busca ser más que entretenimiento familiar de bajo presupuesto.",
+      "advertencia": "Los efectos y la producción se notan limitados, propios de un formato para televisión.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 82650,
+      "title": "El diario de Greg 3: Días de perros",
+      "year": 2012,
+      "conoce": true,
+      "razon": "Es la tercera entrega de la saga basada en los libros, con el mismo tono de comedia familiar liviana sobre las desventuras de un chico en la escuela y en el verano. Funciona bien para quien ya sigue la serie y conoce a los personajes. No necesita conocimiento previo para disfrutarse, pero ayuda tenerlo.",
+      "advertencia": "Si no te gustaron las anteriores, esta no cambia la fórmula en nada.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 9822,
+      "title": "Mi gran amigo Joe",
+      "year": 1998,
+      "conoce": true,
+      "razon": "Es el remake noventoso de la película clásica sobre un gorila gigante criado por una mujer que lo protege de cazadores furtivos. Apunta directo al público familiar, con una historia de lazo entre humano y animal sin demasiadas vueltas. Los efectos de la época todavía sostienen bien la emoción.",
+      "advertencia": "La trama es predecible desde el primer tramo si ya viste alguna historia similar de animal rescatado.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 6538,
+      "title": "La guerra de Charlie Wilson",
+      "year": 2007,
+      "conoce": true,
+      "razon": "Tom Hanks hace de congresista texano que financia en secreto a los rebeldes afganos contra la Unión Soviética. Philip Seymour Hoffman hace de agente de la CIA cínico y se roba cada escena en la que aparece. Mike Nichols dirige una comedia política con diálogo rápido, sin disimular la ironía de sus propias consecuencias.",
+      "advertencia": "Si no tenés algo de contexto sobre la guerra de Afganistán de los 80, algunos chistes políticos pierden peso.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 33774,
+      "title": "Tony Manero",
+      "year": 2008,
+      "conoce": true,
+      "razon": "Pablo Larraín filma a un hombre obsesionado con imitar a John Travolta en \"Saturday Night Fever\", en medio de la dictadura chilena. Usa esa obsesión como metáfora de un país vaciado por el miedo y la represión. Alfredo Castro construye un personaje frío que no pide comprensión ni perdón.",
+      "advertencia": "La violencia aparece seca y sin aviso, algo que puede incomodar a quien no la espera.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 64328,
+      "title": "Los Muppets",
+      "year": 2011,
+      "conoce": true,
+      "razon": "Jason Segel y Amy Adams arman un musical que revive a los Teleñecos con cariño genuino por el material original, no como nostalgia de marca. Las canciones nuevas tienen el mismo espíritu absurdo de siempre, con guiños para quien los siguió de chico. Funciona tanto para volver a verlos como para conocerlos por primera vez.",
+      "advertencia": "El arranque tarda en meter a los Teleñecos propiamente dichos en la trama.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 10410,
+      "title": "Hoffa, un pulso al poder",
+      "year": 1992,
+      "conoce": true,
+      "razon": "Jack Nicholson hace de Jimmy Hoffa con la energía de quien construyó el sindicato más grande de Estados Unidos a los golpes, literal y políticamente. Danny DeVito dirige y se guarda un papel de fiel compañero que narra buena parte de la historia. La relación con la mafia se cuenta sin blanquearla del todo.",
+      "advertencia": "Dura 140 minutos y la estructura con saltos en el tiempo pide estar atento para no perder el hilo.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 14043,
+      "title": "Nancy Drew. Misterio en las colinas de Hollywood",
+      "year": 2007,
+      "conoce": true,
+      "razon": "Emma Roberts hace de la detective adolescente clásica trasplantada a Los Ángeles, chocando su rigidez de pueblo chico contra el glamour hueco de Hollywood. Es una película familiar de tono liviano, pensada para un público bastante más joven que el thriller promedio. El misterio es simple a propósito.",
+      "advertencia": "Si ya tenés más de doce años, la trama y los chistes se van a sentir bastante elementales.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 464889,
+      "title": "Sniper. Narcotráfico",
+      "year": 2017,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 135647,
+      "title": "The Details",
+      "year": 2012,
+      "conoce": true,
+      "razon": "Tobey Maguire protagoniza una comedia negra que arranca con un problema doméstico menor: una infestación de mapaches. La mentira chica inicial termina necesitando mentiras cada vez más grandes para sostenerse. El tono pasa de la comedia incómoda al drama filoso sin que lo veas venir.",
+      "advertencia": "El tono salta de comedia liviana a drama oscuro sin aviso previo, y puede desconcertar.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 10533,
+      "title": "La letra escarlata",
+      "year": 1995,
+      "conoce": true,
+      "razon": "Es la versión hollywoodense de la novela de Hawthorne, con Demi Moore y Gary Oldman. Roland Joffé prioriza el romance prohibido por sobre la crítica social puritana del texto original, apostando a la estética de época y al drama pasional. Es más melodrama histórico que adaptación literaria fiel.",
+      "advertencia": "Si leíste la novela esperando fidelidad al texto, la adaptación te va a resultar bastante alejada.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 8669,
+      "title": "Charlie Bartlett",
+      "year": 2008,
+      "conoce": true,
+      "razon": "Anton Yelchin hace de un adolescente rico que no logra encajar en la escuela pública y termina de psicólogo improvisado de sus compañeros. Robert Downey Jr. hace de director de la escuela con sus propios problemas, en un rol que mezcla autoridad y fragilidad. Toca temas de salud mental adolescente con una liviandad poco común para la época.",
+      "advertencia": "La premisa de un alumno repartiendo pastillas psiquiátricas envejeció rarísimo con el tiempo.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 177888,
+      "title": "Teen Beach Movie",
+      "year": 2013,
+      "conoce": true,
+      "razon": "Es un musical de Disney Channel que mezcla \"Grease\" con una película de surfistas y motoqueros de los 60. Los protagonistas quedan transportados dentro de esa ficción, con personajes que se dan cuenta de que son personajes. Las coreografías y las canciones son el centro de la propuesta.",
+      "advertencia": "Si no te gusta el formato Disney Channel con canciones cada diez minutos, la premisa no alcanza para compensarlo.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 2469,
+      "title": "¡Átame!",
+      "year": 1990,
+      "conoce": true,
+      "razon": "Almodóvar filma una historia de amor obsesivo y secuestro que incomoda a propósito, sin pedir disculpas por lo perturbador de la premisa. Antonio Banderas y Victoria Abril construyen una relación que el espectador tiene que decidir cómo leer, sin que la película dé una respuesta fácil. Es Almodóvar en su registro más provocador y menos conciliador.",
+      "advertencia": "Si no podés tolerar un romance que arranca con un secuestro, esta película no te va a convencer nunca.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 82787,
+      "title": "Soy un prófugo",
+      "year": 1946,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 6537,
+      "title": "El orfanato",
+      "year": 2007,
+      "conoce": true,
+      "razon": "J.A. Bayona construye el terror desde el duelo materno más que desde el susto fácil, con una protagonista que sostiene toda la tensión emocional. Es un fantástico español que prioriza la atmósfera y el misterio de la casa por sobre los efectos visuales. Guillermo del Toro lo produjo, y se nota el parentesco con su cine.",
+      "advertencia": "Si vas buscando sustos frecuentes, el ritmo es más pausado de lo que promete el género.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 43933,
+      "title": "Monsters",
+      "year": 2010,
+      "conoce": true,
+      "razon": "Gareth Edwards filma una invasión alienígena casi como road movie, con los monstruos como telón de fondo más que protagonistas de la trama. El foco está en la relación incómoda entre los dos personajes que cruzan la zona infectada, no en el espectáculo de criaturas. Es ciencia ficción de bajo presupuesto pensada para generar atmósfera, no acción.",
+      "advertencia": "Si vas buscando acción con los monstruos, aparecen poco y la trama se centra en la pareja protagonista.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 15300,
+      "title": "La pandilla",
+      "year": 1992,
+      "conoce": true,
+      "razon": "Es un musical de Disney poco conocido que se volvió de culto gracias a un Christian Bale adolescente cantando y bailando. La huelga real de los canillitas de Nueva York en 1899 está convertida en números musicales con coreografías callejeras. Funciona para quien disfruta el musical clásico de Broadway trasladado al cine.",
+      "advertencia": "Si no bancás los musicales con número cantado cada pocos minutos, esta no es para vos.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 9688,
+      "title": "Melinda y Melinda",
+      "year": 2004,
+      "conoce": true,
+      "razon": "Woody Allen plantea el mismo punto de partida como comedia y como tragedia, con Radha Mitchell interpretando ambas versiones de Melinda. La gracia está en comparar cómo cambia de tono un mismo hecho según quién lo cuenta. Funciona mejor para quien ya vio bastante Woody Allen y quiere una vuelta de tuerca sobre su propio estilo.",
+      "advertencia": "Si esperás una comedia liviana, la mitad trágica pesa más de lo que el afiche sugiere.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 13935,
+      "title": "Cuando callan las trompetas",
+      "year": 1998,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 502422,
+      "title": "Thunder Road",
+      "year": 2018,
+      "conoce": true,
+      "razon": "Jim Cummings escribe, dirige y protagoniza esta historia que arranca con un plano único de varios minutos durante el funeral de la madre del protagonista. Es un policía al borde del quiebre, y la película se mueve entre la comedia incómoda y el drama sin avisar cuándo cambia. Pensada para quien banca el humor nervioso y no necesita que el personaje principal resulte simpático.",
+      "advertencia": "Si necesitás un protagonista con el que simpatizar desde el principio, este policía al borde del colapso no te lo va a dar.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 1968,
+      "title": "Sólo los tontos se enamoran",
+      "year": 1997,
+      "conoce": true,
+      "razon": "Matthew Perry y Salma Hayek tienen una química que sostiene una comedia romántica bastante más atenta a las diferencias culturales que el promedio del género noventero. La tensión entre Nueva York y Las Vegas pesa tanto como el romance mismo. Funciona para quien busca una rom-com con algo más de fricción que el cliché habitual.",
+      "advertencia": "El tramo central, con la familia de Isabel de por medio, estira el conflicto más de lo necesario.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 19840,
+      "title": "La noche de su vida",
+      "year": 2009,
+      "conoce": true,
+      "razon": "La premisa del discurso de graduación es solo el arranque: la noche que sigue se vuelve una comedia de una sola madrugada con situaciones cada vez más absurdas. Hayden Panettiere le pone un costado más humano a la chica popular de lo que el arquetipo suele permitir. Funciona para ver sin pensar demasiado, en clave de comedia adolescente ruidosa.",
+      "advertencia": "El humor es bastante más bruto y de golpes físicos que el de una comedia romántica adolescente promedio.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 44129,
+      "title": "The Company Men",
+      "year": 2010,
+      "conoce": true,
+      "razon": "Ben Affleck, Tommy Lee Jones y Chris Cooper juegan a tres niveles distintos de la escala corporativa, todos golpeados por los mismos despidos. La película se mete en el día después del despido —currículums, orgullo herido, bolsa de trabajo— más que en el drama de la crisis en sí. Funciona para quien quiere un drama corporativo sin villanos de caricatura.",
+      "advertencia": "El ritmo es bastante pausado para los 140 minutos que dura, sobre todo en el tramo central.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 15402,
+      "title": "Bettie Page: la chica de las revistas",
+      "year": 2006,
+      "conoce": true,
+      "razon": "Gretchen Mol interpreta a Bettie Page con una distancia rara: el relato nunca la victimiza ni la convierte en ícono sin matices. La reconstrucción de los estudios de fotografía de los años 50 tiene un aire casi documental. Funciona para quien tiene interés en la historia cultural de la censura más que en un biopic convencional.",
+      "advertencia": "La estructura episódica deja la investigación del Senado como un capítulo más, sin el peso dramático que promete.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 9430,
+      "title": "Viviendo sin límites",
+      "year": 1999,
+      "conoce": true,
+      "razon": "Doug Liman cuenta la misma noche tres veces desde puntos de vista distintos, con un ritmo que no se detiene nunca. Sarah Polley lidera un elenco de personajes que se cruzan por drogas, plata y mala suerte en una sola madrugada. Funciona para quien disfrutó el cine coral y nervioso de fines de los 90 y busca algo parecido pero más joven.",
+      "advertencia": "Si perdés el hilo de qué personaje ya viste en qué momento, la estructura fragmentada cuesta seguirla.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 15357,
+      "title": "Distrito 13: Ultimatum",
+      "year": 2009,
+      "conoce": true,
+      "razon": "Es la secuela del film francés de parkour, con Cyril Raffaelli y David Belle resolviendo todo a los golpes y saltando entre edificios. La política de fondo —el estado abandona los suburbios y manda a demolerlos— le da un condimento que la acción pura no siempre tiene. Funciona para quien busca acción física filmada con cuerpos reales, sin tanto efecto digital.",
+      "advertencia": "Si no viste la primera, varias relaciones entre personajes se dan por sabidas.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 400579,
+      "title": "Tully",
+      "year": 2018,
+      "conoce": true,
+      "razon": "Charlize Theron se entrega a mostrar el agotamiento físico de la maternidad sin filtro, y Mackenzie Davis aparece como una niñera que parece casi demasiado buena para ser real. Diablo Cody y Jason Reitman trabajan el cansancio como tema central, no como anécdota de comedia. Funciona para quien ya tuvo hijos chicos y se va a sentir reconocido.",
+      "advertencia": "Si buscás una comedia convencional sobre niñeras, el tono real es mucho más melancólico que el que vende el afiche.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 9458,
+      "title": "Medidas desesperadas",
+      "year": 1998,
+      "conoce": true,
+      "razon": "Michael Keaton compone un villano manipulador y carismático que juega al gato y al ratón con Andy Garcia dentro de un hospital. La premisa del donante de médula que resulta ser un asesino serial es ridícula a propósito, pero la película la toma en serio. Funciona para quien quiere un thriller de acción noventero sin pretensiones.",
+      "advertencia": "La lógica de varias escenas de persecución no resiste mucho análisis si lo pensás después.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 251232,
+      "title": "Copenhagen",
+      "year": 2014,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 10361,
+      "title": "Ginger Snaps II - Los malditos",
+      "year": 2004,
+      "conoce": true,
+      "razon": "Cambia el escenario del instituto por una clínica de rehabilitación, lo que le da un aire más encerrado y claustrofóbico que a la primera. Emily Perkins retoma a Brigitte luchando contra la licantropía casi como si fuera una adicción que debe controlar con dosis. Funciona para quien ya vio la primera y quiere ver hacia dónde lleva la metáfora del cuerpo que cambia.",
+      "advertencia": "Si no viste la primera Ginger Snaps, buena parte del peso emocional entre las hermanas se pierde.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 88284,
+      "title": "Bárbara",
+      "year": 2012,
+      "conoce": true,
+      "razon": "Christian Petzold filma la Alemania del Este con una frialdad que nunca cae en la caricatura del estado policial. Nina Hoss compone a una médica que calcula cada gesto porque sabe que la vigilan todo el tiempo. Funciona para quien prefiere el drama contenido al melodrama explícito sobre la Guerra Fría.",
+      "advertencia": "El ritmo pausado y los diálogos secos piden paciencia si estás acostumbrado a un drama más explicativo.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 15765,
+      "title": "Tina",
+      "year": 1993,
+      "conoce": true,
+      "razon": "Angela Bassett se hizo cuerpo y voz de Tina Turner con una intensidad física que incluye recrear las coreografías en vivo. La violencia del vínculo con Ike Turner está mostrada sin suavizarla para hacerla más digerible. Funciona para quien quiere un biopic musical que no esquive la parte dura de la historia.",
+      "advertencia": "Los años de ascenso musical quedan comprimidos para dejarle más espacio al drama doméstico.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 10623,
+      "title": "Nacer para morir",
+      "year": 2003,
+      "conoce": true,
+      "razon": "DMX y Jet Li combinan registros opuestos —el gangster callejero y el agente marcial preciso— en una de acción pura de principio a fin. Jet Li hace lo que mejor sabe hacer en coreografías cuerpo a cuerpo que no necesitan mucho contexto. Funciona para ver sin pretensiones, buscando piñas y explosiones antes que guion.",
+      "advertencia": "La trama de los diamantes es apenas una excusa para encadenar peleas, no esperes mucha lógica.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 53712,
+      "title": "Un beso antes de morir",
+      "year": 1956,
+      "conoce": true,
+      "razon": "Robert Wagner interpreta a un asesino calculador desde el inicio, así que la tensión no viene de quién es sino de si lo van a descubrir. Es una de las primeras versiones del thriller psicológico filmado en colores vivos, casi con estética de postal. Funciona para quien disfruta ver al villano operar con total frialdad.",
+      "advertencia": "Si buscás el misterio de quién es el asesino, no hay: la película te lo muestra desde la primera escena.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 81250,
+      "title": "Un chiflado encantador",
+      "year": 2011,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 10684,
+      "title": "En honor a la verdad",
+      "year": 1996,
+      "conoce": true,
+      "razon": "Denzel Washington investiga una historia que se cuenta y recuenta desde distintos testigos, y cada versión cambia detalles clave sobre lo que pasó en combate. Meg Ryan aparece solo en esos flashbacks contradictorios, nunca en el presente de la trama. Funciona para quien quiere un drama bélico centrado en la verdad institucional antes que en la batalla.",
+      "advertencia": "La estructura de testimonios repetidos exige prestar atención a qué versión estás viendo en cada momento.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 11096,
+      "title": "El escondite",
+      "year": 2005,
+      "conoce": true,
+      "razon": "Robert De Niro compone a un padre cada vez más alejado de su hija, mientras ella se refugia en un amigo imaginario que empieza a dar miedo en serio. El terror acá es más psicológico que de sustos, construido sobre una relación padre-hija que se va rompiendo. Funciona para quien prefiere la tensión lenta al jump scare constante.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 521029,
+      "title": "Annabelle: Vuelve a casa",
+      "year": 2019,
+      "conoce": true,
+      "razon": "En vez de una sola amenaza, la casa de los Warren se llena de objetos malditos que despiertan todos juntos, así que funciona casi como antología de sustos. Es la entrega más centrada en adolescentes de la saga, con lógica de casa embrujada clásica. Funciona para quien sigue el universo Warren y quiere ver guiños a otras películas de la saga.",
+      "advertencia": "Si no conocés el resto del universo Expediente Warren, varios guiños y objetos no van a significar nada.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 35203,
+      "title": "Si las paredes hablasen",
+      "year": 1996,
+      "conoce": true,
+      "razon": "Tres historias independientes sobre el aborto en distintas décadas, contadas en la misma casa, muestran cómo cambió la discusión social en treinta años. Demi Moore y Sissy Spacek encabezan segmentos con tonos bien distintos entre sí. Funciona para quien quiere ver el tema desde ángulos generacionales diferentes en una sola película.",
+      "advertencia": "Al ser tres historias separadas, el vínculo emocional que se construye con cada protagonista dura apenas media hora.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 10668,
+      "title": "Suicide Kings",
+      "year": 1997,
+      "conoce": true,
+      "razon": "Christopher Walken pasa buena parte de la película atado a una silla, negociando con sus secuestradores con una calma que desestabiliza más que cualquier amenaza. El grupo de jóvenes que lo secuestra no tiene ni idea de en qué se metió, y eso se nota en cada decisión que toman. Funciona para quien disfruta los thrillers de diálogo encerrados en un solo ambiente.",
+      "advertencia": "Si no te copa el formato de diálogo extendido en un solo lugar, el ritmo se va a sentir lento.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 14114,
+      "title": "You Got Served",
+      "year": 2004,
+      "conoce": true,
+      "razon": "Las batallas de baile están filmadas con cámaras bajas y cortes rápidos que buscan que se sienta la coreografía más que explicarla. La trama alrededor —amistad, traición, plata— es la excusa mínima para llegar a la próxima batalla. Funciona para quien quiere ver baile callejero de principio de los 2000 antes que un drama elaborado.",
+      "advertencia": "Si no te interesa el baile en sí, la trama alrededor no tiene mucho para sostener la película.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 409297,
+      "title": "Ritual del más allá",
+      "year": 2016,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 23210,
+      "title": "Seis grados de separación",
+      "year": 1993,
+      "conoce": true,
+      "razon": "Will Smith interpreta a un estafador que se mete en la vida de una pareja acomodada de Manhattan haciéndose pasar por alguien que no es. La película usa esa mentira para hablar de clase, raza y la fragilidad de la vida que estos personajes creían tener armada. Funciona para quien disfruta el teatro filmado, con diálogos largos y densos antes que acción.",
+      "advertencia": "Está basada en una obra de teatro y se nota: hay mucho diálogo extenso y poca acción física.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 43937,
+      "title": "Deseos al viento (Todo por mi hijo)",
+      "year": 2009,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 1613,
+      "title": "Negocios sucios",
+      "year": 2001,
+      "conoce": true,
+      "razon": "Samuel L. Jackson juega con el estereotipo del estadounidense en Inglaterra, mezclando química de drogas de diseño con humor absurdo. Robert Carlyle lo acompaña en un tono de comedia criminal que no se toma nada demasiado en serio. Funciona para quien busca una comedia de acción de fines de los 90 sin pretensiones de prestigio.",
+      "advertencia": "El humor choca culturas a propósito y envejeció de forma bastante desigual.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 503616,
+      "title": "Jefa por accidente",
+      "year": 2018,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 8012,
+      "title": "Cómo conquistar Hollywood",
+      "year": 1995,
+      "conoce": true,
+      "razon": "John Travolta juega a un cobrador de la mafia que descubre que producir películas no es tan distinto de amenazar gente, y disfruta la transición. La sátira sobre Hollywood funciona porque nunca exagera demasiado: el mundo del cine y el del crimen organizado se parecen más de lo que uno pensaría. Funciona para quien quiere una comedia negra sobre el negocio del cine contada desde adentro.",
+      "advertencia": "Si no te interesa el mundillo de productores y guionistas, parte de la gracia de la sátira se pierde.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 12403,
+      "title": "Escapada perfecta",
+      "year": 2009,
+      "conoce": true,
+      "razon": "Milla Jovovich y Steve Zahn son una pareja de luna de miel que empieza a sospechar de todos los que se cruzan en el sendero, incluida otra pareja con pinta rara. La película estira la paranoia del turista en un lugar remoto antes de mostrar sus cartas. Funciona para quien disfruta la tensión que se arma entre extraños en un viaje, más que la acción pura.",
+      "advertencia": "Si vas con expectativa de thriller de cuchillo y persecución constante, la primera mitad es bastante más tranquila.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 253266,
+      "title": "Print the Legend (La revolución en 3D)",
+      "year": 2014,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 549053,
+      "title": "Last Christmas",
+      "year": 2019,
+      "conoce": true,
+      "razon": "Emilia Clarke carga la película con un personaje hecho un desastre, que arrastra culpa y malas decisiones mientras suena el cancionero de George Michael de fondo. Londres se ve con una luz navideña que funciona casi como personaje aparte. Funciona para quien quiere una comedia romántica festiva sin buscarle demasiadas vueltas.",
+      "advertencia": "El tono liviano de comedia romántica convive con temas bastante más pesados sobre salud, que no todos esperan encontrar ahí.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 10908,
+      "title": "Van Damme's Inferno",
+      "year": 1999,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 14208,
+      "title": "El bibliotecario: El mapa del rey Salomón",
+      "year": 2006,
+      "conoce": true,
+      "razon": "Noah Wyle le pone un tono de aventurero torpe y nerd a un personaje que podría haber sido un clon de Indiana Jones sin gracia propia. La película no se toma en serio su propia mitología, y ese humor es lo que la sostiene. Funciona para ver en familia, sin esperar demasiado rigor en la aventura.",
+      "advertencia": "Los efectos y la producción se sienten claramente de telefilm, no de una superproducción de cine.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 166271,
+      "title": "Haunter",
+      "year": 2013,
+      "conoce": true,
+      "razon": "Abigail Breslin repite el mismo día una y otra vez, pero acá el bucle no es la base de una comedia sino el punto de partida de un misterio sobrenatural melancólico. Vincenzo Natali construye el encierro de la casa como una trampa temporal antes que como una casa embrujada clásica. Funciona para quien quiere terror atmosférico con lógica de rompecabezas antes que sustos.",
+      "advertencia": "Si buscás terror de sustos, el ritmo es mucho más lento y cerebral de lo que promete el género.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 70772,
+      "title": "No mires bajo tu cama",
+      "year": 1999,
+      "conoce": true,
+      "razon": "Es una película original de Disney Channel de fines de los 90, con un tono de terror liviano pensado para chicos que recién empiezan a animarse al género. El amigo imaginario Larry Houdini le pone humor a un misterio que para los adultos de la casa resulta incomprensible. Funciona para ver con chicos que quieren algo de miedo sin que sea en serio terrorífico.",
+      "advertencia": "Si ya tenés más de doce años, el miedo que genera es prácticamente nulo.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 452,
+      "title": "Los idiotas",
+      "year": 1998,
+      "conoce": true,
+      "razon": "Lars von Trier filma con cámara en mano y sin maquillaje narrativo a un grupo que finge discapacidad mental para incomodar a la gente que los rodea. Es una de las películas fundacionales del movimiento Dogma 95, con reglas de producción que buscaban sacarle todo artificio al cine. Funciona para quien quiere ver cine incómodo a propósito, no para pasar un rato relajado.",
+      "advertencia": "Tiene escenas de sexo explícito sin simular, así que no es para cualquier momento ni cualquier compañía.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 10641,
+      "title": "Otoño en Nueva York",
+      "year": 2000,
+      "conoce": true,
+      "razon": "Richard Gere interpreta a un seductor profesional que por primera vez se enamora de alguien que sabe que va a morir, y la película no esconde ese dato desde el arranque. Winona Ryder le pone vitalidad a un personaje que podría haber sido solo una excusa para el melodrama. Funciona para quien busca un romance directamente lacrimógeno, sin vueltas.",
+      "advertencia": "El melodrama es bastante denso y las lágrimas buscadas se notan en casi cada escena.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 411143,
+      "title": "Tau",
+      "year": 2018,
+      "conoce": true,
+      "razon": "Es de las primeras series originales grandes de Netflix en ciencia ficción, con Gary Oldman como la voz de la inteligencia artificial que la encierra. La relación entre Julia y esa voz pesa más que la persecución en sí. Funciona para quien busca un thriller de encierro, con pocos personajes y mucho diseño de producción.",
+      "advertencia": "Buena parte pasa en diálogos entre Julia y la máquina, así que si buscás acción pura te puede quedar lenta.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 14533,
+      "title": "Gia",
+      "year": 1998,
+      "conoce": true,
+      "razon": "Es el papel que lanzó a Angelina Jolie antes de ser una estrella de Hollywood. La reconstrucción del mundo del modelaje de los 70 tiene más mugre que glamour, algo raro para el género. Sirve para quien quiere ver una actuación grande antes que una historia prolija.",
+      "advertencia": "Es un relato duro sobre adicciones, no esperes una película liviana de modelos y pasarela.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 26431,
+      "title": "Pu-239",
+      "year": 2006,
+      "conoce": true,
+      "razon": "Es un thriller chico, con Paddy Considine y Oscar Isaac, que usa el accidente nuclear como excusa para meterse en el Moscú de los mercados negros. No hay heroísmo: todos están apurados por plata y por miedo. Funciona para quien prefiere el suspenso incómodo al de persecuciones.",
+      "advertencia": "El ritmo es pausado y prioriza la atmósfera por sobre la acción.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 9293,
+      "title": "Todas contra él",
+      "year": 2006,
+      "conoce": true,
+      "razon": "Es una comedia adolescente clásica de mediados de los 2000, con el gancho simple de tres chicas vengándose del mismo galán. Jesse Metcalfe hace de galán de manual y el trío protagonista tiene buena química. Sirve para una noche sin pretensiones, tipo comedia de instituto de esa época.",
+      "advertencia": "Si ya viste muchas comedias de venganza adolescente de esa década, el esquema te va a resultar previsible.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 83899,
+      "title": "Tú eres el siguiente",
+      "year": 2013,
+      "conoce": true,
+      "razon": "Es una de las películas que renovó el slasher de invasión de hogar en los 2010, por una protagonista que cambia las reglas del género. Adam Wingard filma la violencia seca, sin música que avise los sustos. Funciona para quien ya vio muchos slashers y busca una vuelta de tuerca.",
+      "advertencia": "El primer tramo se toma su tiempo en presentar a la familia, así que la acción tarda en largar.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 9585,
+      "title": "No sin mi hija",
+      "year": 1991,
+      "conoce": true,
+      "razon": "Sally Field protagoniza esta historia real de los 80, sobre una madre que queda atrapada en Irán con su hija. Está filmada con la lógica del thriller familiar, no la del documental. Es para quien busca un drama de supervivencia con una actuación fuerte en el centro.",
+      "advertencia": "La mirada sobre Irán y el Islam es bastante unilateral y envejeció mal en ese aspecto.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 37609,
+      "title": "The Cheetah Girls 2",
+      "year": 2006,
+      "conoce": true,
+      "razon": "Es una película de Disney Channel pensada para fans del grupo, con Barcelona de fondo y canciones pegadizas. Repite la fórmula de amistad y ambición de la primera, con más presupuesto. Funciona de fondo para chicos que ya conocen a las Cheetah Girls.",
+      "advertencia": "Si no viste la primera, algunas tensiones entre personajes cuestan de entender.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 84354,
+      "title": "Joven y alocada",
+      "year": 2012,
+      "conoce": true,
+      "razon": "Es una película chilena basada en el blog real de su protagonista, sobre crecer entre la culpa evangélica y el deseo. Marialy Rivas filma el conflicto sin bajada de línea moral para ningún lado. Interesa a quien busca un coming-of-age incómodo, lejos del tono liviano habitual del género.",
+      "advertencia": "Tiene escenas sexuales explícitas y un tono crudo que puede incomodar si esperás algo más suave.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 498249,
+      "title": "Mala hierba",
+      "year": 2018,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 11860,
+      "title": "Sabrina (y sus amores)",
+      "year": 1995,
+      "conoce": true,
+      "razon": "Es el remake de Sydney Pollack del clásico de Billy Wilder, con Harrison Ford en el papel que antes hizo Humphrey Bogart. Julia Ormond le da a Sabrina una transformación más sofisticada que ingenua. Funciona para quien disfruta las comedias románticas de ritmo pausado y diálogo elegante.",
+      "advertencia": "Dura más de dos horas para una comedia romántica, el desarrollo es lento comparado con el original.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 140,
+      "title": "La mala educación",
+      "year": 2004,
+      "conoce": true,
+      "razon": "Almodóvar arma una historia dentro de otra historia, con Gael García Bernal en un papel que lo saca de su registro habitual. El abuso en la escuela religiosa funciona como origen de todo lo que viene después. Es para quien ya conoce a Almodóvar y quiere verlo en su vena más noir.",
+      "advertencia": "La estructura con saltos de tiempo e identidades cruzadas puede marear si la mirás distraído.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 528949,
+      "title": "El fotógrafo de Mauthausen",
+      "year": 2018,
+      "conoce": true,
+      "razon": "Mario Casas protagoniza la reconstrucción de una historia real poco conocida: un prisionero español que arriesgó todo para sacar fotos de un campo nazi. Funciona más como thriller de contrabando que como drama de época tradicional. Interesa a quien busca cine histórico con tensión, no solo con solemnidad.",
+      "advertencia": "El tono es grave de principio a fin, sin humor que alivie la dureza del tema.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 83965,
+      "title": "Cumpleaños mutante",
+      "year": 1999,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 11655,
+      "title": "Cronos",
+      "year": 1993,
+      "conoce": true,
+      "razon": "Es la primera película de Guillermo del Toro, con el monstruo que da ternura y el objeto mecánico con alma propia. El vínculo entre el abuelo y la nieta pesa más que el horror corporal. Funciona para quien quiere ver de dónde viene el estilo de del Toro antes de Hollywood.",
+      "advertencia": "Es de bajo presupuesto y el terror es más sugerido que explícito, no esperes efectos grandes.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 134,
+      "title": "O Brother!",
+      "year": 2000,
+      "conoce": true,
+      "razon": "Los hermanos Coen reescriben la Odisea en el sur pobre de la Gran Depresión, con George Clooney de galán torpe en vez de héroe. La banda de sonido de bluegrass terminó siendo más popular que la película misma. Funciona para quien disfruta el humor absurdo y pausado marca Coen.",
+      "advertencia": "El humor es más seco que de carcajada, si esperás comedia física te va a quedar frío.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 425591,
+      "title": "Ya no me siento a gusto en este mundo",
+      "year": 2017,
+      "conoce": true,
+      "razon": "Es la ópera prima de Macon Blair, con Melanie Lynskey como una mujer harta que decide hacer justicia por mano propia tras un robo. Mezcla comedia incómoda con violencia seca, sin avisar cuándo pasa de una cosa a la otra. Ganó el premio mayor de Sundance, y se nota en lo arriesgado del tono.",
+      "advertencia": "La violencia aparece de golpe y es más gráfica de lo que el arranque tranquilo hace pensar.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 12561,
+      "title": "Godzilla vs Destoroyah",
+      "year": 1995,
+      "conoce": true,
+      "razon": "Es el cierre de la era Heisei de Godzilla, pensado como despedida para los fans que siguen la saga desde los 90. Destoroyah nace de los mismos experimentos que crearon al Godzilla original, lo que conecta toda la franquicia. Funciona mejor si ya viste alguna película anterior de esta etapa.",
+      "advertencia": "Si no seguiste las películas Heisei anteriores, el peso emocional de varias escenas se pierde.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 24411,
+      "title": "El patrullero: Patrulla fronteriza",
+      "year": 2008,
+      "conoce": true,
+      "razon": "Es cine de acción directo a video con Jean-Claude Van Damme ya en su etapa de películas chicas, con peleas coreografiadas por encima del guion. La frontera es apenas un decorado para justificar tiroteos y artes marciales. Sirve para fans del Van Damme de los 2000, no para buscar algo más.",
+      "advertencia": "El guion es una excusa nomás, si esperás algo con más trama te va a decepcionar.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 5951,
+      "title": "Conociendo a Jane Austen",
+      "year": 2007,
+      "conoce": true,
+      "razon": "Adapta la novela de Karen Joy Fowler y cruza las tramas de seis personajes con los libros de Jane Austen que van leyendo. La gracia está en cómo cada novela de Austen ilumina algo de la vida amorosa de quien la lee. Funciona para quien ya ama a Austen tanto como a estos personajes.",
+      "advertencia": "Si no leíste a Jane Austen, varios de los paralelismos entre libro y vida pierden gracia.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 258284,
+      "title": "Secretos de un crimen",
+      "year": 2014,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 11164,
+      "title": "Vuelven los mejores",
+      "year": 1994,
+      "conoce": true,
+      "razon": "Es la secuela con más presupuesto de la saga de hockey infantil, con Emilio Estevez de vuelta como el entrenador Bombay. Suma rivales internacionales y un entrenamiento tipo montaje deportivo de los 90. Funciona para quien de chico vio la primera y quiere la dosis de nostalgia.",
+      "advertencia": "Repite la fórmula de la primera casi punto por punto, sorprende poco si ya la viste.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 15189,
+      "title": "Hotel para perros",
+      "year": 2009,
+      "conoce": true,
+      "razon": "Emma Roberts y Jake T. Austin lideran esta comedia familiar sobre hermanos que esconden una jauría en un hotel abandonado. La premisa es una excusa para gags de perros entrenados. Funciona bien de fondo para ver con chicos un sábado.",
+      "advertencia": "Si no te gustan los perros en pantalla, no hay mucho guion detrás para sostener el interés.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 290729,
+      "title": "Sniper. El legado",
+      "year": 2014,
+      "conoce": true,
+      "razon": "Es la cuarta de la saga Sniper, con Chad Michael Collins como el hijo del personaje que hacía Tom Berenger en las primeras. Es acción de bajo presupuesto, pensada para el mercado de video más que para el cine. Sirve para fans de la franquicia que ya aceptaron ese nivel de producción.",
+      "advertencia": "La trama de conspiración es más confusa de lo necesario para una película de este calibre.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 404733,
+      "title": "La gran fuga",
+      "year": 2017,
+      "conoce": true,
+      "razon": "Es una película de autos robados con Scott Eastwood y Ana de Armas, filmada en el sur de Francia como postal turística constante. Prioriza las piruetas con autos de colección por sobre cualquier lógica de guion. Funciona para quien quiere ver autos lindos chocar bonito sin pedirle más.",
+      "advertencia": "El guion es flojo y los giros de trama no resisten mucho análisis.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 267,
+      "title": "Carne trémula",
+      "year": 1997,
+      "conoce": true,
+      "razon": "Almodóvar adapta una novela de Ruth Rendell y la convierte en un melodrama de deseo, culpa y casualidad, con un Javier Bardem joven de policía amargado. Las coincidencias son exageradas a propósito, parte del estilo del director. Interesa a quien disfruta el melodrama español llevado al extremo.",
+      "advertencia": "Las casualidades de la trama son tan grandes que si buscás realismo te van a sacar de la película.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 10025,
+      "title": "Devuélveme mi suerte",
+      "year": 2006,
+      "conoce": true,
+      "razon": "Lindsay Lohan y Chris Pine protagonizan esta comedia romántica con gancho fantástico: un beso que intercambia la suerte entre dos personas opuestas. Es liviana a propósito, pensada para pasar el rato sin exigir mucho. Funciona para una tarde sin ganas de pensar.",
+      "advertencia": "La lógica del intercambio de suerte no se sostiene si te pones a pensarla demasiado.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 499701,
+      "title": "Dora y la ciudad perdida",
+      "year": 2019,
+      "conoce": true,
+      "razon": "Isabela Moner le pone el cuerpo a Dora grande, y la gracia está en chocar el optimismo infantil de la caricatura contra el instituto real. Se ríe de sí misma todo el tiempo, pensada tanto para los padres que crecieron con la serie como para los chicos. Funciona bien en familia, con un humor que no es solo para los más chiquitos.",
+      "advertencia": "Si esperás la serie animada tal cual, el tono acá es bastante más paródico.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 45046,
+      "title": "La Segunda Guerra Civil",
+      "year": 1997,
+      "conoce": true,
+      "razon": "Es una sátira para televisión de Joe Dante, con un gobernador que cierra la frontera de su estado y desata un conflicto nacional. El tono es de humor negro sobre los medios y la política migratoria, cercano a la caricatura. Funciona para quien disfruta la sátira política ácida de los 90.",
+      "advertencia": "El humor es muy específico de la política estadounidense de esa época y puede sentirse lejano hoy.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 12520,
+      "title": "La última cena",
+      "year": 1995,
+      "conoce": true,
+      "razon": "Es una comedia negra de los 90 sobre universitarios progresistas que empiezan a matar a los invitados conservadores de sus cenas. La gracia y la incomodidad vienen de lo convencidos que están todos de tener la razón moral. Funciona para quien disfruta la sátira sobre la hipocresía política de cualquier bando.",
+      "advertencia": "El guion se pone esquemático en el tramo final, con personajes que funcionan más como ideas que como gente.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 12400,
+      "title": "Cinturón Rojo",
+      "year": 2008,
+      "conoce": true,
+      "razon": "David Mamet filma las artes marciales con la misma lógica de trampa y negociación que usa en sus thrillers de estafadores. Chiwetel Ejiofor juega a un instructor que se rige por un código de honor que el negocio del espectáculo no respeta. Funciona para quien busca un drama de artes marciales sin coreografía vistosa.",
+      "advertencia": "Las peleas son pocas y breves, no es una película pensada para ver acción.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 451500,
+      "title": "Santa Claus & Cia",
+      "year": 2017,
+      "conoce": true,
+      "razon": "Alain Chabat escribe, dirige y protagoniza esta comedia navideña francesa, con Papá Noel aterrizando en pleno París moderno. El humor es más absurdo que tierno, típico del estilo de Chabat. Funciona en familia para quien busca una navideña distinta a las fórmulas americanas.",
+      "advertencia": "El humor absurdo francés puede no caerle igual a quien busca la comedia navideña clásica.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 20235,
+      "title": "La bella y la bestia: El mundo mágico de Bella",
+      "year": 1998,
+      "conoce": true,
+      "razon": "Es una de las secuelas directas a video que hacía Disney en los 90, armada como antología de tres historias cortas con los personajes del castillo. La animación es notoriamente más simple que la de la película original. Funciona de fondo para fans chiquitos de la Bella y la Bestia.",
+      "advertencia": "La calidad de animación es bastante inferior a la original, se nota que es producto de video.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 122987,
+      "title": "Lucha ciega",
+      "year": 2004,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 39939,
+      "title": "Super maderos",
+      "year": 2001,
+      "conoce": true,
+      "razon": "Es la película que consagró al grupo de comedia Broken Lizard, sobre policías de ruta en Vermont que se aburren y le hacen bromas a los conductores. El humor es absurdo y repetitivo a propósito, con chistes que se volvieron de culto. Funciona para quien ya conoce el humor de Broken Lizard y lo disfruta.",
+      "advertencia": "Si el humor absurdo y un poco infantil no te cierra, la película no tiene mucho más para ofrecer.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 502292,
+      "title": "Nuestro último verano",
+      "year": 2019,
+      "conoce": true,
+      "razon": "Es una comedia romántica coral de Netflix sobre un grupo de amigos en el último verano antes de la universidad. Sigue varias parejas en paralelo, con KJ Apa como uno de los protagonistas. Funciona para una tarde liviana sin pedirle demasiado al guion.",
+      "advertencia": "Con tantas historias en paralelo, ninguna llega a desarrollarse demasiado en profundidad.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 293,
+      "title": "El río de la vida",
+      "year": 1992,
+      "conoce": true,
+      "razon": "Robert Redford dirige esta adaptación del libro de Norman Maclean, con Brad Pitt en uno de sus primeros papeles grandes. La pesca con mosca en los ríos de Montana funciona como metáfora de todo lo que los hermanos no se dicen. Funciona para quien disfruta el drama familiar pausado y la fotografía de paisaje.",
+      "advertencia": "El ritmo es muy contemplativo, si buscás algo con más conflicto directo se te puede hacer largo.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 10027,
+      "title": "Danny the Dog",
+      "year": 2005,
+      "conoce": true,
+      "razon": "Luc Besson escribe esta mezcla de artes marciales y drama sentimental, con Jet Li como un hombre criado como perro de ataque. Morgan Freeman aparece como el afinador de pianos ciego que le muestra una vida distinta. Funciona para quien quiere acción con más corazón del esperado.",
+      "advertencia": "El contraste entre la ternura y la violencia extrema puede resultar raro si no esperás ese quiebre de tono.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 250668,
+      "title": "Rich Hill",
+      "year": 2014,
+      "conoce": true,
+      "razon": "Es un documental observacional sobre tres chicos que crecen en la pobreza de un pueblo chico de Missouri, sin narrador ni bajada de línea. Ganó el premio mayor de documental en Sundance por cómo retrata la pobreza rural sin golpe bajo. Funciona para quien busca un documental íntimo, lejos del formato de denuncia.",
+      "advertencia": "El ritmo es lento y no hay una trama que avance, es más un retrato que una historia.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 524251,
+      "title": "Te veo",
+      "year": 2019,
+      "conoce": true,
+      "razon": "Mezcla el procedimiento policial de un detective que busca a un chico desaparecido con el terror doméstico de fenómenos que no se explican. La película juega fuerte con el punto de vista, cambiando a quién seguís en distintos tramos. Funciona para quien disfruta los thrillers con alguna vuelta de tuerca estructural.",
+      "advertencia": "Depende mucho de un giro a mitad de película, si no te entra ese cambio de reglas puede perderte.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 12395,
+      "title": "Corazón trueno",
+      "year": 1992,
+      "conoce": true,
+      "razon": "Val Kilmer interpreta a un agente del FBI con ascendencia Sioux que investiga un asesinato en una reserva de Dakota del Sur. La película mezcla el policial clásico con elementos espirituales indígenas, algo poco común para el género en esa época. Funciona para quien busca un thriller con más trasfondo cultural y político que el promedio.",
+      "advertencia": "El ritmo decae en el tramo del medio, cuando prioriza lo espiritual por sobre la investigación.",
+      "atencion": "media"
     }
   ]
 }
