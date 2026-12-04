@@ -1,7 +1,13 @@
 {
  "nota": "Exclusiones editoriales de No sé qué ver (dueño, 2026-10-07). El anime y el stand-up también los aplica la regla automática de scripts/ruleta/seleccion.mjs; esta lista deja constancia y cubre lo que la regla no detecta (especiales no narrativos). No se consulta TMDB para mantenerla.",
- "actualizado": "2026-10-07",
+ "actualizado": "2026-12-04",
  "excluidos": {
+  "9012": {
+   "motivo": "especial-no-narrativo",
+   "titulo": "Jackass: La película",
+   "nota": "compilado de proezas y bromas sin relato (revisión de documentales, 2026-12-04)",
+   "regla": "manual"
+  },
   "14003": {
    "motivo": "anime",
    "titulo": "Fullmetal Alchemist: El conquistador de Shambala",
@@ -112,6 +118,12 @@
    "motivo": "anime",
    "titulo": "Toaru Majutsu no Index: Endymion no Kiseki",
    "regla": "automática (Crunchyroll o Animación + ja)"
+  },
+  "229296": {
+   "motivo": "especial-no-narrativo",
+   "titulo": "Justin Bieber: Believe",
+   "nota": "película de concierto y promoción de gira (revisión de documentales, 2026-12-04)",
+   "regla": "manual"
   },
   "239523": {
    "motivo": "anime",

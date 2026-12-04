@@ -360,8 +360,43 @@ detalles. Recalculada, la cola dirigida tiene 1323 candidatos y ninguno de
 los 250. Tests: `test:ruleta` 138/138; suite 2759 aprobados, 0 fallas, 10
 omitidos; `tsc` limpio.
 
-**Siguiente paso:** textos y clasificación de contexto (requieren
-autorización: Claude).
+**Primer tramo de textos (04/12, autorizado): DETENIDO en la sonda, 0 textos.**
+- *Revisión editorial de los 7 documentales de la reserva dirigida* (local,
+  sin TMDB ni JustWatch): se quedan los narrativos — *Super Size Me* (9372),
+  *Chimpancés* (72334), *Un mentiroso honesto* (262481), *Hot Girls Wanted*
+  (318256), *Amanda Knox* (411009) — y salen como `especial-no-narrativo` en
+  `data/ruleta-exclusiones.json` (versionada, test en `exclusiones.test.mjs`)
+  *Jackass: La película* (9012, compilado de proezas) y *Justin Bieber:
+  Believe* (229296, concierto/promoción de gira). Aplicado con
+  `--aplicar-exclusiones`: reserva 721 → 719 (de las 203 dirigidas quedan 201);
+  pool 2901 y sus títulos idénticos (sólo cambia `generated_at` de
+  `pool-ruleta.json`); estado `bcbcaead`.
+- *Respaldo* `backups-yump/ruleta-2026-12-04-pre-textos-tramo1-122351`
+  (79/79 por hash), tomado ANTES de aplicar las exclusiones. `carga_pendiente`
+  vacía; la cola dirigida, con reloj, queda vacía (250 quitados: ninguno
+  vuelve a consultarse).
+- *Uso del plan* (tarjeta de uso de la app): Max, 5 h 3 %, semanal 4 %, uso
+  extra deshabilitado.
+- *Sonda* (`claude -p`, Sonnet, hijo sin `ANTHROPIC_BASE_URL`, única variable
+  de facturación presente en el padre; sin `ANTHROPIC_API_KEY`):
+  `apiKeySource=none`, modelo `claude-sonnet-5`, pero la respuesta real falló
+  con **"OAuth session expired and could not be refreshed"** (igual que el
+  07/10). Por la regla del dueño no se generó nada ni se clasificó contexto.
+- *Cola lista* `data/ruleta-cola-textos-2026-12-04-1228.json` (nuevo
+  `--cola-textos N --foto`, función `colaTextos` con 2 tests): 200 títulos
+  nuevos, todos anteriores a 2020 (2000s 78, 2010s 71, 1990s 44, 1980s 2,
+  <1980 5), 63 cortas reales primero, votos <300 41 / 300–999 101 / 1000+ 58,
+  52 con saga sin clasificar. Fuera: 105 "no conoce", 16 ya listos; los 60
+  sin "pero" van detrás de los 499 nuevos. `generate-copy --dry-run` con
+  `--ids … --todos --batch 40`: 200 pendientes, 5 lotes (sin `--todos` el
+  recorte por década deja sólo 4).
+- Tests: `test:ruleta` 141/141; suite 2759 aprobados, 0 fallas, 10 omitidos;
+  `tsc` limpio.
+
+**Siguiente paso:** que el dueño renueve el login del CLI `claude`
+(suscripción) y autorice reanudar el tramo con la misma cola (sonda, lotes de
+40, máx. 5, uso medido entre lotes); después sincronizar textos, propuesta
+provisoria y contexto de las sagas con texto.
 
 **«Yump Play» (antes «Jugá con Don Tito») — DISEÑO APROBADO y preparación de la etapa 1 de
 implementación (21/11/2026; rama `diseno/juga-con-don-tito` desde

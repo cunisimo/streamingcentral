@@ -304,3 +304,49 @@ export function probPesimista(p, f) {
     contexto: (d) => Math.min(1, p.contexto(d) * (1 + 5 * f)),
   };
 }
+
+/**
+ * Cola de TEXTOS (tramos de generate-copy) sobre los elegibles de la reserva.
+ * Sólo títulos a los que todavía les falta texto servible:
+ *   1. "nuevo" (sin fila de copy) antes que "reintento-incompleto" (respuesta
+ *      sin "pero"); "reintento-no-conoce" y "listo" quedan FUERA;
+ *   2. dentro de cada nivel, anteriores a 2020 antes que 2020s;
+ *   3. dentro de eso, cortas (≤ 90 min) antes que largas;
+ *   4. dentro de cada grupo, los de ≥ pisoVotos (más probabilidad de texto)
+ *      con las décadas alternadas de la más vieja a la más nueva y terciles
+ *      de votos intercalados; uno de cada `cadaMenosConocidas` puestos es un
+ *      menos conocido (< pisoVotos), así no quedan fuera del todo.
+ * Determinística (hash del id como desempate). Corta en `max`.
+ */
+export function colaTextos(candidatos, { max = 200, cadaMenosConocidas = 5, pisoVotos = 300, semilla = "textos" } = {}) {
+  const fuera = { listo: 0, "reintento-no-conoce": 0, sobranteDelTope: 0 };
+  const porDecadas = (lista) => {
+    const porDecada = DECADAS.map((d) => intercalarVotos(lista.filter((t) => decadaDe(t.year) === d), semilla));
+    const out = [];
+    while (porDecada.some((l) => l.length)) for (const l of porDecada) if (l.length) out.push(l.shift());
+    return out;
+  };
+  const mezclar = (lista) => {
+    const principal = porDecadas(lista.filter((t) => t.vote_count >= pisoVotos));
+    const menos = porDecadas(lista.filter((t) => t.vote_count < pisoVotos));
+    const out = [];
+    while (principal.length || menos.length) {
+      const tocaMenos = menos.length && (!principal.length || (out.length + 1) % cadaMenosConocidas === 0);
+      out.push(tocaMenos ? menos.shift() : principal.shift());
+    }
+    return out;
+  };
+  const todos = [];
+  for (const nivel of ["nuevo", "reintento-incompleto"]) {
+    for (const previo of [true, false]) {
+      for (const corta of [true, false]) {
+        const grupo = candidatos.filter((t) => t.texto === nivel && (t.year < 2020) === previo && (t.runtime <= CORTA_MAX_MIN) === corta);
+        todos.push(...mezclar(grupo));
+      }
+    }
+  }
+  for (const t of candidatos) if (t.texto in fuera) fuera[t.texto]++;
+  fuera.sobranteDelTope = Math.max(0, todos.length - max);
+  const cola = todos.slice(0, max).map((t, i) => ({ pos: i + 1, ...t }));
+  return { cola, fuera };
+}

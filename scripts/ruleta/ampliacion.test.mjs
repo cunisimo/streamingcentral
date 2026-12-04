@@ -318,3 +318,35 @@ test("enriquecimiento dirigido repetido con la MISMA cola: no vuelve a consultar
   assert.equal(r2.completo, true);
   assert.equal(pedidos.length, 2, "ni el servible (reserva) ni el descartado se piden otra vez");
 });
+
+test("colaTextos: nuevos antes que reintentos sin pero, previos antes que 2020s, cortas primero; sin 'no conoce' ni listos; tope y determinismo", async () => {
+  const { colaTextos } = await import("./ampliacion.mjs");
+  const lista = [];
+  let id = 1;
+  for (const [texto, year, runtime, n] of [
+    ["nuevo", 1995, 85, 4], ["nuevo", 1985, 120, 6], ["nuevo", 2022, 85, 3],
+    ["reintento-incompleto", 1990, 85, 3], ["reintento-no-conoce", 1990, 85, 3], ["listo", 1990, 85, 2],
+  ]) for (let i = 0; i < n; i++) lista.push(cand({ tmdb_id: id++, texto, year, runtime, vote_count: 400 + i * 500 }));
+  const { cola, fuera } = colaTextos(lista, { max: 100 });
+  assert.equal(cola.length, 16);
+  assert.deepEqual(fuera, { listo: 2, "reintento-no-conoce": 3, sobranteDelTope: 0 });
+  const tramos = cola.map((t) => `${t.texto}|${t.year}|${t.runtime}`);
+  assert.deepEqual([...new Set(tramos)], ["nuevo|1995|85", "nuevo|1985|120", "nuevo|2022|85", "reintento-incompleto|1990|85"]);
+  assert.deepEqual(cola.map((t) => t.pos), cola.map((_, i) => i + 1));
+  assert.deepEqual(colaTextos([...lista].reverse(), { max: 100 }).cola.map((t) => t.tmdb_id), cola.map((t) => t.tmdb_id));
+  const corta = colaTextos(lista, { max: 5 });
+  assert.equal(corta.cola.length, 5);
+  assert.equal(corta.fuera.sobranteDelTope, 11);
+});
+
+test("colaTextos: uno de cada cinco puestos es menos conocido mientras haya, y las décadas viejas no quedan al final", async () => {
+  const { colaTextos } = await import("./ampliacion.mjs");
+  const lista = [];
+  for (let i = 0; i < 20; i++) lista.push(cand({ tmdb_id: 100 + i, texto: "nuevo", year: 2000 + (i % 10), runtime: 120, vote_count: 500 + i * 100 }));
+  for (let i = 0; i < 6; i++) lista.push(cand({ tmdb_id: 200 + i, texto: "nuevo", year: 1975, runtime: 120, vote_count: 150 }));
+  for (let i = 0; i < 4; i++) lista.push(cand({ tmdb_id: 300 + i, texto: "nuevo", year: 1965, runtime: 120, vote_count: 800 }));
+  const { cola } = colaTextos(lista, { max: 30 });
+  const menos = cola.map((t, i) => [i + 1, t.vote_count < 300]).filter(([, m]) => m).map(([p]) => p);
+  assert.deepEqual(menos, [5, 10, 15, 20, 25, 30]);
+  assert.ok(cola.slice(0, 4).some((t) => t.year === 1965), "la década más vieja aparece al principio");
+});

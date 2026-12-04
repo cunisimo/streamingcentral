@@ -41,6 +41,10 @@
  *                               requerido), con --tope-2020 <fracción> (default 0.4).
  *                               Exige --foto <snapshot-produccion>. Sin TMDB ni Claude;
  *                               escribe SÓLO <datos>/ruleta-propuesta-ampliacion-<sello>.json.
+ *   --cola-textos <N> --foto <f>  cola determinista de hasta N títulos de la reserva que
+ *                               todavía necesitan texto (nuevos, después sin "pero"; nunca
+ *                               "no conoce"), lista para generate-copy --ids. Sin TMDB ni
+ *                               Claude; escribe SÓLO <datos>/ruleta-cola-textos-<sello>.json.
  *
  *   --plan-ampliacion           plan de enriquecimiento DIRIGIDO desde la cola ya
  *                               descubierta (sin rediscover): cola sólo anterior a 2020,
@@ -87,8 +91,8 @@ import { escribirAtomico } from "./ruleta/estado.mjs";
 import { reconciliarConProduccion, colaVigente, resumenEstado } from "./ruleta/reconciliar.mjs";
 import { escribirCargaConsolidada } from "./ruleta/salidas.mjs";
 import { reservaParaTextos } from "./ruleta/reserva.mjs";
-import { elegiblesAmpliacion, proponerAmpliacion, resumenPropuesta, colaDirigida, tasasObservadas, probDesdeTasas, probPesimista, simularAmpliacion } from "./ruleta/ampliacion.mjs";
-import { flatrateYumpEfectivo, NOMBRES_POR_CODIGO } from "./ruleta/seleccion.mjs";
+import { elegiblesAmpliacion, proponerAmpliacion, resumenPropuesta, colaDirigida, colaTextos, estratoVotos, tasasObservadas, probDesdeTasas, probPesimista, simularAmpliacion } from "./ruleta/ampliacion.mjs";
+import { flatrateYumpEfectivo, NOMBRES_POR_CODIGO, decadaDe } from "./ruleta/seleccion.mjs";
 import { createHash } from "node:crypto";
 const codigosYump = (t) => { const p = flatrateYumpEfectivo(t); return Object.entries(NOMBRES_POR_CODIGO).filter(([, l]) => l.some((n) => p.includes(n))).map(([c]) => c); };
 import { idsExclusivosDeFoto } from "./ruleta/chip.mjs";
@@ -298,6 +302,38 @@ if (arg("--proponer-ampliacion")) {
   writeFileSync(salida, JSON.stringify(informe, null, 1));
   console.log(JSON.stringify({ ...informe, ids: undefined, elegidos: undefined, reserva: undefined, cortas_fuera_por_tope: informe.cortas_fuera_por_tope.length, salida }, null, 1));
   console.log("\nNo se consultó TMDB, JustWatch ni Claude, y no se modificó el estado.");
+  process.exit(0);
+}
+
+if (arg("--cola-textos")) {
+  if (origen !== "estado") throw new Error("--cola-textos necesita un ruleta-estado.json existente");
+  const max = numero("--cola-textos", 0);
+  if (!Number.isInteger(max) || max < 1) throw new Error("--cola-textos espera un entero positivo");
+  if (!arg("--foto")) throw new Error("--cola-textos exige --foto <foto de snapshot-produccion.mjs>");
+  const rutaFoto = resolve(arg("--foto"));
+  const produccion = new Set(JSON.parse(readFileSync(rutaFoto, "utf8")).rt.map((r) => r.id));
+  if (produccion.size !== Object.keys(estado.titulos).length || Object.keys(estado.titulos).some((id) => !produccion.has(Number(id)))) {
+    throw new Error("el estado no está reconciliado con la foto: reconciliá primero");
+  }
+  const filas = (f) => new Map((JSON.parse(readFileSync(resolve(DATOS, f), "utf8")).rows ?? []).map((r) => [r.tmdb_id, r]));
+  const { candidatos, omitidos } = elegiblesAmpliacion(estado, { produccion, copy: filas("copy-ruleta.json"), contexto: filas("contexto-ruleta.json"), ahoraMs, ttlDispDias: cfg.ttlDispDias, excluidos: EXCLUIDOS });
+  const { cola, fuera } = colaTextos(candidatos, { max });
+  const salida = resolve(DATOS, `ruleta-cola-textos-${sello}.json`);
+  if (existsSync(salida)) throw new Error(`${salida} ya existe: no se sobrescribe`);
+  const huella = (f) => createHash("sha256").update(readFileSync(f)).digest("hex");
+  const cuenta = (f) => cola.reduce((m, t) => ((m[f(t)] = (m[f(t)] ?? 0) + 1), m), {});
+  const doc = {
+    generado_at: new Date(ahoraMs).toISOString(), max,
+    entradas: { estado: huella(resolve(DATOS, "ruleta-estado.json")), foto: huella(rutaFoto), copy: huella(resolve(DATOS, "copy-ruleta.json")), contexto: huella(resolve(DATOS, "contexto-ruleta.json")) },
+    elegibles: candidatos.length, omitidos, fuera,
+    resumen: { texto: cuenta((t) => t.texto), decada: cuenta((t) => decadaDe(t.year)), duracion: cuenta((t) => (t.runtime <= 90 ? "corta" : "larga")), votos: cuenta((t) => estratoVotos(t.vote_count)), necesita_contexto: cola.filter((t) => t.necesitaContexto).length },
+    ids: cola.map((t) => t.tmdb_id),
+    cola: cola.map((t) => ({ pos: t.pos, tmdb_id: t.tmdb_id, title: t.title, year: t.year, runtime: t.runtime, vote_count: t.vote_count, texto: t.texto, necesita_contexto: t.necesitaContexto })),
+    titulos: cola.map(({ pos, texto, necesitaContexto, ...t }) => t),
+  };
+  writeFileSync(salida, JSON.stringify(doc, null, 1));
+  console.log(JSON.stringify({ ...doc, ids: doc.ids.length, cola: undefined, titulos: undefined, salida }, null, 1));
+  console.log("\nNo se consultó TMDB, JustWatch ni Claude, y no se modificó el estado. Usalo con: node scripts/generate-copy.mjs --ids " + salida + " --todos --batch 40 --max-lotes 1 (sin --todos, generate-copy recorta por década y deja afuera casi toda la cola)");
   process.exit(0);
 }
 

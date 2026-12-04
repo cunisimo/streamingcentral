@@ -125,6 +125,19 @@ test("la lista editorial versionada existe, tiene motivo para cada id y excluye 
   assert.equal(lista.excluidos[773655]?.motivo, "especial-no-narrativo", "A la mierda el 2020 (recapitulación)");
 });
 
+test("revisión 2026-12-04 de los documentales del enriquecimiento dirigido: concierto y compilado fuera; los narrativos quedan", () => {
+  const lista = JSON.parse(readFileSync(new URL("../../data/ruleta-exclusiones.json", import.meta.url), "utf8"));
+  const excluidos = new Map(Object.entries(lista.excluidos).map(([id, x]) => [Number(id), x]));
+  assert.equal(lista.excluidos[229296]?.motivo, "especial-no-narrativo", "Justin Bieber: Believe (concierto / promocional)");
+  assert.equal(lista.excluidos[9012]?.motivo, "especial-no-narrativo", "Jackass: La película (compilado de proezas)");
+  assert.equal(motivoNoServible(base({ tmdb_id: 229296, genres: ["Documental", "Música"] }), { excluidos }), "especial-no-narrativo");
+  // Documentales narrativos revisados: siguen siendo servibles.
+  for (const id of [9372, 72334, 262481, 318256, 411009]) {
+    assert.equal(lista.excluidos[id], undefined, String(id));
+    assert.equal(motivoNoServible(base({ tmdb_id: id, genres: ["Documental"] }), { excluidos }), null, String(id));
+  }
+});
+
 test("un título promovido desde la reserva sale de la reserva al incorporarse", async () => {
   const { fusionar } = await import("./pipeline.mjs");
   const t = base({ tmdb_id: 9 });
