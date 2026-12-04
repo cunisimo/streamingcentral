@@ -18,6 +18,12 @@
    "titulo": "Mis vecinos los Yamada",
    "regla": "automática (Crunchyroll o Animación + ja)"
   },
+  "20837": {
+   "motivo": "stand-up",
+   "titulo": "Jim Gaffigan: King Baby",
+   "nota": "especial de stand-up que la heurística esStandUp no detectó por la sinopsis (auditoría de los 320, 2026-12-04)",
+   "regla": "manual"
+  },
   "21057": {
    "motivo": "anime",
    "titulo": "Puedo escuchar el mar",
@@ -99,6 +105,12 @@
    "titulo": "Jim Gaffigan: Mr. Universe",
    "regla": "manual"
   },
+  "108930": {
+   "motivo": "stand-up",
+   "titulo": "Jim Gaffigan: Beyond the Pale",
+   "nota": "especial de stand-up que la heurística esStandUp no detectó por la sinopsis (auditoría de los 320, 2026-12-04)",
+   "regla": "manual"
+  },
   "181330": {
    "motivo": "stand-up",
    "titulo": "Kevin Hart: Let Me Explain",
@@ -129,6 +141,12 @@
    "motivo": "anime",
    "titulo": "Hunter × Hunter: The Last Mission",
    "regla": "automática (Crunchyroll o Animación + ja)"
+  },
+  "263111": {
+   "motivo": "stand-up",
+   "titulo": "Jim Gaffigan: Obsessed",
+   "nota": "especial de stand-up que la heurística esStandUp no detectó por la sinopsis (auditoría de los 320, 2026-12-04)",
+   "regla": "manual"
   },
   "408546": {
    "motivo": "stand-up",

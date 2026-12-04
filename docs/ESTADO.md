@@ -501,8 +501,33 @@ hoy saltea toda fila existente). → Elegida la primera (tramo 3, abajo).
 - Tests: `test:ruleta` 144/144; suite 2759/0/10 omitidos y `scripts` 224/224;
   `tsc` limpio.
 
-**Siguiente paso:** revisión del dueño de los 300 y la reserva; recién después,
-el SQL de carga (no generado).
+**Auditoría local final de los 320 (04/12, sin red ni Claude; base aceptada por el dueño).**
+Informe `data/ruleta-auditoria-320-2026-12-04.md`.
+- Integridad sin fallas; las 3136 filas de texto y las 547 de contexto previas a
+  la ampliación, idénticas (todas las correcciones caen sobre filas nuevas).
+- Corregido: los 3 especiales de stand-up de Jim Gaffigan (108930, 263111,
+  20837), que `esStandUp` no detecta por la sinopsis, van a la lista editorial
+  (test en `exclusiones.test.mjs`); 15 ajustes puntuales de texto (spoiler en
+  Premonición; datos erróneos en Snow Buddies, Sniper: El legado, Tau, The Hit,
+  Las aventuras de Sammy, El mundo mágico de Bella; contradicción de contexto en
+  La sirenita 2; repeticiones; "instituto" ×3 y un tuteo), con antes/después en
+  `data/ruleta-correcciones-textos-2026-12-04.json`.
+- Propuesta determinística nueva `data/ruleta-propuesta-ampliacion-2026-12-04-1620.json`:
+  300 + 17 (entran Becky, Cellular y Machete), 71 de 2020s, 229 anteriores, 42/42
+  cortas cargables. La de las 15:57 queda como referencia.
+- Plataformas: el "Diamond Films" del informe anterior es `Diamond Films Plus
+  Amazon Channel`, EXCLUIDO (no es de Yump); los 10 títulos conservan otra
+  soportada, como los 46 con algún proveedor excluido. `Magellan TV` (1 título,
+  también en MovistarTV) no figura en ninguna lista.
+- Decisiones pendientes del dueño: excluir Will Ferrell: You're Welcome America
+  (recomendado; entra Hombre lobo), dejar fuera Maravilloso desastre, suavizar
+  la razón de Tully, mantener 3 menciones de premios/elogios, sumar `Magellan TV`
+  a `NOMBRES_EXCLUIDOS` en un cambio aparte.
+- Tests: `test:ruleta` 145/145; `scripts` 225/225; suite 2759/0/10 omitidos;
+  `tsc` limpio.
+
+**Siguiente paso:** decisiones del dueño sobre la auditoría; recién después, el
+SQL de carga (no generado).
 
 **«Yump Play» (antes «Jugá con Don Tito») — DISEÑO APROBADO y preparación de la etapa 1 de
 implementación (21/11/2026; rama `diseno/juga-con-don-tito` desde

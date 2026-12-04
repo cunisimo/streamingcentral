@@ -138,6 +138,23 @@ test("revisión 2026-12-04 de los documentales del enriquecimiento dirigido: con
   }
 });
 
+test("auditoría 2026-12-04 de los 320: los especiales de stand-up de Gaffigan que esStandUp no detecta van a la lista", () => {
+  const lista = JSON.parse(readFileSync(new URL("../../data/ruleta-exclusiones.json", import.meta.url), "utf8"));
+  const excluidos = new Map(Object.entries(lista.excluidos).map(([id, x]) => [Number(id), x]));
+  // Sinopsis reales: ninguna dice "stand-up" ni "especial de comedia", por eso la heurística no alcanza.
+  const casos = [
+    [108930, "El cómico Jim Gaffigan aborda sin tapujos diversas cuestiones, como las empanadillas para microondas."],
+    [263111, "En este especial de humor en directo, el cómico Jim Gaffigan vierte sus sarcásticas opiniones."],
+    [20837, "Jim Gaffigan reflexiona sobre el beicon y los bolos en esta actuación grabada en vivo en Austin."],
+  ];
+  for (const [id, overview] of casos) {
+    const t = base({ tmdb_id: id, genres: ["Comedia", "Película de TV"], runtime: 71, overview });
+    assert.equal(esStandUp(t), false, `${id}: la regla automática no lo ve`);
+    assert.equal(lista.excluidos[id]?.motivo, "stand-up", String(id));
+    assert.equal(motivoNoServible(t, { excluidos }), "stand-up", String(id));
+  }
+});
+
 test("un título promovido desde la reserva sale de la reserva al incorporarse", async () => {
   const { fusionar } = await import("./pipeline.mjs");
   const t = base({ tmdb_id: 9 });
