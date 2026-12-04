@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-04T17:31:57.644Z",
+  "generated_at": "2026-12-04T18:56:45.919Z",
   "modelo": "sonnet",
-  "total": 3536,
-  "con_texto": 3210,
+  "total": 3615,
+  "con_texto": 3263,
   "rows": [
     {
       "tmdb_id": 19,
@@ -31831,6 +31831,717 @@
       "razon": "Es un drama familiar con Dennis Quaid, basado en un hecho real de un torneo de pesca en México. Apuesta por la emoción simple y los personajes entrañables. Va directo a lo cálido.",
       "advertencia": null,
       "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 928381,
+      "title": "Sin respiro",
+      "year": 2022,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 713364,
+      "title": "Cosecha sangrienta",
+      "year": 2025,
+      "conoce": true,
+      "razon": "Es un slasher con humor negro, dirigido por Eli Craig, el mismo de Tucker & Dale vs. Evil. El payaso asesino es el centro, pero el conflicto real es entre los chicos del pueblo y los adultos. Funciona para una noche de terror liviano con amigos.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 643882,
+      "title": "(Re)cambio de princesa",
+      "year": 2020,
+      "conoce": true,
+      "razon": "Vanessa Hudgens vuelve a interpretar varios papeles con parecidos exagerados. Es una comedia de enredos con tono de cuento, sin pretensiones. Va bien si querés algo ligero que no pida esfuerzo.",
+      "advertencia": "Si no viste la primera película, los vínculos entre los personajes y los chistes internos se entienden a medias.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 653744,
+      "title": "Sergio",
+      "year": 2020,
+      "conoce": true,
+      "razon": "Wagner Moura sostiene la película con una interpretación contenida, lejos del diplomático heroico de manual. Muestra el trabajo de la ONU en Bagdad en 2003, más negociación que acción. Sirve si te interesan los conflictos internacionales vistos desde adentro.",
+      "advertencia": "Salta entre el presente en Bagdad y escenas del pasado, y si te distraés un rato perdés dónde estás parado.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 1616131,
+      "title": "Un hijo propio",
+      "year": 2026,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 1234811,
+      "title": "Nuestro secretito",
+      "year": 2024,
+      "conoce": true,
+      "razon": "Es una comedia romántica navideña con Lindsay Lohan en el centro. Todo el juego está en el enredo de convivencia forzada con la familia. Sirve para ver en diciembre sin pensar demasiado.",
+      "advertencia": null,
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 653851,
+      "title": "Devotion. Una historia de héroes",
+      "year": 2022,
+      "conoce": true,
+      "razon": "Jonathan Majors y Glen Powell arman una amistad creíble en un escuadrón donde casi todos miran al otro con desconfianza. Las escenas de vuelo están filmadas con aviones reales y se sienten físicas. Sirve para quien disfruta del cine bélico clásico.",
+      "advertencia": "Dura 139 minutos y la primera mitad es más entrenamiento y vida en la base que combate.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 576784,
+      "title": "El reino mágico",
+      "year": 2021,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 641501,
+      "title": "Cómo me convertí en superhéroe",
+      "year": 2020,
+      "conoce": true,
+      "razon": "Es una película francesa de superhéroes que se toma el género a la ligera. Funciona como policial de dupla en un París donde los poderes son parte del paisaje. Sirve si querés acción con humor y sin la solemnidad de Hollywood.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 1134865,
+      "title": "WHAM!",
+      "year": 2023,
+      "conoce": true,
+      "razon": "No hay entrevistadores ni especialistas opinando: la historia se arma solo con material de archivo y las voces de los dos protagonistas. El foco está más en la amistad que en la fama. Sirve aunque no seas fan.",
+      "advertencia": null,
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 1035048,
+      "title": "Línea de extinción",
+      "year": 2024,
+      "conoce": true,
+      "razon": "Es una película de supervivencia con monstruos y una regla simple: bajar de cierta altura es peligroso. Anthony Mackie hace de padre desesperado. Va bien para una noche de acción directa y corta.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 642208,
+      "title": "Supernova",
+      "year": 2020,
+      "conoce": true,
+      "razon": "Colin Firth y Stanley Tucci interpretan a una pareja que se conoce de memoria. El trabajo está en los gestos pequeños y en los silencios compartidos. Funciona más como retrato de una relación que como drama sobre una enfermedad.",
+      "advertencia": "Si tenés cerca a alguien con demencia o un diagnóstico parecido, puede resultar muy duro de ver.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 916405,
+      "title": "The Quiet Girl",
+      "year": 2022,
+      "conoce": true,
+      "razon": "Está hablada casi toda en irlandés, y eso le da una textura particular. Casi no hay diálogo: la película cuenta con miradas, comida y pequeños gestos de cuidado. Funciona para quien disfruta de lo íntimo y lo sutil.",
+      "advertencia": "Si buscás giros de trama, acá no los hay: avanza con gestos mínimos y diálogo escaso.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 1430077,
+      "title": "Hokum",
+      "year": 2026,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 641960,
+      "title": "Cuatro días",
+      "year": 2021,
+      "conoce": true,
+      "razon": "Glenn Close y Mila Kunis hacen casi todo el trabajo, madre e hija en una casa donde la desconfianza tiene historia. La película se queda en lo cotidiano de la recuperación, sin discursos grandilocuentes. Sirve si querés actuaciones fuertes.",
+      "advertencia": "Si tenés una situación de adicción cerca, es un golpe seco y cuesta ver sin pausas.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 541524,
+      "title": "Claroscuro",
+      "year": 2021,
+      "conoce": true,
+      "razon": "Está filmada en blanco y negro, con formato casi cuadrado, y adapta una novela de Nella Larsen. Tessa Thompson y Ruth Negga sostienen una tensión que casi nunca se dice en voz alta. Funciona para quien prefiere el cine de sugerencia.",
+      "advertencia": "Si esperás que todo se explique, acá casi nada queda dicho: la película deja mucho sugerido.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 828613,
+      "title": "Acerca del destino",
+      "year": 2022,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 726208,
+      "title": "Voces",
+      "year": 2020,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 597156,
+      "title": "Los chicos de la banda",
+      "year": 2020,
+      "conoce": true,
+      "razon": "Es una obra de teatro filmada casi entera en un solo departamento. El elenco es el mismo que la hizo en Broadway en 2018. Funciona para quien disfruta de diálogos filosos y actuaciones de cámara.",
+      "advertencia": "Si no bancás conversaciones crueles entre amigos durante dos horas, se hace pesada.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 1257750,
+      "title": "Luna sin miel",
+      "year": 2024,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 717980,
+      "title": "Embaucadores",
+      "year": 2023,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 961268,
+      "title": "Bailarina",
+      "year": 2023,
+      "conoce": true,
+      "razon": "Es un thriller coreano de venganza con estética de neón y peleas muy estilizadas. Jeon Jong-seo, la de Burning, lleva el personaje con mucha presencia física. Funciona si te gusta la acción con identidad visual propia.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 506281,
+      "title": "El mundo que viene",
+      "year": 2021,
+      "conoce": true,
+      "razon": "La historia llega en forma de diario narrado, con frases escritas que funcionan casi como poesía. Katherine Waterston y Vanessa Kirby construyen un vínculo en medio de un paisaje frío y aislado. Sirve para quien disfruta del romance de época sin ruido.",
+      "advertencia": "El primer tramo es lento y cuesta engancharse si no te entregás al ritmo contemplativo.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 860159,
+      "title": "Crush",
+      "year": 2022,
+      "conoce": true,
+      "razon": "Es una comedia adolescente donde el romance es entre dos chicas y nadie hace drama por eso. Rowan Blanchard y Auli'i Cravalho llevan el tono liviano. Sirve para ver sin esfuerzo y con buen humor.",
+      "advertencia": null,
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 1128568,
+      "title": "Sé tú misma",
+      "year": 2023,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 948549,
+      "title": "Sangre en los labios",
+      "year": 2024,
+      "conoce": true,
+      "razon": "Rose Glass filma una historia de amor en 1989 con mucha violencia y un tono entre lo pulp y lo surrealista. Kristen Stewart y Katy O'Brian forman una pareja con química real. Funciona para quien busca algo extraño y áspero.",
+      "advertencia": "Si esperás un romance liviano, tené en cuenta que la violencia es gráfica y bastante más dura de lo que parece.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 964960,
+      "title": "A fuego lento",
+      "year": 2023,
+      "conoce": true,
+      "razon": "La película empieza con una cocina larga, casi sin diálogo, y el resto es el vínculo entre dos personas que se entienden sin hablar. Juliette Binoche y Benoît Magimel sostienen esa calma. Sirve si te gusta mirar cocinar.",
+      "advertencia": "Dura 135 minutos y arranca con media hora de cocina sin conflicto, así que si no engancha ahí, no va a engancharte después.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 1125899,
+      "title": "Cleaner: Rescate vertical",
+      "year": 2025,
+      "conoce": true,
+      "razon": "Es un thriller de acción en un rascacielos, con ecos de Duro de matar y la heroína colgada de una soga por fuera del edificio. Daisy Ridley hace el papel físico. Sirve para una noche de acción simple y eficaz.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 926899,
+      "title": "La casa",
+      "year": 2022,
+      "conoce": true,
+      "razon": "Es animación en stop-motion con tres historias sueltas sobre una misma casa en distintas épocas. El humor es oscuro y los diseños tienen un aire de pesadilla. Funciona para quien busca animación para adultos y fuera de lo común.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 865559,
+      "title": "¿Tus navidades o las mías?",
+      "year": 2022,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 718400,
+      "title": "Sin rastro",
+      "year": 2020,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 1278263,
+      "title": "La semilla de la higuera sagrada",
+      "year": 2024,
+      "conoce": true,
+      "razon": "Mohammad Rasoulof la filmó en secreto en Irán, y se nota en la tensión que atraviesa cada escena. El conflicto se construye puertas adentro, dentro de una familia. Funciona para quien quiere cine político hecho con pulso de thriller.",
+      "advertencia": "Dura 166 minutos y exige ganas de una película larga y sostenida en la tensión.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 592984,
+      "title": "Hillbilly, una elegía rural",
+      "year": 2020,
+      "conoce": true,
+      "razon": "Ron Howard adapta las memorias de J. D. Vance, con Amy Adams y Glenn Close como madre y abuela. Las dos se llevan la película con actuaciones fuertes. Sirve si te interesan los dramas familiares con trasfondo social.",
+      "advertencia": "Si esperás un análisis profundo de la región, queda en el drama familiar y no va más allá.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 592983,
+      "title": "Hechizados",
+      "year": 2024,
+      "conoce": true,
+      "razon": "Es un musical animado de Netflix con canciones de Alan Menken. Tiene tono de cuento clásico y ritmo ágil. Sirve para ver en familia con chicos que disfrutan de los números musicales.",
+      "advertencia": "Si no te gustan los musicales, hay canciones cada pocos minutos y no se pueden evitar.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 646473,
+      "title": "Querida Zoe",
+      "year": 2022,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 979924,
+      "title": "Secuestro en directo",
+      "year": 2022,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 674944,
+      "title": "Hogar",
+      "year": 2020,
+      "conoce": true,
+      "razon": "Es un thriller español de Netflix donde Javier Gutiérrez carga con la angustia de la clase media que se cae. Mario Casas completa el duelo. Funciona si querés tensión doméstica sin muchos efectos.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 507244,
+      "title": "Afterburn (Zona cero)",
+      "year": 2025,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 750253,
+      "title": "Mi hijo",
+      "year": 2021,
+      "conoce": true,
+      "razon": "James McAvoy trabajó sin guion fijo: le iban diciendo cada situación en el momento. Eso se nota en cada reacción, que se siente cruda y real. Funciona para quien busca un thriller más emocional que de acción.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 1138749,
+      "title": "The Island",
+      "year": 2023,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 1285965,
+      "title": "Dangerous Animals",
+      "year": 2025,
+      "conoce": true,
+      "razon": "Sean Byrne dirige un thriller de supervivencia con clima de slasher, ambientado en la costa australiana. Lo más memorable es el villano de Jai Courtney, que se muestra afable y por eso inquieta más. Funciona para quien busca terror directo y corto.",
+      "advertencia": "Si no bancás la violencia gráfica ni ver gente atacada en el agua, hay escenas que vas a querer saltear.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 1212855,
+      "title": "Fight or Flight (Sicarios en el aire)",
+      "year": 2025,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 1119878,
+      "title": "Ice Road: Venganza",
+      "year": 2025,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 1124566,
+      "title": "Valor sentimental",
+      "year": 2025,
+      "conoce": true,
+      "razon": "Joachim Trier dirige un drama familiar con Renate Reinsve y Stellan Skarsgård, sobre un padre cineasta y sus hijas. Tiene humor seco y diálogos que dicen más de lo que parece. Es cine europeo de ritmo tranquilo, para ver con atención.",
+      "advertencia": "Si buscás una trama con giros, acá avanza por conversaciones y silencios, y a ratos se siente lenta.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 681580,
+      "title": "No matarás",
+      "year": 2020,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 736790,
+      "title": "Chupa",
+      "year": 2023,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 599521,
+      "title": "Z-O-M-B-I-E-S 2",
+      "year": 2020,
+      "conoce": true,
+      "razon": "Es una película musical de Disney Channel, con coreografías y canciones pensadas para público chico y adolescente. Los hombres lobo funcionan como metáfora de la convivencia entre grupos distintos. Se ve fácil y no pide ningún esfuerzo.",
+      "advertencia": "Si no viste la primera, te perdés buena parte de los personajes y de las referencias.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 520758,
+      "title": "Chicken Run: Amanecer de los nuggets",
+      "year": 2023,
+      "conoce": true,
+      "razon": "Aardman retoma la saga con su animación en plastilina, ahora con Bella Ramsey como Ginger. Los gags visuales están pensados para que se rían grandes y chicos. Es una buena opción para ver en familia.",
+      "advertencia": "Si esperás el filo de la primera Chicken Run, esta secuela es más liviana y se apoya más en el chiste.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 785538,
+      "title": "7 prisioneros",
+      "year": 2021,
+      "conoce": true,
+      "razon": "Es un drama brasileño producido por Fernando Meirelles, con mirada callejera sobre la explotación laboral en São Paulo. Dura menos de dos horas y no se va por las ramas. Sirve si querés algo incómodo y realista.",
+      "advertencia": "Si buscás entretenimiento liviano, esto es angustiante de punta a punta y no da respiro.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 653735,
+      "title": "Mucho mucho amor: La leyenda de Walter Mercado",
+      "year": 2020,
+      "conoce": true,
+      "razon": "El documental recorre la vida de Walter Mercado con material de archivo y mucho color. Muestra cómo un personaje tan exuberante se volvió parte de la televisión latina. Funciona incluso si nunca viste uno de sus programas.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 621587,
+      "title": "El peor equipo del mundo (Next Goal Wins)",
+      "year": 2023,
+      "conoce": true,
+      "razon": "Taika Waititi dirige una comedia deportiva con Michael Fassbender, de tono liviano y humor absurdo. Sigue la fórmula clásica del equipo que nadie respeta. Funciona como pasatiempo amable.",
+      "advertencia": "Si esperás la originalidad de otras películas de Waititi, esta sigue el molde del cine deportivo casi sin desvíos.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 708336,
+      "title": "Return of the Tooth Fairy",
+      "year": 2020,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 785539,
+      "title": "No se puede huir del amor",
+      "year": 2021,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 955555,
+      "title": "Fuerza Bruta: Sin salida",
+      "year": 2023,
+      "conoce": true,
+      "razon": "Es la tercera entrega de la saga del detective Ma Seok-do, con Ma Dong-seok. Las peleas son a puño limpio y el humor seco ayuda a aflojar. Se disfruta por la acción física más que por la trama.",
+      "advertencia": "Si no viste las anteriores, igual se entiende, pero el personaje pierde parte de su gracia.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 989589,
+      "title": "Los colonos",
+      "year": 2023,
+      "conoce": true,
+      "razon": "Felipe Gálvez filma un western austral con paisajes enormes y ritmo pausado. Muestra cómo se construyó el despojo de tierras en la Patagonia, desde la mirada de quienes ejecutaron las órdenes. Es cine político, no de aventuras.",
+      "advertencia": "Si esperás un western de acción, la violencia es cruda y el tono es áspero, no épico.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 710295,
+      "title": "Hombre lobo",
+      "year": 2025,
+      "conoce": true,
+      "razon": "Leigh Whannell reversiona el clásico de monstruos con foco en la experiencia física de la transformación. Casi todo ocurre en un espacio cerrado y con pocos personajes. Sirve para quien quiere terror de clima más que de sustos.",
+      "advertencia": "Si esperás un monstruo espectacular, la película se queda corta y el drama familiar no termina de despegar.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 1071806,
+      "title": "Hambre",
+      "year": 2023,
+      "conoce": true,
+      "razon": "Es un drama tailandés sobre la cocina de alta gama como espacio de presión y jerarquías. Las escenas de cocina están filmadas con detalle y tensión. Sirve para quien disfrutó The Bear o historias de maestros exigentes.",
+      "advertencia": "Dura 145 minutos y el tramo central se estira más de lo necesario.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 1294203,
+      "title": "Culpa mía: Londres",
+      "year": 2025,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 703451,
+      "title": "Tu casa o la mía",
+      "year": 2023,
+      "conoce": true,
+      "razon": "Reese Witherspoon y Ashton Kutcher protagonizan una comedia romántica de fórmula clásica. La química entre ambos es lo que sostiene la película. Es para ver tranquilo, sin sorpresas.",
+      "advertencia": "Si buscás algo distinto dentro del género, todo lo que pasa se anticipa con bastante facilidad.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 975120,
+      "title": "Padre no hay más que uno 3",
+      "year": 2022,
+      "conoce": true,
+      "razon": "Santiago Segura sigue con su saga de comedia familiar española, ahora con clima navideño. El humor es de enredos domésticos y chistes sobre la vida cotidiana en casa. Funciona si ya conocés a esta familia.",
+      "advertencia": "Si no viste las dos anteriores, vas a tardar en ubicar a los personajes y sus relaciones.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 892515,
+      "title": "Los amantes del engaño",
+      "year": 2022,
+      "conoce": true,
+      "razon": "Nicolas Bedos filma una comedia de estafadores en la Costa Azul, con vestuario y escenarios lujosos. Los personajes son manipuladores y el tono mezcla cinismo con romance. Tiene un reparto francés muy bien elegido.",
+      "advertencia": "Dura 142 minutos y la segunda mitad se estira más de lo que la historia necesita.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 667739,
+      "title": "El hombre de Toronto",
+      "year": 2022,
+      "conoce": true,
+      "razon": "Kevin Hart y Woody Harrelson arman una comedia de acción de tono muy liviano. El choque entre el torpe y el profesional es el motor de casi todos los chistes. Es una opción sin compromiso para un rato.",
+      "advertencia": "Si buscás acción bien resuelta, las secuencias son genéricas y el guion se apoya demasiado en improvisaciones.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 866463,
+      "title": "Reptiles",
+      "year": 2023,
+      "conoce": true,
+      "razon": "Benicio del Toro protagoniza un policial de ritmo lento, con una investigación que se complica de a poco. Hay muchos sospechosos y vueltas, pero el tono es sombrío más que vertiginoso. Sirve para quien disfruta del policial clásico.",
+      "advertencia": "Dura 136 minutos y el segundo tramo se arrastra con vueltas de trama que cansan.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 539617,
+      "title": "Bendita adolescencia",
+      "year": 2020,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 653733,
+      "title": "Be Water",
+      "year": 2020,
+      "conoce": true,
+      "razon": "El documental repasa la vida de Bruce Lee con archivo poco visto y entrevistas con su familia. Pone el foco en su identidad entre Estados Unidos y Hong Kong, no solo en las peleas. Sirve incluso si no te interesan las artes marciales.",
+      "advertencia": "Si esperás muchas escenas de combate, hay más testimonios y reflexión que acción.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 595586,
+      "title": "Causeway",
+      "year": 2022,
+      "conoce": true,
+      "razon": "Jennifer Lawrence y Brian Tyree Henry sostienen un drama chico, hecho de conversaciones y silencios. Muestra el cuerpo y la cabeza de una persona que intenta recomponer su vida. Es un relato íntimo y sin subrayados.",
+      "advertencia": "Si buscás una trama con conflicto fuerte, esto es una película callada donde casi no pasa nada.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 738652,
+      "title": "Juego de asesinos",
+      "year": 2021,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 1242404,
+      "title": "Steve",
+      "year": 2025,
+      "conoce": true,
+      "razon": "Cillian Murphy encabeza un drama que transcurre en un solo día dentro de un reformatorio, con cámara muy cercana. Los chicos y los docentes están retratados con empatía y sin golpes bajos. Es una película áspera y humana.",
+      "advertencia": "Si buscás una trama ordenada con principio y cierre, esta funciona más como retrato de un día caótico.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 1339658,
+      "title": "Oh, Hi!",
+      "year": 2025,
+      "conoce": true,
+      "razon": "Molly Gordon y Logan Lerman arman una comedia negra sobre una relación que se descompone. El humor es incómodo y juega con las conductas tóxicas en pareja. Funciona si te gusta reírte de lo que da cringe.",
+      "advertencia": "Si no tolerás personajes que toman decisiones absurdas, la protagonista puede agotarte pronto.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 324544,
+      "title": "Tierras perdidas",
+      "year": 2025,
+      "conoce": true,
+      "razon": "Paul W.S. Anderson adapta un relato de George R. R. Martin con Milla Jovovich y Dave Bautista. Tiene estética de videojuego, criaturas y mucha acción de fantasía oscura. Es la apuesta para quien disfruta de su estilo.",
+      "advertencia": "Si te molestan los fondos digitales evidentes, buena parte de la película se ve artificial.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 549514,
+      "title": "Fatal",
+      "year": 2020,
+      "conoce": true,
+      "razon": "Es un thriller doméstico en la línea de Atracción fatal, con Omar Epps y Nia Long. Propone un tira y afloja de manipulación y paranoia. Sirve para quien disfruta del género sin pretensiones.",
+      "advertencia": "Si conocés Atracción fatal, vas a anticipar casi todo lo que pasa.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 652483,
+      "title": "Modo avión",
+      "year": 2020,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 820525,
+      "title": "After: Aquí acaba todo",
+      "year": 2023,
+      "conoce": true,
+      "razon": "Es la entrega que cierra la saga After, con Hero Fiennes Tiffin y Josephine Langford. Cambia el escenario a Europa y se centra en el recorrido emocional de Hardin. Está pensada para quienes ya siguen la historia.",
+      "advertencia": "Si no viste las películas anteriores, vas a quedar afuera de casi todos los conflictos.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 571625,
+      "title": "The Closet",
+      "year": 2020,
+      "conoce": true,
+      "razon": "Es un terror coreano que apuesta a un clima inquietante y a lo sobrenatural dentro de un hogar. Tiene un ritmo medido y pocas escenas de susto. Sirve para quien prefiere la atmósfera a la sangre.",
+      "advertencia": "Si esperás sustos constantes, el primer tramo avanza muy despacio.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 606679,
+      "title": "Personal Assistant",
+      "year": 2020,
+      "conoce": true,
+      "razon": "La película se llama The High Note y mezcla comedia romántica con el mundo de la música. Tracee Ellis Ross y Dakota Johnson sostienen una relación entre estrella y asistente. Tiene buenas canciones y un tono agradable.",
+      "advertencia": "Si buscás una mirada crítica de la industria, queda en la superficie y se resuelve con facilidad.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 729720,
+      "title": "El último mercenario",
+      "year": 2021,
+      "conoce": true,
+      "razon": "Jean-Claude Van Damme protagoniza una comedia de acción francesa con humor físico y chistes bobos. Se apoya en el contraste entre el veterano duro y su entorno torpe. Es una opción liviana para ver sin pensar.",
+      "advertencia": "Si esperás acción de primer nivel, las peleas y la trama son de presupuesto modesto.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 790142,
+      "title": "Tratamiento real",
+      "year": 2022,
+      "conoce": true,
+      "razon": "Es una comedia romántica de Netflix con un príncipe y una peluquera de Nueva York. Sigue el molde clásico del cuento de hadas moderno y apuesta a la simpatía de los protagonistas. Funciona para ver sin esfuerzo.",
+      "advertencia": "Si buscás algo que se salga de la fórmula, cada giro se ve venir desde lejos.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 759054,
+      "title": "Superación: La historia de la familia Antetokounmpo",
+      "year": 2022,
+      "conoce": true,
+      "razon": "Cuenta la historia real de una familia inmigrante en Grecia y de cómo sus hijos llegaron a la NBA. El foco está en la lucha cotidiana más que en el básquet. Sirve si te interesa el drama familiar con base real.",
+      "advertencia": "Si esperás mucho básquet, la película dedica poco tiempo a la cancha.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 1227624,
+      "title": "Mejor viuda que mal acompañada",
+      "year": 2024,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
     }
   ]
 }

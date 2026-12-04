@@ -1,6 +1,6 @@
 {
-  "classified_at": "2026-12-04T17:32:38.876Z",
-  "total": 594,
+  "classified_at": "2026-12-04T18:57:18.452Z",
+  "total": 600,
   "rows": [
     {
       "tmdb_id": 155,
@@ -4655,8 +4655,8 @@
       "title": "Guardianes de la noche",
       "year": 2004,
       "saga": "Guardianes del....  - Colección",
-      "requiere_contexto": true,
-      "motivo": "Guardianes del día continúa directamente la trama de Guardianes de la noche"
+      "requiere_contexto": false,
+      "motivo": "Primera de su saga, se sostiene sola (corregido 04/12: el motivo hablaba de la secuela)"
     },
     {
       "tmdb_id": 7553,
@@ -4753,6 +4753,54 @@
       "saga": "Beautiful Disaster Collection",
       "requiere_contexto": true,
       "motivo": "Continúa directamente la historia de pareja de la primera película"
+    },
+    {
+      "tmdb_id": 643882,
+      "title": "(Re)cambio de princesa",
+      "year": 2020,
+      "saga": "Cambio de princesa - Colección",
+      "requiere_contexto": false,
+      "motivo": "Secuela navideña autoconclusiva; presenta su trama y personajes sin exigir las anteriores."
+    },
+    {
+      "tmdb_id": 520758,
+      "title": "Chicken Run: Amanecer de los nuggets",
+      "year": 2023,
+      "saga": "Chicken Run - Colección",
+      "requiere_contexto": false,
+      "motivo": "Es la secuela tardía de Chicken Run, pero presenta su trama y personajes nuevos con claridad."
+    },
+    {
+      "tmdb_id": 599521,
+      "title": "Z-O-M-B-I-E-S 2",
+      "year": 2020,
+      "saga": "Z-O-M-B-I-E-S - Colección",
+      "requiere_contexto": false,
+      "motivo": "Se entiende sola; trama de aliens y zombis explicada, disfrutable sin la primera."
+    },
+    {
+      "tmdb_id": 820525,
+      "title": "After: Aquí acaba todo",
+      "year": 2023,
+      "saga": "After - Colección",
+      "requiere_contexto": true,
+      "motivo": "Final de la saga After; depende de la relación construida en entregas previas."
+    },
+    {
+      "tmdb_id": 955555,
+      "title": "Fuerza Bruta: Sin salida",
+      "year": 2023,
+      "saga": "Ciudad sin ley - Colección",
+      "requiere_contexto": false,
+      "motivo": "Película de acción independiente; solo comparte universo con la colección, trama cerrada."
+    },
+    {
+      "tmdb_id": 975120,
+      "title": "Padre no hay más que uno 3",
+      "year": 2022,
+      "saga": "Padre no hay más que uno - Colección",
+      "requiere_contexto": false,
+      "motivo": "Comedia familiar episódica; se entiende sola sin ver las anteriores."
     }
   ]
 }

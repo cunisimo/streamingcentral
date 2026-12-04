@@ -459,7 +459,50 @@ omitidos; `tsc` limpio.
 tramo con los 99 nuevos de 2020s (lotes de 40; rindieron ~40 % en el lote 5,
 ≈ 40 cargables, tope de 2020s holgado: 33 + 40 ≤ 120). Alternativa: reintentar
 los 109 sin "pero" (necesita una opción de reintento en `generate-copy`, que
-hoy saltea toda fila existente).
+hoy saltea toda fila existente). → Elegida la primera (tramo 3, abajo).
+
+**Tercer tramo (04/12, autorizado): PROPUESTA DE 300 CERRADA, con reserva de 20.**
+- Respaldo `backups-yump/ruleta-2026-12-04-pre-textos-tramo3-154810` (87/87 por
+  hash, contra copia y original). Pool 2901, `carga_pendiente` vacía, máximo
+  279. Cola `data/ruleta-cola-textos-2026-12-04-1549.json`: los 99 nuevos, todos
+  largos y de 2020–2026, 0 en los tramos 1 y 2, 0 con fila de texto, 0 en
+  Producción; fuera 183 "no conoce" y 109 sin "pero". Sonda OK (Max,
+  `apiKeySource=none`, `claude-sonnet-5-5`, sin API key, `ANTHROPIC_BASE_URL`
+  retirada, uso extra deshabilitado).
+- **Guardianes de la noche (3040, 2004, colección 3106 "Guardianes del....",
+  `es_secuela` null).** En los datos locales es el único miembro de su colección
+  (no hay entrega anterior conocida; resolverlo del todo exige TMDB, prohibido).
+  La causa: el prompt de `classify-context` afirmaba "NO son la primera por fecha
+  de estreno" también para las de posición sin determinar, y la respuesta
+  original ("Guardianes del día continúa directamente la trama de Guardianes de
+  la noche") habla de la SECUELA, no de algo anterior a esta. Corregida la fila
+  a `requiere_contexto=false` (motivo marcado "corregido 04/12") y el prompt
+  movido a `scripts/ruleta/contexto.mjs` con posición "secuela" / "sin
+  determinar" (3 tests en `contexto.test.mjs`). ⚠️ *Maravilloso desastre*
+  (1016121, 2023) tiene la misma causa posible (su sinopsis presenta a los
+  personajes de cero, el motivo dice que continúa "la primera película") pero
+  los datos locales no lo prueban: sigue `true`, decisión del dueño.
+- Lotes (completos / "no conoce" / sin "pero"; costo; uso 5 h / semanal):
+  1) 14/15/11, USD 0,20, 17 % / 6 % (+0); 2) 27/11/1 + 1 sin respuesta
+  (*Coma*, sigue nuevo), USD 0,22, 18 % / 6 % (+1). Ningún corte. Tras cada lote
+  `--sincronizar-textos` y contexto sólo de las sagas con texto completo
+  (`--entrada …-tramo3-lote1.json` y `…-lote2.json`, `--sin-sql`, sin pisar
+  previas): 6 sagas, 1 requiere (After: Aquí acaba todo). Tras el lote 2, 320
+  cargables → **el lote 3 (19 + Coma) NO se corrió**.
+- **Propuesta** `data/ruleta-propuesta-ampliacion-2026-12-04-1557.json`
+  (`--proponer-ampliacion 300 --solo-listos`): 300 exactos, completa; reserva
+  editorial de 20 (17 anteriores a 2020, 3 de 2020s), todos cargables. Verificada
+  aparte (300 y reserva): 0 duplicados, 0 solapados, 70 de 2020s (≤120) y 230
+  anteriores (≥180), las 45 cortas cargables adentro, texto completo, ningún
+  contexto requerido ni saga sin clasificar, ninguna exclusión, Yump vigente,
+  ninguna en Producción. Décadas <1980 3, 1980s 1, 1990s 39, 2000s 97, 2010s
+  90, 2020s 70; duración ≤90 45, 91–120 223, 121–150 27, >150 5; votos <100 17,
+  100–299 25, 300–999 149, 1000–2999 95, 3000+ 14.
+- Tests: `test:ruleta` 144/144; suite 2759/0/10 omitidos y `scripts` 224/224;
+  `tsc` limpio.
+
+**Siguiente paso:** revisión del dueño de los 300 y la reserva; recién después,
+el SQL de carga (no generado).
 
 **«Yump Play» (antes «Jugá con Don Tito») — DISEÑO APROBADO y preparación de la etapa 1 de
 implementación (21/11/2026; rama `diseno/juga-con-don-tito` desde

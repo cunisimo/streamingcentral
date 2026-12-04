@@ -6,7 +6,8 @@
  * no necesita nada previo; Endgame sin Infinity War es incomprensible. Esta
  * pasada distingue una cosa de la otra.
  *
- * Sólo consulta por las que ya se detectaron como no-primeras de su saga.
+ * Consulta por las secuelas y, vía --entrada, por las de colección con posición
+ * sin resolver (es_secuela_estado null), que el prompt marca "sin determinar".
  *
  * REANUDABLE: saltea lo ya clasificado.
  *
@@ -23,6 +24,7 @@ import { resolve } from "node:path";
 import { spawn } from "node:child_process";
 import { tmpdir } from "node:os";
 import { entornoSuscripcion, sondearAutenticacion, esSuscripcion } from "./ruleta/claude-headless.mjs";
+import { armarPromptContexto } from "./ruleta/contexto.mjs";
 
 const args = process.argv.slice(2);
 const arg = (f) => {
@@ -50,38 +52,7 @@ const SQL_PATH = resolve("data/carga-contexto.sql");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const q = (v) => (v === null || v === undefined ? "NULL" : `'${String(v).replace(/'/g, "''")}'`);
 
-// Editá acá si el criterio no te cierra al ver los resultados.
-const PROMPT = `Recibís películas que pertenecen a una saga y NO son la primera por
-fecha de estreno.
-
-Para cada una, una sola pregunta: ¿se entiende y se disfruta sin haber
-visto las anteriores?
-
-requiere_contexto = true
-  El espectador que no vio las anteriores se pierde algo importante: no
-  sabe quiénes son los personajes, la trama arranca a mitad de camino, o
-  el peso emocional depende de lo que pasó antes.
-
-requiere_contexto = false
-  Funciona sola. Presenta a sus personajes de cero, la trama cierra en sí
-  misma, o la relación con las otras es sólo de universo compartido.
-
-Ejemplos resueltos:
-- "Mad Max: Furia en la carretera" → false. Cuarta de la saga, pero el
-  mundo se explica solo y no depende de ninguna anterior.
-- "El caballero oscuro" → false. Segunda de la trilogía, se sostiene sola.
-- "Vengadores: Endgame" → true. Sin Infinity War no se entiende nada.
-- "El señor de los anillos: Las dos torres" → true. Arranca a mitad de
-  una historia y termina sin cerrarla.
-- "Toy Story 2" → false. Se entiende sin la primera, aunque gane con ella.
-
-Ante la duda, poné false: excluir de más una película autoconclusiva es
-peor que dejar pasar una que pide contexto, porque la advertencia de la
-tarjeta ya avisa.
-
-Devolvé SOLO un array JSON, sin markdown:
-[{"id":123,"requiere_contexto":true,"motivo":"máximo 12 palabras"}]
-Un objeto por cada título recibido, en el mismo orden.`;
+// El prompt (y el armado por lote) vive en ./ruleta/contexto.mjs, con tests.
 
 function runClaude(prompt) {
   return new Promise((done, fail) => {
@@ -157,12 +128,7 @@ async function main() {
     lotes.push(pendientes.slice(i, i + BATCH_SIZE));
   }
 
-  const armar = (lote) =>
-    `${PROMPT}\n\nTÍTULOS:\n\n${JSON.stringify(
-      lote.map((f) => ({ id: f.tmdb_id, titulo: f.title, año: f.year, saga: f.collection_name })),
-      null,
-      1,
-    )}`;
+  const armar = (lote) => armarPromptContexto(lote);
 
   if (dryRun) {
     console.log("\n── PROMPT (3 títulos) ──\n");
