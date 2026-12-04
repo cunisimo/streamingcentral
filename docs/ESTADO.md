@@ -422,10 +422,44 @@ omitidos; `tsc` limpio.
   13, 300–999 77, 1000–2999 60, 3000+ 7.
 - Tests: `test:ruleta` 141/141; suite 2759/0/10 omitidos; `tsc` limpio.
 
-**Siguiente paso:** segundo tramo (requiere autorización): `--cola-textos 200`
-da hoy los 143 nuevos anteriores a 2020 que quedan + 57 nuevos de 2020s
-(ninguna corta: ya se usaron las 63), 5 lotes de 40. Faltan 129 cargables
-(≥ 18 anteriores a 2020; hasta 111 de 2020s).
+**Segundo tramo de textos (04/12, autorizado): COMPLETO, pero no alcanza 300.**
+- Respaldo `backups-yump/ruleta-2026-12-04-pre-textos-tramo2-142347` (84/84
+  por hash; estado, textos, contexto, colecciones, exclusiones y colas). Pool
+  2901, `carga_pendiente` vacía, 171 cargables. Cola
+  `data/ruleta-cola-textos-2026-12-04-1424.json`: 143 nuevos anteriores a 2020
+  + 57 de 2020s, 0 repetidos del primer tramo, 0 "no conoce", 0 duplicados.
+- Sonda OK (Max, `apiKeySource=none`, `claude-sonnet-5-5`, sin API key,
+  `ANTHROPIC_BASE_URL` retirada del hijo, uso extra deshabilitado). Cortes:
+  2 fallos de un lote, +5 puntos de 5 h en un lote o costo > 2 × la mediana
+  de referencia (USD 0,94 del primer tramo → 1,88). Ninguno se activó.
+- 5/5 lotes, 0 reintentos, 0 fallos (completos / "no conoce" / sin "pero";
+  costo): 20/10/10 USD 0,21; 24/10/6 0,25; 29/1/10 0,24; 22/15/3 0,22;
+  16/14/10 0,21 → **111 completos, 50 "no conoce", 39 sin "pero"**. Tras el
+  lote 4 había 257 cargables (no alcanzaba): se corrió el 5. Uso 5 h 14 % →
+  16 %, semanal 5 % → 6 %. Las 3336 filas previas, intactas.
+- `--sincronizar-textos`: 150 a `con_texto`. Contexto de las 13 sagas nuevas
+  con texto completo (`--entrada data/ruleta-contexto-entrada-2026-12-04-tramo2.json
+  --sin-sql`, sin pisar las 581 previas): 3 requieren (Guardianes de la noche,
+  Luther: Cae la noche, Maravilloso desastre). ⚠️ *Guardianes de la noche*
+  (2004) es la PRIMERA de su saga y el motivo describe la secuela: probable
+  error del clasificador, pendiente de revisión del dueño (no se pisó).
+- **Propuesta máxima válida: 279, no 300** (`--proponer-ampliacion 300
+  --solo-listos`, `data/ruleta-propuesta-ampliacion-2026-12-04-1432.json`).
+  Verificada aparte: 0 duplicados, 33 de 2020s, 246 anteriores, texto
+  completo, ningún contexto requerido ni saga sin clasificar, ninguna
+  exclusión, servibles con flatrate Yump y disponibilidad vigente, ninguna en
+  Producción; las 45 cortas cargables, todas adentro. Décadas <1980 3, 1980s
+  1, 1990s 39, 2000s 112, 2010s 91, 2020s 33; votos <100 19, 100–299 20,
+  300–999 125, 1000–2999 97, 3000+ 18. No queda reserva cargable.
+- Reserva con texto: 279 listos, 109 sin "pero", 183 "no conoce", 99 nuevos
+  (todos de 2020s, largos).
+- Tests: `test:ruleta` 141/141; suite 2759/0/10 omitidos; `tsc` limpio.
+
+**Siguiente paso:** faltan 21 (decisión del dueño). Opción recomendada: un
+tramo con los 99 nuevos de 2020s (lotes de 40; rindieron ~40 % en el lote 5,
+≈ 40 cargables, tope de 2020s holgado: 33 + 40 ≤ 120). Alternativa: reintentar
+los 109 sin "pero" (necesita una opción de reintento en `generate-copy`, que
+hoy saltea toda fila existente).
 
 **«Yump Play» (antes «Jugá con Don Tito») — DISEÑO APROBADO y preparación de la etapa 1 de
 implementación (21/11/2026; rama `diseno/juga-con-don-tito` desde

@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-04T16:08:49.434Z",
+  "generated_at": "2026-12-04T17:31:57.644Z",
   "modelo": "sonnet",
-  "total": 3336,
-  "con_texto": 3060,
+  "total": 3536,
+  "con_texto": 3210,
   "rows": [
     {
       "tmdb_id": 19,
@@ -30031,6 +30031,1806 @@
       "razon": "Val Kilmer interpreta a un agente del FBI con ascendencia Sioux que investiga un asesinato en una reserva de Dakota del Sur. La película mezcla el policial clásico con elementos espirituales indígenas, algo poco común para el género en esa época. Funciona para quien busca un thriller con más trasfondo cultural y político que el promedio.",
       "advertencia": "El ritmo decae en el tramo del medio, cuando prioriza lo espiritual por sobre la investigación.",
       "atencion": "media"
+    },
+    {
+      "tmdb_id": 10173,
+      "title": "Señalado por la muerte",
+      "year": 1990,
+      "conoce": true,
+      "razon": "Es Steven Seagal en su versión más seca: poco diálogo, peleas cuerpo a cuerpo bien filmadas y huesos que se rompen sin vueltas. El villano, con su aura de brujería, le da un tono propio dentro del cine de acción de los noventa.",
+      "advertencia": "Si no bancás violencia explícita, hay escenas bastante crudas, y la caracterización de la banda jamaiquina quedó anticuada.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 14517,
+      "title": "La máscara de cristal",
+      "year": 2005,
+      "conoce": true,
+      "razon": "La hizo Dave McKean con guion de Neil Gaiman, y se nota en cada plano. Todo el mundo parece un dibujo en collage, con criaturas y ciudades que no se parecen a nada del cine de fantasía habitual.",
+      "advertencia": "Si buscás una trama potente, la historia es bastante más simple que el universo visual que la rodea.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 448095,
+      "title": "Ecos mortales",
+      "year": 2018,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 10720,
+      "title": "Abajo el amor",
+      "year": 2003,
+      "conoce": true,
+      "razon": "Es un pastiche de las comedias románticas de los años 60, con pantallas partidas, decorados saturados y departamentos de revista. Zellweger y McGregor juegan el tono con total seriedad, y ahí está la gracia.",
+      "advertencia": "Si nunca viste las comedias de Doris Day y Rock Hudson, buena parte del chiste de estilo se te va a pasar.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 71805,
+      "title": "Náufragos",
+      "year": 1990,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 271674,
+      "title": "Suite francesa",
+      "year": 2015,
+      "conoce": true,
+      "razon": "Es una película de guerra contada desde la sala de una casa, no desde el frente. Michelle Williams y Kristin Scott Thomas sostienen casi todo con miradas y silencios. Está basada en la novela de Irène Némirovsky.",
+      "advertencia": "Si esperás acción bélica, la guerra queda siempre de fondo y el ritmo es pausado.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 10761,
+      "title": "La boda de mi novia",
+      "year": 2008,
+      "conoce": true,
+      "razon": "Es una comedia romántica de manual, con casamiento escocés, mejor amigo y Patrick Dempsey en piloto automático. Funciona como compañía liviana para una noche sin ganas de pensar.",
+      "advertencia": "Si ya viste varias comedias románticas de casamientos, no hay un solo giro que no hayas visto venir.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 42297,
+      "title": "Burlesque",
+      "year": 2010,
+      "conoce": true,
+      "razon": "Lo fuerte son los números musicales, con Cher y Christina Aguilera cantando de verdad sobre un escenario cuidado. La trama es la clásica de la chica que llega a la ciudad a probar suerte.",
+      "advertencia": "Si los musicales no son lo tuyo, las canciones ocupan buena parte de la película y el guion es muy previsible.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 21972,
+      "title": "Una pandilla de altura",
+      "year": 2002,
+      "conoce": true,
+      "razon": "Es una comedia familiar de los 2000 con el básquet de la NBA como excusa y el rapero Lil' Bow Wow de protagonista. Está pensada para chicos y preadolescentes, y cumple sin pretender más.",
+      "advertencia": null,
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 12547,
+      "title": "En un rincón de la Toscana",
+      "year": 2005,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 139651,
+      "title": "La cocinera del Presidente",
+      "year": 2012,
+      "conoce": true,
+      "razon": "Las escenas de cocina son el centro: manos, ingredientes y platos filmados con mucho cariño. Catherine Frot compone a una mujer que trabaja con calma en un ambiente de poder casi enteramente masculino.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 10782,
+      "title": "Basic",
+      "year": 2003,
+      "conoce": true,
+      "razon": "Es un policial de interrogatorios donde cada testigo cuenta algo distinto sobre la misma noche en la jungla. John McTiernan arma el rompecabezas entre lluvia, barro y Samuel L. Jackson con mala cara.",
+      "advertencia": "Si no tolerás tramas que cambian de versión cada diez minutos, el rompecabezas puede resultar agotador.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 411741,
+      "title": "Ingrid Goes West",
+      "year": 2017,
+      "conoce": true,
+      "razon": "Es una comedia negra sobre la obsesión con Instagram, con Aubrey Plaza en un papel incómodo y muy preciso. Elizabeth Olsen hace de influencer sin caricaturizarla, y eso vuelve todo más creíble.",
+      "advertencia": "Si te incomoda ver a alguien hacer papelones, hay varias escenas de vergüenza ajena difíciles de mirar.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 9397,
+      "title": "Evolution",
+      "year": 2001,
+      "conoce": true,
+      "razon": "Es una comedia de ciencia ficción de Ivan Reitman, con bichos absurdos y un elenco que improvisa a gusto. David Duchovny juega al científico seco y Seann William Scott pone el humor físico.",
+      "advertencia": "Parte del humor corporal y de los chistes de la época envejeció regular.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 264529,
+      "title": "Las oscuras primaveras",
+      "year": 2014,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 324849,
+      "title": "Batman: La LEGO película",
+      "year": 2017,
+      "conoce": true,
+      "razon": "Se burla de cuarenta años de Batman, con referencias a todas sus versiones, hasta las más ridículas. Es una parodia rápida, llena de chistes visuales, hecha con bloques que se pueden ver en cada cuadro.",
+      "advertencia": "Si no conocés el universo de Batman, se te van a escapar muchas de las referencias.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 4965,
+      "title": "Infiltrado",
+      "year": 2001,
+      "conoce": true,
+      "razon": "Está basada en un cuento de Philip K. Dick, y mantiene su paranoia central: la duda sobre quién sos. Gary Sinise corre durante casi toda la película, así que el ritmo no afloja.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 52505,
+      "title": "El amor y otras cosas imposibles",
+      "year": 2010,
+      "conoce": true,
+      "razon": "Es un drama sobre el duelo y una familia ensamblada difícil, con Natalie Portman en un papel muy contenido. Interesa más por las tensiones entre personajes que por cualquier trama.",
+      "advertencia": "Si estás atravesando una pérdida reciente, el duelo ocupa buena parte de la película y es duro de ver.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 1259,
+      "title": "Diario de un escándalo",
+      "year": 2006,
+      "conoce": true,
+      "razon": "Judi Dench narra desde su diario con una frialdad que da escalofríos, frente a una Cate Blanchett frágil. Es un duelo de actuaciones donde casi todo se juega en conversaciones.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 52660,
+      "title": "El sello de Satán",
+      "year": 1991,
+      "conoce": true,
+      "razon": "Mezcla el policial negro de los años 40 con magia, zombis y monstruos como algo cotidiano. Fred Ward hace de detective cínico, sin que nadie en ese mundo se sorprenda.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 84175,
+      "title": "Bestias del sur salvaje",
+      "year": 2012,
+      "conoce": true,
+      "razon": "Todo se ve desde la altura de una nena de seis años, con una cámara que sigue su mirada. Mezcla un pantano real, mucha música y mitología inventada sin pedir explicaciones.",
+      "advertencia": "Si te mareás con la cámara en mano, buena parte de la película va a ser incómoda.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 7445,
+      "title": "Hermanos",
+      "year": 2009,
+      "conoce": true,
+      "razon": "Es un drama familiar con Tobey Maguire, Jake Gyllenhaal y Natalie Portman, dirigido por Jim Sheridan. Lo central son los silencios en la mesa y las miradas entre hermanos.",
+      "advertencia": "Es bastante más dura y angustiante de lo que sugiere el póster.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 257445,
+      "title": "Pesadillas",
+      "year": 2015,
+      "conoce": true,
+      "razon": "Es una aventura para toda la familia con monstruos escapados de los libros de R. L. Stine. Jack Black le pone humor al autor y el ritmo es ligero, con muchos bichos y poca tensión real.",
+      "advertencia": null,
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 14326,
+      "title": "Noches de tormenta",
+      "year": 2008,
+      "conoce": true,
+      "razon": "Es un melodrama romántico con Richard Gere y Diane Lane, frente al mar de Carolina del Norte. La tormenta y la posada vacía arman el clima, y el ritmo es tranquilo.",
+      "advertencia": "Si no tolerás los melodramas que apuestan todo a las lágrimas, esta película no tiene ningún pudor.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 24363,
+      "title": "Delitos menores",
+      "year": 2004,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 515333,
+      "title": "Amateur",
+      "year": 2018,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 11431,
+      "title": "Amor en juego",
+      "year": 2005,
+      "conoce": true,
+      "razon": "Es una comedia romántica de los hermanos Farrelly sobre la obsesión por el equipo de béisbol de Boston. Jimmy Fallon y Drew Barrymore arman una pareja simpática, con más ternura que gags.",
+      "advertencia": "Si el fanatismo deportivo te resulta ajeno, buena parte del conflicto de la pareja va a costar entenderlo.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 441282,
+      "title": "El juego del asesino",
+      "year": 2019,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 9373,
+      "title": "La matanza de Texas",
+      "year": 2003,
+      "conoce": true,
+      "razon": "Es el remake de 2003 del clásico de Tobe Hooper, con fotografía sucia y un clima asfixiante. Apuesta por la crudeza y el desasosiego más que por la sorpresa.",
+      "advertencia": "Es muy violenta y gráfica, y no deja demasiado respiro entre una escena y la siguiente.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 113294,
+      "title": "Fast Girls",
+      "year": 2012,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 376659,
+      "title": "Malas madres",
+      "year": 2016,
+      "conoce": true,
+      "razon": "Es una comedia sobre el agotamiento materno, con Mila Kunis, Kristen Bell y Kathryn Hahn en plan desbordado. Los chistes salen de situaciones reconocibles, como las reuniones escolares y las exigencias absurdas.",
+      "advertencia": null,
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 7515,
+      "title": "London: Oscura obsesión",
+      "year": 2005,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 459670,
+      "title": "Monica Y Sus Amigos Lecciones",
+      "year": 2019,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 12085,
+      "title": "Tres mujeres y un plan",
+      "year": 2008,
+      "conoce": true,
+      "razon": "Es una comedia de robos con Diane Keaton, Queen Latifah y Katie Holmes, basada en un banco real. Funciona como pasatiempo sin ambiciones, con tres actrices que se divierten más que el guion.",
+      "advertencia": null,
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 34766,
+      "title": "Zenon: La chica del milenio",
+      "year": 1999,
+      "conoce": true,
+      "razon": "Es una película de Disney Channel de fines de los noventa, con estética de futuro de cartón y mucho humor adolescente. Tiene la ingenuidad de la época y ritmo de capítulo largo.",
+      "advertencia": null,
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 288036,
+      "title": "Nunca entre amigos",
+      "year": 2015,
+      "conoce": true,
+      "razon": "Es una comedia romántica para adultos, con Jason Sudeikis y Alison Brie, que gira alrededor de una amistad imposible. Los diálogos rápidos y bastante crudos la distinguen de las comedias de fórmula.",
+      "advertencia": "Si te incomoda el humor muy explícito sobre sexo, varios chistes van a pasarse de la raya.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 9372,
+      "title": "Super Size Me",
+      "year": 2004,
+      "conoce": true,
+      "razon": "Es un documental de experimento personal: Morgan Spurlock se come solo comida de McDonald's durante treinta días, con control médico. Es ágil, entretenido y más sagaz que muchos documentales sobre alimentación.",
+      "advertencia": "Es un experimento de un solo sujeto y sin control científico, así que tomalo como argumento, no como estudio.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 476299,
+      "title": "Ghostland",
+      "year": 2018,
+      "conoce": true,
+      "razon": "Es un terror francés de Pascal Laugier, el director de Martyrs, con una casa heredada y mucha brutalidad física. La atmósfera de muñecas y espacios cerrados pesa tanto como los golpes.",
+      "advertencia": "Es extremadamente violenta, sobre todo con las mujeres, y hay escenas que cuestan sostener hasta el final.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 14752,
+      "title": "Do You Thing",
+      "year": 2001,
+      "conoce": true,
+      "razon": "Es Dil Chahta Hai, un clásico del cine hindi moderno sobre tres amigos de clase alta y sus idas y vueltas. Tiene humor, música y paisajes de Goa y Sídney que la hacen muy llevadera.",
+      "advertencia": "Dura 183 minutos y tiene varios números musicales, así que necesitás una tarde tranquila.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 12410,
+      "title": "Good",
+      "year": 2008,
+      "conoce": true,
+      "razon": "Viggo Mortensen compone a un profesor común, no un villano, que va aceptando de a poco lo inaceptable. El interés está en los pequeños gestos con los que su conciencia se va apagando.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 363992,
+      "title": "The Wizard of Lies",
+      "year": 2017,
+      "conoce": true,
+      "razon": "Está contada desde adentro de la familia Madoff y no desde las víctimas. Robert De Niro lo interpreta como un hombre común, no como un monstruo. Michelle Pfeiffer, como Ruth, sostiene las escenas más incómodas.",
+      "advertencia": "Si esperás el ritmo de un thriller financiero, esto es un drama familiar de conversaciones largas.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 11866,
+      "title": "El vuelo del Fénix",
+      "year": 2004,
+      "conoce": true,
+      "razon": "Es una película de supervivencia donde lo que importa es el trabajo manual: calcular, improvisar y discutir bajo el sol del desierto. Dennis Quaid lidera a un grupo que se pelea tanto como colabora. Funciona si te gusta ver gente resolviendo problemas concretos.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 51999,
+      "title": "Perfect sense",
+      "year": 2011,
+      "conoce": true,
+      "razon": "Es una historia de amor filmada con el clima de un fin del mundo, sin explosiones ni épica. Ewan McGregor y Eva Green funcionan por la intimidad que logran. La película se fija en detalles chicos, como la comida y el tacto.",
+      "advertencia": "Si hoy no tenés ganas de algo melancólico sobre una pandemia, el tono triste pesa bastante.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 2637,
+      "title": "Mothman, la última profecía",
+      "year": 2002,
+      "conoce": true,
+      "razon": "Es un thriller de clima más que de sustos, dirigido por Mark Pellington con una atmósfera de paranoia que se instala de a poco. Richard Gere interpreta a un hombre que no sabe a qué se enfrenta. Sirve para quien disfruta lo inquietante sin explicaciones.",
+      "advertencia": "Si buscás terror con sustos y respuestas claras, el ritmo lento y lo ambiguo te van a frustrar.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 264419,
+      "title": "Un gallo con muchos huevos",
+      "year": 2015,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 467660,
+      "title": "Perturbada",
+      "year": 2018,
+      "conoce": true,
+      "razon": "Steven Soderbergh la filmó con un iPhone, y eso le da una textura sucia y cercana que sube la incomodidad. Claire Foy sostiene la película con una actuación tensa. Es un thriller corto que juega con lo que creés que es real.",
+      "advertencia": "Si te molesta la imagen granulada de celular, la estética puede cansarte antes de que termine.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 14072,
+      "title": "Rab Ne Bana Di Jodi (A Match Made by God)",
+      "year": 2008,
+      "conoce": true,
+      "razon": "Es un Bollywood de Yash Raj con Shah Rukh Khan en un papel más contenido de lo habitual. Mezcla comedia, canciones y romance con mucha calidez. Va bien para una tarde larga y sin apuro.",
+      "advertencia": "Dura 167 minutos y la premisa pide que creas que nadie reconoce a alguien con otro peinado.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 542417,
+      "title": "Skin",
+      "year": 2019,
+      "conoce": true,
+      "razon": "Está basada en la historia real de un ex militante neonazi, con Jamie Bell en un papel físico y desgastado. Vera Farmiga aporta una presencia dura. No intenta suavizar lo difícil que es salir de ese mundo.",
+      "advertencia": "Si no bancás violencia explícita y escenas de odio racista, es bastante más dura de lo que sugiere el póster.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 9766,
+      "title": "La vida en juego",
+      "year": 2006,
+      "conoce": true,
+      "razon": "Es un drama deportivo basado en un caso real, con Dwayne Johnson como el que arma el equipo. El fútbol americano es la excusa para hablar de chicos que nadie esperaba que lograran algo. Va bien si querés algo emotivo sin vueltas.",
+      "advertencia": "Si ya viste varias películas de equipo improbable, el recorrido te va a resultar previsible.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 57052,
+      "title": "La justa distancia",
+      "year": 2007,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 523777,
+      "title": "La nueva generación",
+      "year": 2018,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 5516,
+      "title": "Ladykillers",
+      "year": 2004,
+      "conoce": true,
+      "razon": "Es la versión de los hermanos Coen del clásico británico, con Tom Hanks pasado de rosca como el profesor. El humor viene del contraste entre su verborragia y la abuela que no se deja pisar. La música gospel le da un sabor propio.",
+      "advertencia": "Si esperás el nivel de Fargo o El gran Lebowski, esta es de las menos redondas de los Coen.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 173185,
+      "title": "20 años no importan",
+      "year": 2013,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 8194,
+      "title": "Memorias de Queens",
+      "year": 2006,
+      "conoce": true,
+      "razon": "Dito Montiel adaptó sus propias memorias, y se nota en la mirada sin romanticismo sobre el barrio. Robert Downey Jr. y Shia LaBeouf interpretan al mismo personaje en dos épocas. Hay más sensaciones que trama.",
+      "advertencia": "Si no bancás los saltos entre el pasado y el presente, el montaje fragmentado cuesta al principio.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 242065,
+      "title": "Acusada",
+      "year": 2014,
+      "conoce": true,
+      "razon": "Cuenta el caso de Lucia de Berk, una enfermera condenada en base a estadísticas mal usadas. La película pone el foco en cómo un número puede parecer una prueba. Es un drama judicial sobrio, sin golpes bajos.",
+      "advertencia": "Si buscás un thriller de tribunales con giros, esto es más seco y se concentra en la injusticia.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 411009,
+      "title": "Amanda Knox",
+      "year": 2016,
+      "conoce": true,
+      "razon": "Es un documental de Netflix que deja hablar a Amanda Knox, a Raffaele Sollecito y al fiscal que los acusó. La cámara se queda en los rostros. Sirve para ver cómo la prensa arma un personaje a partir de un caso.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 11128,
+      "title": "Brigada 49",
+      "year": 2004,
+      "conoce": true,
+      "razon": "Muestra el trabajo de los bomberos con un respeto evidente y escenas de incendio filmadas de cerca. Joaquin Phoenix y John Travolta arman una relación de compañeros creíble. Es más un homenaje al oficio que un thriller.",
+      "advertencia": "Si te cansa el melodrama sentimental de héroes, las escenas familiares te van a parecer demasiado.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 75900,
+      "title": "Mi semana con Marilyn",
+      "year": 2011,
+      "conoce": true,
+      "razon": "Michelle Williams hace una Marilyn frágil y magnética, lejos de la imitación fácil. La película mira el rodaje de El príncipe y la corista desde el costado, con un joven aprendiz como testigo. Kenneth Branagh divierte como Olivier.",
+      "advertencia": "Si buscás un retrato profundo de Marilyn, esto es una semana vista de costado y no entra tanto.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 1381,
+      "title": "La fuente de la vida",
+      "year": 2006,
+      "conoce": true,
+      "razon": "Darren Aronofsky mezcla tres épocas en una sola idea sobre la pérdida. Visualmente es muy cuidada, con una paleta dorada y escenas casi abstractas. Es corta, pero pide entrar en su lógica poética.",
+      "advertencia": "Si querés una trama lineal y literal, las tres épocas entrelazadas te van a dejar afuera.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 11556,
+      "title": "Nicotina",
+      "year": 2003,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 454619,
+      "title": "Un mar de enredos",
+      "year": 2018,
+      "conoce": true,
+      "razon": "Es el remake de Overboard con los roles invertidos: Eugenio Derbez es el millonario y Anna Faris la madre soltera. Derbez saca el humor de la comedia física y de su acento. Es liviana y de ritmo ligero.",
+      "advertencia": "Si te incomoda que la trama gire en torno a aprovecharse de alguien que perdió la memoria, el planteo no va a convencerte.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 14397,
+      "title": "Hellion, el ángel caído",
+      "year": 2007,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 79113,
+      "title": "La princesa de Castlebury Hall",
+      "year": 2011,
+      "conoce": true,
+      "razon": "Es una comedia romántica navideña de TV con la fórmula de siempre: castillo, plebeya, príncipe. Roger Moore aparece como el duque, un detalle que le da algo de carisma. Sirve como compañía mientras hacés otra cosa.",
+      "advertencia": null,
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 25941,
+      "title": "Harry Brown",
+      "year": 2009,
+      "conoce": true,
+      "razon": "Michael Caine compone a un hombre mayor y aislado en un barrio londinense gris y amenazante. La película se mueve con paciencia antes de pasar a la violencia. Hay más tristeza que adrenalina.",
+      "advertencia": "Si no bancás violencia seca y un clima desolador, esta no es una película de venganza liviana.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 261101,
+      "title": "Cantinflas",
+      "year": 2014,
+      "conoce": true,
+      "razon": "Es un biopic que cruza dos mundos: el del cómico mexicano y el del productor de Broadway que lo llevó a Hollywood. Óscar Jaenada trabaja bien la mímica y el habla de Cantinflas. Sirve para entender por qué fue tan popular.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 486589,
+      "title": "Zapatos rojos y los siete trolls",
+      "year": 2019,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 5236,
+      "title": "Kiss Kiss Bang Bang",
+      "year": 2005,
+      "conoce": true,
+      "razon": "Shane Black escribe diálogos rápidos y un narrador que le habla directo al público. Robert Downey Jr. y Val Kilmer forman una dupla que se pelea todo el tiempo. Es policial negro con humor muy ácido.",
+      "advertencia": "El misterio se enreda bastante a mitad de película y cuesta seguirlo si te distraés.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 483104,
+      "title": "Un príncipe de Navidad",
+      "year": 2017,
+      "conoce": true,
+      "razon": "Es una comedia romántica navideña de Netflix con la fórmula clásica: palacio, disfraz y un príncipe que no quiere reinar. Rose McIver le pone simpatía a la protagonista. Es previsible a propósito, para ver sin pensar.",
+      "advertencia": null,
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 10611,
+      "title": "La barbería",
+      "year": 2002,
+      "conoce": true,
+      "razon": "Casi toda la acción ocurre dentro del local, con Ice Cube y un elenco de personajes que opinan de todo. El humor sale de la charla y de las discusiones del barrio. Tiene más calidez de lo que parece.",
+      "advertencia": "Algunas bromas de Eddie sobre figuras históricas generaron polémica y hoy suenan bastante fuertes.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 15801,
+      "title": "What Doesn't Kill You",
+      "year": 2008,
+      "conoce": true,
+      "razon": "Brian Goodman dirigió esta historia basada en su propia vida en el sur de Boston. Mark Ruffalo y Ethan Hawke actúan con rudeza y sin glamour. Tiene un tono áspero y poco heroico.",
+      "advertencia": "Si no bancás ver adicciones y violencia barrial sin ningún alivio, el clima es muy pesado.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 341689,
+      "title": "Cómo enamorar a una chica punk",
+      "year": 2017,
+      "conoce": true,
+      "razon": "John Cameron Mitchell mezcla el punk londinense de los setenta con una fábula alienígena colorida. Elle Fanning y Alex Sharp le dan ternura a una historia rara. Es una comedia musical que no se parece a nada.",
+      "advertencia": "Si buscás una comedia romántica clásica, la rareza visual y el tono excéntrico te van a descolocar.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 10687,
+      "title": "Tigerland",
+      "year": 2000,
+      "conoce": true,
+      "razon": "Joel Schumacher la filmó con cámara en mano y grano grueso, como si fuera un documental. Colin Farrell destaca como el recluta que desafía a todos. Muestra la guerra desde la espera y la tensión del entrenamiento.",
+      "advertencia": "Si esperás escenas de combate en Vietnam, no las hay: todo ocurre durante el entrenamiento.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 458253,
+      "title": "Mr. Link. El origen perdido",
+      "year": 2019,
+      "conoce": true,
+      "razon": "Es una animación en stop-motion de Laika, con el trabajo artesanal que eso implica en cada escena. Hugh Jackman y Zach Galifianakis ponen las voces. Funciona para ver en familia con ritmo de aventura clásica.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 8698,
+      "title": "La liga de los hombres extraordinarios",
+      "year": 2003,
+      "conoce": true,
+      "razon": "La idea de juntar héroes literarios en un mismo equipo es lo más atractivo. Sean Connery encabeza el reparto con su presencia habitual. Es un entretenimiento de acción con mucho efecto digital.",
+      "advertencia": "Si leíste el cómic de Alan Moore, esta versión cambia casi todo y te va a decepcionar.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 172847,
+      "title": "Scenic Route",
+      "year": 2013,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 23759,
+      "title": "Centurión",
+      "year": 2010,
+      "conoce": true,
+      "razon": "Neil Marshall la filmó como una persecución a campo abierto por las montañas de Escocia. Michael Fassbender lidera a unos soldados cansados y heridos. Es física, sucia y bastante directa.",
+      "advertencia": "Si no bancás el gore y los cuerpos mutilados, algunas escenas de combate son muy explícitas.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 7342,
+      "title": "Carrie",
+      "year": 2002,
+      "conoce": true,
+      "razon": "Es una versión para TV de la novela de Stephen King, con Angela Bettis como una Carrie más cercana al libro. Le da más espacio al hogar y a la madre. Sirve si querés comparar versiones.",
+      "advertencia": "Dura 132 minutos y su ritmo de televisión hace que el primer tramo se sienta largo.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 538207,
+      "title": "La ley de la calle",
+      "year": 2019,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 10592,
+      "title": "La guerra de Hart",
+      "year": 2002,
+      "conoce": true,
+      "razon": "Colin Farrell y Bruce Willis arman un duelo de personalidades dentro de un campo de prisioneros. La película gira alrededor de un juicio militar improvisado. Pone el conflicto entre los propios prisioneros y no solo con los captores.",
+      "advertencia": "Si esperás una película bélica de acción, es sobre todo un drama de tribunal dentro de un campo.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 57384,
+      "title": "Emboscada",
+      "year": 2009,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 38073,
+      "title": "Salvando las distancias",
+      "year": 2010,
+      "conoce": true,
+      "razon": "Es una comedia romántica con humor bastante guarango, de esas donde los amigos y los chistes de sexo pesan tanto como la pareja. Barrymore y Long tienen una química real, y eso sostiene el costado más tierno. Funciona para una noche liviana.",
+      "advertencia": "Si buscás una comedia romántica prolija y sin chistes subidos de tono, el humor de los amigos te va a molestar.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 13655,
+      "title": "Camp Rock",
+      "year": 2008,
+      "conoce": true,
+      "razon": "Es una película de Disney Channel con canciones pop, ambientada en un campamento. Está hecha para público adolescente y no pretende otra cosa. Sirve para verla en familia con chicos que estén en esa edad.",
+      "advertencia": "Si no te gusta el pop adolescente de esa época, las canciones ocupan demasiado tiempo.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 23631,
+      "title": "Machete",
+      "year": 2010,
+      "conoce": true,
+      "razon": "Es cine de explotación hecho con cariño y con exageración total, a cargo de Robert Rodriguez. Danny Trejo carga la película con muy pocas palabras. El elenco secundario es una fiesta de nombres conocidos jugando a no tomarse nada en serio.",
+      "advertencia": "Es mucho más sangrienta y violenta de lo que sugiere el tono de comedia.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 12583,
+      "title": "Ginger Snaps III: El origen",
+      "year": 2004,
+      "conoce": true,
+      "razon": "Es terror de licántropos ambientado en un fuerte aislado, con un clima cerrado y opresivo. Retoma a las hermanas de la saga en otra época. Tiene sangre y tensión, y no depende de sustos fáciles.",
+      "advertencia": "El presupuesto bajo se nota en los efectos de la criatura y en algunos decorados.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 269577,
+      "title": "El cumple de la abuela",
+      "year": 2015,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 433252,
+      "title": "Nosotros en la noche",
+      "year": 2017,
+      "conoce": true,
+      "razon": "Es una película pequeña, hecha casi toda de charlas nocturnas entre dos actores enormes. Fonda y Redford se tratan con una naturalidad que no se finge. Funciona mejor si te gustan las historias de adultos mayores sin dramatismo.",
+      "advertencia": "Si necesitás que pasen cosas, el ritmo tranquilo y sin sobresaltos se te va a hacer largo.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 10739,
+      "title": "Todo lo demás",
+      "year": 2003,
+      "conoce": true,
+      "razon": "Es un Woody Allen de los 2000, con monólogos neuróticos y diálogos que no frenan. Allen se reserva un papel de mentor medio paranoico. Interesa más si ya tenés paciencia para su humor.",
+      "advertencia": "Si el humor neurótico de Allen te cansa, Amanda y los monólogos de Jerry se vuelven agotadores.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 70954,
+      "title": "El último cazador",
+      "year": 2011,
+      "conoce": true,
+      "razon": "Es un drama de naturaleza, con paisajes de Tasmania y mucho silencio. Willem Dafoe sostiene casi todo con una actuación contenida. Sirve para quien disfruta del ritmo pausado y de personajes que hablan poco.",
+      "advertencia": "Si esperás una película de aventuras con acción, el ritmo lento y silencioso te va a aburrir.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 2110,
+      "title": "Wasabi: El trato sucio de la mafia",
+      "year": 2001,
+      "conoce": true,
+      "razon": "Es una comedia de acción con guion de Luc Besson y Jean Reno como un policía gruñón. El choque cultural con Japón es la fuente principal de gags. Dura poco y no pide demasiado.",
+      "advertencia": "El humor basado en estereotipos culturales envejeció mal.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 27567,
+      "title": "La Nana",
+      "year": 2009,
+      "conoce": true,
+      "razon": "Es una película chilena sobre el vínculo entre una empleada doméstica y la familia que la emplea. Catalina Saavedra hace un papel áspero y muy preciso. La comedia sale de lo incómodo, no de los chistes.",
+      "advertencia": "La primera mitad es incómoda, porque Raquel maltrata a las otras empleadas y cuesta tomarle cariño.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 316023,
+      "title": "Mike y Dave buscan rollo serio",
+      "year": 2016,
+      "conoce": true,
+      "razon": "Es una comedia de humor desbocado, con Zac Efron y Adam Devine como hermanos desastrosos. Anna Kendrick y Aubrey Plaza hacen de las invitadas que nadie esperaba. Sirve para ver con amigos y sin demasiadas expectativas.",
+      "advertencia": "El humor es grueso y de chistes sexuales constantes, así que no es para ver con la familia.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 9534,
+      "title": "Crimen ferpecto",
+      "year": 2004,
+      "conoce": true,
+      "razon": "Es humor negro español de Álex de la Iglesia, con una comedia de enredos que se pone cada vez más oscura. El mundo de los grandes almacenes funciona como una sátira feroz de la ambición. Tiene un ritmo ágil y personajes exagerados a propósito.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 84306,
+      "title": "Amor y letras",
+      "year": 2012,
+      "conoce": true,
+      "razon": "Es una comedia dramática escrita y dirigida por Josh Radnor, centrada en la nostalgia por la época universitaria. Gira alrededor de libros, música y charlas largas. Funciona mejor si te gusta el diálogo literario y algo ensimismado.",
+      "advertencia": "Si el tono autoconsciente y muy literario te cansa, Jesse se vuelve difícil de tolerar.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 12435,
+      "title": "Diario de una niñera",
+      "year": 2007,
+      "conoce": true,
+      "razon": "Es una comedia romántica con Scarlett Johansson, centrada en el choque de clases en Manhattan. Laura Linney hace de madre rica y distante, y es lo mejor de la película. Se ve fácil y sin esfuerzo.",
+      "advertencia": null,
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 70588,
+      "title": "El mito de la adolescencia",
+      "year": 2011,
+      "conoce": true,
+      "razon": "Es una película de adolescentes que recorre una noche de fin de verano en las afueras de Detroit. No tiene una trama fuerte y se parece más a un recuerdo. Está hecha para quien disfruta del clima por sobre los hechos.",
+      "advertencia": "Si buscás una trama con conflicto claro, el recorrido sin rumbo de los personajes se te va a hacer lento.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 274862,
+      "title": "La Lego Ninjago película",
+      "year": 2017,
+      "conoce": true,
+      "razon": "Es una película animada con ladrillos Lego, con humor rápido y un padre villano. Jackie Chan aparece como maestro de los ninjas. Está pensada para chicos, pero tiene chistes que los adultos también captan.",
+      "advertencia": "Si esperás la frescura de la primera película de Lego, esta es más convencional.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 3509,
+      "title": "A Scanner Darkly (Una mirada en la oscuridad)",
+      "year": 2006,
+      "conoce": true,
+      "razon": "Es una adaptación de Philip K. Dick filmada con rotoscopía, donde los actores parecen dibujados. Esa estética refuerza la paranoia y la confusión de los personajes. Reeves, Downey Jr. y Harrelson tienen escenas muy divertidas.",
+      "advertencia": "Si te distraés un rato, los diálogos delirantes y la trama de identidades te hacen perder el hilo.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 339527,
+      "title": "Premonición",
+      "year": 2015,
+      "conoce": true,
+      "razon": "Es un thriller policial con Anthony Hopkins como médico que ve cosas que los demás no ven. Colin Farrell aparece como el asesino. Funciona bien para quien disfruta del género y no busca originalidad.",
+      "advertencia": "Si ya viste Seven y otros policiales de asesinos seriales, el caso te va a resultar muy conocido.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 13195,
+      "title": "Un plan brillante",
+      "year": 2007,
+      "conoce": true,
+      "razon": "Es un policial de robo ambientado en el Londres de los años sesenta. Michael Caine y Demi Moore forman una dupla poco habitual. El interés está en el clima de época y en los personajes más que en la acción.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 15647,
+      "title": "Besando a Jessica Stein",
+      "year": 2002,
+      "conoce": true,
+      "razon": "Es una comedia romántica neoyorquina escrita por sus dos protagonistas, con humor judío y neurótico. Trata el tema de la orientación sexual con ligereza y sin sermones. Los diálogos son lo mejor.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 438145,
+      "title": "La gran hambruna",
+      "year": 2018,
+      "conoce": true,
+      "razon": "Es un drama de venganza ambientado durante la hambruna irlandesa, con aire de western. Hugo Weaving y James Frecheville aparecen en un paisaje gris y hostil. Es cine duro, pensado para quien quiere ver historia sin edulcorar.",
+      "advertencia": "Es muy violenta y cruda, y el tono sombrío no da respiro.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 4244,
+      "title": "The Kid (El chico)",
+      "year": 2000,
+      "conoce": true,
+      "razon": "Es una comedia familiar de Disney con Bruce Willis y un chico que resulta ser él mismo. Apunta a un público infantil y adulto a la vez. Tiene un tono amable y sentimental.",
+      "advertencia": null,
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 437109,
+      "title": "La villana",
+      "year": 2017,
+      "conoce": true,
+      "razon": "Es un thriller de acción coreano con una escena inicial filmada en primera persona que se recuerda mucho. Las peleas son muy físicas y están coreografiadas con precisión. Sirve para quien busca acción intensa con melodrama.",
+      "advertencia": "Dura 129 minutos y los flashbacks entre la acción y el melodrama cuestan de seguir si te distraés.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 2044,
+      "title": "La casa del lago",
+      "year": 2006,
+      "conoce": true,
+      "razon": "Es una historia romántica con Keanu Reeves y Sandra Bullock, donde el vínculo pasa casi todo por cartas. Los dos actores ya habían trabajado juntos antes. Es una película de clima tranquilo, bien para una tarde de lluvia.",
+      "advertencia": "Si te ponés a pensar en la lógica del tiempo, la premisa no cierra.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 376228,
+      "title": "Audrie & Daisy",
+      "year": 2016,
+      "conoce": true,
+      "razon": "Es un documental sobre dos casos de adolescentes que sufrieron agresiones sexuales y acoso en redes. Muestra el efecto en las familias y en los pueblos donde viven. Interesa más por la mirada sobre las consecuencias que por el escándalo.",
+      "advertencia": "Trata agresión sexual de adolescentes y es muy dura emocionalmente.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 51052,
+      "title": "Arthur Christmas: Operación regalo",
+      "year": 2011,
+      "conoce": true,
+      "razon": "Es una película navideña animada del estudio Aardman, con humor británico y un enfoque original sobre la logística de Papá Noel. Combina chistes visuales con un tono familiar. Funciona bien para chicos y adultos.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 2771,
+      "title": "American Splendor",
+      "year": 2003,
+      "conoce": true,
+      "razon": "Es una biografía de Harvey Pekar que mezcla actores con el Harvey real, que comenta su propia vida. Paul Giamatti lo interpreta con mal humor y cariño. El tono es gris, cotidiano y muy particular.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 228968,
+      "title": "El caso Heineken",
+      "year": 2015,
+      "conoce": true,
+      "razon": "Es un thriller basado en un secuestro real en los Países Bajos. Se centra más en los secuestradores y en cómo se desarma su grupo que en la víctima. Es una historia contada con sobriedad.",
+      "advertencia": "Anthony Hopkins aparece menos de lo que sugiere el póster.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 8090,
+      "title": "Rastro oculto",
+      "year": 2008,
+      "conoce": true,
+      "razon": "Es un thriller policial sobre una página web donde se transmiten asesinatos en vivo. Diane Lane da peso a una investigación que gira alrededor del morbo del público. Es un policial oscuro, del género de torturas.",
+      "advertencia": "Tiene escenas de violencia gráfica y tortura que no son para cualquiera.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 25852,
+      "title": "Nothing Like the Holidays",
+      "year": 2008,
+      "conoce": true,
+      "razon": "Es una comedia dramática navideña sobre una familia puertorriqueña en Chicago. Reúne a varios hermanos con conflictos distintos en una misma casa. Es un título cómodo para ver en fin de año.",
+      "advertencia": null,
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 417644,
+      "title": "CHiPs, loca patrulla motorizada",
+      "year": 2017,
+      "conoce": true,
+      "razon": "Es una comedia de acción protagonizada y dirigida por Dax Shepard, basada en la serie de los años setenta. Michael Peña hace de agente encubierto con ganas de pelear. No hace falta haber visto la serie.",
+      "advertencia": "El humor es muy guarango y apuesta mucho a los chistes sexuales.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 4858,
+      "title": "Invasión",
+      "year": 2007,
+      "conoce": true,
+      "razon": "Es un remake de La invasión de los ladrones de cuerpos, con Nicole Kidman y Daniel Craig. La paranoia de no saber quién está infectado tiene su costado inquietante. Es un thriller de ciencia ficción de ritmo ágil.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 34016,
+      "title": "Ni en sueños",
+      "year": 2010,
+      "conoce": true,
+      "razon": "Es una comedia romántica sobre la inseguridad de un chico que sale con una mujer que parece fuera de su alcance. Jay Baruchel hace de un personaje ansioso. Sirve para una noche sin demasiadas pretensiones.",
+      "advertencia": "El humor sobre cuerpos y apariencia es grueso y no todos los chistes envejecieron bien.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 27621,
+      "title": "The Cheetah Girls: Un Mundo",
+      "year": 2008,
+      "conoce": true,
+      "razon": "Es un musical de Disney Channel ambientado en la India, con estética de Bollywood. Las tres chicas del grupo se enfrentan a una rivalidad. Está pensada para un público adolescente y fanático del grupo.",
+      "advertencia": "Si no te gustan los musicales de Disney Channel, las coreografías y canciones te van a sobrar.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 253251,
+      "title": "10.000 km",
+      "year": 2014,
+      "conoce": true,
+      "razon": "Es una película española casi toda filmada en videollamadas y en dos ciudades distintas. Natalia Tena y David Verdaguer sostienen la intimidad de la pareja. Muestra la distancia con un tono realista y sin dramatismo.",
+      "advertencia": "Gran parte transcurre en videollamadas y pantallas, y eso puede cansar si buscás más movimiento.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 46829,
+      "title": "El mundo según Barney",
+      "year": 2010,
+      "conoce": true,
+      "razon": "Es una adaptación de Mordecai Richler con Paul Giamatti, que se mueve entre décadas de la vida de un personaje desordenado. Dustin Hoffman aparece como el padre. Funciona como retrato de una persona difícil de querer.",
+      "advertencia": "Dura 134 minutos y el recorrido episódico por sus matrimonios hace que el ritmo se estire por tramos.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 3040,
+      "title": "Guardianes de la noche",
+      "year": 2004,
+      "conoce": true,
+      "razon": "Es una película rusa de fantasía urbana con una estética oscura y subtítulos que se integran a la imagen. Mezcla mitología de luz y oscuridad con un Moscú contemporáneo. Es distinta a la fantasía de Hollywood.",
+      "advertencia": "El primer acto tira mucha mitología junta y cuesta ubicarse si no prestás atención.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 70667,
+      "title": "Kon-Tiki",
+      "year": 2012,
+      "conoce": true,
+      "razon": "Es una película noruega de aventuras basada en una expedición real en balsa. Se enfoca en la convivencia del grupo y en el mar como obstáculo. Sirve para quien disfruta de las historias de travesías.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 9963,
+      "title": "Premonition (7 días)",
+      "year": 2007,
+      "conoce": true,
+      "razon": "Es un thriller con Sandra Bullock donde los días de la semana se viven desordenados. La gracia está en reconstruir qué pasó y cuándo. Es una película de misterio con un tono triste y sombrío.",
+      "advertencia": "Si te distraés un rato, perdés la cronología de los días y la película deja de tener sentido.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 24458,
+      "title": "La era de la estupidez",
+      "year": 2009,
+      "conoce": true,
+      "razon": "Es un documental con partes de ficción, donde Pete Postlethwaite interpreta a un archivista en un mundo futuro devastado. Mira hacia atrás para preguntarse por qué no se actuó contra el cambio climático. Tiene un punto de vista claro y sin vueltas.",
+      "advertencia": "Es un sermón climático directo y no deja lugar a los matices.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 395992,
+      "title": "Life (Vida)",
+      "year": 2017,
+      "conoce": true,
+      "razon": "Es terror de ciencia ficción que se juega en los pasillos estrechos de una estación espacial. Funciona como película de criatura al estilo Alien, con tensión sostenida y pocas pausas. Sirve para una noche en la que querés algo directo.",
+      "advertencia": "Si buscás algo original, la fórmula de tripulación encerrada con una criatura te va a resultar conocida.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 9968,
+      "title": "Un golpe de suerte",
+      "year": 2005,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 278774,
+      "title": "¡Applucinante!",
+      "year": 2014,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 11652,
+      "title": "Invencible",
+      "year": 2006,
+      "conoce": true,
+      "razon": "Es un drama deportivo ambientado en una Filadelfia obrera de los años setenta. Mark Wahlberg hace de un tipo común, sin pose de héroe. Funciona para quien disfruta las historias de superación sin vueltas.",
+      "advertencia": "Si te cansan las historias deportivas con música inspiradora, esta sigue la receta de manual.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 439961,
+      "title": "Lo más sencillo es complicarlo todo",
+      "year": 2018,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 611207,
+      "title": "El caballero de la Navidad",
+      "year": 2019,
+      "conoce": true,
+      "razon": "Es una comedia romántica navideña de Netflix con humor de pez fuera del agua. La mayoría de los chistes salen de un caballero medieval peleándose con la tecnología moderna. Es liviana y sirve para ver en pareja o en familia.",
+      "advertencia": null,
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 9029,
+      "title": "Algo pasa en Las Vegas",
+      "year": 2008,
+      "conoce": true,
+      "razon": "Es una comedia romántica de enredos con Cameron Diaz y Ashton Kutcher. Se apoya más en la pelea constante de la pareja que en la trama. Sirve para una noche sin ganas de pensar.",
+      "advertencia": "El humor es de fines de los 2000 y algunos chistes sobre roles de género envejecieron regular.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 309809,
+      "title": "El principito",
+      "year": 2015,
+      "conoce": true,
+      "razon": "Es una animación que mezcla CGI con stop motion de papel. Arma una historia nueva alrededor del libro, así que no es una adaptación literal. Funciona para chicos y para quienes crecieron con el cuento.",
+      "advertencia": "Si esperás una adaptación fiel del libro, la trama de la nena ocupa buena parte del tiempo.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 13967,
+      "title": "Miss Potter",
+      "year": 2006,
+      "conoce": true,
+      "razon": "Es un biopic tranquilo y de época, con dibujos que cobran vida en algunos momentos. Renée Zellweger y Ewan McGregor sostienen una historia más contenida que apasionada. Va para quien disfruta los dramas británicos.",
+      "advertencia": "Si no te enganchan los dramas de época pausados, el ritmo manso te va a aburrir.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 9674,
+      "title": "Ring 0: Birthday",
+      "year": 2000,
+      "conoce": true,
+      "razon": "Es una precuela que se mueve más como drama sobre una chica marginada que como terror clásico. Los sustos aparecen muy espaciados. Sirve si te interesa el origen de Sadako más que el miedo.",
+      "advertencia": "Si venís por los sustos de Ringu, hay mucho drama de compañía de teatro y poco miedo.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 103747,
+      "title": "La parte de los ángeles",
+      "year": 2012,
+      "conoce": true,
+      "razon": "Es Ken Loach en clave de comedia: un pibe de Glasgow con antecedentes descubre el mundo del whisky. Mezcla humor de barrio con drama social. Funciona si querés cine con los pies en la calle.",
+      "advertencia": "El acento escocés es muy cerrado y conviene verla con subtítulos.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 7553,
+      "title": "¡Marchando!",
+      "year": 2005,
+      "conoce": true,
+      "razon": "Es una comedia grosera ambientada en la cocina de un restaurante de cadena. Casi todo el humor viene de las cargadas entre compañeros de laburo. Va para quien disfruta los chistes sin filtro.",
+      "advertencia": "Buena parte del humor son chistes sobre genitales, así que no es para ver con cualquiera.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 9913,
+      "title": "La llave del mal",
+      "year": 2005,
+      "conoce": true,
+      "razon": "Es terror sureño de casa embrujada, con clima pantanoso de Luisiana. Kate Hudson recorre la mansión y el ambiente pesa más que los sustos. Sirve para quien prefiere la tensión lenta.",
+      "advertencia": "Si esperás sustos constantes o gore, el primer tramo es pura exploración de la casa.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 587424,
+      "title": "Infección",
+      "year": 2019,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 16916,
+      "title": "Un novio para mi mujer",
+      "year": 2008,
+      "conoce": true,
+      "razon": "Es una comedia argentina de Juan Taratuto que se apoya en el diálogo y en el humor de la queja cotidiana. Los personajes suenan como vecinos y el tono es muy porteño. Va para quien disfruta la comedia local.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 228148,
+      "title": "Serra Pelada",
+      "year": 2013,
+      "conoce": true,
+      "razon": "Es un drama brasileño que recrea la mina con una multitud enorme de extras cubiertos de barro. Lo más fuerte es el paisaje y la sensación de hormiguero humano. Va para quien quiere una historia de ambición cruda.",
+      "advertencia": "Si buscás personajes complejos, acá la ambición los vuelve bastante previsibles.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 14432,
+      "title": "El secreto",
+      "year": 2007,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 491633,
+      "title": "Marvel Rising: Secret Warriors",
+      "year": 2018,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 496967,
+      "title": "Atlantique",
+      "year": 2019,
+      "conoce": true,
+      "razon": "Es la ópera prima de Mati Diop, que mezcla romance, drama social y fantasmas en un suburbio de Dakar. Lo sobrenatural sirve para hablar de migración y de trabajadores explotados. Funciona si te gusta el cine atmosférico.",
+      "advertencia": "Si esperás una película de fantasmas con sustos, es mucho más contemplativa y ambigua que de terror.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 70845,
+      "title": "Algo le pasa a la tía Diane",
+      "year": 2011,
+      "conoce": true,
+      "razon": "Es un documental que reconstruye un accidente en la ruta y cuestiona la versión que dio la prensa. Funciona como rompecabezas, porque cada entrevista complica la imagen anterior. Es incómodo y te deja pensando.",
+      "advertencia": "Trata una tragedia con víctimas chicos y puede pegar muy fuerte si sos madre o padre.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 78047,
+      "title": "Los Buddies cazatesoros",
+      "year": 2012,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 74523,
+      "title": "Nacido para correr",
+      "year": 2011,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 273912,
+      "title": "The Young Kieslowski",
+      "year": 2014,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 1013601,
+      "title": "The Alto Knights",
+      "year": 2025,
+      "conoce": true,
+      "razon": "Robert De Niro interpreta a los dos mafiosos, Genovese y Costello, en una película de Barry Levinson. Es cine de mafia más de conversaciones y traiciones que de tiroteos. Va para fans del género.",
+      "advertencia": "Si esperás la intensidad de Goodfellas o El padrino, esta se queda corta.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 753453,
+      "title": "V/H/S/94",
+      "year": 2021,
+      "conoce": true,
+      "razon": "Es una antología de cortos de terror en formato found footage, con historias de estilos muy distintos. Algunas van por el gore y otras por lo más raro. Sirve para ver de a tramos.",
+      "advertencia": "Como en toda antología, los cortos son desparejos y algunos se sienten mucho mejores que otros.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 689723,
+      "title": "Mentiras Peligrosas",
+      "year": 2020,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 869641,
+      "title": "Amigos pasajeros 2",
+      "year": 2023,
+      "conoce": true,
+      "razon": "Es la secuela de una comedia grosera de resort, con John Cena como motor del desastre. Si viste la primera, ya sabés qué tono esperar. Funciona para ver con amigos.",
+      "advertencia": "Si no viste la primera, varias referencias entre los personajes se pierden.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 1297185,
+      "title": "Linda",
+      "year": 2024,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 604578,
+      "title": "Espontánea",
+      "year": 2020,
+      "conoce": true,
+      "razon": "Es una comedia negra adolescente que usa los estallidos de gente como metáfora de la ansiedad de crecer. Katherine Langford la lidera con humor seco. Va para quien busca terror teen con algo de corazón.",
+      "advertencia": "El tono pasa del chiste al duelo de golpe y puede descolocar a quien espera comedia pura.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 532408,
+      "title": "The Boogeyman",
+      "year": 2023,
+      "conoce": true,
+      "razon": "Es terror de casa embrujada basado en un cuento de Stephen King, con la oscuridad como protagonista. Trabaja el duelo familiar sin explicar demasiado. Funciona con poca luz y buen volumen.",
+      "advertencia": "Los sustos usan trucos conocidos de ruido y sombra, así que si ya viste mucho terror sabés cuándo vienen.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 929170,
+      "title": "Sociedad de Honor",
+      "year": 2022,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 1088514,
+      "title": "La habitación de al lado",
+      "year": 2024,
+      "conoce": true,
+      "razon": "Es el primer largo en inglés de Almodóvar, con Tilda Swinton y Julianne Moore. Es un drama íntimo sobre una amistad, y cuida cada plano y cada color. Funciona para ver con calma.",
+      "advertencia": "Trata la muerte de manera frontal y no es la mejor opción para un día bajón.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 561717,
+      "title": "La combinación perfecta",
+      "year": 2023,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 365620,
+      "title": "Ferrari",
+      "year": 2023,
+      "conoce": true,
+      "razon": "Es un drama de época de Michael Mann con Adam Driver, centrado en la presión sobre un hombre más que en las carreras. Las escenas de autos son pocas pero potentes. Va para quien disfruta los retratos secos.",
+      "advertencia": "Dura 130 minutos y casi todo es negocio y pelea matrimonial, así que no esperes acción constante.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 1299655,
+      "title": "Blue Moon",
+      "year": 2025,
+      "conoce": true,
+      "razon": "Casi toda la película transcurre en un bar, con Ethan Hawke hablando sin parar como Lorenz Hart. Es una obra de diálogo, no de acción. Funciona si disfrutás el teatro filmado y la música de Broadway.",
+      "advertencia": "Si no te interesa la historia del teatro musical, buena parte de las referencias se pierden.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 758724,
+      "title": "El sótano",
+      "year": 2022,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 722149,
+      "title": "Luther: Cae la noche",
+      "year": 2023,
+      "conoce": true,
+      "razon": "Es un policial oscuro y violento que continúa la serie con Idris Elba. Hay un asesino sádico y una Londres gris de fondo. Funciona sobre todo para fans de la serie.",
+      "advertencia": "Si no viste la serie, la relación de Luther con los demás personajes pierde peso.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 1078600,
+      "title": "Almas marcadas: Rule + Shaw",
+      "year": 2025,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 366672,
+      "title": "Un héroe samurai: La leyenda de Hank",
+      "year": 2022,
+      "conoce": true,
+      "razon": "Es una animación familiar que parodia el western en clave samurái. El humor mezcla gags rápidos con referencias pensadas para adultos. Funciona para ver con chicos.",
+      "advertencia": null,
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 585378,
+      "title": "Despidiendo a Yang",
+      "year": 2022,
+      "conoce": true,
+      "razon": "Es ciencia ficción tranquila y melancólica, con Colin Farrell, sobre una familia y su robot. Casi no hay acción: todo pasa en recuerdos y conversaciones. Funciona para una noche reflexiva.",
+      "advertencia": "Si esperás ciencia ficción de acción, el ritmo lento y silencioso te puede dormir.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 672647,
+      "title": "El mapa de las pequeñas cosas perfectas",
+      "year": 2021,
+      "conoce": true,
+      "razon": "Es un romance adolescente de bucle temporal basado en un cuento de Lev Grossman. El tono es liviano y melancólico, más cerca de una tarde tranquila que de un manual de reglas del bucle. Funciona si el género te gusta y no pedís vueltas de tuerca.",
+      "advertencia": null,
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 1098110,
+      "title": "Sangre y oro",
+      "year": 2023,
+      "conoce": true,
+      "razon": "Es un western ambientado en la Alemania del final de la guerra, con humor negro y mucha violencia caricaturesca. Peter Thorwarth dirige con ritmo pulp, sin pretensión de película histórica seria.",
+      "advertencia": "Si no bancás la violencia gráfica y sangrienta, esta no es para vos.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 739901,
+      "title": "The Possessed",
+      "year": 2021,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 800497,
+      "title": "Un hombre lobo entre nosotros",
+      "year": 2021,
+      "conoce": true,
+      "razon": "Está basada en un videojuego de Ubisoft y funciona como misterio de encierro con humor. Sam Richardson hace de guardabosques y la gracia está en los vecinos insoportables. Tiene más comedia que terror.",
+      "advertencia": "Si buscás sustos de verdad, acá el miedo es lo de menos y pesa más el chiste.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 601844,
+      "title": "Becky",
+      "year": 2020,
+      "conoce": true,
+      "razon": "Es un thriller de venganza con una protagonista adolescente que no se queda llorando. Kevin James hace de villano, un cambio de registro que sorprende. Mezcla rabia, violencia y bastante mala leche.",
+      "advertencia": "Si no bancás la violencia explícita y cruel, hay escenas muy duras.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 755339,
+      "title": "La Nochebuena es mi condena",
+      "year": 2020,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 667869,
+      "title": "La vida por delante",
+      "year": 2020,
+      "conoce": true,
+      "razon": "Es una adaptación de la novela de Romain Gary, dirigida por Edoardo Ponti, el hijo de Sophia Loren. Todo se apoya en el vínculo entre ella y el chico. Es un drama sencillo y humano.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 513584,
+      "title": "Pensar como un perro",
+      "year": 2020,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 723419,
+      "title": "El teléfono del señor Harrigan",
+      "year": 2022,
+      "conoce": true,
+      "razon": "Es una adaptación del cuento de Stephen King, dirigida por John Lee Hancock. Donald Sutherland y Jaeden Martell sostienen una relación de maestro y alumno, y la película está más cerca del drama que del terror.",
+      "advertencia": "Si esperás sustos al estilo King, tiene muy poco terror y avanza en un tono pausado.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 763152,
+      "title": "Donde caben dos",
+      "year": 2021,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 1019420,
+      "title": "Un deseo irlandés",
+      "year": 2024,
+      "conoce": true,
+      "razon": "Es una comedia romántica de Netflix con Lindsay Lohan, ambientada en Irlanda. Se apoya en una fantasía de deseo concedido y en paisajes de postal. Va bien para una noche sin demasiadas exigencias.",
+      "advertencia": null,
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 560044,
+      "title": "Los hermanos Willoughby",
+      "year": 2020,
+      "conoce": true,
+      "razon": "Es una animación de Netflix basada en el libro de Lois Lowry, con un diseño que imita lo artesanal. El humor es negro y los padres son francamente despreciables. Sirve para grandes y chicos.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 1049233,
+      "title": "Plan de estudios",
+      "year": 2022,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 845659,
+      "title": "Adicción perfecta",
+      "year": 2023,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 864101,
+      "title": "Sin señal",
+      "year": 2022,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 567970,
+      "title": "Chicas perdidas",
+      "year": 2020,
+      "conoce": true,
+      "razon": "Dirige Liz Garbus y Amy Ryan interpreta a una madre que investiga por su cuenta ante la indiferencia policial. Está basada en el caso real de Long Island. El centro es el duelo y la bronca, más que el misterio.",
+      "advertencia": "Si esperás un thriller de suspenso clásico, es un drama de duelo con un tema muy pesado.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 927855,
+      "title": "Tácticas en el amor",
+      "year": 2022,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 1372795,
+      "title": "El regreso del Rey: Declive y resurgimiento de Elvis Presley",
+      "year": 2024,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 1211472,
+      "title": "Septiembre 5",
+      "year": 2024,
+      "conoce": true,
+      "razon": "Casi toda la película transcurre dentro de la sala de control de ABC Sports, con periodistas improvisando en vivo. Peter Sarsgaard y John Magaro hacen de equipo bajo presión. Se siente como estar en esa redacción.",
+      "advertencia": "Si buscás ver el atentado en sí, casi no aparece: todo pasa en la sala de control.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 862968,
+      "title": "El negocio del dolor",
+      "year": 2023,
+      "conoce": true,
+      "razon": "Emily Blunt es una madre soltera que entra a una farmacéutica de opioides, con Chris Evans como jefe. Está contada con ritmo de comedia negra, tipo ascenso y caída de empresa. Se ve fácil.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 628704,
+      "title": "Crímenes de medianoche",
+      "year": 2021,
+      "conoce": true,
+      "razon": "Es un thriller coreano de persecución nocturna con una protagonista sorda que usa el lenguaje de señas. El suspenso se sostiene en la tensión continua, sin respiro. Dura poco y va directo.",
+      "advertencia": "Si no bancás tensión sostenida y violencia contra mujeres, se puede hacer muy pesada.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 838330,
+      "title": "Not Okay",
+      "year": 2022,
+      "conoce": true,
+      "razon": "Es una sátira sobre la fama en redes, con Zoey Deutch en el papel de una protagonista deliberadamente insoportable. La película se ríe de la obsesión por los likes sin ser complaciente con nadie.",
+      "advertencia": "Si necesitás simpatizar con la protagonista, Danni cuesta bastante: es antipática a propósito.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 544415,
+      "title": "Tigertail",
+      "year": 2020,
+      "conoce": true,
+      "razon": "Dirige Alan Yang y alterna épocas, de Taiwán a Nueva York, con un tono melancólico y contenido. Habla de inmigración, silencios y lo que no se dice en una familia.",
+      "advertencia": "Si buscás ritmo, los saltos temporales y la contemplación lenta pueden hacerla distante.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 912908,
+      "title": "Vida perra",
+      "year": 2023,
+      "conoce": true,
+      "razon": "Es una comedia de perros parlantes con Will Ferrell y Jamie Foxx, pensada para adultos. El humor es grosero y apuesta fuerte por el chiste escatológico.",
+      "advertencia": "Si pensás verla con chicos, el humor es crudo y vulgar, no es familiar.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 787298,
+      "title": "Amor al cuadrado",
+      "year": 2021,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 1317088,
+      "title": "La evaluación",
+      "year": 2025,
+      "conoce": true,
+      "razon": "Es una ciencia ficción psicológica con Alicia Vikander, Elizabeth Olsen y Himesh Patel. Casi todo ocurre en una casa, con una evaluadora que incomoda más que amenaza. Es fría y cerebral.",
+      "advertencia": "Si buscás ciencia ficción de acción, es un duelo psicológico casi encerrado en un solo lugar.",
+      "atencion": "alta"
+    },
+    {
+      "tmdb_id": 811592,
+      "title": "One shot (Misión de rescate)",
+      "year": 2021,
+      "conoce": true,
+      "razon": "Está filmada para parecer una sola toma continua, con Scott Adkins al frente. Eso le da un ritmo seguido y físico. Va directo a la acción.",
+      "advertencia": "Si buscás personajes con desarrollo, acá son piezas de acción y poco más.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 818612,
+      "title": "Temporada de bodas",
+      "year": 2022,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 1400782,
+      "title": "La vecina perfecta",
+      "year": 2025,
+      "conoce": true,
+      "razon": "Dirige Geeta Gandbhir y se arma sobre todo con grabaciones de cámaras policiales de un caso real en Florida. Muestra cómo un conflicto vecinal se carga de prejuicios. Es documental sin voz en off.",
+      "advertencia": "Es muy pesada: trabaja con material real de un hecho trágico, no es para ver de cualquier humor.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 701175,
+      "title": "El practicante",
+      "year": 2020,
+      "conoce": true,
+      "razon": "Mario Casas interpreta a un paramédico cuya obsesión celosa va creciendo. Es un thriller español sobre control y violencia en la pareja, más psicológico que de acción.",
+      "advertencia": "Si no bancás la violencia psicológica dentro de una pareja, es incómoda de ver.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 975773,
+      "title": "Pequeñas cartas indiscretas",
+      "year": 2024,
+      "conoce": true,
+      "razon": "Dirige Thea Sharrock y Olivia Colman y Jessie Buckley se divierten con insultos de época. Es una comedia con misterio y crítica a la hipocresía de un pueblo inglés, con diálogos ácidos.",
+      "advertencia": null,
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 626393,
+      "title": "Una noche de locos",
+      "year": 2020,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 1061163,
+      "title": "A Medianoche",
+      "year": 2023,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 1001865,
+      "title": "Scrooge: Cuento de Navidad",
+      "year": 2022,
+      "conoce": true,
+      "razon": "Es una versión musical animada de Netflix del cuento de Dickens, con la voz de Luke Evans. Conserva la estructura de los tres espíritus, con canciones. Para ver en familia, sin vueltas.",
+      "advertencia": null,
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 1016121,
+      "title": "Maravilloso desastre",
+      "year": 2023,
+      "conoce": true,
+      "razon": "Es un romance universitario basado en la novela de Jamie McGuire. Hay peleas clandestinas, un chico con fama de seductor y una apuesta como disparador. Apunta al público joven que ya conoce el libro.",
+      "advertencia": "Si te incomodan las relaciones controladoras presentadas como romance, Travis puede resultar difícil de defender.",
+      "atencion": "media"
+    },
+    {
+      "tmdb_id": 645757,
+      "title": "Aquella Navidad",
+      "year": 2024,
+      "conoce": true,
+      "razon": "Es una animación navideña de Netflix de Richard Curtis, basada en libros de Curtis y Rebecca Cobb. Reparte la historia entre varios personajes de un pueblo costero. Es tierna y familiar.",
+      "advertencia": null,
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 668742,
+      "title": "Padre no hay más que uno 2: la llegada de la suegra",
+      "year": 2020,
+      "conoce": true,
+      "razon": "Es una comedia familiar española de Santiago Segura, con la rutina doméstica como motor y el padre como centro del chiste. Funciona como pasatiempo de sobremesa, sin mayores exigencias.",
+      "advertencia": "Si no te gusta el humor costumbrista de Segura, los gags de familia se vuelven repetitivos.",
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 675024,
+      "title": "El Exorcismo de Carmen Farías",
+      "year": 2021,
+      "conoce": false,
+      "razon": null,
+      "advertencia": null,
+      "atencion": null
+    },
+    {
+      "tmdb_id": 615666,
+      "title": "El chico que salvó la Navidad",
+      "year": 2021,
+      "conoce": true,
+      "razon": "Es una fantasía navideña basada en el libro de Matt Haig, con Maggie Smith y Jim Broadbent. Tiene un tono de cuento clásico y bastante ternura. Funciona para ver en familia.",
+      "advertencia": null,
+      "atencion": "fondo"
+    },
+    {
+      "tmdb_id": 671295,
+      "title": "Milagro azul",
+      "year": 2021,
+      "conoce": true,
+      "razon": "Es un drama familiar con Dennis Quaid, basado en un hecho real de un torneo de pesca en México. Apuesta por la emoción simple y los personajes entrañables. Va directo a lo cálido.",
+      "advertencia": null,
+      "atencion": "fondo"
     }
   ]
 }

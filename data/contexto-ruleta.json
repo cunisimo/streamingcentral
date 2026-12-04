@@ -1,6 +1,6 @@
 {
-  "classified_at": "2026-12-04T16:11:33.138Z",
-  "total": 581,
+  "classified_at": "2026-12-04T17:32:38.876Z",
+  "total": 594,
   "rows": [
     {
       "tmdb_id": 155,
@@ -4649,6 +4649,110 @@
       "saga": "Un príncipe de Navidad - Colección",
       "requiere_contexto": true,
       "motivo": "Continúa la historia de la pareja real; depende de la anterior"
+    },
+    {
+      "tmdb_id": 3040,
+      "title": "Guardianes de la noche",
+      "year": 2004,
+      "saga": "Guardianes del....  - Colección",
+      "requiere_contexto": true,
+      "motivo": "Guardianes del día continúa directamente la trama de Guardianes de la noche"
+    },
+    {
+      "tmdb_id": 7553,
+      "title": "¡Marchando!",
+      "year": 2005,
+      "saga": "¡Marchando! - Colección",
+      "requiere_contexto": false,
+      "motivo": "Secuela de comedia con aventura nueva; se entiende sola"
+    },
+    {
+      "tmdb_id": 9674,
+      "title": "Ring 0: Birthday",
+      "year": 2000,
+      "saga": "El círculo - Colección",
+      "requiere_contexto": false,
+      "motivo": "Precuela independiente; cuenta un origen y no depende de las otras"
+    },
+    {
+      "tmdb_id": 10611,
+      "title": "La barbería",
+      "year": 2002,
+      "saga": "La barbería - Colección",
+      "requiere_contexto": false,
+      "motivo": "Secuela de comedia autoconclusiva; los personajes se presentan solos"
+    },
+    {
+      "tmdb_id": 12583,
+      "title": "Ginger Snaps III: El origen",
+      "year": 2004,
+      "saga": "Ginger Snaps Collection",
+      "requiere_contexto": false,
+      "motivo": "Precuela ambientada en el pasado, con protagonistas nuevas y trama cerrada"
+    },
+    {
+      "tmdb_id": 27621,
+      "title": "The Cheetah Girls: Un Mundo",
+      "year": 2008,
+      "saga": "The Cheetah Girls - Colección",
+      "requiere_contexto": false,
+      "motivo": "Aventura musical autónoma; los personajes se entienden sin las anteriores"
+    },
+    {
+      "tmdb_id": 601844,
+      "title": "Becky",
+      "year": 2020,
+      "saga": "Becky - Colección",
+      "requiere_contexto": false,
+      "motivo": "Se trata de una película independiente; la colección parece un error"
+    },
+    {
+      "tmdb_id": 668742,
+      "title": "Padre no hay más que uno 2: la llegada de la suegra",
+      "year": 2020,
+      "saga": "Padre no hay más que uno - Colección",
+      "requiere_contexto": false,
+      "motivo": "Comedia familiar episódica; se entiende sin la primera"
+    },
+    {
+      "tmdb_id": 722149,
+      "title": "Luther: Cae la noche",
+      "year": 2023,
+      "saga": "Luther Collection",
+      "requiere_contexto": true,
+      "motivo": "Cierra la historia de Luther, depende de la serie y su peso emocional"
+    },
+    {
+      "tmdb_id": 753453,
+      "title": "V/H/S/94",
+      "year": 2021,
+      "saga": "V/H/S - Colección",
+      "requiere_contexto": false,
+      "motivo": "Antología de terror con cortos independientes"
+    },
+    {
+      "tmdb_id": 811592,
+      "title": "One shot (Misión de rescate)",
+      "year": 2021,
+      "saga": "One Shot - Colección",
+      "requiere_contexto": false,
+      "motivo": "Thriller autoconclusivo; la relación es de universo compartido"
+    },
+    {
+      "tmdb_id": 869641,
+      "title": "Amigos pasajeros 2",
+      "year": 2023,
+      "saga": "Amigos pasajeros - Colección",
+      "requiere_contexto": false,
+      "motivo": "Comedia coral con trama propia; se entiende sin la anterior"
+    },
+    {
+      "tmdb_id": 1016121,
+      "title": "Maravilloso desastre",
+      "year": 2023,
+      "saga": "Beautiful Disaster Collection",
+      "requiere_contexto": true,
+      "motivo": "Continúa directamente la historia de pareja de la primera película"
     }
   ]
 }
