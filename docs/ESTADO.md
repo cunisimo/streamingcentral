@@ -526,8 +526,55 @@ Informe `data/ruleta-auditoria-320-2026-12-04.md`.
 - Tests: `test:ruleta` 145/145; `scripts` 225/225; suite 2759/0/10 omitidos;
   `tsc` limpio.
 
-**Siguiente paso:** decisiones del dueño sobre la auditoría; recién después, el
-SQL de carga (no generado).
+**Decisiones del dueño aplicadas y paquete SQL preparado (04/12, sin red ni Claude; NO ejecutado).**
+Commit `b0ead35` y el del paquete. El registro antes/después está en
+`supabase/propuestas/2026-12-04-carga-ruleta-300/correcciones-decisiones-2026-12-04.json`.
+- Will Ferrell: You're Welcome America (16239) → `especial-no-narrativo` en la lista editorial (con test).
+- Maravilloso desastre (1016121) → `requiere_contexto=false`. Es la primera de su saga
+  (Beautiful Wedding es la secuela); es el único miembro local de la colección 1123192
+  y la sinopsis presenta a los protagonistas. Regresión en `contexto.test.mjs`: una
+  película con posición sin determinar que es la primera local de su colección no
+  puede requerir contexto salvo con evidencia propia enumerada. Hoy hay tres: Batman:
+  El largo Halloween, Parte 2; La chica que mató a sus padres: Confesión; Luther.
+- Tully: "una niñera que parece casi demasiado buena para ser real" → "la niñera
+  nocturna que le cambia la rutina".
+- Se mantienen, verificadas:
+  - Vuelven: respaldo de Guillermo del Toro, como paráfrasis.
+  - Ya no me siento a gusto en este mundo: Gran Premio del Jurado, drama, Sundance 2017.
+  - Rich Hill: Gran Premio del Jurado, documental, Sundance 2014.
+- `Magellan TV` entra en `NOMBRES_EXCLUIDOS` (`lib/roulette-providers.ts`, con test) y
+  no da código. Un mentiroso honesto (262481) sigue servible sólo por MovistarTV.
+- Propuesta final `data/ruleta-propuesta-ampliacion-2026-12-04-1704.json`: 300 más una
+  reserva de 17 (todos los listos cargables restantes).
+  - Respecto de la 1620 salen Ferrell y Becky (Becky pasa a la reserva por el orden
+    determinístico) y entran Maravilloso desastre y Hombre lobo.
+  - 72 de 2020s, 228 anteriores, 41 de 41 cortas.
+  - Décadas: <1980 3, 80s 1, 90s 39, 2000s 95, 2010s 90, 2020s 72.
+- Auditoría repetida:
+  - integridad sin fallas;
+  - 0 alertas de texto nuevas;
+  - las filas previas de texto y contexto, idénticas;
+  - 0 títulos servibles sólo por un proveedor excluido.
+- Respaldo con hashes: `../backups-yump/ruleta-2026-12-04-pre-sql-carga300-170610`
+  (96 archivos, validado).
+- Paquete `supabase/propuestas/2026-12-04-carga-ruleta-300/` (instrucciones en su `LEEME.md`).
+  - Orden: previas → 4 partes transaccionales con comprobaciones internas (títulos,
+    294 disponibilidades, textos, 59 sagas) → posteriores. La reversión completa va aparte.
+  - Esperado: 2901 → 3201 títulos y 3000 → 3294 disponibilidades; servibles 1816 → 2116.
+  - Las 6 disponibilidades que ya existían (chips) se conservan intactas.
+  - Auditoría automática sin problemas; la reversión simulada vuelve exacto a la foto.
+- 🔴 No probado contra Postgres (no hay base local). Las huellas se calcularon en JS y
+  se recalcularon por separado desde el texto del SQL. Si difirieran, la transacción
+  aborta sin escribir.
+- Tests:
+  - `test:ruleta` 148/148;
+  - `scripts` 228/228;
+  - suite 2760/0, con 10 omitidos;
+  - `tsc` limpio;
+  - `npm run build` correcto.
+
+**Siguiente paso:** el dueño corre `00-verificaciones-previas.sql` y compara. Sólo si
+todo coincide, corre las partes 01–04 en orden y después `99`.
 
 **«Yump Play» (antes «Jugá con Don Tito») — DISEÑO APROBADO y preparación de la etapa 1 de
 implementación (21/11/2026; rama `diseno/juga-con-don-tito` desde

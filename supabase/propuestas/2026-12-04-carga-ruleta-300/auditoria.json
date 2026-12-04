@@ -1,0 +1,195 @@
+{
+ "generado_at": "2026-12-04T20:12:20.091Z",
+ "propuesta": {
+  "archivo": "data/ruleta-propuesta-ampliacion-2026-12-04-1704.json",
+  "sha256": "05218beea59de4c2b6bab0c5f4db5bb4e4910a104f134da88616b0fee54ed19b"
+ },
+ "foto": {
+  "archivo": "data/produccion-foto-2026-12-03-post-sql.json",
+  "at": "2026-12-03T20:22:27.415Z",
+  "sha256": "328b2406c906540a045704867e36bbbf5a264e4de6a279963cae8b4540f4ed03"
+ },
+ "problemas": [],
+ "ok": true,
+ "filas": {
+  "titulos": 300,
+  "disponibilidad_insertada": 294,
+  "disponibilidad_preexistente": 6,
+  "textos": 300,
+  "sagas": 59,
+  "requiere_contexto_true": 0,
+  "reserva_incluida": 0
+ },
+ "escrituras": [
+  "insert into roulette_titles",
+  "insert into title_availability",
+  "update roulette_titles"
+ ],
+ "sets": [
+  "razon = v.razon, advertencia = v.advertencia, atencion = v.atencion",
+  "collection_name = v.nombre"
+ ],
+ "sentencias_prohibidas_en_carga": [],
+ "antes": {
+  "roulette_titles": 2901,
+  "title_availability_ar": 3000,
+  "con_razon": 2759,
+  "con_advertencia": 2282,
+  "requiere_contexto": 144,
+  "excluidos": 86,
+  "servibles": {
+   "chicos": 258,
+   "corta": 276,
+   "larga": 1282,
+   "total": 1816
+  }
+ },
+ "despues": {
+  "roulette_titles": 3201,
+  "title_availability_ar": 3294,
+  "con_razon": 3059,
+  "con_advertencia": 2582,
+  "requiere_contexto": 144,
+  "excluidos": 86,
+  "servibles": {
+   "chicos": 302,
+   "corta": 298,
+   "larga": 1516,
+   "total": 2116
+  }
+ },
+ "huellas": {
+  "ta_3000_previas": "31e405dcc304d1bd74023698621c4b9d",
+  "ta_300_antes": "df616dd04f5c62f4dacb68991f89f371",
+  "ta_300_despues": "5d00b2029a47888af9a37eb28f801132",
+  "rt_2901_previas": "ac256b1856135345c2ebac0c3a51e0fc",
+  "datos_300": "f1ee85640ebd507c69c6741f3094e5c5",
+  "textos_300_tras_parte1": "8924e0f560202f6c178dc96307c4500f",
+  "textos_300_tras_parte3": "a443bd85299826937c5dd72eed1d7a53",
+  "textos_300_final": "0f6513a123ac1ed6f54e91c4f8f547cd"
+ },
+ "previasIntactas": {
+  "roulette_titles": {
+   "filas": 2901,
+   "modificadas": 0
+  },
+  "title_availability": {
+   "filas": 3000,
+   "modificadas": 0,
+   "ya_existian_entre_los_300": [
+    {
+     "tmdb_id": 5255,
+     "titulo": "Polar Express",
+     "providers": [
+      "Netflix",
+      "Amazon Prime Video",
+      "Disney Plus",
+      "Universal+ Amazon Channel"
+     ],
+     "checked_at": "2026-12-02T19:53:50.44+00:00",
+     "coincide_con_local": true,
+     "tratamiento": "se conserva (no está en la parte 2; on conflict do nothing)"
+    },
+    {
+     "tmdb_id": 142308,
+     "titulo": "Santa Can 2: Los cachorros de Santa Can",
+     "providers": [
+      "Disney Plus"
+     ],
+     "checked_at": "2026-12-02T19:53:50.44+00:00",
+     "coincide_con_local": true,
+     "tratamiento": "se conserva (no está en la parte 2; on conflict do nothing)"
+    },
+    {
+     "tmdb_id": 451500,
+     "titulo": "Santa Claus & Cia",
+     "providers": [
+      "Amazon Prime Video",
+      "MovistarTV",
+      "Pluto TV"
+     ],
+     "checked_at": "2026-12-02T19:53:50.44+00:00",
+     "coincide_con_local": true,
+     "tratamiento": "se conserva (no está en la parte 2; on conflict do nothing)"
+    },
+    {
+     "tmdb_id": 520172,
+     "titulo": "La estación de la felicidad",
+     "providers": [
+      "MovistarTV",
+      "Sony One Amazon Channel"
+     ],
+     "checked_at": "2026-12-02T19:53:50.44+00:00",
+     "coincide_con_local": true,
+     "tratamiento": "se conserva (no está en la parte 2; on conflict do nothing)"
+    },
+    {
+     "tmdb_id": 549053,
+     "titulo": "Last Christmas",
+     "providers": [
+      "Amazon Prime Video",
+      "MovistarTV",
+      "HBO Max"
+     ],
+     "checked_at": "2026-12-02T19:53:50.44+00:00",
+     "coincide_con_local": true,
+     "tratamiento": "se conserva (no está en la parte 2; on conflict do nothing)"
+    },
+    {
+     "tmdb_id": 643882,
+     "titulo": "(Re)cambio de princesa",
+     "providers": [
+      "Netflix"
+     ],
+     "checked_at": "2026-12-02T19:53:50.44+00:00",
+     "coincide_con_local": true,
+     "tratamiento": "se conserva (no está en la parte 2; on conflict do nothing)"
+    }
+   ]
+  }
+ },
+ "reversion": {
+  "borra_disponibilidad": 294,
+  "borra_titulos": 300,
+  "exacta": true
+ },
+ "servibleSoloPorExcluido": 0,
+ "disponibilidad_vencida": 0,
+ "archivos": [
+  {
+   "archivo": "00-verificaciones-previas.sql",
+   "bytes": 15021,
+   "sha256": "c249cc2f9c3b6ccaa01f06b0bdd060f11faaf4be56221fe54da0050a69d13c56"
+  },
+  {
+   "archivo": "01-parte-1-de-4-titulos.sql",
+   "bytes": 49577,
+   "sha256": "cb480f2cd948c4d4d9e99849f0ae039fcdc9707ce865c713b0cb98e6aed1afdb"
+  },
+  {
+   "archivo": "02-parte-2-de-4-disponibilidad.sql",
+   "bytes": 45945,
+   "sha256": "9a404768e221a35a61e84767fb955fc9bb7fde72261855f39d01c4afaa1b5a50"
+  },
+  {
+   "archivo": "03-parte-3-de-4-textos.sql",
+   "bytes": 125486,
+   "sha256": "5a1d635b372370d0447449e6322797bd9c8426183b5251d8004524f78ed43f4c"
+  },
+  {
+   "archivo": "04-parte-4-de-4-sagas.sql",
+   "bytes": 15847,
+   "sha256": "64669af8c7c82d9feabcd03dd50132b158e2c0d491c34f6345ab43764433d173"
+  },
+  {
+   "archivo": "90-reversion.sql",
+   "bytes": 13562,
+   "sha256": "88b5db4012758a958d4779d294699f0b2e76c0617e1738459efd3089d2ffcc5e"
+  },
+  {
+   "archivo": "99-verificaciones-posteriores.sql",
+   "bytes": 18180,
+   "sha256": "c71314c5c354c60c7796ac736bfbafdfa20fa52f262835d998248abdff80e83f"
+  }
+ ]
+}

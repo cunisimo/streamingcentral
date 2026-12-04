@@ -1,0 +1,44 @@
+{
+ "nota": "Paquete preparado localmente, NO ejecutado. Orden: 00 → 01 → 02 → 03 → 04 → 99. 90 sólo para deshacer.",
+ "archivos": [
+  {
+   "archivo": "00-verificaciones-previas.sql",
+   "bytes": 15021,
+   "sha256": "c249cc2f9c3b6ccaa01f06b0bdd060f11faaf4be56221fe54da0050a69d13c56"
+  },
+  {
+   "archivo": "01-parte-1-de-4-titulos.sql",
+   "bytes": 49577,
+   "sha256": "cb480f2cd948c4d4d9e99849f0ae039fcdc9707ce865c713b0cb98e6aed1afdb"
+  },
+  {
+   "archivo": "02-parte-2-de-4-disponibilidad.sql",
+   "bytes": 45945,
+   "sha256": "9a404768e221a35a61e84767fb955fc9bb7fde72261855f39d01c4afaa1b5a50"
+  },
+  {
+   "archivo": "03-parte-3-de-4-textos.sql",
+   "bytes": 125486,
+   "sha256": "5a1d635b372370d0447449e6322797bd9c8426183b5251d8004524f78ed43f4c"
+  },
+  {
+   "archivo": "04-parte-4-de-4-sagas.sql",
+   "bytes": 15847,
+   "sha256": "64669af8c7c82d9feabcd03dd50132b158e2c0d491c34f6345ab43764433d173"
+  },
+  {
+   "archivo": "90-reversion.sql",
+   "bytes": 13562,
+   "sha256": "88b5db4012758a958d4779d294699f0b2e76c0617e1738459efd3089d2ffcc5e"
+  },
+  {
+   "archivo": "99-verificaciones-posteriores.sql",
+   "bytes": 18180,
+   "sha256": "c71314c5c354c60c7796ac736bfbafdfa20fa52f262835d998248abdff80e83f"
+  },
+  {
+   "archivo": "auditoria.json",
+   "sha256": "e0f3976c055f7faa11f9f9d730c6ff39d43721b7d20c0c7124c266b2d883487a"
+  }
+ ]
+}

@@ -1,0 +1,87 @@
+{
+ "nota": "Decisiones del dueño sobre la auditoría de los 320 (2026-12-04). Sin Claude, sin red. Reemplazo exacto.",
+ "cambios": [
+  {
+   "tmdb_id": 16239,
+   "titulo": "Will Ferrell: You're Welcome America",
+   "archivo": "data/ruleta-exclusiones.json",
+   "campo": "excluidos",
+   "antes": null,
+   "despues": {
+    "motivo": "especial-no-narrativo",
+    "titulo": "Will Ferrell: You're Welcome America - A Final Night with George W. Bush",
+    "nota": "grabación de un espectáculo unipersonal de Broadway, no una película narrativa (decisión del dueño, 2026-12-04)",
+    "regla": "manual"
+   },
+   "motivo": "Decisión 1 del dueño: especial no narrativo."
+  },
+  {
+   "tmdb_id": 1016121,
+   "titulo": "Maravilloso desastre",
+   "archivo": "data/contexto-ruleta.json",
+   "campo": "requiere_contexto+motivo",
+   "antes": {
+    "tmdb_id": 1016121,
+    "title": "Maravilloso desastre",
+    "year": 2023,
+    "saga": "Beautiful Disaster Collection",
+    "requiere_contexto": true,
+    "motivo": "Continúa directamente la historia de pareja de la primera película"
+   },
+   "despues": {
+    "tmdb_id": 1016121,
+    "title": "Maravilloso desastre",
+    "year": 2023,
+    "saga": "Beautiful Disaster Collection",
+    "requiere_contexto": false,
+    "motivo": "Primera de su saga, se sostiene sola: presenta a Travis y Abby de cero; Beautiful Wedding es su secuela (corregido 04/12, decisión del dueño: el motivo hablaba de una primera película inexistente)"
+   },
+   "motivo": "Decisión 2 del dueño.",
+   "evidencia": [
+    "Estreno 2023-04-04 (TMDB, ruleta-estado.json); es el único miembro local de la colección 1123192 'Beautiful Disaster Collection'.",
+    "La sinopsis presenta a los protagonistas de cero ('Travis es exactamente lo que Abby necesita y quiere… evitar').",
+    "es_secuela = null (posición sin determinar): el clasificador la trató como secuela por la premisa vieja del prompt.",
+    "Beautiful Wedding (la secuela) es posterior; informado y confirmado por el dueño el 2026-12-04."
+   ]
+  },
+  {
+   "tmdb_id": 400579,
+   "titulo": "Tully",
+   "archivo": "data/copy-ruleta.json",
+   "campo": "razon",
+   "antes": "Charlize Theron se entrega a mostrar el agotamiento físico de la maternidad sin filtro, y Mackenzie Davis aparece como una niñera que parece casi demasiado buena para ser real. Diablo Cody y Jason Reitman trabajan el cansancio como tema central, no como anécdota de comedia. Funciona para quien ya tuvo hijos chicos y se va a sentir reconocido.",
+   "despues": "Charlize Theron se entrega a mostrar el agotamiento físico de la maternidad sin filtro, y Mackenzie Davis aparece como la niñera nocturna que le cambia la rutina. Diablo Cody y Jason Reitman trabajan el cansancio como tema central, no como anécdota de comedia. Funciona para quien ya tuvo hijos chicos y se va a sentir reconocido.",
+   "motivo": "Decisión 3 del dueño: 'casi demasiado buena para ser real' insinuaba el giro."
+  },
+  {
+   "tmdb_id": 349067,
+   "titulo": "Vuelven",
+   "archivo": "data/copy-ruleta.json",
+   "campo": "razon",
+   "antes": "Issa López mezcla el cuento de hadas con la violencia del narco visto desde los ojos de una nena, y el resultado impactó tanto que Guillermo del Toro la recomendó públicamente. Es fantasía y es denuncia social, sin suavizar ninguna de las dos partes.",
+   "despues": "Issa López mezcla el cuento de hadas con la violencia del narco visto desde los ojos de una nena, y el resultado impactó tanto que Guillermo del Toro la recomendó públicamente. Es fantasía y es denuncia social, sin suavizar ninguna de las dos partes.",
+   "motivo": "Decisión 4 del dueño: referencia verificada, se mantiene sin cambios.",
+   "evidencia": "Respaldada/elogiada por Guillermo del Toro; el texto lo dice como paráfrasis, sin cita textual."
+  },
+  {
+   "tmdb_id": 425591,
+   "titulo": "Ya no me siento a gusto en este mundo",
+   "archivo": "data/copy-ruleta.json",
+   "campo": "razon",
+   "antes": "Es la ópera prima de Macon Blair, con Melanie Lynskey como una mujer harta que decide hacer justicia por mano propia tras un robo. Mezcla comedia incómoda con violencia seca, sin avisar cuándo pasa de una cosa a la otra. Ganó el premio mayor de Sundance, y se nota en lo arriesgado del tono.",
+   "despues": "Es la ópera prima de Macon Blair, con Melanie Lynskey como una mujer harta que decide hacer justicia por mano propia tras un robo. Mezcla comedia incómoda con violencia seca, sin avisar cuándo pasa de una cosa a la otra. Ganó el premio mayor de Sundance, y se nota en lo arriesgado del tono.",
+   "motivo": "Decisión 4 del dueño: referencia verificada, se mantiene sin cambios.",
+   "evidencia": "Gran Premio del Jurado, drama estadounidense, Sundance 2017."
+  },
+  {
+   "tmdb_id": 250668,
+   "titulo": "Rich Hill",
+   "archivo": "data/copy-ruleta.json",
+   "campo": "razon",
+   "antes": "Es un documental observacional sobre tres chicos que crecen en la pobreza de un pueblo chico de Missouri, sin narrador ni bajada de línea. Ganó el premio mayor de documental en Sundance por cómo retrata la pobreza rural sin golpe bajo. Funciona para quien busca un documental íntimo, lejos del formato de denuncia.",
+   "despues": "Es un documental observacional sobre tres chicos que crecen en la pobreza de un pueblo chico de Missouri, sin narrador ni bajada de línea. Ganó el premio mayor de documental en Sundance por cómo retrata la pobreza rural sin golpe bajo. Funciona para quien busca un documental íntimo, lejos del formato de denuncia.",
+   "motivo": "Decisión 4 del dueño: referencia verificada, se mantiene sin cambios.",
+   "evidencia": "Gran Premio del Jurado, documental estadounidense, Sundance 2014."
+  }
+ ]
+}
