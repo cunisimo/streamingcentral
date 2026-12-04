@@ -1,0 +1,93 @@
+{
+ "at": "2026-12-04T20:43:06.698Z",
+ "conteos": {
+  "roulette_titles": 3201,
+  "title_availability_ar": 3294,
+  "con_razon": 3059,
+  "con_advertencia": 2582,
+  "requiere_contexto": 144,
+  "excluidos": 86,
+  "escenarios": {
+   "chicos": 302,
+   "corta": 298,
+   "larga": 1516
+  },
+  "reserva_en_rt": 0,
+  "reserva_en_ta": 0
+ },
+ "huellas": {
+  "datos_300": {
+   "produccion": "f1ee85640ebd507c69c6741f3094e5c5",
+   "esperado": "f1ee85640ebd507c69c6741f3094e5c5",
+   "ok": true
+  },
+  "textos_300_final": {
+   "produccion": "0f6513a123ac1ed6f54e91c4f8f547cd",
+   "esperado": "0f6513a123ac1ed6f54e91c4f8f547cd",
+   "ok": true
+  },
+  "ta_300_despues": {
+   "produccion": "5d00b2029a47888af9a37eb28f801132",
+   "esperado": "5d00b2029a47888af9a37eb28f801132",
+   "ok": true
+  },
+  "ta_3000_previas": {
+   "produccion": "31e405dcc304d1bd74023698621c4b9d",
+   "esperado": "31e405dcc304d1bd74023698621c4b9d",
+   "ok": true
+  },
+  "rt_2901_previas": {
+   "produccion": "ac256b1856135345c2ebac0c3a51e0fc",
+   "esperado": "ac256b1856135345c2ebac0c3a51e0fc",
+   "ok": true
+  },
+  "textos_previos": {
+   "produccion": "21725f12bfa5e18c983bfc2f87346128",
+   "esperado": "21725f12bfa5e18c983bfc2f87346128 (informada por el dueño)",
+   "ok": true
+  }
+ },
+ "comparacion": {
+  "entraronRt": 300,
+  "entraronSonLos300": true,
+  "salieronRt": [],
+  "cambiadasRt": [],
+  "entraronTa": 294,
+  "entraronTaSonLas294": true,
+  "salieronTa": [],
+  "cambiadasTa": [],
+  "seis": [
+   {
+    "id": 5255,
+    "igual": true
+   },
+   {
+    "id": 142308,
+    "igual": true
+   },
+   {
+    "id": 451500,
+    "igual": true
+   },
+   {
+    "id": 520172,
+    "igual": true
+   },
+   {
+    "id": 549053,
+    "igual": true
+   },
+   {
+    "id": 643882,
+    "igual": true
+   }
+  ]
+ },
+ "contraLocal": {
+  "textoDistinto": [],
+  "sagaDistinta": [],
+  "dispDistinta": [],
+  "requiereContexto300": 0,
+  "excluidos300": 0
+ }
+}

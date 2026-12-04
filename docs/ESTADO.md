@@ -573,8 +573,50 @@ Commit `b0ead35` y el del paquete. El registro antes/después está en
   - `tsc` limpio;
   - `npm run build` correcto.
 
-**Siguiente paso:** el dueño corre `00-verificaciones-previas.sql` y compara. Sólo si
-todo coincide, corre las partes 01–04 en orden y después `99`.
+**Carga manual de los 300 APLICADA en Producción por el dueño (04/12) y verificada.**
+- Informado por el dueño: las partes 01–04 terminaron bien y las diez posteriores
+  dieron lo esperado. La huella de los textos previos se conserva en `21725f12…`.
+- Comprobado por la sesión, sólo lectura, con la foto
+  `data/produccion-foto-2026-12-04-post-carga300.json` (20:42 UTC) y un GET de
+  las columnas de texto. Evidencia en
+  `supabase/propuestas/2026-12-04-carga-ruleta-300/resultado-*.json`.
+  - Totales: 3201 títulos y 3294 disponibilidades AR.
+  - Columnas editoriales: razón 3059, advertencia 2582, contexto 144, excluidos 86.
+  - Servibles: chicos 302, corta 298, larga 1516.
+  - Reserva cargada: 0.
+  - Las seis huellas, iguales a las esperadas.
+  - Contra la foto previa entraron exactamente los 300 títulos y 294 filas de
+    disponibilidad, y no cambió ninguna fila previa. Las 6 de chips quedaron
+    idénticas, con su `checked_at` incluido.
+  - Textos, sagas y disponibilidades de los 300, idénticos a los locales.
+- RPC `get_roulette_picks` con la anon key: 259 llamadas, 10 combinaciones de
+  plataformas × 3 escenarios agotando el conjunto, más otra semilla.
+  - 0 fallas en plataformas, exclusiones, contexto, reserva, título y duración.
+  - Totales con todas las plataformas: 298/1516/302.
+  - Se sirven los 300 nuevos.
+  - No se probó `/api/ruleta` de la app: llama a TMDB para enriquecer las tarjetas.
+- Reconciliación local (`--reconciliar`, sin red):
+  - pool de 3201; reserva de 419, con los 17 reemplazos incluidos;
+  - `carga_pendiente` vacía; `--generar-sql` responde "no hay nada pendiente";
+  - plan inmediato con 0 consultas de disponibilidad y 0 de datos. Las 2028 llamadas
+    estimadas son sólo de un descubrimiento nuevo, igual que antes de la carga.
+  - Las 6 filas de chips tenían proveedores idénticos pero `disp_at` local más
+    nuevo que el `checked_at` de Producción. Dejarlas pendientes habría hecho que
+    el próximo SQL reescribiera esas filas, así que se alineó el `disp_at` local a
+    Producción. Registro en `resultado-reconciliacion-6-chips.json`.
+  - `colecciones-ruleta.json` (archivo legado) no se actualiza al reconciliar: ya le
+    faltaban 242 títulos de cargas anteriores. Las sagas viven en el estado y en
+    Producción.
+- Respaldos:
+  - `../backups-yump/ruleta-2026-12-04-pre-reconciliar-carga300-174611` (99 archivos);
+  - checkpoint posterior `../backups-yump/ruleta-2026-12-04-post-carga300-174757`
+    (100 archivos, hashes validados).
+
+**Siguiente paso:** decisión del dueño sobre integrar la rama
+`feat/ruleta-ampliacion-diciembre-2026` (código: exclusiones, contexto y
+`Magellan TV` en `lib/roulette-providers.ts`, que exige deploy para verse en la
+app) y cerrar el worktree. El estado operativo (`data/`, ignorado por git) queda
+sólo en este worktree y en los respaldos.
 
 **«Yump Play» (antes «Jugá con Don Tito») — DISEÑO APROBADO y preparación de la etapa 1 de
 implementación (21/11/2026; rama `diseno/juga-con-don-tito` desde
