@@ -614,8 +614,9 @@ Commit `b0ead35` y el del paquete. El registro antes/después está en
 
 **Siguiente paso:** decisión del dueño sobre integrar la rama
 `feat/ruleta-ampliacion-diciembre-2026` (código: exclusiones, contexto y
-`Magellan TV` en `lib/roulette-providers.ts`, que exige deploy para verse en la
-app) y cerrar el worktree. El estado operativo (`data/`, ignorado por git) queda
+`Magellan TV` en `lib/roulette-providers.ts`). Ninguno de esos cambios altera lo
+que ve el usuario: `Magellan TV` ya no daba código y la app sirve los 300 desde
+Producción sin deploy. Después, cerrar el worktree. El estado operativo (`data/`, ignorado por git) queda
 sólo en este worktree y en los respaldos.
 
 **«Yump Play» (antes «Jugá con Don Tito») — DISEÑO APROBADO y preparación de la etapa 1 de
