@@ -1930,13 +1930,9 @@ body.tde-arrastrando{user-select:none;-webkit-user-select:none}
 .jt-escalon .jt-av img.jt-a{width:100%;height:100%;border-radius:50%;border:3px solid var(--jt-silver);display:block;background:var(--surface-2);box-sizing:border-box;object-fit:cover}
 /* Trofeo chico al costado del avatar: mismo recurso transparente y tratamiento que la vitrina. */
 .jt-escalon .jt-av img.jt-t,.jt-vit .jt-av img.jt-t{position:absolute;right:-14px;bottom:-6px;height:38px;width:auto;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
-/* Llamita del líder provisional (mes abierto o en revisión): al costado, sin tapar el avatar. */
+/* Podio: trofeo del mes cerrado al costado del avatar; la corona del líder va arriba (ver abajo). */
 /* Superpuesta al borde inferior derecho del círculo, anclada a .jt-av (25/11). */
 /* 26/11: dentro de un círculo negro con borde sutil, para que no se confunda con el aro dorado. */
-.jt-escalon .jt-av .jt-llama{position:absolute;right:-4px;bottom:-3px;width:21px;height:21px;box-sizing:border-box;border-radius:50%;background:#000;border:1px solid rgba(255,255,255,.28);display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.55)}
-.jt-escalon .jt-av .jt-llama svg{width:16px;height:16px;display:block}
-.jt-escalon.jt-p1 .jt-av .jt-llama{right:-4px;bottom:-3px;width:23px;height:23px}
-.jt-escalon.jt-p1 .jt-av .jt-llama svg{width:18px;height:18px}
 .jt-lider-txt{font-size:11.5px;font-weight:700;color:var(--jt-gold-2);margin-top:2px;line-height:1.25}
 .jt-escalon.jt-p1 .jt-av{width:76px;height:76px}
 .jt-escalon.jt-p1 .jt-av img.jt-a{border-color:var(--jt-gold);box-shadow:0 0 0 4px rgba(245,192,74,.2),0 0 24px rgba(245,192,74,.4)}
@@ -2236,19 +2232,13 @@ body.tde-arrastrando{user-select:none;-webkit-user-select:none}
 
 /* ---- Yump Play · navegación compacta y portada de Trivia Yump (05/12/2026) ---- */
 .jt-nav-cont{border-bottom:1px solid var(--line);background:rgba(var(--bg-rgb),.94)}
-.jt-nav{display:flex;align-items:center;gap:2px;max-width:1100px;margin:0 auto;padding:6px 10px;overflow-x:auto;scrollbar-width:none}
-.jt-nav::-webkit-scrollbar{display:none}
-.jt-nav-l{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border-radius:999px;color:var(--dim);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
-.jt-nav-l:hover{color:var(--text);background:var(--surface-2)}
-.jt-nav-l[aria-current="page"]{color:var(--text);font-weight:800}
-.jt-nav-l:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.jt-nav-inicio{color:var(--text)}
-.jt-nav-inicio svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
-.jt-nav-sep{color:var(--dim);opacity:.6;font-size:15px}
-.jt-nav-largo{display:none}
+.jt-nav{display:flex;align-items:center;max-width:1100px;margin:0 auto;padding:4px 8px}
+.jt-volver{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:999px;border:0;background:transparent;color:var(--text);cursor:pointer;text-decoration:none}
+.jt-volver:hover{background:var(--surface-2)}
+.jt-volver:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.jt-volver svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .jt-nav-aviso{max-width:1100px;margin:0 auto;padding:0 16px 8px;font-size:12.5px;color:var(--dim)}
-@media (min-width:480px){.jt-nav-largo{display:inline}}
-@media (min-width:900px){.jt-nav{padding:6px max(22px,calc((100% - 1068px)/2))}}
+@media (min-width:900px){.jt-nav{padding:4px max(14px,calc((100% - 1084px)/2))}}
 .jt-reglas-linea{margin:8px 0 0;font-size:14px;color:var(--jt-on-dim)}
 .jt-portada-res{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
 .jt-portada-res .jt-pill{background:rgba(255,255,255,.1);color:var(--jt-on);font-size:13px}
@@ -2263,3 +2253,29 @@ body.tde-arrastrando{user-select:none;-webkit-user-select:none}
 .jt-to-res-fila small{color:var(--dim);white-space:nowrap}
 .jt-cab h1,.jt-boleto h1,.jt-to-inv-txt h1,.jt-to-h2{overflow-wrap:anywhere}
 .jt-to-cab-dato{font-size:13px;opacity:.85;overflow-wrap:anywhere}
+/* Yump Play · segunda revisión (05/12/2026) */
+.jt-titulo-juegos{font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:-.01em;color:var(--accent);margin:0 0 20px}
+.jt-accesos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.jt-acceso{position:relative;display:flex;align-items:flex-end;min-height:156px;padding:12px;border-radius:18px;overflow:hidden;text-decoration:none;color:#fff;border:1px solid rgba(255,255,255,.12);background:#2a1640 url(/juegos/trivia/fondo-760.webp) center/cover no-repeat;isolation:isolate}
+.jt-acceso::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(20,10,30,.05) 30%,rgba(20,10,30,.82) 100%)}
+.jt-acceso-img{position:absolute;z-index:-2;right:6px;top:8px;height:calc(100% - 44px);max-height:128px;width:auto;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45));transition:transform .2s ease}
+.jt-acceso-t{font-family:var(--display);font-weight:800;font-size:16px;line-height:1.15;text-shadow:0 1px 3px rgba(0,0,0,.6);overflow-wrap:anywhere}
+.jt-acceso:hover .jt-acceso-img{transform:translateY(-3px) scale(1.03)}
+.jt-acceso:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.jt-acceso-img{transition:none}.jt-acceso:hover .jt-acceso-img{transform:none}}
+@media (min-width:900px){.jt-accesos{grid-template-columns:repeat(4,minmax(0,1fr))}.jt-acceso{min-height:176px}.jt-acceso-img{max-height:140px}}
+.jt-av .jt-corona{position:absolute;left:50%;top:0;transform:translate(-50%,-62%);width:28px;height:20px;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));pointer-events:none}
+.jt-av .jt-corona svg{width:100%;height:100%;display:block;overflow:visible}
+.jt-escalon.jt-p1 .jt-av .jt-corona{width:34px;height:24px}
+.jt-podio .jt-escalon .jt-av{margin-top:14px}
+.jt-mov-leyenda{margin:0 0 8px;font-size:12.5px;color:var(--dim)}
+.jt-mov{display:inline-block;min-width:2.6em;font-size:12.5px;font-weight:800;white-space:nowrap}
+.jt-mov-subio{color:#4fd08a}
+.jt-mov-bajo{color:#ff6b81}
+.jt-mov-igual{color:var(--dim)}
+.jt-mov-nuevo{color:var(--accent);font-weight:700}
+.jt-premio-titulo{font-family:var(--display);font-weight:800;font-size:26px;margin:4px 0 0;color:#fff}
+.jt-premio-acciones{display:grid;gap:14px;align-content:start}
+.jt-premio-h{font-family:var(--display);font-size:17px;margin:0 0 6px}
+.jt-reglas-sub{font-family:var(--display);font-size:15px;margin:14px 0 6px}
+.jt-reglas-sub:first-child{margin-top:4px}

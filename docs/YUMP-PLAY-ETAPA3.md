@@ -1259,3 +1259,67 @@ desbordes horizontales.
 **No verificado:** teléfonos reales, lector de pantalla, Android (la app publicada no trae Yump
 Play), WhatsApp y jugar en Producción con una cuenta registrada (no se consumió ningún intento
 real). **Próximo AAB:** toda la interfaz de Yump Play, junto con «¿Sabías que?» y «Su música».
+
+### 11.16 Segunda revisión de UX y participante que «desapareció» (05/12/2026)
+
+Pedido del dueño (05/12, tarde): investigar una participante que dejó de verse en un torneo y
+corregir ocho puntos de UX, publicados en web. Sin popup ni AAB.
+
+**Participante (investigado en Producción, sólo lectura; nada restaurado).** La cuenta dejó el
+torneo por su cuenta: hay exactamente una llamada exitosa a `torneo_salir` registrada para ella,
+la función sólo actúa sobre la propia sesión (el organizador no puede salir y nadie puede sacar a
+otro), no existe bloqueo ni expulsión, y `torneo_unirse` figura una sola vez. Su partida del 5/12
+sigue intacta en `trivia_partidas` y suma a su ranking mensual. La pantalla no tenía ningún filtro
+que la ocultara: una persona inscripta sin partidas aparece igual (verificado en la base aislada,
+en el detalle y en Mis torneos). Por ser una salida voluntaria, **no se restauró** la participación.
+**No se determinó la hora exacta** de la salida: está en los registros de API del panel de
+Supabase (`/rest/v1/rpc/torneo_salir`), que no se consultaron.
+
+**Navegación.** `NavYump` pasó a ser una flecha a la izquierda con nombre accesible «Volver» (44 px,
+foco visible) y un aviso corto opcional. Se quitaron las migas y los «Volver a…». Destinos fijos y
+seguros en enlaces directos y recargas: resultado y partida → portada de Trivia (la partida
+conserva intento y reloj); Trivia → Yump Play; Yump Play → Inicio; torneo / crear / invitación →
+Mis torneos → Trivia; ranking, premio, vitrina y archivo → Trivia; Mi vitrina → Mi cuenta. Sólo se
+usa `router.back()` cuando la entrada anterior es la portada de esta misma sesión de Next
+(`history.state.__NA`); si no, `replace`. **Bug encontrado y corregido en la prueba:** tras entrar
+por un enlace de sesión, Supabase limpia el hash y deja `history.state` en `null`; Next ignora ese
+`popstate`, así que el `back()` cambiaba la URL pero la partida seguía montada y entregaba
+preguntas.
+
+**Portadas.** Yump Play: hero a todo el ancho y el título «Juegos» en negrita y naranja de la
+paleta, con aire antes de las tarjetas. Trivia: hero y desafío; racha (sin la frase de
+«Reconocimiento personal»); premio; cuatro módulos con imagen y título — Mis torneos (lleva a su
+pantalla, sin listar torneos), Don Tito de Oro, Vitrina de campeones (la pública) y Archivo de
+desafíos — con imágenes propias optimizadas (`public/juegos/trivia/mod-*.webp`, 12–30 KB, generadas
+por `scripts/juegos/generar-modulos-trivia.mjs`); resumen del ranking mensual; «Cómo se juega» al
+final, cerrado.
+
+**Corona del líder.** Reemplaza la llama: SVG en la línea visual de Yump, sobre el borde superior
+del círculo, sin tapar la cara ni recortarse. Meses abiertos o finalizando: líder provisional; con
+empate, todos los primeros la llevan. Meses cerrados: sólo el Don Tito de Oro, sin corona. La
+racha conserva su fuego.
+
+**Movimiento en el ranking mensual completo** (migración **030**, aditiva, APLICADA en Producción
+el 05/12; bajada `030_..._down.sql` probada en la base aislada, restaura exactamente la 027). La
+posición de ayer se RECALCULA en la misma consulta con los totales por partida de los desafíos
+con `fecha < trivia_hoy_ar()` y las mismas reglas de puntaje, tiempo y empate: **sin tabla de
+fotos, sin tarea programada y sin costo de infraestructura**. Sólo en el mes en curso y abierto
+(`con_movimiento`); cada fila trae `ayer` (nulo = «Nuevo»). La tabla muestra «▲ n», «▼ n», «–» o
+«Nuevo» con texto para lectores, y la leyenda «Cambio respecto de ayer» una sola vez. Meses
+cerrados: nada. Comprobado: suma de control de `prosrc` igual en la base aislada y en Producción,
+permisos `anon`/`authenticated` intactos y una llamada de sólo lectura con `con_movimiento` y
+`ayer`.
+
+**Don Tito de Oro.** Título, imagen del premio y acciones visibles; un acordeón cerrado «Sobre el
+Don Tito de Oro» con «Qué recibe quien gana», «Cuándo se entrega» y «Qué no incluye».
+
+**Verificado en la base aislada** (375 y 1280 px): módulos sin desborde; corona simple y con
+empate; noviembre cerrado con dos trofeos y sin corona ni movimiento; movimiento ▲, ▼, –, empate y
+«Nuevo»; participante sin partidas en el detalle y en Mis torneos; cadena de flechas torneo → Mis
+torneos → Trivia → Yump Play → Inicio; resultado desde la portada y por enlace directo; partida con
+aviso, flecha a la portada y la pregunta en curso con su reloj sin cambios. Los datos de prueba se
+limpiaron después. Tests, `tsc` y build limpios.
+
+**No verificado:** teléfonos reales, Android, lector de pantalla, jugar en Producción con una
+cuenta registrada y la hora exacta de la salida de la participante. **Próximo AAB:** toda la
+interfaz de Yump Play, junto con «¿Sabías que?» y «Su música».

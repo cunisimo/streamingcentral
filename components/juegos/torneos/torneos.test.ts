@@ -127,8 +127,10 @@ test("Mi vitrina: tarjetas por juego con premios, grupos por tipo, regreso visib
   assert.match(VITRINA, /tarjetasVitrina\(victorias, JUEGOS_VITRINA\)/);
   assert.match(VITRINA, /JUEGOS\.map\(\(j\) => \(\{ id: j\.id, nombre: j\.nombre, imagen: j\.imagen \}\)\)/);
   assert.match(VITRINA, /coleccionDeJuego\(victorias, juego\.id, TIPOS_PREMIO\)/);
-  assert.match(VITRINA, /‹ Volver a Mi vitrina/);
-  assert.match(VITRINA, /migas=\{\["\/cuenta", "Mi cuenta"\]\}/);
+  // 05/12: la flecha «Volver» reemplazó a las migas y al «‹ Volver a Mi vitrina».
+  assert.match(VITRINA, /<NavYump volver="\/cuenta" \/>/);
+  assert.match(VITRINA, /<NavYump volver="\/cuenta\/vitrina" \/>/);
+  assert.doesNotMatch(VITRINA, /Volver a Mi vitrina|migas=/);
   assert.match(VITRINA, /<h2>Tu primer premio te espera<\/h2>/);
   assert.match(VITRINA, /href="\/jugar">Explorar Yump Play</);
   assert.match(VITRINA, /Sólo vos ves tu vitrina\./);

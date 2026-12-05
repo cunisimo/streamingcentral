@@ -1,7 +1,7 @@
 "use client";
 // «Yump Play» · la COMPETENCIA de Trivia Yump en su propia portada (/jugar/trivia):
-// el ranking CORTO del mes, la racha, el resumen de Mis torneos, los enlaces al Don Tito de
-// Oro, la vitrina y el archivo (05/12/2026), y la PRESENTACIÓN del premio a quien lo ganó (una sola vez:
+// el ranking CORTO del mes, la racha, los accesos con imagen a Mis torneos, Don Tito de Oro,
+// la vitrina de campeones y el archivo (05/12/2026), y la PRESENTACIÓN del premio a quien lo ganó (una sola vez:
 // se marca vista al compartir, ver el premio o cerrar; después queda en la vitrina y
 // en Mi vitrina). Se pide al abrir la portada de la trivia, nunca en segundo
 // plano. La portada general de Yump Play no lo muestra ni lo consulta (25/11/2026).
@@ -10,8 +10,6 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/components/AuthContext";
 import { compartir } from "@/lib/compartir-accion";
 import { mensajePremio, mesLargo, premiosSinPresentar, tiempoMes, type PremioPropio, type Ranking } from "@/lib/trivia/ranking-nucleo";
-import type { MisTorneos } from "@/lib/torneos/tipos";
-import { EstadoChip, rutaTorneo } from "@/components/juegos/torneos/TorneoPiezas";
 import { Podio, TROFEO, useClienteTrivia } from "./RankingPiezas";
 import { leerIntentos, type Store } from "@/lib/trivia/intentos-nucleo";
 import { rachaInvitado, textoRacha } from "@/lib/trivia/racha-nucleo";
@@ -35,8 +33,7 @@ export function Racha() {
     return () => { vivo = false; };
   }, [api, ready, user]);
   if (!r || r.dias < 1) return null;
-  return (<div className="jt-racha"><span aria-hidden="true">🔥</span><span><b>{textoRacha(r.dias)}{r.local ? " en este dispositivo" : ""}</b>
-    <small>{r.local ? "Reconocimiento personal: no suma puntos y no se transfiere a una cuenta." : "Reconocimiento personal: no suma puntos."}</small></span></div>);
+  return (<div className="jt-racha"><span aria-hidden="true">🔥</span><span><b>{textoRacha(r.dias)}{r.local ? " en este dispositivo" : ""}</b></span></div>);
 }
 
 export function PresentacionPremio() {
@@ -85,37 +82,21 @@ export default function CompetenciaTrivia() {
   </section>);
 }
 
-/** Resumen de «Mis torneos» en la portada: los que siguen abiertos (hasta tres), con acceso a
- *  cada uno y a la lista completa. Una lectura al abrir (`torneo_mis`), sólo con sesión. */
-export function ResumenTorneos() {
-  const api = useClienteTrivia();
-  const { user, ready } = useAuth();
-  const [m, setM] = useState<MisTorneos | null>(null);
-  useEffect(() => {
-    if (!ready || !user) { setM(null); return; }
-    api.torneosMios().then(setM).catch(() => setM(null));
-  }, [api, ready, user]);
-  if (!ready) return null;
-  const abiertos = m?.torneos.filter((x) => x.estado !== "terminado") ?? [];
-  return (<section aria-labelledby="h-res-torneos">
-    <div className="jt-sec-h"><h2 id="h-res-torneos">Mis torneos</h2></div>
-    {!user ? <p className="jt-nota">Con una cuenta podés armar un torneo con tu gente usando la trivia de cada día.</p>
-      : !m ? null
-      : abiertos.length === 0 ? <p className="jt-nota">No estás en ningún torneo abierto.</p>
-      : <div className="jt-to-res-lista">{abiertos.slice(0, 3).map((x) => (
-        <Link key={x.id} className="jt-to-res-fila" href={rutaTorneo(x.id)}>
-          <span className="jt-to-res-n">{x.nombre}</span>
-          {x.mi?.pos && x.estado !== "pendiente" ? <small>Vas {x.mi.pos}.º</small> : <EstadoChip e={x.estado} />}
-        </Link>))}</div>}
-    <div className="jt-fila-btn"><Link className="jt-btn jt-btn-sec jt-btn-ch" href="/jugar/torneos">{user && abiertos.length > 3 ? `Ver mis ${m!.torneos.length} torneos` : "Ver Mis torneos"}</Link></div>
-  </section>);
-}
-
-/** Destinos secundarios de Trivia Yump: el premio del mes, la vitrina y el archivo. */
-export function MasDeTrivia() {
-  return (<nav className="jt-mas-trivia" aria-label="Más de Trivia Yump">
-    <Link href="/jugar/trivia/premio">Don Tito de Oro</Link>
-    <Link href="/jugar/trivia/vitrina">Vitrina de campeones</Link>
-    <Link href="/jugar/trivia/archivo">Archivo de desafíos</Link>
+/** Accesos de la portada de Trivia Yump (05/12/2026, segunda revisión): cuatro módulos con
+ *  imagen y título, con la identidad de Yump (fondo de la trivia e ilustraciones aprobadas, sin
+ *  texto agregado). «Mis torneos» lleva a su pantalla (no se listan torneos acá) y «Vitrina de
+ *  campeones» es la PÚBLICA de la trivia, no «Mi vitrina» (la personal, en Mi cuenta). */
+const ACCESOS: { href: string; titulo: string; img: string }[] = [
+  { href: "/jugar/torneos", titulo: "Mis torneos", img: "/juegos/trivia/mod-torneos.webp" },
+  { href: "/jugar/trivia/premio", titulo: "Don Tito de Oro", img: "/juegos/trivia/mod-premio.webp" },
+  { href: "/jugar/trivia/vitrina", titulo: "Vitrina de campeones", img: "/juegos/trivia/mod-vitrina.webp" },
+  { href: "/jugar/trivia/archivo", titulo: "Archivo de desafíos", img: "/juegos/trivia/mod-archivo.webp" },
+];
+export function AccesosTrivia() {
+  return (<nav className="jt-accesos" aria-label="Más de Trivia Yump">
+    {ACCESOS.map((a) => (<Link key={a.href} className="jt-acceso" href={a.href}>
+      <img className="jt-acceso-img" src={a.img} alt="" loading="lazy" decoding="async" />
+      <span className="jt-acceso-t">{a.titulo}</span>
+    </Link>))}
   </nav>);
 }

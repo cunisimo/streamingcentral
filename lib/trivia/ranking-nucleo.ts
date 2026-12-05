@@ -16,6 +16,9 @@ export interface FilaRanking {
   avatar: string | null;
   /** La cuenta se eliminó: el puesto se conserva sin nombre ni avatar (P-09). */
   eliminada: boolean;
+  /** 030: puesto al cierre del desafío de ayer (hora argentina); null = sin referencia. Sólo
+   *  viene en el mes en curso (`con_movimiento`); una base sin 030 no lo manda. */
+  ayer?: number | null;
 }
 
 export type EstadoMes = "en_curso" | "en_revision" | "cerrado";
@@ -29,6 +32,28 @@ export interface Ranking {
   yo: FilaRanking | null;
   con_sesion: boolean;
   meses: string[];
+  /** 030: true sólo en el mes en curso. Sin el campo (base anterior), no se muestra movimiento. */
+  con_movimiento?: boolean;
+}
+
+/** Movimiento respecto del puesto al cierre de ayer. Nunca se deduce del orden actual ni de lo
+ *  guardado en un dispositivo: sale sólo de `ayer`, que calcula la base. Sin referencia →
+ *  «nuevo» (no afirma que mantuvo el puesto). */
+export type Movimiento = { tipo: "nuevo" } | { tipo: "igual" } | { tipo: "subio" | "bajo"; puestos: number };
+export function movimiento(f: Pick<FilaRanking, "pos" | "ayer">): Movimiento {
+  if (f.ayer == null) return { tipo: "nuevo" };
+  const d = f.ayer - f.pos;
+  return d === 0 ? { tipo: "igual" } : d > 0 ? { tipo: "subio", puestos: d } : { tipo: "bajo", puestos: -d };
+}
+
+/** Texto accesible del movimiento (el visual usa flecha + número, no sólo color). */
+export function textoMovimiento(m: Movimiento): string {
+  switch (m.tipo) {
+    case "nuevo": return "Nuevo: sin puesto ayer";
+    case "igual": return "Mismo puesto que ayer";
+    case "subio": return `Subió ${m.puestos} ${m.puestos === 1 ? "puesto" : "puestos"}`;
+    case "bajo": return `Bajó ${m.puestos} ${m.puestos === 1 ? "puesto" : "puestos"}`;
+  }
 }
 
 export interface GanadorVitrina { aciertos: number; decimas: number; partidas: number; nombre: string | null; avatar: string | null; eliminada: boolean }

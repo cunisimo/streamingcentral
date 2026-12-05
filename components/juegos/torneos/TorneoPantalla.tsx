@@ -39,7 +39,7 @@ export default function TorneoPantalla() {
 }
 
 function SinTorneo({ texto }: { texto: string }) {
-  return (<div className="jt"><NavYump /><Cabecera migas={["/jugar/torneos", "Mis torneos"]} kicker={NOMBRE_JUEGO.trivia} titulo="Torneo" ilus="ninguna" />
+  return (<div className="jt"><NavYump volver="/jugar/torneos" /><Cabecera kicker={NOMBRE_JUEGO.trivia} titulo="Torneo" ilus="ninguna" />
     <Envoltura><div className="jt-aviso jt-sec" role="alert">{texto}</div>
       <div className="jt-fila-btn"><Link className="jt-btn jt-btn-sec" href="/jugar/torneos">Ir a Mis torneos</Link></div></Envoltura></div>);
 }
@@ -56,7 +56,7 @@ function Torneo({ id }: { id: string }) {
 
   if (ready && !user) return <SinTorneo texto="Para ver el torneo necesitás iniciar sesión." />;
   if (error && !t) return <SinTorneo texto={error} />;
-  if (!t) return <div className="jt"><NavYump /><Envoltura><Cargando /></Envoltura></div>;
+  if (!t) return <div className="jt"><NavYump volver="/jugar/torneos" /><Envoltura><Cargando /></Envoltura></div>;
 
   const org = t.soy_organizador;
   const conResultados = t.estado !== "pendiente";
@@ -82,8 +82,8 @@ function Torneo({ id }: { id: string }) {
   if (org && t.estado === "pendiente") items.push(["Cancelar el torneo", () => setDlg("cancelar")]);
 
   const bienvenida = t.estado === "pendiente" || t.estado === "activo";
-  return (<div className="jt"><NavYump />
-    <Cabecera migas={["/jugar/torneos", "Mis torneos"]} kicker={`Torneo · ${NOMBRE_JUEGO[t.juego]}`}
+  return (<div className="jt"><NavYump volver="/jugar/torneos" />
+    <Cabecera kicker={`Torneo · ${NOMBRE_JUEGO[t.juego]}`}
       titulo={bienvenida ? `Bienvenido al torneo “${t.nombre}”` : t.nombre}
       bajada={bienvenida ? "Poné a prueba tu lado cinéfilo. Cada acierto suma y cada segundo cuenta." : undefined} ilus="ninguna"
       meta={<><EstadoChip e={t.estado} /><span className="jt-to-cab-dato">{textoPeriodo(t)} · {quienOrganiza}</span>{org && <OpcionesTorneo items={items} />}</>} />

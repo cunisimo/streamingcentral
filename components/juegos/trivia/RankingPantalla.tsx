@@ -7,7 +7,7 @@
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { useAuth } from "@/components/AuthContext";
-import { mesLargo, mesSiguiente, mesTitulo, nombreVisible, tiempoMes, yoEnFilas, type FilaRanking, type Ranking } from "@/lib/trivia/ranking-nucleo";
+import { mesLargo, mesSiguiente, mesTitulo, movimiento, nombreVisible, textoMovimiento, tiempoMes, yoEnFilas, type FilaRanking, type Ranking } from "@/lib/trivia/ranking-nucleo";
 import { mensajeDe } from "./Recorrido";
 import NavYump from "@/components/juegos/NavYump";
 import { Cabecera, Podio, PosC, SubnavTrivia, avatarSrc, useClienteTrivia } from "./RankingPiezas";
@@ -33,7 +33,14 @@ function ReglasRanking() {
   </section>);
 }
 
-function FilaTabla({ f, cerrado }: { f: FilaRanking; cerrado: boolean }) {
+/** Indicador de movimiento: flecha + cantidad (o guion, o «Nuevo») y su texto para lectores. */
+function Mov({ f }: { f: FilaRanking }) {
+  const m = movimiento(f);
+  const visual = m.tipo === "nuevo" ? "Nuevo" : m.tipo === "igual" ? "–" : `${m.tipo === "subio" ? "▲" : "▼"} ${m.puestos}`;
+  return <span className={`jt-mov jt-mov-${m.tipo}`} title={textoMovimiento(m)}><span aria-hidden="true">{visual}</span><span className="sr">{textoMovimiento(m)}</span></span>;
+}
+
+function FilaTabla({ f, cerrado, conMov }: { f: FilaRanking; cerrado: boolean; conMov: boolean }) {
   const clase = f.yo ? "jt-yo" : f.pos <= 3 ? `jt-o${f.pos}` : "";
   return (<tr className={f.yo ? "jt-yo" : ""}>
     <td className="jt-pos"><PosC n={f.pos} clase={clase} />{f.empate && <abbr className="jt-empate-m" title="Empate exacto">=</abbr>}</td>
@@ -42,6 +49,7 @@ function FilaTabla({ f, cerrado }: { f: FilaRanking; cerrado: boolean }) {
     <td className="jt-num">{f.aciertos}</td>
     <td className="jt-num">{tiempoMes(f.decimas)}</td>
     <td className="jt-num">{f.partidas}</td>
+    {conMov && <td className="jt-num"><Mov f={f} /></td>}
   </tr>);
 }
 
@@ -61,8 +69,10 @@ export default function RankingPantalla() {
   }, [api, mes, ready]);
 
   const cerrado = r?.estado === "cerrado";
+  // Movimiento respecto de ayer: sólo en el mes en curso (030). Un mes en revisión o cerrado no lo muestra.
+  const conMov = !!r?.con_movimiento;
   const bajada = r ? `${mesTitulo(r.mes)} · ${r.participantes.toLocaleString("es-AR")} ${r.participantes === 1 ? "participante" : "participantes"}` : "";
-  return (<div className="jt"><NavYump />
+  return (<div className="jt"><NavYump volver="/jugar/trivia" />
     <Cabecera kicker="Trivia Yump" titulo="Ranking del mes" bajada={bajada} />
     <SubnavTrivia actual="ranking" />
     <div className="jt-wrap" style={{ maxWidth: 1100, paddingBottom: 24 }}>
@@ -81,10 +91,13 @@ export default function RankingPantalla() {
         {r.filas.length === 0 ? <p className="jt-nota jt-sec">Todavía nadie terminó una partida competitiva en {mesLargo(r.mes)}.</p> : (
           <div className="jt-rank-top jt-sec">
             <Podio r={r} />
-            <section className="jt-card jt-tabla-card"><table className="jt-tabla"><caption className="sr">Primeros puestos del ranking mensual de la trivia</caption>
-              <thead><tr><th>#</th><th>Jugador</th><th className="jt-num">Aciertos</th><th className="jt-num">Tiempo</th><th className="jt-num" title="Partidas jugadas">Part.</th></tr></thead>
-              <tbody>{r.filas.map((f, i) => <FilaTabla key={i} f={f} cerrado={cerrado} />)}
-                {r.yo && !yoEnFilas(r) && (<><tr className="jt-corte" aria-hidden="true"><td colSpan={5}>···</td></tr><FilaTabla f={{ ...r.yo, yo: true }} cerrado={cerrado} /></>)}</tbody></table></section>
+            <section className="jt-card jt-tabla-card">
+              {conMov && <p className="jt-mov-leyenda" id="mov-leyenda">Cambio respecto de ayer</p>}
+              <table className="jt-tabla"><caption className="sr">Primeros puestos del ranking mensual de la trivia</caption>
+              <thead><tr><th>#</th><th>Jugador</th><th className="jt-num">Aciertos</th><th className="jt-num">Tiempo</th><th className="jt-num" title="Partidas jugadas">Part.</th>
+                {conMov && <th className="jt-num" aria-labelledby="mov-leyenda"><span aria-hidden="true">±</span></th>}</tr></thead>
+              <tbody>{r.filas.map((f, i) => <FilaTabla key={i} f={f} cerrado={cerrado} conMov={conMov} />)}
+                {r.yo && !yoEnFilas(r) && (<><tr className="jt-corte" aria-hidden="true"><td colSpan={conMov ? 6 : 5}>···</td></tr><FilaTabla f={{ ...r.yo, yo: true }} cerrado={cerrado} conMov={conMov} /></>)}</tbody></table></section>
           </div>)}
         <ReglasRanking />
         {r.con_sesion ? (r.yo

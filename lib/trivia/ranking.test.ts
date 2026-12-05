@@ -96,31 +96,31 @@ test("migración 027: reglas y permisos fijados en el SQL", () => {
   for (const t of ["trivia_premios", "trivia_ranking_final", "trivia_meses", "trivia_mensual", "trivia_desafios_totalizados", "trivia_partida_totales"]) assert.ok(down.includes(`drop table if exists ${t};`), t);
 });
 
-test("ajustes visuales de la etapa 2: reglas en acordeón, llamita del líder provisional y respuestas desplegables", () => {
+test("ajustes visuales de la etapa 2: reglas en acordeón, corona del líder provisional y respuestas desplegables", () => {
   const leer = (p: string) => readFileSync(new URL(`../../components/juegos/trivia/${p}`, import.meta.url), "utf8");
   const ranking = leer("RankingPantalla.tsx");
   // Reglas: acordeón cerrado por defecto, con aria-expanded, conservando la explicación del tiempo.
   assert.match(ranking, /function ReglasRanking\(\)[\s\S]*useState\(false\)[\s\S]*aria-expanded=\{abierto\}[\s\S]*Cómo funciona el ranking/);
   assert.ok(ranking.includes("se redondea una sola vez, al final"));
-  // Llamita sólo en meses no cerrados (en curso o en revisión); el trofeo sólo en cerrados.
+  // Corona (antes llamita, 05/12) sólo en meses no cerrados (en curso o en revisión); el trofeo sólo en cerrados.
   assert.ok(leer("RankingPiezas.tsx").includes("trofeo={cerrado && fila.pos === 1} lider={!cerrado && fila.pos === 1}"));
   assert.ok(ranking.includes("<Podio r={r} />"));
-  assert.match(leer("RankingPiezas.tsx"), /\{!trofeo && lider && <Llamita \/>\}/);
+  assert.match(leer("RankingPiezas.tsx"), /\{!trofeo && lider && <Corona \/>\}/);
   // Respuestas: botón con aria-expanded/aria-controls y la indicación que cambia al abrir.
   const recorrido = leer("Recorrido.tsx");
   assert.match(recorrido, /<button type="button" aria-expanded=\{ab\} aria-controls=\{det\}/);
   assert.ok(recorrido.includes(`"Ver respuesta correcta"`) && recorrido.includes(`"Ocultar respuesta"`));
 });
 
-test("ajustes finales de la etapa 2: llamita sobre el borde, previa del invitado y volver desde el archivo", () => {
+test("ajustes finales: corona sobre el borde superior del avatar, previa del invitado y volver desde el archivo", () => {
   const leer = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
-  // Llamita anclada al contenedor del avatar, superpuesta al borde inferior derecho (no lejos).
+  // 05/12: la corona va centrada sobre el borde SUPERIOR del círculo (no tapa la cara) y el
+  // podio deja lugar arriba para que no se recorte. El fuego queda sólo para la racha.
   const css = leer("app/globals.css");
-  const llama = /\.jt-escalon \.jt-av \.jt-llama\{position:absolute;right:(-?\d+)px;bottom:(-?\d+)px/.exec(css);
-  assert.ok(llama && Number(llama[1]) >= -10 && Number(llama[2]) >= -8, "llamita sobre el borde");
-  // 26/11: dentro de un círculo negro con borde sutil, la llama centrada.
-  assert.match(css, /\.jt-escalon \.jt-av \.jt-llama\{[^}]*border-radius:50%;background:#000;border:1px solid [^;]+;display:grid;place-items:center/);
-  assert.match(leer("components/juegos/trivia/RankingPiezas.tsx"), /<span className="jt-llama" role="img" aria-label="Líder provisional"/);
+  assert.match(css, /\.jt-av \.jt-corona\{position:absolute;left:50%;top:0;transform:translate\(-50%,-62%\)/);
+  assert.match(css, /\.jt-podio \.jt-escalon \.jt-av\{margin-top:14px\}/);
+  assert.ok(!css.includes(".jt-llama"));
+  assert.match(leer("components/juegos/trivia/RankingPiezas.tsx"), /<span className="jt-corona" role="img" aria-label="Líder provisional"/);
   // 05/12: la previa del invitado se reemplazó por la portada con una línea compacta de reglas
   // (valores del desafío y de la regla del juego, nunca un «20» fijo) y el login primero.
   const trivia = leer("components/juegos/trivia/TriviaPantalla.tsx");
@@ -128,22 +128,37 @@ test("ajustes finales de la etapa 2: llamita sobre el borde, previa del invitado
   assert.ok(!trivia.includes("20 segundos"));
   const libre = trivia.slice(trivia.indexOf(`case "libre"`), trivia.indexOf(`case "empezada"`));
   assert.ok(libre.indexOf("Iniciar sesión y competir") < libre.indexOf("Jugar la trivia de hoy como invitado"));
-  // Archivo: «Volver a Trivia Yump» arriba, como botón secundario, antes del listado.
+  // Archivo (05/12): la flecha «Volver» lleva a Trivia Yump; desde una práctica, a la lista.
   const archivo = leer("components/juegos/trivia/ArchivoPantalla.tsx");
-  const volver = archivo.indexOf("Volver a Trivia Yump");
-  assert.ok(volver > 0 && volver < archivo.indexOf("lista?.map") && archivo.includes(`className="jt-btn jt-btn-sec jt-btn-ch jt-volver-hoy" href="/jugar/trivia"`));
-  assert.equal(archivo.split("Volver a Trivia Yump").length, 2);
+  assert.ok(archivo.includes(`<NavYump volver="/jugar/trivia" />`));
+  assert.match(archivo, /<NavYump volver=\{\(\) => \{ history\.replaceState\(history\.state, "", location\.pathname\); setJuego\(null\); \}\} \/>/);
+  assert.doesNotMatch(archivo, /Volver a Trivia Yump|Volver al archivo/);
 });
 
 test("cada juego contiene su competencia: la portada general no muestra ni consulta la de la trivia", () => {
   const leer = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
   const area = leer("components/juegos/AreaPantalla.tsx");
   for (const x of ["CompetenciaTrivia", "PresentacionPremio", "AreaTrivia", ".ranking(", ".misPremios(", ".vitrina(", ".racha(", "premioVisto"]) assert.ok(!area.includes(x), x);
-  // La portada de la trivia reúne el desafío, la celebración, Mis torneos y el ranking corto.
+  // La portada de la trivia (05/12, segunda revisión): desafío, motivadores, accesos con imagen,
+  // ranking corto y, al final, «Cómo se juega».
   const trivia = leer("components/juegos/trivia/TriviaPantalla.tsx");
-  assert.match(trivia, /function Portada\([\s\S]*\{desafio\}[\s\S]*<ComoSeJuega [\s\S]*<PresentacionPremio \/>[\s\S]*<ResumenTorneos \/>[\s\S]*<CompetenciaTrivia \/>/);
+  assert.match(trivia, /function Portada\([\s\S]*\{desafio\}[\s\S]*<Racha \/>[\s\S]*<PresentacionPremio \/>[\s\S]*<AccesosTrivia \/>[\s\S]*<CompetenciaTrivia \/>[\s\S]*<ComoSeJuega /);
   // La vitrina es de la trivia; /jugar/vitrina queda como alias.
   assert.ok(leer("app/jugar/trivia/vitrina/page.tsx").includes("VitrinaPantalla"));
   assert.ok(leer("app/jugar/vitrina/page.tsx").includes("VitrinaPantalla"));
   assert.ok(!leer("components/juegos/trivia/CompetenciaTrivia.tsx").includes(`href="/jugar/vitrina"`));
+});
+
+test("movimiento: sube, baja, igual, nuevo; nunca desde el orden actual", async () => {
+  const { movimiento, textoMovimiento } = await import("./ranking-nucleo.ts");
+  assert.deepEqual(movimiento({ pos: 1, ayer: 2 }), { tipo: "subio", puestos: 1 });
+  assert.deepEqual(movimiento({ pos: 3, ayer: 1 }), { tipo: "bajo", puestos: 2 });
+  assert.deepEqual(movimiento({ pos: 2, ayer: 2 }), { tipo: "igual" });
+  assert.deepEqual(movimiento({ pos: 4, ayer: null }), { tipo: "nuevo" });
+  assert.deepEqual(movimiento({ pos: 4 }), { tipo: "nuevo" });
+  // Empate de ayer en el 2.º puesto que hoy queda 2.º: mismo puesto (no «subió»).
+  assert.deepEqual(movimiento({ pos: 2, ayer: 2 }), { tipo: "igual" });
+  assert.equal(textoMovimiento({ tipo: "subio", puestos: 1 }), "Subió 1 puesto");
+  assert.equal(textoMovimiento({ tipo: "bajo", puestos: 3 }), "Bajó 3 puestos");
+  assert.equal(textoMovimiento({ tipo: "nuevo" }), "Nuevo: sin puesto ayer");
 });

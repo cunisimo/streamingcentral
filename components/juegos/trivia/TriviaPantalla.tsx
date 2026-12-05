@@ -30,7 +30,7 @@ import { PREGUNTAS, desafioPedido, msHastaReintentar, pasoAlReanudar, type Paso 
 import { juegoDeCuenta, juegoDeInvitado, pasoInvitado, type Juego } from "@/lib/trivia/juegos-motor";
 import { formatearDecimas } from "@/lib/trivia/tiempo-nucleo";
 import Recorrido, { Boleto, ResultadoTrivia, fechaCorta, mensajeDe } from "./Recorrido";
-import CompetenciaTrivia, { MasDeTrivia, PresentacionPremio, Racha, ResumenTorneos } from "./CompetenciaTrivia";
+import CompetenciaTrivia, { AccesosTrivia, PresentacionPremio, Racha } from "./CompetenciaTrivia";
 import NavYump, { Acordeon } from "../NavYump";
 
 const almacen = (): Store | null => { try { return typeof window !== "undefined" ? window.localStorage : null; } catch { return null; } };
@@ -56,7 +56,7 @@ type VistaUrl = "partida" | "resultado" | null;
 
 export default function TriviaPantalla() {
   // `useSearchParams` exige <Suspense> bajo `output: "export"`.
-  return <Suspense fallback={<div className="jt"><NavYump actual="trivia" /><div className="jt-wrap"><p className="jt-nota" role="status" style={{ marginTop: 16 }}>Cargando…</p></div></div>}><Trivia /></Suspense>;
+  return <Suspense fallback={<div className="jt"><NavYump volver="/jugar" /><div className="jt-wrap"><p className="jt-nota" role="status" style={{ marginTop: 16 }}>Cargando…</p></div></div>}><Trivia /></Suspense>;
 }
 
 /** El resultado puede tardar unos segundos en estar listo tras la última pregunta. */
@@ -82,7 +82,20 @@ function Trivia() {
   const [estado, setEstado] = useState<Estado>({ tipo: "cargando" });
   // Durante la partida la navegación avisa que el reloj sigue (sin impedir salir).
   const [enCurso, setEnCurso] = useState(false);
-  const ir = useCallback((v: VistaUrl) => router.push(v ? `${ruta}?vista=${v}` : ruta), [router, ruta]);
+  // `desdePortada`: la vista actual (partida o resultado) se abrió con un push desde la portada
+  // en este montaje Y esa entrada del historial es de Next (`__NA`). Entonces la flecha «Volver»
+  // hace un back real (sin duplicar la portada). Si no —enlace directo, recarga, o una entrada que
+  // reescribió otro código, como la limpieza del `#access_token` del inicio de sesión—, reemplaza
+  // la URL por la portada: con `history.state` nulo el router de Next ignora el popstate, la URL
+  // cambiaba y la partida seguía montada (medido el 05/12).
+  const desdePortada = useRef(false);
+  const ir = useCallback((v: VistaUrl) => {
+    desdePortada.current = v !== null && !!(window.history.state as { __NA?: boolean } | null)?.__NA;
+    router.push(v ? `${ruta}?vista=${v}` : ruta);
+  }, [router, ruta]);
+  const aPortada = useCallback(() => {
+    if (desdePortada.current) { desdePortada.current = false; router.back(); } else router.replace(ruta);
+  }, [router, ruta]);
 
   const deCuenta = useCallback(async (partida: string, desafio: number | null, kicker?: string): Promise<Estado> => {
     const e = await api.estado(partida);
@@ -125,7 +138,7 @@ function Trivia() {
 
   useEffect(() => { if (ready) void decidir(); }, [ready, decidir]);
 
-  // Al dejar la vista de la partida (por la navegación, «Volver a Trivia Yump» o el «atrás»),
+  // Al dejar la vista de la partida (por la flecha «Volver» o el «atrás» del navegador),
   // se vuelve a leer el estado: la portada muestra «Continuar trivia» o el resultado corto.
   const vistaPrevia = useRef<VistaUrl>(vistaUrl);
   useEffect(() => {
@@ -162,7 +175,6 @@ function Trivia() {
   // Sale del enlace compartido sin recargar: la misma ruta, sin `?desafio=`.
   const irAHoy = useCallback(() => { history.replaceState(history.state, "", location.pathname); setEstado({ tipo: "cargando" }); void decidir(); }, [decidir]);
 
-  const volver = <button type="button" className="jt-btn jt-btn-yump" onClick={() => ir(null)}>Volver a Trivia Yump</button>;
   const notaInvitadoConSesion: Nota = <p className="jt-nota" style={{ marginTop: 8, color: "var(--jt-on-dim)" }}>Jugaste este desafío como invitado: no suma al ranking. Podés competir con tu cuenta en el próximo desafío.</p>;
 
   // ---- Partida ----
@@ -172,15 +184,15 @@ function Trivia() {
     // ofrecerla, nunca la entrega sola.
     const inicio: Paso = seguirUrl && estado.paso.tipo === "ofrecer-seguir" ? { tipo: "entregar", orden: estado.paso.orden, reanuda: false } : estado.paso;
     const aviso = enCurso ? "La partida sigue en curso: si salís, el reloj no se detiene. Podés volver y continuar." : undefined;
-    return (<><div className="jt"><NavYump aviso={aviso} /></div>
+    return (<><div className="jt"><NavYump volver={aPortada} aviso={aviso} /></div>
       <Recorrido juego={estado.juego} inicio={inicio} alCambiarFase={setEnCurso}
-        extra={{ kicker: estado.kicker, nota: estado.invitadoConSesion ? notaInvitadoConSesion : undefined, acciones: volver }} /></>);
+        extra={{ kicker: estado.kicker, nota: estado.invitadoConSesion ? notaInvitadoConSesion : undefined }} /></>);
   }
   // ---- Resultado completo (sólo a pedido) ----
   if (vistaUrl === "resultado" && estado.tipo === "terminada" && estado.r) {
-    return (<><div className="jt"><NavYump /></div>
+    return (<><div className="jt"><NavYump volver={aPortada} /></div>
       <ResultadoTrivia r={estado.r} modo={estado.juego.modo} desafio={estado.juego.desafio}
-        extra={{ nota: estado.invitadoConSesion ? notaInvitadoConSesion : undefined, acciones: volver }} /></>);
+        extra={{ nota: estado.invitadoConSesion ? notaInvitadoConSesion : undefined }} /></>);
   }
   // «Continuar trivia» ES el toque que pide la siguiente pregunta (P-03): no se agrega otro paso.
   // Al recargar con `?vista=partida`, en cambio, se vuelve a ofrecer (nunca se entrega sola).
@@ -202,16 +214,15 @@ function Portada({ estado, acciones }: { estado: Estado; acciones: Acciones }) {
   const desafio = estadoDesafio(estado, acciones);
   const conCompetencia = estado.tipo !== "cargando" && estado.tipo !== "error" && estado.tipo !== "apagada";
   const plazoMs = estado.tipo === "libre" ? estado.hoy.plazo_ms : undefined;
-  return (<div className="jt"><NavYump actual="trivia" />
+  return (<div className="jt"><NavYump volver="/jugar" />
     <div className="jt-wrap" style={{ paddingTop: 16, paddingBottom: 24, display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 14 }}>
       {desafio}
       {conCompetencia && <>
-        <ComoSeJuega plazoMs={plazoMs} />
         <div className="jt-motiva"><Racha /></div>
         <PresentacionPremio />
-        <ResumenTorneos />
+        <AccesosTrivia />
         <CompetenciaTrivia />
-        <MasDeTrivia />
+        <ComoSeJuega plazoMs={plazoMs} />
       </>}
     </div></div>);
 }
@@ -291,7 +302,7 @@ function estadoDesafio(estado: Estado, a: Acciones): React.ReactNode {
   }
 }
 
-/** «Cómo se juega»: cerrado y debajo de la acción principal. Reglas de tiempo, puntuación,
+/** «Cómo se juega»: cerrado y al final de la portada. Reglas de tiempo, puntuación,
  *  abandono, invitados y privacidad, tal como funcionan. */
 function ComoSeJuega({ plazoMs }: { plazoMs?: number }) {
   const seg = plazoMs ? Math.round(plazoMs / 1000) : null;

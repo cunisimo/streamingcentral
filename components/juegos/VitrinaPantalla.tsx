@@ -15,7 +15,7 @@ export default function VitrinaPantalla() {
   const [error, setError] = useState<string | null>(null);
   useEffect(() => { api.vitrina().then(setV).catch((e) => setError(mensajeDe(e))); }, [api]);
 
-  return (<div className="jt"><NavYump />
+  return (<div className="jt"><NavYump volver="/jugar/trivia" />
     <Cabecera kicker="Don Tito de Oro · Trivia Yump" titulo="Vitrina de campeones" bajada="Cada mes, quien terminó primero en Trivia Yump." />
     <SubnavTrivia actual="vitrina" />
     <div className="jt-wrap jt-sec" style={{ maxWidth: 1100, paddingBottom: 24 }}>
