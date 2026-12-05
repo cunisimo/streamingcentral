@@ -9,6 +9,7 @@ import { useEffect, useId, useState } from "react";
 import { useAuth } from "@/components/AuthContext";
 import { mesLargo, mesSiguiente, mesTitulo, nombreVisible, tiempoMes, yoEnFilas, type FilaRanking, type Ranking } from "@/lib/trivia/ranking-nucleo";
 import { mensajeDe } from "./Recorrido";
+import NavYump from "@/components/juegos/NavYump";
 import { Cabecera, Podio, PosC, SubnavTrivia, avatarSrc, useClienteTrivia } from "./RankingPiezas";
 
 /** Reglas del ranking: acordeón cerrado por defecto, con el estilo de los acordeones de Yump. */
@@ -61,8 +62,8 @@ export default function RankingPantalla() {
 
   const cerrado = r?.estado === "cerrado";
   const bajada = r ? `${mesTitulo(r.mes)} · ${r.participantes.toLocaleString("es-AR")} ${r.participantes === 1 ? "participante" : "participantes"}` : "";
-  return (<div className="jt">
-    <Cabecera migas={{ href: "/jugar/trivia", texto: "Trivia Yump" }} kicker="Trivia Yump" titulo="Ranking del mes" bajada={bajada} />
+  return (<div className="jt"><NavYump />
+    <Cabecera kicker="Trivia Yump" titulo="Ranking del mes" bajada={bajada} />
     <SubnavTrivia actual="ranking" />
     <div className="jt-wrap" style={{ maxWidth: 1100, paddingBottom: 24 }}>
       {error && <div className="jt-aviso jt-sec" role="alert">{error}</div>}

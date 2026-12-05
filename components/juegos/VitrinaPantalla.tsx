@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import { mesTitulo, nombreVisible, tiempoMes, type MesVitrina } from "@/lib/trivia/ranking-nucleo";
 import { mensajeDe } from "./trivia/Recorrido";
+import NavYump from "./NavYump";
 import { AvatarConTrofeo, Cabecera, SubnavTrivia, useClienteTrivia } from "./trivia/RankingPiezas";
 
 export default function VitrinaPantalla() {
@@ -14,8 +15,8 @@ export default function VitrinaPantalla() {
   const [error, setError] = useState<string | null>(null);
   useEffect(() => { api.vitrina().then(setV).catch((e) => setError(mensajeDe(e))); }, [api]);
 
-  return (<div className="jt">
-    <Cabecera migas={{ href: "/jugar/trivia", texto: "Trivia Yump" }} kicker="Don Tito de Oro · Trivia Yump" titulo="Vitrina de campeones" bajada="Cada mes, quien terminó primero en Trivia Yump." />
+  return (<div className="jt"><NavYump />
+    <Cabecera kicker="Don Tito de Oro · Trivia Yump" titulo="Vitrina de campeones" bajada="Cada mes, quien terminó primero en Trivia Yump." />
     <SubnavTrivia actual="vitrina" />
     <div className="jt-wrap jt-sec" style={{ maxWidth: 1100, paddingBottom: 24 }}>
       {error && <div className="jt-aviso" role="alert">{error}</div>}

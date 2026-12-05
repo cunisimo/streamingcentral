@@ -1,7 +1,11 @@
 "use client";
 // «Yump Play» · etapa 3: la pantalla principal de UN torneo (`/jugar/torneos/torneo/?id=`).
-// Jerarquía aprobada (27/11): nombre y fechas · estado como etiqueta · acción principal ·
-// clasificación y tu puesto · «Cómo funciona el torneo» · «Salir del torneo» al final. La
+// Jerarquía (27/11, ajustada el 05/12): bienvenida (programado o en juego) · fechas y estado
+// como datos secundarios · la acción de la trivia diaria · clasificación y tu puesto ·
+// «Cómo funciona el torneo» · «Salir del torneo» al final. Finalizando: resultados
+// provisionales y cuándo son definitivos. Terminado: campeón y clasificación final, sin
+// invitación a jugar. Dentro del torneo se juega LA MISMA trivia diaria: nunca se promete que
+// sume a un torneo que no empezó o que ya terminó. La
 // invitación vive sólo acá y la administración, en «Opciones del torneo». El campeón lo
 // determina Yump al cierre: no hay ninguna acción para elegirlo. Se lee al abrir y
 // después de cada acción; nunca en segundo plano.
@@ -13,7 +17,9 @@ import { LIMITES, NOMBRE_JUEGO, diaDelTorneo, diasEntre, fechaCorta, textoPeriod
 import type { TorneoDetalle } from "@/lib/torneos/tipos";
 import { mensajeTorneo } from "@/lib/torneos/mensajes";
 import { tiempoMes } from "@/lib/trivia/ranking-nucleo";
+import { pasoAlReanudar } from "@/lib/trivia/juego-nucleo";
 import { avatarSrc, useClienteTrivia } from "@/components/juegos/trivia/RankingPiezas";
+import NavYump from "@/components/juegos/NavYump";
 import {
   Cabecera, Cargando, Dialogo, Envoltura, EstadoChip, FilaTabla, Invitar, Medalla, OpcionesTorneo, PodioTorneo,
   ReglasTorneo, Toast, finalesEl, nombreDe, useAviso,
@@ -33,7 +39,7 @@ export default function TorneoPantalla() {
 }
 
 function SinTorneo({ texto }: { texto: string }) {
-  return (<div className="jt"><Cabecera migas={["/jugar/torneos", "Mis torneos"]} kicker={NOMBRE_JUEGO.trivia} titulo="Torneo" ilus="ninguna" />
+  return (<div className="jt"><NavYump /><Cabecera migas={["/jugar/torneos", "Mis torneos"]} kicker={NOMBRE_JUEGO.trivia} titulo="Torneo" ilus="ninguna" />
     <Envoltura><div className="jt-aviso jt-sec" role="alert">{texto}</div>
       <div className="jt-fila-btn"><Link className="jt-btn jt-btn-sec" href="/jugar/torneos">Ir a Mis torneos</Link></div></Envoltura></div>);
 }
@@ -50,7 +56,7 @@ function Torneo({ id }: { id: string }) {
 
   if (ready && !user) return <SinTorneo texto="Para ver el torneo necesitás iniciar sesión." />;
   if (error && !t) return <SinTorneo texto={error} />;
-  if (!t) return <div className="jt"><Envoltura><Cargando /></Envoltura></div>;
+  if (!t) return <div className="jt"><NavYump /><Envoltura><Cargando /></Envoltura></div>;
 
   const org = t.soy_organizador;
   const conResultados = t.estado !== "pendiente";
@@ -75,10 +81,12 @@ function Torneo({ id }: { id: string }) {
   if (org && !terminado) items.push(["Pasar la organización", () => setDlg("organizacion")]);
   if (org && t.estado === "pendiente") items.push(["Cancelar el torneo", () => setDlg("cancelar")]);
 
-  return (<div className="jt">
-    <Cabecera migas={["/jugar/torneos", "Mis torneos"]} kicker={`Torneo · ${NOMBRE_JUEGO[t.juego]}`} titulo={t.nombre}
-      bajada={`${textoPeriodo(t)} · ${quienOrganiza}`} ilus="ninguna"
-      meta={<><EstadoChip e={t.estado} />{org && <OpcionesTorneo items={items} />}</>} />
+  const bienvenida = t.estado === "pendiente" || t.estado === "activo";
+  return (<div className="jt"><NavYump />
+    <Cabecera migas={["/jugar/torneos", "Mis torneos"]} kicker={`Torneo · ${NOMBRE_JUEGO[t.juego]}`}
+      titulo={bienvenida ? `Bienvenido al torneo “${t.nombre}”` : t.nombre}
+      bajada={bienvenida ? "Poné a prueba tu lado cinéfilo. Cada acierto suma y cada segundo cuenta." : undefined} ilus="ninguna"
+      meta={<><EstadoChip e={t.estado} /><span className="jt-to-cab-dato">{textoPeriodo(t)} · {quienOrganiza}</span>{org && <OpcionesTorneo items={items} />}</>} />
     <Envoltura>
       <AccionPrincipal t={t} participa={t.participo} />
       {org && t.inscripcion_efectiva && t.token && <Invitar key={t.token} nombre={t.nombre} dias={t.dias} token={t.token} avisar={avisar} />}
@@ -113,16 +121,16 @@ function Torneo({ id }: { id: string }) {
 function AccionPrincipal({ t, participa }: { t: TorneoDetalle; participa: boolean }) {
   if (t.estado === "pendiente") {
     const faltan = diasEntre(t.hoy, t.inicio);
-    return <section className="jt-card jt-sec jt-to-accion"><h2 className="jt-to-h2">Empieza el {fechaCorta(t.inicio)} a las 00:00</h2><p className="jt-to-sub">{faltan === 1 ? "Falta 1 día." : `Faltan ${faltan} días.`}</p></section>;
+    return <section className="jt-card jt-sec jt-to-accion"><h2 className="jt-to-h2">Empieza el {fechaCorta(t.inicio)} a las 00:00</h2><p className="jt-to-sub">{faltan === 1 ? "Falta 1 día." : `Faltan ${faltan} días.`} Hasta entonces, la trivia diaria no suma a este torneo.</p></section>;
   }
   if (t.estado === "activo") {
     const dia = diaDelTorneo(t, t.hoy) ?? 1;
     return (<section className="jt-card jt-sec jt-to-accion">
       <div className="jt-to-prog" role="progressbar" aria-label="Avance del torneo" aria-valuemin={1} aria-valuemax={t.dias} aria-valuenow={dia}><span style={{ width: `${(dia / t.dias) * 100}%` }} /><b>Día {dia} de {t.dias}</b></div>
-      {participa && <div className="jt-fila-btn"><Link className="jt-btn jt-btn-yump" href="/jugar/trivia">Jugar el desafío de hoy</Link></div>}
+      {participa && <TriviaDeHoy />}
     </section>);
   }
-  if (t.estado === "en_revision") return <p className="jt-aviso jt-sec" role="status">Resultados finales el {finalesEl(t)}.</p>;
+  if (t.estado === "en_revision") return <p className="jt-aviso jt-sec" role="status">Finalizando: la clasificación es provisional. Resultados finales el {finalesEl(t)}.</p>;
   if (!t.campeones.length) return <p className="jt-aviso jt-sec">Este torneo terminó sin campeón.</p>;
   const c = t.campeones;
   return (<section className="jt-to-campeon jt-sec">
@@ -186,4 +194,29 @@ function DialogoAccion({ accion, t, api, hacer, avisar, cerrar, abrir }: {
         {pie("Salir", () => { setOcupado(true); api.torneoSalir(t.id).then(() => router.push("/jugar/torneos")).catch((e) => { setOcupado(false); avisar(mensajeTorneo(e)); }); })}</Dialogo>);
     }
   }
+}
+
+/** La trivia diaria dentro de un torneo en juego: la MISMA de la portada, con el botón según
+ *  tu estado real de hoy (una lectura al abrir el torneo; nada en segundo plano). */
+function TriviaDeHoy() {
+  const api = useClienteTrivia();
+  const [e, setE] = useState<"libre" | "empezada" | "terminada" | "sin-desafio" | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    api.hoy().then(async (h) => {
+      if (!h.hay_desafio || !h.activa) return "sin-desafio" as const;
+      if (!h.partida) return "libre" as const;
+      // El mismo criterio que la portada (lib/trivia/juego-nucleo.ts): `cerrada` es el cierre del
+      // desafío (00:30), no el fin de la partida.
+      return pasoAlReanudar(await api.estado(h.partida)).tipo === "resultado" ? "terminada" as const : "empezada" as const;
+    }).then((x) => { if (vivo) setE(x); }).catch(() => { if (vivo) setE("libre"); });
+    return () => { vivo = false; };
+  }, [api]);
+  if (!e) return null;
+  if (e === "sin-desafio") return <p className="jt-to-sub">Hoy no hay trivia nueva: este día no suma a nadie.</p>;
+  const [texto, href] = e === "libre" ? ["Jugar la trivia de hoy", "/jugar/trivia"] : e === "empezada" ? ["Continuar trivia", "/jugar/trivia?vista=partida&seguir=1"] : ["Ver mi resultado", "/jugar/trivia?vista=resultado"];
+  return (<>
+    <p className="jt-to-sub">{e === "terminada" ? "Ya completaste la trivia de hoy: tu resultado ya suma en este torneo." : "Tu resultado de la trivia de hoy suma en este torneo y en el ranking del mes."}</p>
+    <div className="jt-fila-btn"><Link className="jt-btn jt-btn-yump" href={href}>{texto}</Link></div>
+  </>);
 }

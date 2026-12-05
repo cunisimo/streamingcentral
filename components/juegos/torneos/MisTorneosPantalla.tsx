@@ -10,6 +10,7 @@ import type { MisTorneos, TorneoMio } from "@/lib/torneos/tipos";
 import { mensajeTorneo } from "@/lib/torneos/mensajes";
 import { SubnavTrivia, useClienteTrivia } from "@/components/juegos/trivia/RankingPiezas";
 import { Cabecera, Cargando, Envoltura, EstadoChip, finalesEl, nombreDe, rutaTorneo } from "./TorneoPiezas";
+import NavYump from "@/components/juegos/NavYump";
 
 function lineaTorneo(x: TorneoMio, hoy: string): string {
   if (x.estado === "pendiente") return `Empieza el ${fechaCorta(x.inicio)}`;
@@ -51,8 +52,8 @@ export default function MisTorneosPantalla() {
     : m.organizados_abiertos >= m.limites.organizados ? `Ya organizás ${m.limites.organizados} torneos sin terminar. Cuando termine alguno, vas a poder crear otro.`
     : m.participaciones_abiertas >= m.limites.participaciones ? `Ya participás en ${m.limites.participaciones} torneos sin terminar. Cuando termine alguno, vas a poder crear otro.`
     : null;
-  return (<div className="jt">
-    <Cabecera migas={["/jugar/trivia", "Trivia Yump"]} kicker={NOMBRE_JUEGO.trivia} titulo="Mis torneos" bajada="Competí con tu gente usando la trivia de cada día." />
+  return (<div className="jt"><NavYump />
+    <Cabecera kicker={NOMBRE_JUEGO.trivia} titulo="Mis torneos" bajada="Competí con tu gente usando la trivia de cada día." />
     <SubnavTrivia actual="torneos" />
     <Envoltura>
       {ready && !user ? (

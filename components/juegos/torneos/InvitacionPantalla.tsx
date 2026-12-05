@@ -14,6 +14,7 @@ import { mensajeTorneo } from "@/lib/torneos/mensajes";
 import { guardarVolver } from "@/lib/torneos/volver";
 import { useClienteTrivia } from "@/components/juegos/trivia/RankingPiezas";
 import { Cabecera, Cargando, Envoltura, nombreDe, rutaTorneo } from "./TorneoPiezas";
+import NavYump from "@/components/juegos/NavYump";
 
 const ERRORES: Partial<Record<EstadoInvitacion, [string, string]>> = {
   invalido: ["Este enlace ya no funciona", "Pedile el enlace nuevo a quien organiza el torneo."],
@@ -62,15 +63,16 @@ function Invitacion({ token }: { token: string | null }) {
     catch (e) { setError(mensajeTorneo(e)); setEnviando(false); setConfirmar(false); if (token) api.torneoInvitacion(token).then(setInv).catch(() => {}); }
   };
 
-  if (!inv) return <div className="jt"><Envoltura>{error ? <div className="jt-aviso jt-sec" role="alert">{error}</div> : <Cargando />}</Envoltura></div>;
+  if (!inv) return <div className="jt"><NavYump /><Envoltura>{error ? <div className="jt-aviso jt-sec" role="alert">{error}</div> : <Cargando />}</Envoltura></div>;
   const t = inv.torneo;
   const err = ERRORES[inv.estado];
 
-  if (confirmar && t && inv.estado === "ok") return (<div className="jt">
-    <Cabecera migas={[token ? rutaInvitacion(token) : "/jugar/torneos", "Invitación"]} kicker={`Torneo · ${NOMBRE_JUEGO[t.juego]}`} titulo={t.nombre} bajada={`${textoPeriodo(t)} · organiza ${nombreDe(t.organizador)}`} />
+  if (confirmar && t && inv.estado === "ok") return (<div className="jt"><NavYump />
+    <Cabecera kicker={`Torneo · ${NOMBRE_JUEGO[t.juego]}`} titulo={t.nombre} bajada={`${textoPeriodo(t)} · organiza ${nombreDe(t.organizador)}`} />
     <Envoltura>
-      <section className="jt-card jt-sec">
-        <p className="jt-to-sub" style={{ marginTop: 0 }}>Empieza el {fechaCorta(t.inicio)} a las 00:00. Ya hay {t.participantes} anotados.</p>
+      <section className="jt-card jt-sec" aria-labelledby="h-confirmar">
+        <h2 className="jt-to-h2" id="h-confirmar">¿Confirmás tu participación?</h2>
+        <p className="jt-to-sub">Empieza el {fechaCorta(t.inicio)} a las 00:00. Ya hay {t.participantes} anotados.</p>
         <p className="jt-to-sub">Sólo te anota en este torneo. Los demás ven tu nombre, tu avatar y tus resultados del torneo.</p>
         <div className="jt-to-pila">
           <button className="jt-btn jt-btn-yump jt-btn-full" onClick={() => void participar()} disabled={enviando}>{enviando ? "Un momento…" : "Participar en este torneo"}</button>
@@ -79,8 +81,7 @@ function Invitacion({ token }: { token: string | null }) {
       </section>
     </Envoltura></div>);
 
-  return (<div className="jt"><Envoltura>
-    <nav className="jt-migas jt-to-migas-sueltas" aria-label="Volver"><Link href="/jugar/trivia">‹ Trivia Yump</Link></nav>
+  return (<div className="jt"><NavYump /><Envoltura>
     <section className="jt-to-invitacion">
       <img className="jt-to-inv-fondo" src="/juegos/trivia/fondo-760.webp" alt="" />
       <div className="jt-to-inv-in">
@@ -97,7 +98,7 @@ function Invitacion({ token }: { token: string | null }) {
       <section className="jt-card jt-sec" role="alert"><h2 className="jt-to-h2">{err[0]}</h2>{err[1] && <p className="jt-to-sub">{err[1]}</p>}
         <div className="jt-fila-btn">{inv.estado === "ya_estas" && t?.id ? <Link className="jt-btn jt-btn-yump" href={rutaTorneo(t.id)}>Ver el torneo</Link> : <Link className="jt-btn jt-btn-sec" href="/jugar/trivia">Ir a Trivia Yump</Link>}</div></section>
     ) : t && (<>
-      <p className="jt-to-sub jt-sec">{NOMBRE_JUEGO[t.juego]} · empieza el {fechaCorta(t.inicio)} · {t.participantes} anotados. Una trivia de cine y series por día, y cada segundo cuenta.</p>
+      <p className="jt-to-sub jt-sec">{NOMBRE_JUEGO[t.juego]} · empieza el {fechaCorta(t.inicio)} · {t.participantes} anotados.</p>
       {user ? (
         <div className="jt-fila-btn"><button className="jt-btn jt-btn-yump jt-btn-full" onClick={() => setConfirmar(true)}>Participar</button></div>
       ) : (<>

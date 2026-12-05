@@ -10,25 +10,29 @@
 // portada general NO muestra ni consulta el ranking, la racha, los campeones ni el
 // premio de la trivia; todo eso vive en la portada de Trivia Yump. «Mis torneos»
 // (etapa 3) también vive dentro de Trivia Yump: esta portada sigue siendo catálogo.
+// 05/12/2026: el hero es una BANDA a todo el ancho, separada de las tarjetas (sin hover ni
+// borde de tarjeta) y la navegación compacta da la salida al Inicio de Yump.
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase";
 import { NOMBRE_AREA, juegosDisponibles } from "@/lib/juegos/catalogo";
 import { clienteTrivia } from "@/lib/trivia/cliente";
+import NavYump from "./NavYump";
 
 export default function AreaPantalla() {
   const api = useMemo(() => clienteTrivia({ rpc: (fn, args) => supabaseBrowser().rpc(fn, args) }), []);
   const [activa, setActiva] = useState<boolean | null>(null);
   useEffect(() => { api.estadoArea().then((e) => setActiva(e.yump_play)).catch(() => setActiva(false)); }, [api]);
 
-  if (activa === null) return <div className="jt"><div className="jt-wrap"><p className="jt-nota" role="status">Cargando…</p></div></div>;
-  if (!activa) return <div className="jt"><div className="jt-wrap" style={{ paddingTop: 16 }}><h1 style={{ fontFamily: "var(--display)" }}>{NOMBRE_AREA}</h1><p className="jt-nota">No está disponible en este momento.</p></div></div>;
+  if (activa === null) return <div className="jt"><NavYump actual="play" /><div className="jt-wrap"><p className="jt-nota" role="status">Cargando…</p></div></div>;
+  if (!activa) return <div className="jt"><NavYump actual="play" /><div className="jt-wrap" style={{ paddingTop: 16 }}><h1 style={{ fontFamily: "var(--display)" }}>{NOMBRE_AREA}</h1><p className="jt-nota">No está disponible en este momento.</p></div></div>;
   return (
-    <div className="jt"><div className="jt-wrap" style={{ maxWidth: 1100, paddingBottom: 24 }}>
+    <div className="jt"><NavYump actual="play" />
       <section className="jt-hero-area-img" aria-labelledby="tit-area">
         <h1 id="tit-area" className="jt-oculto">{NOMBRE_AREA}</h1>
-        <img src="/juegos/trivia/hero-area-v2-900.webp" srcSet="/juegos/trivia/hero-area-v2-900.webp 900w, /juegos/trivia/hero-area-v2-1600.webp 1600w" sizes="(min-width: 1100px) 1068px, calc(100vw - 32px)" width={1600} height={800} alt={`Don Tito, un control remoto con anteojos, señala y sostiene un teléfono con un joystick. Texto de la imagen: ${NOMBRE_AREA}. Juegos de cine y series para entretenimiento, competir y compartir. Sumá puntos y subí en el ranking. Competí y divertite. Desafíos temáticos.`} />
+        <img src="/juegos/trivia/hero-area-v2-900.webp" srcSet="/juegos/trivia/hero-area-v2-900.webp 900w, /juegos/trivia/hero-area-v2-1600.webp 1600w" sizes="(min-width: 1100px) 1100px, 100vw" width={1600} height={800} alt={`Don Tito, un control remoto con anteojos, señala y sostiene un teléfono con un joystick. Texto de la imagen: ${NOMBRE_AREA}. Juegos de cine y series para entretenimiento, competir y compartir. Sumá puntos y subí en el ranking. Competí y divertite. Desafíos temáticos.`} />
       </section>
+      <div className="jt-wrap" style={{ maxWidth: 1100, paddingBottom: 24 }}>
       <section aria-labelledby="h-juegos" style={{ marginTop: 22 }}>
         <h2 id="h-juegos" style={{ fontFamily: "var(--display)", fontSize: 20 }}>Juegos</h2>
         <div className="jt-juegos">

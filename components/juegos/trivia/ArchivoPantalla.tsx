@@ -10,6 +10,7 @@ import { clienteTrivia } from "@/lib/trivia/cliente";
 import { desafioPedido } from "@/lib/trivia/juego-nucleo";
 import { juegoDeArchivo, type Juego } from "@/lib/trivia/juegos-motor";
 import Recorrido, { Boleto, Marco, fechaCorta, mensajeDe } from "./Recorrido";
+import NavYump from "@/components/juegos/NavYump";
 
 const INICIO = { tipo: "entregar", orden: 1, reanuda: false } as const;
 
@@ -33,10 +34,10 @@ export default function ArchivoPantalla() {
     if (d && !pedido.current) { pedido.current = true; void jugar(d); }
   }, [api, jugar]);
 
-  if (juego) return <Recorrido juego={juego} inicio={INICIO} extra={{ acciones: <button className="jt-btn jt-btn-yump" onClick={() => { history.replaceState(history.state, "", location.pathname); setJuego(null); }}>Volver al archivo</button> }} />;
-  return (
+  if (juego) return <><div className="jt"><NavYump /></div><Recorrido juego={juego} inicio={INICIO} extra={{ acciones: <button className="jt-btn jt-btn-yump" onClick={() => { history.replaceState(history.state, "", location.pathname); setJuego(null); }}>Volver al archivo</button> }} /></>;
+  return (<><div className="jt"><NavYump /></div>
     <Marco>
-      <Link className="jt-btn jt-btn-sec jt-btn-ch jt-volver-hoy" href="/jugar/trivia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>Volver a la trivia de hoy</Link>
+      <Link className="jt-btn jt-btn-sec jt-btn-ch jt-volver-hoy" href="/jugar/trivia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>Volver a Trivia Yump</Link>
       <Boleto kicker="Trivia Yump"><h1>Archivo</h1>
         <p className="jt-nota">Desafíos anteriores. Se juegan por gusto: no suman al ranking, a los grupos ni a la racha.</p></Boleto>
       {error && <div className="jt-aviso" role="alert">{error}</div>}
@@ -48,5 +49,5 @@ export default function ArchivoPantalla() {
             <span className="jt-n">▶</span><span className="jt-q"><b>Desafío del {fechaCorta(t.fecha)}</b><small>Práctica · 5 preguntas</small></span>
           </button>))}
       </div>
-    </Marco>);
+    </Marco></>);
 }
