@@ -13,12 +13,12 @@
 | «Su música» | **Integrada y publicada hoy** (PR #34, merge `7be5cc34`; `/api/person?filmografia=v3` comprobado) | 023/024 aplicadas; **tablas VACÍAS (0 álbumes)** | Sí, pero **no se ve en ninguna ficha hasta cargar contenido real** |
 | Buscador (títulos primero, «Quizás buscabas…», «interestella») | Publicado (PR #29, #32) | — | Sí (la vista); el orden ya llega al AAB publicado |
 | Rendimiento del Home y «Elegidas para vos» | Publicado (PR #13, #14; copia utilizable 02/12) | — | Ya llega al AAB publicado (es el servidor) |
-| Presentación «¡Llegó Yump Play!» | Publicado **apagado** (PR #34) | **032 SIN APLICAR** (ver §3) | Sí; apagada hasta encender el interruptor |
+| Presentación «¡Llegó Yump Play!» | Publicado **apagado** (PR #34) | **032 APLICADA** (05/12, 23:08 UTC); interruptor en `false` | Sí; apagada hasta encender el interruptor |
 
 «Su música» estaba sólo en la rama local `feat/su-musica-cp2d` (10 commits sobre un `main` del
 7/11). Se fusionó con el `main` actual resolviendo los tres conflictos conocidos sin perder nada
 (`.gitignore`, `globals.css`, `DetailView`). En la ficha el orden queda **Reseñas → Su música →
-¿Sabías que? → relacionados** (a revisar por el dueño). Ejemplo para revisión: base local
+¿Sabías que? → relacionados** (aprobado por el dueño el 05/12). Ejemplo para revisión: base local
 descartable con los fixtures del CP2 (`node scripts/su-musica/revision-cp2.mjs`), ficha de
 Interestelar; captura en `docs/medidas/2026-12-05-lanzamiento-1.4/su-musica-integrada-movil.jpg`.
 **No se cargó nada en Producción.**
@@ -28,10 +28,8 @@ Interestelar; captura en `docs/medidas/2026-12-05-lanzamiento-1.4/su-musica-inte
 1. **«Su música» no tiene contenido en Producción.** Sin carga editorial (dos fuentes, dos
    revisiones: lo exige la base) la sección no aparece. O se carga antes del lanzamiento, o se
    saca de las notas de la versión.
-2. **La migración `032` no está aplicada en Producción.** El intento fue bloqueado por el control
-   de permisos de la sesión; necesita la autorización expresa del dueño. Sin ella: la web y el AAB
-   funcionan (el popup no aparece), pero el «una vez por cuenta» no se registra en la base; en la
-   compilación de prueba el popup se muestra igual y lo frena sólo la marca del dispositivo.
+2. ~~La migración `032` no está aplicada en Producción.~~ **Resuelto:** aplicada el 05/12/2026 a las
+   23:08 UTC con autorización del dueño (ver §3.1). El interruptor sigue en `false`.
 3. **No hay teléfono conectado.** Ninguna prueba de §5 está hecha en un teléfono.
 4. **La actualización real sobre la Yump de Play no se puede probar sin Play.** Play vuelve a
    firmar con la clave de aplicación; un APK firmado con la clave de subida no se instala encima.
@@ -63,6 +61,23 @@ trivia con Don Tito y el teléfono (`public/juegos/trivia/`). Capturas:
   sesión que entra por una ficha no la ve; el botón abre `/jugar`; foco en el botón. En SQL
   (base aislada, todo con ROLLBACK): la marca por cuenta, idempotente; `anon` no puede marcar ni
   leer la tabla; ida/vuelta/ida de la 032. En Producción: la web no la muestra.
+
+### 3.1 La `032` en Producción (05/12/2026, 23:08 UTC, autorizada por el dueño)
+
+- **Antes:** sin `juegos_presentaciones` ni `juegos_presentaciones_vistas`, sin
+  `juegos_presentacion_vista()`, y `juegos_estado()` con la forma de la 029.
+- **Aplicación:** el archivo de la migración tal cual, en una transacción, y `notify pgrst`.
+- **Después (comprobado por SQL):** fila `yump-play-1.4` con `activa = false`; 0 vistas; RLS activo
+  en las dos tablas, sin políticas ni privilegios para `anon`/`authenticated` (un `select` como
+  cualquiera de los dos da «permission denied»); `juegos_estado()` ejecutable por `anon` y
+  `authenticated` y devuelve `presentacion: false`, `presentacion_vista: false` además de
+  `yump_play`/`acceso`; `juegos_presentacion_vista()` sólo para `authenticated` (`anon`:
+  «permission denied»). La marca por cuenta con una sesión real no se probó en Producción (se
+  probó en la base aislada) para no tocar cuentas reales.
+- **Web:** en `app.yump.ar` el Home consulta `juegos_estado`, el banner aparece, el popup no;
+  `/jugar` responde 200.
+- **Reversión:** `032_yump_play_presentacion_down.sql` (vuelve `juegos_estado()` a la forma de la
+  029 y borra las tablas y la función nuevas).
 
 ## 4. Compilación instalable de prueba
 
@@ -115,7 +130,7 @@ SHA-256 `a580a30fa27a54b70efa9a0919b95cd102132e2960f6908a2a6c46053ccac59a`).
 | Inicio de sesión y retorno a la invitación | Dueño | |
 | Modo invitado y bloqueo del intento | Dueño | |
 | Atrás de Android, navegación, teclado y áreas seguras | Dueño | Atrás con el popup abierto debe cerrarlo, no salir |
-| Popup: apertura, cierre y que no se repita | Dueño | Sin la 032, no se repite en ese teléfono (marca local), pero con tu cuenta en otro dispositivo volvería a salir |
+| Popup: apertura, cierre y que no se repita | Dueño | Con tu cuenta, cerrarla la marca también en la base (032 aplicada): no debería salir en otro dispositivo con la misma cuenta |
 
 Claude no usó intentos ni datos del dueño. Lo único verificado por Claude está en §3 (navegador
 y SQL local) y en la inspección del APK.
