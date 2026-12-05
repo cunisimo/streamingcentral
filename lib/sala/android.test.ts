@@ -139,7 +139,8 @@ test("el contenedor atiende los DOS casos: app cerrada y en segundo plano", () =
   // mitad de los casos sin abrir la sala.
   // La lógica está en `atenderEnlaces` (probada abajo con un plugin simulado);
   // el componente sólo la cablea con el plugin real y `replace`.
-  assert.match(src, /atenderEnlaces\(App, \(ruta\) => router\.replace\(ruta\)\)/, "con push, Atrás volvería a una pantalla que nadie pidió");
+  // Antes de navegar marca la sesión como «entró por un enlace» (la presentación de Yump Play no sale).
+  assert.match(src, /atenderEnlaces\(App, \(ruta\) => \{ marcarEntradaExterna\(\); router\.replace\(ruta\); \}\)/, "con push, Atrás volvería a una pantalla que nadie pidió");
   assert.doesNotMatch(src, /router\.push/);
   assert.match(src, /if \(!ES_NATIVO\) return;/, "el plugin no debe entrar al bundle web");
   assert.match(leer("app/layout.tsx"), /<EnlacesEntrantes \/>/, "no está montado");
@@ -231,7 +232,11 @@ test("🔴 el kill switch de la WEB no viaja al paquete: NEXT_PUBLIC_SALAS_ACTIV
     "NEXT_PUBLIC_SUPABASE_ANON_KEY",
     "NEXT_PUBLIC_SITE_URL",
   ]);
-  assert.deepEqual(APP_DEL_SCRIPT, ["CAPACITOR", "NEXT_PUBLIC_YUMP_NATIVO", "NEXT_PUBLIC_YUMP_API_BASE"]);
+  // NEXT_PUBLIC_YUMP_PLAY_PRESENTACION la pone el SCRIPT y sólo con --presentacion-prueba (APK de
+  // prueba); nunca se lee del entorno (ver lib/juegos/presentacion.test.ts).
+  assert.deepEqual(APP_DEL_SCRIPT, [
+    "CAPACITOR", "NEXT_PUBLIC_YUMP_NATIVO", "NEXT_PUBLIC_YUMP_API_BASE", "NEXT_PUBLIC_YUMP_PLAY_PRESENTACION",
+  ]);
   for (const v of ["NEXT_PUBLIC_SALAS_ACTIVAS", "NEXT_PUBLIC_YUMP_PLAY_PUBLICA", "SALAS_ACTIVAS"]) {
     assert.ok(!APP_DESDE_ENV.includes(v) && !APP_DEL_SCRIPT.includes(v), v);
   }

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { ES_NATIVO } from "@/lib/plataforma";
+import { atenderAtrasEnDialogo } from "@/lib/atras-dialogo";
 
 /**
  * El botón Atrás físico de Android.
@@ -50,6 +51,8 @@ export default function AtrasNativo() {
           // arranca en `/` —una URL directa a otra ruta cae en la Home, ver el
           // hallazgo #16 de CP8—, así que estar fuera de `/` significa que hubo
           // una navegación interna y hay a dónde volver.
+          // Un diálogo abierto (p. ej. «¡Llegó Yump Play!») se cierra primero.
+          if (atenderAtrasEnDialogo()) return;
           if (canGoBack || window.location.pathname !== "/") window.history.back();
           else App.exitApp();
         });

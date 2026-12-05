@@ -3,6 +3,18 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ES_NATIVO } from "@/lib/plataforma";
 import { atenderEnlaces } from "@/lib/enlaces-app";
+import { CLAVE_ENTRADA, CLAVE_ENTRADA_EXTERNA } from "@/lib/juegos/presentacion";
+
+/** Guarda la primera ruta de la sesión (la presentación de Yump Play sólo sale si fue el Home). */
+function registrarEntrada() {
+  try {
+    if (sessionStorage.getItem(CLAVE_ENTRADA) == null) sessionStorage.setItem(CLAVE_ENTRADA, window.location.pathname);
+  } catch { /* noop */ }
+}
+/** Una sesión que abrió un enlace externo (invitación, ficha) no ve la presentación. */
+function marcarEntradaExterna() {
+  try { sessionStorage.setItem(CLAVE_ENTRADA_EXTERNA, "1"); } catch { /* noop */ }
+}
 
 /**
  * Los enlaces públicos que llegan desde afuera (WhatsApp, correo, un chat) y
@@ -37,6 +49,7 @@ export default function EnlacesEntrantes() {
   const router = useRouter();
 
   useEffect(() => {
+    registrarEntrada();
     if (!ES_NATIVO) return;
     let quitar: (() => void) | null = null;
     let cancelado = false;
@@ -49,7 +62,7 @@ export default function EnlacesEntrantes() {
     import("@capacitor/app")
       .then(({ App }) => {
         if (cancelado) return;
-        quitar = atenderEnlaces(App, (ruta) => router.replace(ruta));
+        quitar = atenderEnlaces(App, (ruta) => { marcarEntradaExterna(); router.replace(ruta); });
       })
       .catch(() => { /* sin plugin: el enlace no se abre adentro, nada se rompe */ });
 

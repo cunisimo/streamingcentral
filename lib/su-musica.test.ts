@@ -304,7 +304,7 @@ test("Reseñas no cambia: Acordeon conserva sus valores y ningún llamador de Re
 test("ficha: después de las reseñas y antes de «También te puede interesar», sin tocar «Música:»", () => {
   const ficha = leer("components/DetailView.tsx");
   const resenas = ficha.indexOf("<ResenasAcordeon");
-  const musica = ficha.indexOf("<SuMusica key={`${t.type}:${t.id}`} tipo={t.type} id={t.id} />");
+  const musica = ficha.indexOf("<SuMusica key={`sm:${t.type}:${t.id}`} tipo={t.type} id={t.id} />");
   const relacionados = ficha.indexOf("También te puede interesar");
   assert.ok(resenas > 0 && musica > resenas && relacionados > musica, `${resenas} ${musica} ${relacionados}`);
   assert.match(ficha, /<p className="dcast"><b>Música:<\/b> \{t\.composers\.slice\(0, 2\)\.join\(", "\)\}<\/p>/);

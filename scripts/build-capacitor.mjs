@@ -4,6 +4,9 @@
 //   node scripts/build-capacitor.mjs --diagnostico        (CP1: sin staging)
 //   node scripts/build-capacitor.mjs --api-base=... --keep-staging   (canarios)
 //   node scripts/build-capacitor.mjs --release --api-base=https://app.yump.ar
+//   node scripts/build-capacitor.mjs --release --api-base=https://app.yump.ar --presentacion-prueba
+//        (SÓLO para el APK de prueba: enciende «¡Llegó Yump Play!» sin el interruptor público
+//         y deja la marca COMPILACION-DE-PRUEBA.txt, que hace fallar cualquier bundleRelease)
 //
 // EL PRINCIPIO QUE ORDENA TODO: nunca se mueve ni se borra nada del árbol
 // original. Se construye desde una COPIA. Si el proceso se interrumpe a mitad,
@@ -95,7 +98,11 @@ export const APP_DESDE_ENV = [
   "NEXT_PUBLIC_SITE_URL",
 ];
 /** Públicas de la aplicación que arma este script. */
-export const APP_DEL_SCRIPT = ["CAPACITOR", "NEXT_PUBLIC_YUMP_NATIVO", "NEXT_PUBLIC_YUMP_API_BASE"];
+export const APP_DEL_SCRIPT = [
+  "CAPACITOR", "NEXT_PUBLIC_YUMP_NATIVO", "NEXT_PUBLIC_YUMP_API_BASE", "NEXT_PUBLIC_YUMP_PLAY_PRESENTACION",
+];
+/** Marca del paquete web de la compilación de prueba (la mira `verificarNoEsPrueba`). */
+export const MARCA_PRUEBA = "COMPILACION-DE-PRUEBA.txt";
 
 /**
  * Operativas del sistema. Sin ellas Next no arranca en Windows.
@@ -123,7 +130,7 @@ export function operativasDelSistema(fuente = process.env) {
  * Los tests NUNCA tocan el `.env.local` real.
  */
 export function entornoDelBuild(apiBase, opts = {}) {
-  const { fuente = resolve(".env.local"), sistema = process.env } = opts;
+  const { fuente = resolve(".env.local"), sistema = process.env, presentacionPrueba = false } = opts;
 
   let texto;
   if (typeof fuente === "function") texto = fuente();
@@ -140,6 +147,7 @@ export function entornoDelBuild(apiBase, opts = {}) {
     NEXT_PUBLIC_YUMP_NATIVO: "1",
     NEXT_PUBLIC_YUMP_API_BASE: apiBase,
   };
+  if (presentacionPrueba) env.NEXT_PUBLIC_YUMP_PLAY_PRESENTACION = "prueba";
   const faltan = [];
   for (const k of APP_DESDE_ENV) {
     if (!leido[k]) { faltan.push(k); continue; }   // sólo el NOMBRE, nunca el valor
@@ -388,6 +396,8 @@ function main() {
   if (esRelease) console.log("· RELEASE para Google Play ·", BASE_PRODUCCION);
 
   const conservar = process.argv.includes("--keep-staging");
+  const presentacionPrueba = process.argv.includes("--presentacion-prueba");
+  if (presentacionPrueba) console.log("· COMPILACIÓN DE PRUEBA: presentación de Yump Play sin interruptor público (no apta para un AAB)");
 
   console.log("· limpiando");
   borrarSeguro(STAGING);
@@ -400,7 +410,7 @@ function main() {
   console.log("· tsconfig derivado:", escribirTsconfigDerivado(STAGING));
 
   console.log("· build");
-  const r = correrNext(resolve(STAGING), entornoDelBuild(apiBase));
+  const r = correrNext(resolve(STAGING), entornoDelBuild(apiBase, { presentacionPrueba }));
   if (r.status !== 0) {
     console.error("el build falló; el staging queda para inspección");
     process.exit(r.status ?? 1);
@@ -414,6 +424,11 @@ function main() {
 
   console.log("· publicando el artefacto en", ARTEFACTO);
   cpSync(salida, resolve(ARTEFACTO), { recursive: true });
+  if (presentacionPrueba) {
+    writeFileSync(resolve(ARTEFACTO, MARCA_PRUEBA),
+      "Compilación de PRUEBA: la presentación de Yump Play ignora el interruptor público.\n" +
+      "No sirve para un AAB: bundleRelease falla con esta marca (verificarNoEsPrueba).\n");
+  }
 
   const arranque = inyectarArranque(ARTEFACTO);
   console.log(`· recuperación de rutas: ${arranque.rutas} rutas en ${arranque.archivos} html`);

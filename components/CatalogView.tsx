@@ -4,6 +4,7 @@ import ShelfSkeleton from "./ShelfSkeleton";
 import IndecisoHero from "./IndecisoHero";
 import DesempateBanner from "./desempate/DesempateBanner";
 import YumpPlayBanner from "./juegos/YumpPlayBanner";
+import PresentacionYumpPlay from "./juegos/PresentacionYumpPlay";
 import RuletaBanner from "./ruleta/RuletaBanner";
 import CrearSalaEntrada from "./sala/CrearSalaEntrada";
 import UpcomingSection from "./upcoming/UpcomingSection";
@@ -114,6 +115,8 @@ export default function CatalogView() {
         <CrearSalaEntrada />
         <DesempateBanner />
         <YumpPlayBanner />
+        {/* «¡Llegó Yump Play!»: una vez por usuario, sólo en el Home (lib/juegos/presentacion.ts). */}
+        <PresentacionYumpPlay />
         <UpcomingSection />
 
         {fallo && hayContenido && (

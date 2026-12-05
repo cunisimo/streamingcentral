@@ -227,7 +227,7 @@ export default function DetailView({ tipo, id }: { tipo: MediaType; id: string }
         <ResenasAcordeon key={`${t.type}:${t.id}`} resenas={resenas} titulo={{ tipo: t.type, tmdbId: t.id }} />
 
         {/* «Su música» (CP2): consulta propia y diferida a la RPC; sin álbumes no dibuja nada. */}
-        <SuMusica key={`${t.type}:${t.id}`} tipo={t.type} id={t.id} />
+        <SuMusica key={`sm:${t.type}:${t.id}`} tipo={t.type} id={t.id} />
 
         {/* «¿Sabías que…?»: debajo de las reseñas (y en ese mismo lugar del
             recorrido si no hay ninguna). Pide su dato recién al montarse, así
