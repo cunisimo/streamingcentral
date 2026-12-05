@@ -11,7 +11,7 @@ import type { MensajeCompartir } from "@/lib/compartir";
 import { nombreVisible, tiempoMes } from "@/lib/trivia/ranking-nucleo";
 import {
   abrirWhatsapp, fechaCorta, mensajeComoTexto, mensajeInvitacionTorneo, sumarDias, urlInvitacion,
-  type EstadoTorneo, type ResultadoWhatsapp,
+  type EstadoTorneo,
 } from "@/lib/torneos/torneo-nucleo";
 import type { FilaClasificacion, PersonaPublica, ResumenTorneo } from "@/lib/torneos/tipos";
 import { AvatarConTrofeo, PosC, avatarSrc } from "@/components/juegos/trivia/RankingPiezas";
@@ -108,7 +108,8 @@ export function PodioTorneo({ filas, terminado, conCampeon }: { filas: FilaClasi
   </section>);
 }
 
-/** ÚNICO lugar con la explicación del torneo, cerrado por defecto. Texto del dueño (27/11). */
+/** ÚNICO lugar con la explicación del torneo, cerrado por defecto. Texto del dueño (27/11),
+ *  con la inscripción durante el torneo (05/12). */
 export function ReglasTorneo({ t }: { t: Pick<ResumenTorneo, "inicio" | "fin"> }) {
   const [abierto, setAbierto] = useState(false);
   const panel = useId();
@@ -118,7 +119,9 @@ export function ReglasTorneo({ t }: { t: Pick<ResumenTorneo, "inicio" | "fin"> }
       <svg className="resenas-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
     </button>
     {abierto && (<div id={panel} className="jt-reglas-cuerpo" role="region" aria-label="Cómo funciona el torneo"><ul>
-      <li>Sumate antes del inicio. Las inscripciones cierran cuando empieza el torneo.</li>
+      <li>Podés sumarte hasta el final del último día ({fechaCorta(t.fin)}, hora argentina), mientras quien organiza tenga abiertas las inscripciones.</li>
+      <li>Si te sumás con el torneo empezado, cuentan los desafíos desde el día en que entrás hasta el último día; los de días anteriores no. La trivia de ese día cuenta aunque ya la hayas jugado antes de sumarte. No se juega dos veces.</li>
+      <li>Antes del inicio podés salir y volver mientras las inscripciones sigan abiertas. Después del inicio, salir es definitivo.</li>
       <li>Del {fechaCorta(t.inicio)} al {fechaCorta(t.fin)}, jugá la trivia diaria con tu cuenta. No tenés que jugar otra partida: tu resultado suma en este torneo y en el ranking general de la trivia.</li>
       <li>Gana quien acumule más respuestas correctas. Si hay empate, gana quien haya tardado menos en total, incluyendo las respuestas incorrectas y las preguntas sin responder.</li>
       <li>Si también empatan en tiempo, comparten el puesto. Si quedan primeros, comparten la medalla.</li>
@@ -191,12 +194,19 @@ async function compartirConOtraApp(m: MensajeCompartir): Promise<"ok" | "cancela
 }
 const hayHojaDeCompartir = () => ES_NATIVO || (typeof navigator !== "undefined" && typeof navigator.share === "function");
 
-/** «Invitá a alguien» + «Enviar por WhatsApp». El mensaje completo aprobado viaja en el
- *  botón; no se muestra. Las alternativas aparecen SÓLO si falla la apertura. Yump nunca
- *  marca el mensaje como enviado: la persona elige y confirma en WhatsApp. */
-export function Invitar({ nombre, dias, token, avisar }: { nombre: string; dias: number; token: string; avisar: (s: string) => void }) {
-  const m = mensajeInvitacionTorneo(nombre, dias, urlInvitacion(token));
-  const [resultado, setResultado] = useState<ResultadoWhatsapp | null>(null);
+/** El mensaje de invitación APROBADO con el enlace existente del torneo. */
+export const mensajeInvitar = (nombre: string, dias: number, token: string) => mensajeInvitacionTorneo(nombre, dias, urlInvitacion(token));
+
+/** «Invitar a alguien» en la cabecera del torneo, junto a «Opciones del torneo»: abre
+ *  WhatsApp con el mensaje aprobado y el enlace. Yump nunca marca el mensaje como enviado:
+ *  la persona elige y confirma en WhatsApp. Si la apertura falla, avisa con `onBloqueado`. */
+export function InvitarBoton({ m, onBloqueado }: { m: MensajeCompartir; onBloqueado: () => void }) {
+  return (<button type="button" className="jt-btn jt-to-btn-wa jt-to-cab-invitar" onClick={() => { if (abrirWhatsapp(m, { esNativo: ES_NATIVO }) === "bloqueado") onBloqueado(); }}>
+    <IconoWa />Invitar a alguien</button>);
+}
+
+/** Alternativas que aparecen SÓLO si no se pudo abrir WhatsApp. */
+export function InvitarAlternativas({ m, avisar, reintentar }: { m: MensajeCompartir; avisar: (s: string) => void; reintentar: () => void }) {
   const [otras, setOtras] = useState(false);
   const [copiaFallo, setCopiaFallo] = useState(false);
   useEffect(() => { setOtras(hayHojaDeCompartir()); }, []);
@@ -207,22 +217,15 @@ export function Invitar({ nombre, dias, token, avisar }: { nombre: string; dias:
     const r = await compartirConOtraApp(m);
     if (r === "no-disponible" || r === "error") avisar("No hay otra app disponible: copiá el mensaje");
   };
-  const enviar = () => setResultado(abrirWhatsapp(m, { esNativo: ES_NATIVO }));
-  return (<section className="jt-to-invitar jt-sec" aria-label="Invitar">
-    <div className="jt-to-invitar-fila">
-      <span className="jt-to-invitar-t">Invitá a alguien</span>
-      <button type="button" className="jt-btn jt-to-btn-wa jt-btn-ch" onClick={enviar}><IconoWa />Enviar por WhatsApp</button>
+  return (<div className="jt-aviso jt-to-alt jt-sec" role="alert">
+    <p><b>No se pudo abrir WhatsApp.</b> Compartilo de otra forma:</p>
+    <div className="jt-fila-btn">
+      {otras && <button type="button" className="jt-btn jt-btn-sec jt-btn-ch" onClick={() => void otraApp()}>Otra app</button>}
+      <button type="button" className="jt-btn jt-btn-sec jt-btn-ch" onClick={() => void copiar()}>Copiar mensaje</button>
+      <button type="button" className="jt-btn jt-btn-sec jt-btn-ch" onClick={reintentar}>Reintentar</button>
     </div>
-    {resultado === "bloqueado" && (<div className="jt-aviso jt-to-alt" role="alert">
-      <p><b>No se pudo abrir WhatsApp.</b> Compartilo de otra forma:</p>
-      <div className="jt-fila-btn">
-        {otras && <button type="button" className="jt-btn jt-btn-sec jt-btn-ch" onClick={() => void otraApp()}>Otra app</button>}
-        <button type="button" className="jt-btn jt-btn-sec jt-btn-ch" onClick={() => void copiar()}>Copiar mensaje</button>
-        <button type="button" className="jt-btn jt-btn-sec jt-btn-ch" onClick={enviar}>Reintentar</button>
-      </div>
-      {copiaFallo && <label className="jt-to-campo"><span>No se pudo copiar. Seleccioná el mensaje:</span><textarea readOnly rows={5} value={mensajeComoTexto(m)} onFocus={(e) => e.currentTarget.select()} /></label>}
-    </div>)}
-  </section>);
+    {copiaFallo && <label className="jt-to-campo"><span>No se pudo copiar. Seleccioná el mensaje:</span><textarea readOnly rows={5} value={mensajeComoTexto(m)} onFocus={(e) => e.currentTarget.select()} /></label>}
+  </div>);
 }
 
 /** Aviso breve que se va solo (acciones hechas). */

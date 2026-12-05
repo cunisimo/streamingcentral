@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   campeones, clasificar, definitivoDesde, desafioCuenta, diaDelTorneo, estadoTorneo, iniciosPosibles,
-  abrirWhatsapp, destinoTrasLogin, inscripcionAbierta, mensajeComoTexto, mensajeInvitacionTorneo, mesSiguienteCompleto, periodoTorneo,
+  abrirWhatsapp, destinoTrasLogin, inscripcionAbierta, primerDiaQueCuenta, mensajeComoTexto, mensajeInvitacionTorneo, mesSiguienteCompleto, periodoTorneo,
   medallasPendientes, puedeCrear, rutaInvitacion, textoPeriodo, urlInvitacion,
 } from "./torneo-nucleo.ts";
 
@@ -68,14 +68,25 @@ test("clasificación: aciertos, luego menos tiempo; empate exacto comparte puest
   assert.deepEqual(campeones(clasificar([{ id: "a", nombre: "A", avatar: null, aciertos: 3, decimas: 10, partidas: 1 }])), []);
 });
 
-test("inscripción: cierra cuando empieza el torneo (regla del dueño, 27/11)", () => {
+test("inscripción: abierta hasta el final del último día (regla del dueño, 05/12)", () => {
   const p = { inicio: "2026-11-27", fin: "2026-12-03", dias: 7 };
   assert.equal(inscripcionAbierta(p, "2026-11-26T18:30", true), true);
-  assert.equal(inscripcionAbierta(p, "2026-11-26T23:59", true), true);
-  assert.equal(inscripcionAbierta(p, "2026-11-27T00:00", true), false, "a las 00:00 del primer día ya cerró");
-  assert.equal(inscripcionAbierta(p, "2026-12-03T23:59", true), false);
-  assert.equal(inscripcionAbierta(p, "2026-12-04T00:05", true), false);
+  assert.equal(inscripcionAbierta(p, "2026-11-27T00:00", true), true, "empezado: se puede entrar");
+  assert.equal(inscripcionAbierta(p, "2026-12-03T23:59", true), true, "último día, hasta las 23:59");
+  assert.equal(inscripcionAbierta(p, "2026-12-04T00:00", true), false, "Finalizando: nadie entra");
+  assert.equal(inscripcionAbierta(p, "2026-12-05T00:05", true), false);
   assert.equal(inscripcionAbierta(p, "2026-11-26T10:00", false), false, "el organizador puede tenerla cerrada antes");
+  assert.equal(inscripcionAbierta(p, "2026-11-30T10:00", false), false, "y también durante el torneo");
+});
+
+test("ingreso tardío: cuenta desde el día de ingreso, incluida la trivia de ese día", () => {
+  const p = { inicio: "2026-11-27", fin: "2026-12-03", dias: 7 };
+  assert.equal(primerDiaQueCuenta(p, "2026-11-20"), "2026-11-27", "anotado antes: el torneo entero");
+  assert.equal(primerDiaQueCuenta(p, "2026-11-30"), "2026-11-30");
+  assert.equal(desafioCuenta(p, "2026-11-29", "2026-11-30"), false, "anterior al ingreso");
+  assert.equal(desafioCuenta(p, "2026-11-30", "2026-11-30"), true, "el día de ingreso cuenta");
+  assert.equal(desafioCuenta(p, "2026-12-03", "2026-11-30"), true);
+  assert.equal(desafioCuenta(p, "2026-11-27", "2026-11-20"), true, "a quien estaba antes no se le recorta nada");
 });
 
 test("límites por persona, no por grupo", () => {

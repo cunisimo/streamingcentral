@@ -3,7 +3,8 @@
 // enlace público `/torneo/<token>` lleva acá (web) o lo traduce el App Link (Android).
 // Sin sesión se ve lo justo para decidir y «Iniciar sesión para participar», que guarda la
 // vuelta a esta invitación. Con sesión, cada persona CONFIRMA su participación en este
-// torneo: no hay grupos ni inscripción en torneos futuros.
+// torneo: no hay grupos ni inscripción en torneos futuros. Se puede entrar hasta el final del
+// último día (031); con el torneo empezado, la confirmación avisa que suma desde hoy.
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
@@ -20,13 +21,19 @@ const ERRORES: Partial<Record<EstadoInvitacion, [string, string]>> = {
   invalido: ["Este enlace ya no funciona", "Pedile el enlace nuevo a quien organiza el torneo."],
   cancelado: ["Este torneo fue cancelado", "Quien lo organizaba lo canceló antes de empezar."],
   cerradas: ["Las inscripciones están cerradas", "Quien organiza no está sumando gente por ahora."],
-  empezado: ["El torneo ya empezó", "Las inscripciones cerraron cuando empezó."],
+  empezado: ["Este torneo ya no admite incorporaciones", ""],
+  finalizando: ["El torneo está finalizando", "Ya no suma participantes."],
+  salio: ["No podés volver a este torneo", "Saliste después del inicio y la salida es definitiva."],
   lleno: ["El torneo está completo", `Ya tiene ${LIMITES.participantes} participantes.`],
   limite: ["Ya participás en muchos torneos", `Podés estar en ${LIMITES.participaciones} a la vez. Cuando termine alguno, vas a poder entrar.`],
   bloqueado: ["No podés entrar a este torneo", "Quien lo organiza no permite que vuelvas a entrar."],
   terminado: ["El torneo ya terminó", "Ya no suma participantes."],
   ya_estas: ["Ya participás en este torneo", ""],
 };
+
+/** Texto del dueño (05/12), antes de confirmar con el torneo empezado. La explicación
+ *  completa vive sólo en el acordeón de reglas del torneo. */
+export const AVISO_EMPEZADO = "El torneo ya empezó. Sumás desde hoy y tenés menos días para acumular aciertos.";
 
 function DesdeQuery() {
   const c = useSearchParams().get("c") ?? "";
@@ -72,7 +79,9 @@ function Invitacion({ token }: { token: string | null }) {
     <Envoltura>
       <section className="jt-card jt-sec" aria-labelledby="h-confirmar">
         <h2 className="jt-to-h2" id="h-confirmar">¿Confirmás tu participación?</h2>
-        <p className="jt-to-sub">Empieza el {fechaCorta(t.inicio)} a las 00:00. Ya hay {t.participantes} anotados.</p>
+        {t.empezo
+          ? <p className="jt-aviso" role="note">{AVISO_EMPEZADO}</p>
+          : <p className="jt-to-sub">Empieza el {fechaCorta(t.inicio)} a las 00:00. Ya hay {t.participantes} anotados.</p>}
         <p className="jt-to-sub">Sólo te anota en este torneo. Los demás ven tu nombre, tu avatar y tus resultados del torneo.</p>
         <div className="jt-to-pila">
           <button className="jt-btn jt-btn-yump jt-btn-full" onClick={() => void participar()} disabled={enviando}>{enviando ? "Un momento…" : "Participar en este torneo"}</button>
@@ -98,7 +107,7 @@ function Invitacion({ token }: { token: string | null }) {
       <section className="jt-card jt-sec" role="alert"><h2 className="jt-to-h2">{err[0]}</h2>{err[1] && <p className="jt-to-sub">{err[1]}</p>}
         <div className="jt-fila-btn">{inv.estado === "ya_estas" && t?.id ? <Link className="jt-btn jt-btn-yump" href={rutaTorneo(t.id)}>Ver el torneo</Link> : <Link className="jt-btn jt-btn-sec" href="/jugar/trivia">Ir a Trivia Yump</Link>}</div></section>
     ) : t && (<>
-      <p className="jt-to-sub jt-sec">{NOMBRE_JUEGO[t.juego]} · empieza el {fechaCorta(t.inicio)} · {t.participantes} anotados.</p>
+      <p className="jt-to-sub jt-sec">{NOMBRE_JUEGO[t.juego]} · {t.empezo ? `en juego hasta el ${fechaCorta(t.fin)}` : `empieza el ${fechaCorta(t.inicio)}`} · {t.participantes} anotados.</p>
       {user ? (
         <div className="jt-fila-btn"><button className="jt-btn jt-btn-yump jt-btn-full" onClick={() => setConfirmar(true)}>Participar</button></div>
       ) : (<>
