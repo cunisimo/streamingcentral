@@ -624,12 +624,52 @@ worktree, con el estado presente, la auditoría corre y pasa. `main` avanzó 10
 commits (Yump Play, migración `030`) que no tocan archivos de la ruleta salvo
 este documento, y el merge se probó sin conflictos.
 
-**Siguiente paso:** decisión del dueño sobre integrar la rama
-`feat/ruleta-ampliacion-diciembre-2026` (código: exclusiones, contexto y
-`Magellan TV` en `lib/roulette-providers.ts`). Ninguno de esos cambios altera lo
-que ve el usuario: `Magellan TV` ya no daba código y la app sirve los 300 desde
-Producción sin deploy. Después, cerrar el worktree. El estado operativo (`data/`, ignorado por git) queda
-sólo en este worktree y en los respaldos.
+**Ampliación de 300 CERRADA: integrada, desplegada y con el estado operativo
+preservado (05/12/2026).** Cumple el «siguiente paso» anterior, que era integrar
+la rama y cerrar el worktree.
+- **Git:** el PR #26 se mergeó en `735bf01` (padres `12093d1` y `ab89973`).
+  Después entraron el PR #27 (torneos, `5df0d61`) y el PR #28 (sólo docs de
+  torneos, `56586e6`).
+- **Deploy** (API pública de deployments de GitHub, entorno Production, todos
+  `success`): `735bf01` a las 18:55 UTC, `5df0d61` a las 18:56 y `56586e6` a las
+  18:59. **Producción está en `56586e6`**, que tiene el mismo código que
+  `5df0d61`: la ruleta más el PR #27.
+- **Comprobación mínima** (una petición por ruta): `/`, `/buscar`, `/top` y
+  `/api/health` respondieron 200. `/api/health` dio `ok: true`, Redis en lectura
+  y escritura y 0 respuestas 429. El build nuevo de `5df0d61` fue
+  `cVHcPAIOKF_zgQj9XjnQS`, y el de `56586e6` es `xPXFFIMmilGF5Uyx0fBu3`. No se
+  ataron los builds a cada deployment, porque las URLs de deployment de Vercel
+  piden inicio de sesión.
+- **Supabase** (sólo GET, después del deploy): la ampliación es efectiva y los
+  300 títulos están presentes.
+  - Conteos: 3201 títulos y 3294 disponibilidades AR; razón 3059, advertencia
+    2582, contexto 144, excluidos 86; reserva cargada 0.
+  - Escenarios servibles: chicos 302, corta 298, larga 1516.
+  - Las seis huellas son iguales a las de la verificación del 04/12.
+- **Reconciliación terminada:** `carga_pendiente` vacía y nada pendiente de SQL.
+  La auditoría de contexto sobre el estado real corre y pasa.
+- **Estado operativo, ubicación definitiva:**
+  `D:\DESARROLLO\stream central\streamingcentral\data`.
+  - Se copiaron los 90 archivos de `data/` que Git ignora; en el checkout
+    principal también están ignorados y no hay ninguno versionado.
+  - La copia es idéntica, por hash, al worktree.
+  - Contra el checkpoint `backups-yump/ruleta-2026-12-04-post-carga300-174757`
+    coinciden 89. El otro, `data/ruleta-auditoria-320-2026-12-04.md`, es **más
+    nuevo**: el checkpoint es un prefijo exacto suyo y sólo se le agregó al final
+    el anexo de la carga y su verificación.
+  - Antes de copiar se respaldaron, con manifiesto, los 5 homónimos de octubre
+    que había en el principal, en
+    `backups-yump/principal-data-pre-copia-ruleta-20261205155932`.
+  - El `git status` y el stash del principal (`feat/salas`) no cambiaron.
+- **Worktree `wt-ruleta-diciembre`:** listo para eliminar, pero todavía existe.
+  No tiene cambios sin commitear, la rama es igual a la remota y está contenida
+  en `main`, y su `.env.local` es idéntico al del principal.
+- **Sin AAB.** Para la app no hace falta: la ruleta lee los títulos desde
+  Supabase.
+
+**Siguiente paso:** decisión del dueño sobre borrar el worktree
+`wt-ruleta-diciembre` y la rama `feat/ruleta-ampliacion-diciembre-2026`. El
+próximo mantenimiento de la ruleta arranca desde `streamingcentral\data`.
 
 **«Yump Play» (antes «Jugá con Don Tito») — DISEÑO APROBADO y preparación de la etapa 1 de
 implementación (21/11/2026; rama `diseno/juga-con-don-tito` desde

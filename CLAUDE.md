@@ -1066,7 +1066,9 @@ directas, sin relleno, con las limitaciones reales marcadas antes de codear
   de TODAS las vistas paginadas.
 - **La ruleta sirve UNA recomendación por vez, nunca una lista.** Es el punto:
   una lista reconstruye la parálisis de elección que la feature resuelve. El pool
-  es `roulette_titles` (curado offline, 2259 con texto de los 2401) y lo sirve la
+  es `roulette_titles`, curado offline: sólo se sirven los títulos con texto
+  editorial. Los conteos vigentes (títulos, con texto, escenarios) están en
+  `docs/ESTADO.md`, no acá. Lo sirve la
   función `get_roulette_picks`; la app **no la modifica**. Pide 20 candidatos por
   tanda y "Otra" los consume en el cliente: una query por tanda, no por toque.
   **`roulette_titles` NO se puede leer con la anon key** — un select directo
@@ -1109,10 +1111,10 @@ directas, sin relleno, con las limitaciones reales marcadas antes de codear
   select distinct unnest(providers) from title_availability where region = 'AR';
   ```
 
-  Cada nombre del resultado tiene que estar o en el mapa, o en la lista de
-  exclusiones deliberadas del comentario de ese archivo. **Esa lista de 20
-  excluidas es un snapshot del 2026-08-09 y se desactualiza sola**: no la
-  trates como la verdad, comparala. Así se cazaron `Crunchyroll` a secas
+  Cada nombre del resultado tiene que estar o en el mapa, o en las
+  exclusiones deliberadas de ese archivo (`NOMBRES_EXCLUIDOS`, con test). **Esa
+  lista refleja la última revisión y se desactualiza sola**: no la trates como
+  la verdad, comparala. Así se cazaron `Crunchyroll` a secas
   (17 títulos, además de su channel de Amazon) y `OnDemandKorea`, los dos
   invisibles mirando sólo el pool con texto.
 - **El `provider_id` de TMDB no es confiable a ciegas.** El id `2` de Apple TV+
