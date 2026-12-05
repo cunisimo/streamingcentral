@@ -635,7 +635,7 @@ directas, sin relleno, con las limitaciones reales marcadas antes de codear
   `musica_canciones`), lectura pública SÓLO por la RPC `musica_de_titulo` desde el cliente
   (`components/SuMusica.tsx`, acordeón entre Reseñas y «¿Sabías que?», diferido); sin álbumes
   publicados no dibuja nada. Carga editorial con dos fuentes y dos revisiones (lo exige la base).
-- **«¡Llegó Yump Play!» (migración `032`; `lib/juegos/presentacion.ts`).** Popup de lanzamiento
+- **«¡Llegó Yump Play!» (migración `032`, aplicada en Producción el 05/12/2026 con el interruptor apagado; `lib/juegos/presentacion.ts`).** Popup de lanzamiento
   sólo en el Home, una vez por usuario (cuenta: `juegos_presentaciones_vistas`; invitado:
   localStorage), sólo con `acceso` a Yump Play y si la sesión entró por el Home. Interruptor público
   `juegos_presentaciones.activa` (nace APAGADO; se enciende por SQL, sin AAB ni deploy). La
