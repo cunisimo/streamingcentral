@@ -612,6 +612,18 @@ Commit `b0ead35` y el del paquete. El registro antes/después está en
   - checkpoint posterior `../backups-yump/ruleta-2026-12-04-post-carga300-174757`
     (100 archivos, hashes validados).
 
+**PR #26 abierto (05/12) y test corregido antes del merge.** En la revisión del
+PR, un test nuevo de `scripts/ruleta/contexto.test.mjs` leía
+`data/ruleta-estado.json` (gitignorado). En un clon limpio de `56c8571` fallaba
+con `ENOENT` (`test:ruleta` 147/148). La regla pasó a una función pura,
+`primerasSinRespaldo` en `scripts/ruleta/contexto.mjs`, probada con un fixture
+autónomo que reproduce el caso de Guardianes de la noche. Aplicarla a las
+colecciones reales queda como **auditoría del estado operativo**: es un test
+aparte, que se omite con un mensaje cuando el archivo no existe. En este
+worktree, con el estado presente, la auditoría corre y pasa. `main` avanzó 10
+commits (Yump Play, migración `030`) que no tocan archivos de la ruleta salvo
+este documento, y el merge se probó sin conflictos.
+
 **Siguiente paso:** decisión del dueño sobre integrar la rama
 `feat/ruleta-ampliacion-diciembre-2026` (código: exclusiones, contexto y
 `Magellan TV` en `lib/roulette-providers.ts`). Ninguno de esos cambios altera lo

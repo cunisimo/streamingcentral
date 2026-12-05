@@ -52,6 +52,34 @@ Devolvé SOLO un array JSON, sin markdown:
 [{"id":123,"requiere_contexto":true,"motivo":"máximo 12 palabras"}]
 Un objeto por cada título recibido, en el mismo orden.`;
 
+/**
+ * Filas con requiere_contexto=true que no tienen respaldo: la película tiene
+ * colección, su posición NO se resolvió (es_secuela null o ausente) y entre los
+ * títulos conocidos no hay ninguna entrega anterior de esa colección. Esas
+ * filas sólo valen si están en `verificadas` (evidencia propia de ESTA
+ * película). Devuelve "<id> <título>" de cada una, en el orden de `filas`.
+ *
+ * @param {{tmdb_id:number,title?:string,requiere_contexto:boolean}[]} filas  filas de contexto-ruleta.json
+ * @param {{tmdb_id:number,es_secuela?:boolean|null,coleccion?:{id:number}|null,release_date?:string|null}[]} titulos  pool + reserva
+ * @param {Map<number,string>|Set<number>} verificadas
+ */
+export function primerasSinRespaldo(filas, titulos, verificadas = new Set()) {
+  // Ante un id repetido gana el primero (el pool va antes que la reserva).
+  const porId = new Map();
+  for (const t of titulos) if (!porId.has(t.tmdb_id)) porId.set(t.tmdb_id, t);
+  const sinRespaldo = [];
+  for (const r of filas) {
+    if (!r.requiere_contexto) continue;
+    const t = porId.get(r.tmdb_id);
+    if (!t || t.es_secuela != null || !t.coleccion) continue;
+    const previas = titulos.filter(
+      (o) => o.coleccion?.id === t.coleccion.id && o.tmdb_id !== t.tmdb_id && (o.release_date ?? "") < (t.release_date ?? ""),
+    );
+    if (previas.length === 0 && !verificadas.has(r.tmdb_id)) sinRespaldo.push(`${r.tmdb_id} ${r.title}`);
+  }
+  return sinRespaldo;
+}
+
 export function armarPromptContexto(lote, prompt = PROMPT_CONTEXTO) {
   return `${prompt}\n\nTÍTULOS:\n\n${JSON.stringify(
     lote.map((f) => ({ id: f.tmdb_id, titulo: f.title, año: f.year, saga: f.collection_name, posicion: posicionEnSaga(f) })),
