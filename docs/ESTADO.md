@@ -1,6 +1,6 @@
 # Estado de Yump
 
-> **Estado canónico. Actualizado el 4 de diciembre de 2026.**
+> **Estado canónico. Actualizado el 5 de diciembre de 2026.**
 > Leer este bloque antes de los antecedentes históricos. Arquitectura y reglas:
 > [`CLAUDE.md`](../CLAUDE.md). Problemas históricos: [`ISSUES.md`](ISSUES.md).
 > No duplicar este estado en otros manuales: enlazarlo.
@@ -722,6 +722,20 @@ comprobación final:
 **26/11 (tarde): la ETAPA 2 está APROBADA** (informado por el dueño; `YUMP-PLAY.md` §23): probó
 las últimas correcciones, círculo de la llamita incluido, y dio por aprobada la prueba manual.
 Sigue sólo en local (migraciones 026 y 027 sin aplicar en Producción).
+
+**05/12: NAVEGACIÓN Y PORTADAS DE YUMP PLAY Y TRIVIA YUMP** (pedido del dueño; detalle en
+`YUMP-PLAY-ETAPA3.md` §11.15).
+- **Hecho:** barra Inicio de Yump · Yump Play · Trivia Yump en todas las pantallas de `/jugar`;
+  hero de Yump Play a todo el ancho y sin botón; portada propia de Trivia Yump con un estado por
+  situación (sin jugar, en curso, terminada, sin tanda) y el resultado sólo a pedido; salir de la
+  partida conserva intento y reloj con aviso; «Cómo se juega» en acordeón; bienvenida y estados de
+  torneo; confirmación de invitación.
+- **Comprobado:** tests, `tsc` y build; recorrido completo en la base aislada (invitado,
+  registrado, cuatro estados de torneo, invitación, enlace compartido, sin tanda, 375/1280 px,
+  teclado).
+- **No comprobado:** teléfonos reales, Android, WhatsApp, partida registrada en Producción.
+- **Sin cambios** de reglas, base, preferencias ni AAB. El próximo AAB lleva Yump Play con «¿Sabías
+  que?» y «Su música».
 
 **04/12: YUMP PLAY ABIERTO AL PÚBLICO EN WEB** (16:00 UTC; autorizado por el dueño; detalle en
 `YUMP-PLAY-ETAPA3.md` §11.14).

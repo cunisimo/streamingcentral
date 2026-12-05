@@ -1200,3 +1200,60 @@ publicado; las cuentas, preferencias, partidas y torneos se conservaron.
 **No probado en un dispositivo real:** jugar con una cuenta registrada en la web (se simuló en la
 base), WhatsApp, confirmación de correo y enlaces en el teléfono. Android sigue sin Yump Play
 hasta el próximo AAB (con «¿Sabías que?» y «Su música»).
+
+### 11.15 Navegación y portadas de Yump Play y Trivia Yump (05/12/2026)
+
+Pedido del dueño (05/12): ordenar la navegación y la experiencia de Yump Play y Trivia Yump en una
+sola entrega publicada en web. Sin cambios de reglas, juegos, base ni preferencias; sin popup ni
+AAB.
+
+**Navegación.** `components/juegos/NavYump.tsx`: una barra compacta (Inicio de Yump · Yump Play ·
+Trivia Yump, con `aria-current`, 44 px táctiles y foco visible) en las diez pantallas de `/jugar`.
+Se retiraron los «‹ Trivia Yump» duplicados y la miga de la invitación que volvía a sí misma. Mi
+vitrina conserva «Mi cuenta». Rutas compartidas y `APP_FUERA` sin cambios.
+
+**Portada de Yump Play.** El hero va a todo el ancho, fuera de la tarjeta, con la imagen aprobada
+entera (`object-fit: contain`, 2:1, tope 1100 px) y sin botón; sin ranking, torneos ni racha.
+
+**Portada de Trivia Yump** (`/jugar/trivia`, separada de la partida y del resultado por
+`?vista=partida|resultado`). Orden: el desafío de hoy y su acción; «Cómo se juega» (acordeón
+cerrado, con tiempo, cuenta, intento único y abandono, tiempo medido en el servidor, ranking,
+invitado y archivo); racha; premio; resumen de Mis torneos (hasta tres, sin consultas nuevas
+fuera de `torneosMios`); ranking corto con «Ver ranking completo»; más de la trivia. Estados del
+desafío:
+- sin jugar: «Jugar la trivia de hoy» (invitado: «Iniciar sesión y competir» primero);
+- empezado: «Continuar trivia» con «Pregunta N de 5»;
+- terminado: «Ya completaste la trivia de hoy», resultado breve y «Ver mi resultado»;
+- sin tanda: «Hoy no hay trivia nueva» y el archivo, sin prometer un próximo desafío.
+El resumen de las cinco respuestas sólo aparece al pedirlo. Una línea antes de empezar sale de
+los valores del desafío (preguntas · segundos · un solo intento). «¡Que empiece la función!» es
+sólo la bienvenida breve de la primera pregunta, no un botón.
+
+**Partida.** Salir no consume ni reinicia nada: la barra avisa «si salís, el reloj no se
+detiene» sin bloquear, y al volver «Continuar trivia» retoma la misma pregunta (el toque es el de
+P-03). Recargar `?vista=partida` sin partida empezada vuelve a la portada: nunca arranca un
+intento. Desde el resultado, «Volver a Trivia Yump» lleva a la portada terminada.
+
+**Torneos.** Programado y en juego: «Bienvenido al torneo “…”» y «Poné a prueba tu lado cinéfilo.
+Cada acierto suma y cada segundo cuenta.», fechas y estado como dato secundario. En juego (y sólo
+si participa): la trivia del día con su estado real (`pasoAlReanudar`, no `cerrada`, que indica el
+cierre del desafío a las 00:30). Programado: «Hasta entonces, la trivia diaria no suma a este
+torneo.» Finalizando: clasificación provisional y fecha de los finales. Terminado: campeón, sin
+invitar a jugar. Invitación: «¿Confirmás tu participación?». Nombres largos sin desborde.
+
+**Tests.** `lib/juegos/navegacion.test.ts` (8, estructurales) y `lib/trivia/ranking.test.ts`
+actualizado. Suite: 2761 pass, 0 fail (16 omitidos por entorno); `tsc` y `npm run build` limpios.
+
+**Verificado en la base aislada `yump-pruebas`** (navegador local, 375 y 1280 px; la base del
+recorrido y Producción no se tocaron; sesiones de prueba por enlace mágico local, sin
+contraseñas): hero; invitado completo (jugar, salir a media pregunta y continuar con el reloj
+corriendo, terminar, volver, recargar el resultado, atrás); cuenta registrada (aviso P-10, partida
+competitiva, salir al Inicio, continuar desde el torneo, posición del mes, torneo en «Ver mi
+resultado»); torneo programado, en juego, finalizando y terminado; invitación sin sesión y con
+confirmación; enlace compartido `/torneo/<código>`; nombre largo; sin tanda (fecha movida y
+restaurada en la base aislada); teclado y foco (enlace Inicio y acordeón con Enter); sin
+desbordes horizontales.
+
+**No verificado:** teléfonos reales, lector de pantalla, Android (la app publicada no trae Yump
+Play), WhatsApp y jugar en Producción con una cuenta registrada (no se consumió ningún intento
+real). **Próximo AAB:** toda la interfaz de Yump Play, junto con «¿Sabías que?» y «Su música».

@@ -8,6 +8,7 @@ import { useAuth } from "@/components/AuthContext";
 import { compartir } from "@/lib/compartir-accion";
 import { mensajePremio, mesLargo, nombreVisible, tiempoMes, type MesVitrina, type PremioPropio } from "@/lib/trivia/ranking-nucleo";
 import { mensajeDe } from "./Recorrido";
+import NavYump from "@/components/juegos/NavYump";
 import { SubnavTrivia, TROFEO, useClienteTrivia } from "./RankingPiezas";
 
 export default function PremioPantalla() {
@@ -25,8 +26,7 @@ export default function PremioPantalla() {
 
   const ultimo = vitrina?.[0];
   const propio = mios[0];
-  return (<div className="jt">
-    <div className="jt-wrap" style={{ maxWidth: 1100, paddingTop: 14 }}><nav className="jt-migas" aria-label="Volver"><Link href="/jugar/trivia" className="jt-btn jt-btn-sec" style={{ minHeight: 34, padding: "0 12px" }}>‹ Trivia Yump</Link></nav></div>
+  return (<div className="jt"><NavYump />
     <SubnavTrivia actual="premio" />
     <div className="jt-wrap" style={{ maxWidth: 1100, paddingBottom: 24 }}>
       {error && <div className="jt-aviso jt-sec" role="alert">{error}</div>}

@@ -1860,8 +1860,10 @@ body.tde-arrastrando{user-select:none;-webkit-user-select:none}
    Portado del prototipo APROBADO con prefijo jt-. En escritorio se ve el header
    preparado entero, con el título debajo (nunca encima del texto de la imagen). */
 /* Portada: el header del dueño entero (2:1), sin texto superpuesto, en celular y escritorio. */
-.jt-hero-area-img{margin-top:14px;border-radius:24px;overflow:hidden;box-shadow:var(--sh-h);aspect-ratio:2/1;background:var(--jt-violet)}
-.jt-hero-area-img img{display:block;width:100%;height:100%;object-fit:contain}
+/* 05/12: el hero es una BANDA a todo el ancho de la sección (también en celular), sin borde,
+   sombra ni hover: no se confunde con las tarjetas de juegos. La imagen entera (contain). */
+.jt-hero-area-img{width:100%;background:var(--jt-violet);border-bottom:1px solid rgba(245,192,74,.25)}
+.jt-hero-area-img img{display:block;width:100%;max-width:1100px;height:auto;aspect-ratio:2/1;margin:0 auto;object-fit:contain}
 .jt-oculto{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .jt-estado-hoy{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--dim)}
 .jt-juegos{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
@@ -2231,3 +2233,33 @@ body.tde-arrastrando{user-select:none;-webkit-user-select:none}
 /* Rieles de Mi cuenta en el prototipo: sólo la silueta (el contenido real no cambia). */
 .jt-vi-riel{display:flex;gap:10px;overflow:hidden;padding:2px 0 6px}
 .jt-vi-riel span{flex:0 0 104px;aspect-ratio:2/3;border-radius:10px;background:var(--surface-2);opacity:.6}
+
+/* ---- Yump Play · navegación compacta y portada de Trivia Yump (05/12/2026) ---- */
+.jt-nav-cont{border-bottom:1px solid var(--line);background:rgba(var(--bg-rgb),.94)}
+.jt-nav{display:flex;align-items:center;gap:2px;max-width:1100px;margin:0 auto;padding:6px 10px;overflow-x:auto;scrollbar-width:none}
+.jt-nav::-webkit-scrollbar{display:none}
+.jt-nav-l{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border-radius:999px;color:var(--dim);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+.jt-nav-l:hover{color:var(--text);background:var(--surface-2)}
+.jt-nav-l[aria-current="page"]{color:var(--text);font-weight:800}
+.jt-nav-l:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.jt-nav-inicio{color:var(--text)}
+.jt-nav-inicio svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.jt-nav-sep{color:var(--dim);opacity:.6;font-size:15px}
+.jt-nav-largo{display:none}
+.jt-nav-aviso{max-width:1100px;margin:0 auto;padding:0 16px 8px;font-size:12.5px;color:var(--dim)}
+@media (min-width:480px){.jt-nav-largo{display:inline}}
+@media (min-width:900px){.jt-nav{padding:6px max(22px,calc((100% - 1068px)/2))}}
+.jt-reglas-linea{margin:8px 0 0;font-size:14px;color:var(--jt-on-dim)}
+.jt-portada-res{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
+.jt-portada-res .jt-pill{background:rgba(255,255,255,.1);color:var(--jt-on);font-size:13px}
+.jt-motiva{display:flex;flex-wrap:wrap;gap:8px}
+.jt-mas-trivia{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px}
+.jt-mas-trivia a{color:var(--text);min-height:44px;display:inline-flex;align-items:center}
+.jt-to-res-lista{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:10px}
+.jt-to-res-fila{display:flex;align-items:center;gap:10px;min-width:0;min-height:52px;padding:8px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line-2);color:var(--text);text-decoration:none}
+.jt-to-res-fila:hover{border-color:rgba(245,134,52,.6)}
+.jt-to-res-fila:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.jt-to-res-fila .jt-to-res-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.jt-to-res-fila small{color:var(--dim);white-space:nowrap}
+.jt-cab h1,.jt-boleto h1,.jt-to-inv-txt h1,.jt-to-h2{overflow-wrap:anywhere}
+.jt-to-cab-dato{font-size:13px;opacity:.85;overflow-wrap:anywhere}

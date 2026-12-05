@@ -38,12 +38,16 @@ type Vista =
   | { tipo: "resultado"; r: ResultadoListo }
   | { tipo: "error"; mensaje: string };
 
-export default function Recorrido({ juego, inicio, extra }: {
+export default function Recorrido({ juego, inicio, extra, alCambiarFase }: {
   juego: Juego; inicio: Paso;
-  /** Pie del resultado (p. ej. «Ir al desafío de hoy», el aviso del invitado con sesión). */
+  /** Pie del resultado (p. ej. «Volver a Trivia Yump», el aviso del invitado con sesión). */
   extra?: { kicker?: string; nota?: React.ReactNode; acciones?: React.ReactNode };
+  /** true mientras hay una pregunta en juego (la navegación avisa que el reloj sigue). */
+  alCambiarFase?: (enCurso: boolean) => void;
 }) {
   const [vista, setVista] = useState<Vista>({ tipo: "cargando" });
+  const enCurso = vista.tipo === "pregunta" || vista.tipo === "entreacto" || vista.tipo === "seguir";
+  useEffect(() => { alCambiarFase?.(enCurso); }, [enCurso, alCambiarFase]);
   const vivo = useRef(true);
   // Strict Mode monta, desmonta y vuelve a montar: el flag se rearma en cada montaje.
   useEffect(() => { vivo.current = true; return () => { vivo.current = false; }; }, []);
@@ -82,18 +86,18 @@ export default function Recorrido({ juego, inicio, extra }: {
     case "cargando": return <Marco><p className="jt-nota" role="status">Cargando…</p></Marco>;
     case "error": return <Marco><div className="jt-aviso" role="alert">{vista.mensaje}</div><button className="jt-btn jt-btn-sec" onClick={() => location.reload()}>Reintentar</button></Marco>;
     case "seguir": return (
-      <Marco><Boleto kicker={extra?.kicker ?? "Trivia Yump"}><h1>Tenés una partida en curso</h1>
-        <p className="jt-nota">El reloj de cada pregunta no se pausa. La siguiente sale cuando la pedís.</p>
-        <div className="jt-fila-btn"><button className="jt-btn jt-btn-yump jt-btn-full" onClick={() => seguirPaso({ tipo: "entregar", orden: vista.orden, reanuda: false })}>Seguir con la pregunta {vista.orden}</button></div>
+      <Marco><Boleto kicker={extra?.kicker ?? "Trivia Yump"}><h1>Tenés la trivia en curso</h1>
+        <p className="jt-nota">Vas por la pregunta {vista.orden} de 5. La siguiente sale cuando la pedís y su reloj no se pausa.</p>
+        <div className="jt-fila-btn"><button className="jt-btn jt-btn-yump jt-btn-full" onClick={() => seguirPaso({ tipo: "entregar", orden: vista.orden, reanuda: false })}>Continuar trivia</button></div>
       </Boleto></Marco>);
     case "entreacto": return (
       <div className="jt"><div className="jt-juego-pantalla"><Progreso actual={vista.orden} />
-        <div className="jt-entreacto" role="status"><div><div className="jt-n">{vista.orden}</div><p className="jt-t">{vista.orden === 1 ? "¡Luces, cámara…!" : "Siguiente pregunta"}</p><p className="jt-nota">Esta pausa no corre el reloj.</p></div></div></div></div>);
+        <div className="jt-entreacto" role="status"><div><div className="jt-n">{vista.orden}</div><p className="jt-t">{vista.orden === 1 ? "¡Que empiece la función!" : "Siguiente pregunta"}</p><p className="jt-nota">Esta pausa no corre el reloj.</p></div></div></div></div>);
     case "pregunta": return <Pregunta key={vista.p.orden} juego={juego} p={vista.p} anclaInicial={vista.ancla} alCerrar={(o) => seguirPaso(pasoTrasCerrar(o))} alError={(e) => poner({ tipo: "error", mensaje: mensajeDe(e) })} />;
     case "confirmando": return (
       <Marco><div className="jt-entreacto" role="status" aria-live="polite"><div><p className="jt-t">Confirmando resultado…</p>
         <p className="jt-nota">Esperamos a que el servidor cierre la última pregunta. Puede tardar unos segundos.</p></div></div></Marco>);
-    case "no-jugada": return <Marco><Boleto kicker="Trivia Yump"><h1>No jugaste este desafío</h1><p className="jt-nota">El intento cuenta recién cuando se entrega la primera pregunta.</p></Boleto></Marco>;
+    case "no-jugada": return <Marco><Boleto kicker="Trivia Yump"><h1>No jugaste este desafío</h1><p className="jt-nota">El intento cuenta recién cuando se entrega la primera pregunta.</p>{extra?.acciones && <div className="jt-fila-btn">{extra.acciones}</div>}</Boleto></Marco>;
     case "resultado": return <ResultadoTrivia r={vista.r} modo={juego.modo} desafio={juego.desafio} extra={extra} />;
   }
 }

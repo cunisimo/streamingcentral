@@ -1,7 +1,7 @@
 "use client";
 // «Yump Play» · la COMPETENCIA de Trivia Yump en su propia portada (/jugar/trivia):
-// el ranking del mes con el podio y tu puesto, la racha, los campeones, el Don Tito
-// de Oro y la vitrina, y la PRESENTACIÓN del premio a quien lo ganó (una sola vez:
+// el ranking CORTO del mes, la racha, el resumen de Mis torneos, los enlaces al Don Tito de
+// Oro, la vitrina y el archivo (05/12/2026), y la PRESENTACIÓN del premio a quien lo ganó (una sola vez:
 // se marca vista al compartir, ver el premio o cerrar; después queda en la vitrina y
 // en Mi vitrina). Se pide al abrir la portada de la trivia, nunca en segundo
 // plano. La portada general de Yump Play no lo muestra ni lo consulta (25/11/2026).
@@ -9,8 +9,10 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/AuthContext";
 import { compartir } from "@/lib/compartir-accion";
-import { mensajePremio, mesLargo, nombreVisible, premiosSinPresentar, tiempoMes, type MesVitrina, type PremioPropio, type Ranking } from "@/lib/trivia/ranking-nucleo";
-import { Podio, TROFEO, TROFEO_CHICO, useClienteTrivia } from "./RankingPiezas";
+import { mensajePremio, mesLargo, premiosSinPresentar, tiempoMes, type PremioPropio, type Ranking } from "@/lib/trivia/ranking-nucleo";
+import type { MisTorneos } from "@/lib/torneos/tipos";
+import { EstadoChip, rutaTorneo } from "@/components/juegos/torneos/TorneoPiezas";
+import { Podio, TROFEO, useClienteTrivia } from "./RankingPiezas";
 import { leerIntentos, type Store } from "@/lib/trivia/intentos-nucleo";
 import { rachaInvitado, textoRacha } from "@/lib/trivia/racha-nucleo";
 
@@ -62,33 +64,58 @@ export function PresentacionPremio() {
     </div></section>);
 }
 
+/** Ranking CORTO del mes en la portada de Trivia Yump (05/12/2026): el podio, tu puesto y
+ *  «Ver ranking completo». Se pide al abrir la portada, nunca en segundo plano. */
 export default function CompetenciaTrivia() {
   const api = useClienteTrivia();
   const { ready } = useAuth();
   const [r, setR] = useState<Ranking | null>(null);
-  const [v, setV] = useState<MesVitrina[] | null>(null);
   useEffect(() => {
     if (!ready) return;
     api.ranking(null, 3).then(setR).catch(() => setR(null));
-    api.vitrina().then(setV).catch(() => setV(null));
   }, [api, ready]);
-  const ganador = v?.[0];
+  if (!r) return null;
   return (<section className="jt-comp" aria-labelledby="h-comp-trivia">
-    {r && (<div>
-      <div className="jt-sec-h"><h2 id="h-comp-trivia">Ranking de {mesLargo(r.mes).split(" ")[0]}</h2><Link href="/jugar/trivia/ranking">Ver completo</Link></div>
-      {r.filas.length === 0 ? <p className="jt-nota">Todavía nadie terminó una partida este mes.</p> : <Podio r={r} />}
-      {r.con_sesion ? (r.yo ? <p className="jt-nota" style={{ margin: "12px 2px 0" }}>Vos: puesto <b style={{ color: "var(--text)" }}>#{r.yo.pos}</b> · {r.yo.aciertos} aciertos · <Link href="/jugar/trivia/ranking">Ver tu fila</Link></p>
-        : <p className="jt-nota" style={{ margin: "12px 2px 0" }}>Todavía no tenés partidas este mes.</p>)
-        : <p className="jt-nota" style={{ margin: "12px 2px 0" }}>Jugando como invitado no aparecés en el ranking.</p>}
-    </div>)}
-    {!r && <h2 id="h-comp-trivia" className="sr">La competencia de Trivia Yump</h2>}
-    <div style={{ marginTop: 14 }}>
-      <Racha />
-      <Link className="jt-premio-mini" href="/jugar/trivia/premio" style={{ marginTop: 12 }}><img src={TROFEO_CHICO} alt="" />
-        {ganador ? <span><span className="jt-kicker">{ganador.ganadores.length > 1 ? "Campeones" : "Campeón"} de {mesLargo(ganador.mes).split(" ")[0]}</span><b>{ganador.ganadores.map((g) => nombreVisible(g)).join(" y ")}</b><small>El premio mensual de Trivia Yump</small></span>
-          : <span><span className="jt-kicker">En juego este mes</span><b>Don Tito de Oro</b><small>Para quien termine primero {r ? mesLargo(r.mes) : "el mes"}</small></span>}
-      </Link>
-      <p className="jt-nota" style={{ margin: "10px 2px 0" }}><Link href="/jugar/trivia/vitrina">Ver la vitrina de campeones</Link></p>
-    </div>
+    <div className="jt-sec-h"><h2 id="h-comp-trivia">Ranking de {mesLargo(r.mes).split(" ")[0]}</h2></div>
+    {r.filas.length === 0 ? <p className="jt-nota">Todavía nadie terminó una partida este mes.</p> : <Podio r={r} />}
+    {r.con_sesion ? (r.yo ? <p className="jt-nota" style={{ margin: "12px 2px 0" }}>Vas <b style={{ color: "var(--text)" }}>#{r.yo.pos}</b> del mes · {r.yo.aciertos} aciertos</p>
+      : <p className="jt-nota" style={{ margin: "12px 2px 0" }}>Todavía no tenés partidas este mes.</p>)
+      : <p className="jt-nota" style={{ margin: "12px 2px 0" }}>Jugando como invitado no aparecés en el ranking.</p>}
+    <div className="jt-fila-btn"><Link className="jt-btn jt-btn-sec jt-btn-ch" href="/jugar/trivia/ranking">Ver ranking completo</Link></div>
   </section>);
+}
+
+/** Resumen de «Mis torneos» en la portada: los que siguen abiertos (hasta tres), con acceso a
+ *  cada uno y a la lista completa. Una lectura al abrir (`torneo_mis`), sólo con sesión. */
+export function ResumenTorneos() {
+  const api = useClienteTrivia();
+  const { user, ready } = useAuth();
+  const [m, setM] = useState<MisTorneos | null>(null);
+  useEffect(() => {
+    if (!ready || !user) { setM(null); return; }
+    api.torneosMios().then(setM).catch(() => setM(null));
+  }, [api, ready, user]);
+  if (!ready) return null;
+  const abiertos = m?.torneos.filter((x) => x.estado !== "terminado") ?? [];
+  return (<section aria-labelledby="h-res-torneos">
+    <div className="jt-sec-h"><h2 id="h-res-torneos">Mis torneos</h2></div>
+    {!user ? <p className="jt-nota">Con una cuenta podés armar un torneo con tu gente usando la trivia de cada día.</p>
+      : !m ? null
+      : abiertos.length === 0 ? <p className="jt-nota">No estás en ningún torneo abierto.</p>
+      : <div className="jt-to-res-lista">{abiertos.slice(0, 3).map((x) => (
+        <Link key={x.id} className="jt-to-res-fila" href={rutaTorneo(x.id)}>
+          <span className="jt-to-res-n">{x.nombre}</span>
+          {x.mi?.pos && x.estado !== "pendiente" ? <small>Vas {x.mi.pos}.º</small> : <EstadoChip e={x.estado} />}
+        </Link>))}</div>}
+    <div className="jt-fila-btn"><Link className="jt-btn jt-btn-sec jt-btn-ch" href="/jugar/torneos">{user && abiertos.length > 3 ? `Ver mis ${m!.torneos.length} torneos` : "Ver Mis torneos"}</Link></div>
+  </section>);
+}
+
+/** Destinos secundarios de Trivia Yump: el premio del mes, la vitrina y el archivo. */
+export function MasDeTrivia() {
+  return (<nav className="jt-mas-trivia" aria-label="Más de Trivia Yump">
+    <Link href="/jugar/trivia/premio">Don Tito de Oro</Link>
+    <Link href="/jugar/trivia/vitrina">Vitrina de campeones</Link>
+    <Link href="/jugar/trivia/archivo">Archivo de desafíos</Link>
+  </nav>);
 }

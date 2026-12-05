@@ -121,32 +121,27 @@ test("ajustes finales de la etapa 2: llamita sobre el borde, previa del invitado
   // 26/11: dentro de un círculo negro con borde sutil, la llama centrada.
   assert.match(css, /\.jt-escalon \.jt-av \.jt-llama\{[^}]*border-radius:50%;background:#000;border:1px solid [^;]+;display:grid;place-items:center/);
   assert.match(leer("components/juegos/trivia/RankingPiezas.tsx"), /<span className="jt-llama" role="img" aria-label="Líder provisional"/);
-  // Previa del invitado: título con el plazo del desafío (no un 20 fijo), sin globo ni «Don Tito:».
+  // 05/12: la previa del invitado se reemplazó por la portada con una línea compacta de reglas
+  // (valores del desafío y de la regla del juego, nunca un «20» fijo) y el login primero.
   const trivia = leer("components/juegos/trivia/TriviaPantalla.tsx");
-  const previa = trivia.slice(trivia.indexOf("function PreviaInvitado"), trivia.indexOf("function PreviaCompetitiva"));
-  assert.match(previa, /<h2 className="jt-previa-inv-t">\{plazoS\} segundos por pregunta/);
-  assert.ok(!previa.includes("Don Tito:") && !previa.includes("jt-globo") && !previa.includes("20 segundos"));
-  assert.ok(previa.indexOf("</h2>") < previa.indexOf("tito-claqueta"), "Don Tito a la derecha del título");
-  assert.ok(previa.includes("Jugás sin competir"));
-  // 26/11: el bloque «Tu partida queda en este dispositivo» se quitó (sólo visual).
-  assert.ok(!previa.includes("Tu partida queda en este dispositivo") && !previa.includes("no se transfiere a tu cuenta"));
-  const caso = trivia.slice(trivia.indexOf(`case "previa-invitado"`), trivia.indexOf(`case "previa":`));
-  assert.ok(caso.indexOf("<PreviaInvitado") < caso.indexOf("Iniciar sesión y competir") && caso.indexOf("Iniciar sesión y competir") < caso.indexOf("Jugar sin iniciar sesión"));
-  assert.ok(!caso.includes("jt-nota"), "sin aclaraciones repetidas debajo de los botones");
-  // Archivo: «Volver a la trivia de hoy» arriba, como botón secundario, antes del listado.
+  assert.match(trivia, /\{PREGUNTAS\} preguntas · \{seg\} segundos por pregunta · un solo intento/);
+  assert.ok(!trivia.includes("20 segundos"));
+  const libre = trivia.slice(trivia.indexOf(`case "libre"`), trivia.indexOf(`case "empezada"`));
+  assert.ok(libre.indexOf("Iniciar sesión y competir") < libre.indexOf("Jugar la trivia de hoy como invitado"));
+  // Archivo: «Volver a Trivia Yump» arriba, como botón secundario, antes del listado.
   const archivo = leer("components/juegos/trivia/ArchivoPantalla.tsx");
-  const volver = archivo.indexOf("Volver a la trivia de hoy");
+  const volver = archivo.indexOf("Volver a Trivia Yump");
   assert.ok(volver > 0 && volver < archivo.indexOf("lista?.map") && archivo.includes(`className="jt-btn jt-btn-sec jt-btn-ch jt-volver-hoy" href="/jugar/trivia"`));
-  assert.equal(archivo.split("Volver a la trivia de hoy").length, 2);
+  assert.equal(archivo.split("Volver a Trivia Yump").length, 2);
 });
 
 test("cada juego contiene su competencia: la portada general no muestra ni consulta la de la trivia", () => {
   const leer = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
   const area = leer("components/juegos/AreaPantalla.tsx");
   for (const x of ["CompetenciaTrivia", "PresentacionPremio", "AreaTrivia", ".ranking(", ".misPremios(", ".vitrina(", ".racha(", "premioVisto"]) assert.ok(!area.includes(x), x);
-  // La portada de la trivia reúne la celebración y la competencia.
+  // La portada de la trivia reúne el desafío, la celebración, Mis torneos y el ranking corto.
   const trivia = leer("components/juegos/trivia/TriviaPantalla.tsx");
-  assert.match(trivia, /function Portada\([\s\S]*<PresentacionPremio \/>\{children\}<CompetenciaTrivia \/>/);
+  assert.match(trivia, /function Portada\([\s\S]*\{desafio\}[\s\S]*<ComoSeJuega [\s\S]*<PresentacionPremio \/>[\s\S]*<ResumenTorneos \/>[\s\S]*<CompetenciaTrivia \/>/);
   // La vitrina es de la trivia; /jugar/vitrina queda como alias.
   assert.ok(leer("app/jugar/trivia/vitrina/page.tsx").includes("VitrinaPantalla"));
   assert.ok(leer("app/jugar/vitrina/page.tsx").includes("VitrinaPantalla"));
