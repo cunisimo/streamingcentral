@@ -1,6 +1,6 @@
 {
-  "classified_at": "2026-10-08T19:10:14.036Z",
-  "total": 547,
+  "classified_at": "2026-12-04T18:57:18.452Z",
+  "total": 600,
   "rows": [
     {
       "tmdb_id": 155,
@@ -4377,6 +4377,430 @@
       "saga": "La más excelente colección de Bill & Ted - Colección",
       "requiere_contexto": false,
       "motivo": "Aventura disparatada que se explica y resuelve por sí sola"
+    },
+    {
+      "tmdb_id": 1678,
+      "title": "Godzilla. Japón bajo el terror del monstruo",
+      "year": 1954,
+      "saga": "Godzilla Showa - Colección",
+      "requiere_contexto": false,
+      "motivo": "Original de 1954 pese a figurar como no primera; se entiende sola"
+    },
+    {
+      "tmdb_id": 8012,
+      "title": "Cómo conquistar Hollywood",
+      "year": 1995,
+      "saga": "Chili Palmer - Colección",
+      "requiere_contexto": false,
+      "motivo": "Secuela cómica independiente; presenta su mundo y personajes sola"
+    },
+    {
+      "tmdb_id": 10361,
+      "title": "Ginger Snaps II - Los malditos",
+      "year": 2004,
+      "saga": "Ginger Snaps Collection",
+      "requiere_contexto": true,
+      "motivo": "Continúa directamente la historia de Ginger y Brigitte de la primera"
+    },
+    {
+      "tmdb_id": 10643,
+      "title": "Godzilla 2000",
+      "year": 1999,
+      "saga": "Godzilla (Millennium) Collection",
+      "requiere_contexto": false,
+      "motivo": "Reinicio autónomo de Godzilla; no depende de películas anteriores"
+    },
+    {
+      "tmdb_id": 10664,
+      "title": "[REC]²",
+      "year": 2009,
+      "saga": "[REC] - Colección",
+      "requiere_contexto": true,
+      "motivo": "Arranca en el mismo instante en que termina [REC]"
+    },
+    {
+      "tmdb_id": 10898,
+      "title": "La sirenita 2: Regreso al mar",
+      "year": 2000,
+      "saga": "La sirenita - Colección",
+      "requiere_contexto": false,
+      "motivo": "Secuela infantil; se explica rápido el pasado de Ariel"
+    },
+    {
+      "tmdb_id": 11164,
+      "title": "Vuelven los mejores",
+      "year": 1994,
+      "saga": "Somos los mejores - Colección",
+      "requiere_contexto": false,
+      "motivo": "Comedia deportiva con equipo presentado; trama autoconclusiva"
+    },
+    {
+      "tmdb_id": 11229,
+      "title": "Sin salida",
+      "year": 1996,
+      "saga": "Freeway Collection",
+      "requiere_contexto": false,
+      "motivo": "Reinterpretación independiente de Caperucita; trama propia y cerrada"
+    },
+    {
+      "tmdb_id": 12561,
+      "title": "Godzilla vs Destoroyah",
+      "year": 1995,
+      "saga": "Godzilla (Heisei) - Colección",
+      "requiere_contexto": true,
+      "motivo": "Cierra la era Heisei, depende de la muerte de Godzilla previa"
+    },
+    {
+      "tmdb_id": 13205,
+      "title": "Bambi II",
+      "year": 2006,
+      "saga": "Bambi - Colección",
+      "requiere_contexto": false,
+      "motivo": "Historia intercalada, se entiende sin la original"
+    },
+    {
+      "tmdb_id": 13654,
+      "title": "101 dálmatas 2",
+      "year": 2003,
+      "saga": "101 dálmatas (Animación) - Colección",
+      "requiere_contexto": false,
+      "motivo": "Aventura propia de Patch; los personajes se presentan fácilmente"
+    },
+    {
+      "tmdb_id": 14059,
+      "title": "Snow Buddies",
+      "year": 2008,
+      "saga": "Disney Buddies - Colección",
+      "requiere_contexto": false,
+      "motivo": "Aventura autoconclusiva con cachorros; no exige las anteriores"
+    },
+    {
+      "tmdb_id": 14114,
+      "title": "You Got Served",
+      "year": 2004,
+      "saga": "You Got Served Collection",
+      "requiere_contexto": false,
+      "motivo": "Película independiente de baile; sin relación argumental necesaria"
+    },
+    {
+      "tmdb_id": 14207,
+      "title": "El bibliotecario: En busca de la lanza perdida",
+      "year": 2004,
+      "saga": "El bibliotecario - Colección",
+      "requiere_contexto": false,
+      "motivo": "Aventura cerrada; los personajes se presentan solos"
+    },
+    {
+      "tmdb_id": 14208,
+      "title": "El bibliotecario: El mapa del rey Salomón",
+      "year": 2006,
+      "saga": "El bibliotecario - Colección",
+      "requiere_contexto": false,
+      "motivo": "Aventura cerrada; la relación previa es secundaria"
+    },
+    {
+      "tmdb_id": 15357,
+      "title": "Distrito 13: Ultimatum",
+      "year": 2009,
+      "saga": "Distrito 13 - Colección",
+      "requiere_contexto": false,
+      "motivo": "Trama autoconclusiva; se entiende sin la primera"
+    },
+    {
+      "tmdb_id": 15567,
+      "title": "La película de Stitch",
+      "year": 2003,
+      "saga": "Lilo & Stitch - Colección",
+      "requiere_contexto": true,
+      "motivo": "Continúa el mundo de Lilo & Stitch; vínculos y origen asumidos"
+    },
+    {
+      "tmdb_id": 15653,
+      "title": "Explosivamente Goofy",
+      "year": 2000,
+      "saga": "Goofy e hijo - Colección",
+      "requiere_contexto": false,
+      "motivo": "Aventura autoconclusiva de Goofy e hijo; fácil de seguir"
+    },
+    {
+      "tmdb_id": 15657,
+      "title": "Tarzán 2",
+      "year": 2005,
+      "saga": "Tarzán (Animación) - Colección",
+      "requiere_contexto": false,
+      "motivo": "Intercalada; resume el origen de Tarzán, se entiende sola"
+    },
+    {
+      "tmdb_id": 16119,
+      "title": "La Cenicienta III: Qué pasaría si…",
+      "year": 2007,
+      "saga": "La cenicienta - Colección",
+      "requiere_contexto": false,
+      "motivo": "Historia alternativa que se explica sola"
+    },
+    {
+      "tmdb_id": 16340,
+      "title": "Rugrats en París: La película",
+      "year": 2000,
+      "saga": "Rugrats Collection",
+      "requiere_contexto": false,
+      "motivo": "Los personajes se presentan; aventura independiente"
+    },
+    {
+      "tmdb_id": 20235,
+      "title": "La bella y la bestia: El mundo mágico de Bella",
+      "year": 1998,
+      "saga": "La bella y la bestia - Colección",
+      "requiere_contexto": false,
+      "motivo": "Episodios sueltos de Bella y la Bestia; se entiende sola"
+    },
+    {
+      "tmdb_id": 25642,
+      "title": "Ben 10: Alien Swarm",
+      "year": 2009,
+      "saga": "Ben 10 (Live-Action) Colección",
+      "requiere_contexto": false,
+      "motivo": "Película independiente con trama propia y cerrada"
+    },
+    {
+      "tmdb_id": 34560,
+      "title": "Halloweentown 3: Academia de brujas",
+      "year": 2004,
+      "saga": "Halloweentown Colección",
+      "requiere_contexto": true,
+      "motivo": "Depende de personajes y conflictos desarrollados en las dos previas"
+    },
+    {
+      "tmdb_id": 35203,
+      "title": "Si las paredes hablasen",
+      "year": 1996,
+      "saga": "Si las paredes hablasen - Colección",
+      "requiere_contexto": false,
+      "motivo": "Antología de historias independientes; no requiere la anterior"
+    },
+    {
+      "tmdb_id": 37609,
+      "title": "The Cheetah Girls 2",
+      "year": 2006,
+      "saga": "The Cheetah Girls - Colección",
+      "requiere_contexto": false,
+      "motivo": "Se entiende sola; relación entre personajes se presenta"
+    },
+    {
+      "tmdb_id": 82650,
+      "title": "El diario de Greg 3: Días de perros",
+      "year": 2012,
+      "saga": "El diario de Greg - Colección",
+      "requiere_contexto": false,
+      "motivo": "Historia de verano autoconclusiva; personajes fáciles de entender"
+    },
+    {
+      "tmdb_id": 85373,
+      "title": "Street Dance 2",
+      "year": 2012,
+      "saga": "StreetDance - Colección",
+      "requiere_contexto": false,
+      "motivo": "Nuevo elenco y trama independiente; sólo comparte universo"
+    },
+    {
+      "tmdb_id": 142308,
+      "title": "Santa Can 2: Los cachorros de Santa Can",
+      "year": 2012,
+      "saga": "Santa Can",
+      "requiere_contexto": false,
+      "motivo": "Aventura de cachorros autoconclusiva; sin trama heredada"
+    },
+    {
+      "tmdb_id": 284274,
+      "title": "Iron Man y Capitán América: Héroes Unidos",
+      "year": 2014,
+      "saga": "Heroes United Collection",
+      "requiere_contexto": false,
+      "motivo": "Crossover animado autoconclusivo; héroes conocidos y trama propia"
+    },
+    {
+      "tmdb_id": 290729,
+      "title": "Sniper. El legado",
+      "year": 2014,
+      "saga": "Sniper - Colección",
+      "requiere_contexto": false,
+      "motivo": "Nuevo protagonista y trama cerrada; se entiende sola"
+    },
+    {
+      "tmdb_id": 438747,
+      "title": "Enredados otra vez",
+      "year": 2017,
+      "saga": "Enredados - Colección",
+      "requiere_contexto": true,
+      "motivo": "Continúa la historia de Rapunzel y Flynn tras la película"
+    },
+    {
+      "tmdb_id": 521029,
+      "title": "Annabelle: Vuelve a casa",
+      "year": 2019,
+      "saga": "Annabelle - Colección",
+      "requiere_contexto": false,
+      "motivo": "Trama autónoma centrada en una noche; se entiende sola"
+    },
+    {
+      "tmdb_id": 587693,
+      "title": "Un príncipe de Navidad: Bebé real",
+      "year": 2019,
+      "saga": "Un príncipe de Navidad - Colección",
+      "requiere_contexto": true,
+      "motivo": "Continúa la historia de la pareja real; depende de la anterior"
+    },
+    {
+      "tmdb_id": 3040,
+      "title": "Guardianes de la noche",
+      "year": 2004,
+      "saga": "Guardianes del....  - Colección",
+      "requiere_contexto": false,
+      "motivo": "Primera de su saga, se sostiene sola (corregido 04/12: el motivo hablaba de la secuela)"
+    },
+    {
+      "tmdb_id": 7553,
+      "title": "¡Marchando!",
+      "year": 2005,
+      "saga": "¡Marchando! - Colección",
+      "requiere_contexto": false,
+      "motivo": "Secuela de comedia con aventura nueva; se entiende sola"
+    },
+    {
+      "tmdb_id": 9674,
+      "title": "Ring 0: Birthday",
+      "year": 2000,
+      "saga": "El círculo - Colección",
+      "requiere_contexto": false,
+      "motivo": "Precuela independiente; cuenta un origen y no depende de las otras"
+    },
+    {
+      "tmdb_id": 10611,
+      "title": "La barbería",
+      "year": 2002,
+      "saga": "La barbería - Colección",
+      "requiere_contexto": false,
+      "motivo": "Secuela de comedia autoconclusiva; los personajes se presentan solos"
+    },
+    {
+      "tmdb_id": 12583,
+      "title": "Ginger Snaps III: El origen",
+      "year": 2004,
+      "saga": "Ginger Snaps Collection",
+      "requiere_contexto": false,
+      "motivo": "Precuela ambientada en el pasado, con protagonistas nuevas y trama cerrada"
+    },
+    {
+      "tmdb_id": 27621,
+      "title": "The Cheetah Girls: Un Mundo",
+      "year": 2008,
+      "saga": "The Cheetah Girls - Colección",
+      "requiere_contexto": false,
+      "motivo": "Aventura musical autónoma; los personajes se entienden sin las anteriores"
+    },
+    {
+      "tmdb_id": 601844,
+      "title": "Becky",
+      "year": 2020,
+      "saga": "Becky - Colección",
+      "requiere_contexto": false,
+      "motivo": "Se trata de una película independiente; la colección parece un error"
+    },
+    {
+      "tmdb_id": 668742,
+      "title": "Padre no hay más que uno 2: la llegada de la suegra",
+      "year": 2020,
+      "saga": "Padre no hay más que uno - Colección",
+      "requiere_contexto": false,
+      "motivo": "Comedia familiar episódica; se entiende sin la primera"
+    },
+    {
+      "tmdb_id": 722149,
+      "title": "Luther: Cae la noche",
+      "year": 2023,
+      "saga": "Luther Collection",
+      "requiere_contexto": true,
+      "motivo": "Cierra la historia de Luther, depende de la serie y su peso emocional"
+    },
+    {
+      "tmdb_id": 753453,
+      "title": "V/H/S/94",
+      "year": 2021,
+      "saga": "V/H/S - Colección",
+      "requiere_contexto": false,
+      "motivo": "Antología de terror con cortos independientes"
+    },
+    {
+      "tmdb_id": 811592,
+      "title": "One shot (Misión de rescate)",
+      "year": 2021,
+      "saga": "One Shot - Colección",
+      "requiere_contexto": false,
+      "motivo": "Thriller autoconclusivo; la relación es de universo compartido"
+    },
+    {
+      "tmdb_id": 869641,
+      "title": "Amigos pasajeros 2",
+      "year": 2023,
+      "saga": "Amigos pasajeros - Colección",
+      "requiere_contexto": false,
+      "motivo": "Comedia coral con trama propia; se entiende sin la anterior"
+    },
+    {
+      "tmdb_id": 1016121,
+      "title": "Maravilloso desastre",
+      "year": 2023,
+      "saga": "Beautiful Disaster Collection",
+      "requiere_contexto": false,
+      "motivo": "Primera de su saga, se sostiene sola: presenta a Travis y Abby de cero; Beautiful Wedding es su secuela (corregido 04/12, decisión del dueño: el motivo hablaba de una primera película inexistente)"
+    },
+    {
+      "tmdb_id": 643882,
+      "title": "(Re)cambio de princesa",
+      "year": 2020,
+      "saga": "Cambio de princesa - Colección",
+      "requiere_contexto": false,
+      "motivo": "Secuela navideña autoconclusiva; presenta su trama y personajes sin exigir las anteriores."
+    },
+    {
+      "tmdb_id": 520758,
+      "title": "Chicken Run: Amanecer de los nuggets",
+      "year": 2023,
+      "saga": "Chicken Run - Colección",
+      "requiere_contexto": false,
+      "motivo": "Es la secuela tardía de Chicken Run, pero presenta su trama y personajes nuevos con claridad."
+    },
+    {
+      "tmdb_id": 599521,
+      "title": "Z-O-M-B-I-E-S 2",
+      "year": 2020,
+      "saga": "Z-O-M-B-I-E-S - Colección",
+      "requiere_contexto": false,
+      "motivo": "Se entiende sola; trama de aliens y zombis explicada, disfrutable sin la primera."
+    },
+    {
+      "tmdb_id": 820525,
+      "title": "After: Aquí acaba todo",
+      "year": 2023,
+      "saga": "After - Colección",
+      "requiere_contexto": true,
+      "motivo": "Final de la saga After; depende de la relación construida en entregas previas."
+    },
+    {
+      "tmdb_id": 955555,
+      "title": "Fuerza Bruta: Sin salida",
+      "year": 2023,
+      "saga": "Ciudad sin ley - Colección",
+      "requiere_contexto": false,
+      "motivo": "Película de acción independiente; solo comparte universo con la colección, trama cerrada."
+    },
+    {
+      "tmdb_id": 975120,
+      "title": "Padre no hay más que uno 3",
+      "year": 2022,
+      "saga": "Padre no hay más que uno - Colección",
+      "requiere_contexto": false,
+      "motivo": "Comedia familiar episódica; se entiende sola sin ver las anteriores."
     }
   ]
 }

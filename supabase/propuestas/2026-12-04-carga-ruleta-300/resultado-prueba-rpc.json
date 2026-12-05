@@ -1,0 +1,282 @@
+{
+ "at": "2026-12-04T20:45:13.349Z",
+ "llamadas": 259,
+ "fallas": [],
+ "totales": {
+  "corta": 298,
+  "larga": 1516,
+  "chicos": 302
+ },
+ "esperado": {
+  "chicos": 302,
+  "corta": 298,
+  "larga": 1516
+ },
+ "totalesOk": true,
+ "resultados": [
+  {
+   "combo": "todas",
+   "esc": "corta",
+   "servidos": 298,
+   "nuevos": 22,
+   "suprimidosDisneyEnApp": 1,
+   "tandas": 8
+  },
+  {
+   "combo": "todas",
+   "esc": "larga",
+   "servidos": 1516,
+   "nuevos": 234,
+   "suprimidosDisneyEnApp": 15,
+   "tandas": 38
+  },
+  {
+   "combo": "todas",
+   "esc": "chicos",
+   "servidos": 302,
+   "nuevos": 44,
+   "suprimidosDisneyEnApp": 3,
+   "tandas": 8
+  },
+  {
+   "combo": "n",
+   "esc": "corta",
+   "servidos": 53,
+   "nuevos": 2,
+   "suprimidosDisneyEnApp": 0,
+   "tandas": 2
+  },
+  {
+   "combo": "n",
+   "esc": "larga",
+   "servidos": 263,
+   "nuevos": 42,
+   "suprimidosDisneyEnApp": 0,
+   "tandas": 7
+  },
+  {
+   "combo": "n",
+   "esc": "chicos",
+   "servidos": 44,
+   "nuevos": 7,
+   "suprimidosDisneyEnApp": 0,
+   "tandas": 2
+  },
+  {
+   "combo": "d",
+   "esc": "corta",
+   "servidos": 38,
+   "nuevos": 3,
+   "suprimidosDisneyEnApp": 1,
+   "tandas": 1
+  },
+  {
+   "combo": "d",
+   "esc": "larga",
+   "servidos": 281,
+   "nuevos": 32,
+   "suprimidosDisneyEnApp": 15,
+   "tandas": 8
+  },
+  {
+   "combo": "d",
+   "esc": "chicos",
+   "servidos": 184,
+   "nuevos": 27,
+   "suprimidosDisneyEnApp": 3,
+   "tandas": 5
+  },
+  {
+   "combo": "p",
+   "esc": "corta",
+   "servidos": 64,
+   "nuevos": 7,
+   "suprimidosDisneyEnApp": 0,
+   "tandas": 2
+  },
+  {
+   "combo": "p",
+   "esc": "larga",
+   "servidos": 402,
+   "nuevos": 73,
+   "suprimidosDisneyEnApp": 0,
+   "tandas": 11
+  },
+  {
+   "combo": "p",
+   "esc": "chicos",
+   "servidos": 48,
+   "nuevos": 5,
+   "suprimidosDisneyEnApp": 0,
+   "tandas": 2
+  },
+  {
+   "combo": "m",
+   "esc": "corta",
+   "servidos": 60,
+   "nuevos": 6,
+   "suprimidosDisneyEnApp": 0,
+   "tandas": 2
+  },
+  {
+   "combo": "m",
+   "esc": "larga",
+   "servidos": 328,
+   "nuevos": 33,
+   "suprimidosDisneyEnApp": 0,
+   "tandas": 9
+  },
+  {
+   "combo": "m",
+   "esc": "chicos",
+   "servidos": 43,
+   "nuevos": 3,
+   "suprimidosDisneyEnApp": 0,
+   "tandas": 2
+  },
+  {
+   "combo": "mv",
+   "esc": "corta",
+   "servidos": 111,
+   "nuevos": 11,
+   "suprimidosDisneyEnApp": 0,
+   "tandas": 3
+  },
+  {
+   "combo": "mv",
+   "esc": "larga",
+   "servidos": 675,
+   "nuevos": 100,
+   "suprimidosDisneyEnApp": 0,
+   "tandas": 17
+  },
+  {
+   "combo": "mv",
+   "esc": "chicos",
+   "servidos": 65,
+   "nuevos": 9,
+   "suprimidosDisneyEnApp": 0,
+   "tandas": 2
+  },
+  {
+   "combo": "n+d+m",
+   "esc": "corta",
+   "servidos": 148,
+   "nuevos": 11,
+   "suprimidosDisneyEnApp": 1,
+   "tandas": 4
+  },
+  {
+   "combo": "n+d+m",
+   "esc": "larga",
+   "servidos": 809,
+   "nuevos": 103,
+   "suprimidosDisneyEnApp": 15,
+   "tandas": 21
+  },
+  {
+   "combo": "n+d+m",
+   "esc": "chicos",
+   "servidos": 246,
+   "nuevos": 34,
+   "suprimidosDisneyEnApp": 3,
+   "tandas": 7
+  },
+  {
+   "combo": "p+mv",
+   "esc": "corta",
+   "servidos": 143,
+   "nuevos": 13,
+   "suprimidosDisneyEnApp": 0,
+   "tandas": 4
+  },
+  {
+   "combo": "p+mv",
+   "esc": "larga",
+   "servidos": 869,
+   "nuevos": 135,
+   "suprimidosDisneyEnApp": 0,
+   "tandas": 22
+  },
+  {
+   "combo": "p+mv",
+   "esc": "chicos",
+   "servidos": 90,
+   "nuevos": 12,
+   "suprimidosDisneyEnApp": 0,
+   "tandas": 3
+  },
+  {
+   "combo": "un+mb+pp",
+   "esc": "corta",
+   "servidos": 49,
+   "nuevos": 0,
+   "suprimidosDisneyEnApp": 0,
+   "tandas": 2
+  },
+  {
+   "combo": "un+mb+pp",
+   "esc": "larga",
+   "servidos": 240,
+   "nuevos": 22,
+   "suprimidosDisneyEnApp": 0,
+   "tandas": 7
+  },
+  {
+   "combo": "un+mb+pp",
+   "esc": "chicos",
+   "servidos": 41,
+   "nuevos": 6,
+   "suprimidosDisneyEnApp": 0,
+   "tandas": 2
+  },
+  {
+   "combo": "at+cv+vx+dg",
+   "esc": "corta",
+   "servidos": 8,
+   "nuevos": 1,
+   "suprimidosDisneyEnApp": 0,
+   "tandas": 1
+  },
+  {
+   "combo": "at+cv+vx+dg",
+   "esc": "larga",
+   "servidos": 76,
+   "nuevos": 7,
+   "suprimidosDisneyEnApp": 0,
+   "tandas": 2
+  },
+  {
+   "combo": "at+cv+vx+dg",
+   "esc": "chicos",
+   "servidos": 17,
+   "nuevos": 2,
+   "suprimidosDisneyEnApp": 0,
+   "tandas": 1
+  },
+  {
+   "combo": "todas/semilla-2",
+   "esc": "corta",
+   "servidos": 298,
+   "nuevos": 22,
+   "suprimidosDisneyEnApp": 1,
+   "tandas": 8
+  },
+  {
+   "combo": "todas/semilla-2",
+   "esc": "larga",
+   "servidos": 1516,
+   "nuevos": 234,
+   "suprimidosDisneyEnApp": 15,
+   "tandas": 38
+  },
+  {
+   "combo": "todas/semilla-2",
+   "esc": "chicos",
+   "servidos": 302,
+   "nuevos": 44,
+   "suprimidosDisneyEnApp": 3,
+   "tandas": 8
+  }
+ ]
+}

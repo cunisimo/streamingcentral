@@ -1,0 +1,73 @@
+{
+ "nota": "Las 6 disponibilidades preexistentes (chips) entre los 300 se conservaron intactas en Producción a propósito. Proveedores idénticos; la consulta local era más nueva que checked_at. Se alinea disp_at local con Producción para no reescribir esas filas: el dato es el mismo y la vigencia local empieza antes (más conservador).",
+ "alineadas": [
+  {
+   "tmdb_id": 5255,
+   "titulo": "Polar Express",
+   "providers": [
+    "Netflix",
+    "Amazon Prime Video",
+    "Disney Plus",
+    "Universal+ Amazon Channel"
+   ],
+   "disp_at_antes": "2026-12-03T23:43:34.447Z",
+   "disp_at_despues": "2026-12-02T19:53:50.440Z",
+   "checked_at_produccion": "2026-12-02T19:53:50.44+00:00"
+  },
+  {
+   "tmdb_id": 142308,
+   "titulo": "Santa Can 2: Los cachorros de Santa Can",
+   "providers": [
+    "Disney Plus"
+   ],
+   "disp_at_antes": "2026-12-03T23:43:34.447Z",
+   "disp_at_despues": "2026-12-02T19:53:50.440Z",
+   "checked_at_produccion": "2026-12-02T19:53:50.44+00:00"
+  },
+  {
+   "tmdb_id": 451500,
+   "titulo": "Santa Claus & Cia",
+   "providers": [
+    "Amazon Prime Video",
+    "MovistarTV",
+    "Pluto TV"
+   ],
+   "disp_at_antes": "2026-12-02T20:11:52.413Z",
+   "disp_at_despues": "2026-12-02T19:53:50.440Z",
+   "checked_at_produccion": "2026-12-02T19:53:50.44+00:00"
+  },
+  {
+   "tmdb_id": 520172,
+   "titulo": "La estación de la felicidad",
+   "providers": [
+    "MovistarTV",
+    "Sony One Amazon Channel"
+   ],
+   "disp_at_antes": "2026-12-02T20:11:52.413Z",
+   "disp_at_despues": "2026-12-02T19:53:50.440Z",
+   "checked_at_produccion": "2026-12-02T19:53:50.44+00:00"
+  },
+  {
+   "tmdb_id": 549053,
+   "titulo": "Last Christmas",
+   "providers": [
+    "Amazon Prime Video",
+    "MovistarTV",
+    "HBO Max"
+   ],
+   "disp_at_antes": "2026-12-03T23:43:34.447Z",
+   "disp_at_despues": "2026-12-02T19:53:50.440Z",
+   "checked_at_produccion": "2026-12-02T19:53:50.44+00:00"
+  },
+  {
+   "tmdb_id": 643882,
+   "titulo": "(Re)cambio de princesa",
+   "providers": [
+    "Netflix"
+   ],
+   "disp_at_antes": "2026-12-02T20:11:52.413Z",
+   "disp_at_despues": "2026-12-02T19:53:50.440Z",
+   "checked_at_produccion": "2026-12-02T19:53:50.44+00:00"
+  }
+ ]
+}

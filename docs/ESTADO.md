@@ -274,10 +274,362 @@ Comprobación corta en Producción, sólo GET: 0 problemas.
 - Home, búsqueda, Top, Próximamente, recomendaciones y últimos responden 200
   sin Disney+ en las suprimidas.
 
-Este párrafo se agregó después del deploy, en un commit sólo de
-documentación que está en la rama y no en `main`.
+Este párrafo se agregó después del deploy; el dueño autorizó llevarlo a `main`
+(fast-forward `0d7013c..a024249`, build `fPWUsQBKze3NaHhYBqobq` a las 22:35Z,
+salud mínima OK: `/`, `/buscar`, `/top`, `/api/health`, `/api/home` y
+`/api/ruleta` en 200).
 
-**Siguiente paso:** los textos de la reserva.
+**Segunda ampliación (300 películas) — PROPUESTA LOCAL, sin textos ni carga
+(03/12, rama `feat/ruleta-ampliacion-diciembre-2026` desde `a024249`, sin
+push).** Sin TMDB, JustWatch, Claude, SQL ni escrituras externas; checkpoint
+`ruleta-2026-12-03-post-sql-reconciliado-172839` íntegro (74/74 por hash) y
+`ruleta-estado.json` intacto (`f1a83f8e`).
+
+- **Auditoría del selector de octubre** (`construirCola` + `llenarObjetivo`):
+  recorre el inventario de discover pidiendo detalles a TMDB, con cupos
+  absolutos por década (2020s = 18% del objetivo) que se redistribuyen al
+  agotarse una década, y un último recurso de cortas que ignora los cupos. No
+  elige de la reserva ni garantiza un tope porcentual.
+- **Selector nuevo** `scripts/ruleta/ampliacion.mjs` (tests antes del código,
+  `ampliacion.test.mjs`): elegibles de la reserva (fuera de Producción,
+  disponibilidad vigente, servibles hoy, sin contexto requerido ya
+  clasificado), tope DURO `floor(pct·N)` por década, orden nivel de texto →
+  cortas → décadas de la más vieja a la más nueva → terciles de votos; la nota
+  no interviene. Comando: `actualizar-ruleta.mjs --proponer-ampliacion 300
+  --foto <foto>` (escribe sólo `data/ruleta-propuesta-ampliacion-<sello>.json`).
+- **Resultado** (`data/ruleta-propuesta-ampliacion-2026-12-03-2005.json`):
+  479 elegibles (250 anteriores a 2020); 300 exactos con 120 de 2020s (40%);
+  sólo 17 cortas (5,7%), todas reintentos sin "pero": en la reserva no queda
+  ninguna corta sin intentar. 16 con texto completo, 253 nuevas para generar,
+  31 reintentos sin "pero"; 46 sagas sin clasificar. Reserva restante 179
+  (105 "no conoce").
+- **Riesgo:** con las tasas de octubre salen ~196–211 servibles, y con el
+  tope del 40% sobre lo cargado, ~177–202. **300 finales no se alcanzan sólo
+  con la reserva**: falta material anterior a 2020 y de cortas, que exige
+  descubrir/enriquecer con TMDB (decisión del dueño).
+- Tests: `test:ruleta` 128/128; suite 2759 aprobados, 0 fallas, 10 omitidos;
+  `tsc` limpio.
+
+**Plan de enriquecimiento DIRIGIDO (03/12, sin red; decisión del dueño: no
+generar todavía los 299 textos).** Sin rediscover: se reordena la cola ya
+descubierta que octubre no consultó (3261). `colaDirigida` deja sólo ventanas
+anteriores a 2020 (fuera 586 de 2020s y 1102 de la ventana de cortas
+2015-2029, que en octubre fue 72% de 2020s) → 1573; primero probables cortas
+con ≥300 votos, 1 de cada 5 del estrato <300, décadas de la más vieja a la más
+nueva. En la cola no queda nada anterior a 1990 (15 de los 90, en la posición
+713). Tasas REALES de octubre (`tasasObservadas`: servible, década real,
+cortas y sagas por ventana; texto por década y votos; contexto por década) y
+Monte Carlo (`simularAmpliacion`) con el 40% aplicado a lo FINAL. Pipeline:
+modo `soloReserva` (cola `soloReserva: true`) que consulta la cola entera y
+deja lo servible en la reserva, sin pool ni `carga_pendiente`, con las sagas
+resueltas. Comando `--plan-ampliacion --foto <foto>`.
+
+| Enriquecer | P (tasas oct.) | P (5% peores) | margen p50 / p10 | textos máx. |
+|---|---|---|---|---|
+| 0 | 0% | — | −91 / −100 | 298 |
+| 150 | 39% | 0,5% | −3 / −16 | 415 |
+| 200 | 99,6% | 54% | 25 / 13 | 454 |
+| **250** | **100%** | **99,6%** | **55 / 41** | **492** |
+| 300 | 100% | 100% | 83 / 70 | 531 |
+
+**Recomendado 250** (`data/ruleta-cola-dirigida-2026-12-03-2025.json`; plan
+`data/ruleta-plan-ampliacion-2026-12-03-2025.json`): 250 detalles + ~63
+colecciones (estimación del plan del pipeline; la simulación da ~41) ≈ 2,6
+min a 2/s; ~194 servibles esperadas (2000s ~92, 2010s ~102), ~52 cortas
+reales antes de textos y ~39 servibles al final. Reintentos ("sin pero",
+"no conoce") detrás de los candidatos nuevos.
+
+**Enriquecimiento dirigido EJECUTADO (03/12, autorizado por el dueño).**
+Respaldo previo `backups-yump/ruleta-2026-12-03-pre-enriquecer-dirigido-204250`
+(77/77 por hash); estado `f1a83f8e`, `carga_pendiente` vacía, cola de 250
+sin títulos del pool ni de la reserva. Comando con `--presupuesto 350
+--ritmo-ms 500 --detener-en-429 --sin-sql`: 278 intentos HTTP (250 detalles
++ 28 colecciones), 0 fallos, 0 reintentos, 0 respuestas 429, 140,8 s.
+Resultado: **203 servibles a la reserva** (motivo
+`ampliacion-dirigida-2026-12-03`; 103 de 2000s y 100 de 2010s; 64 cortas
+reales; votos <100 17, 100–299 16, 300–999 80, 1000–2999 72, 3000+ 18; 48 con
+colección en 44 sagas, 25 secuelas) y 47 descartados (27 sin flatrate de
+Yump, 7 sin plataforma, 5 anime, 4 fuera de rango de duración, 4 sin
+sinopsis). Reserva 518 → 721 (las 518 previas intactas); pool y
+`pool-ruleta.json` sin cambios; `carga_pendiente` vacía; estado nuevo
+`7e08fcf2`. Sin descubrir, JustWatch, Claude, SQL ni escrituras externas.
+**Defecto corregido al repetir el plan:** con la MISMA cola, `colaVigente`
+no sacaba los descartes y se habrían vuelto a pedir los 47; ahora los saca
+(permanentes siempre; los demás mientras estén vigentes). Repetido: 0
+detalles. Recalculada, la cola dirigida tiene 1323 candidatos y ninguno de
+los 250. Tests: `test:ruleta` 138/138; suite 2759 aprobados, 0 fallas, 10
+omitidos; `tsc` limpio.
+
+**Primer tramo de textos (04/12, autorizado): DETENIDO en la sonda, 0 textos.**
+- *Revisión editorial de los 7 documentales de la reserva dirigida* (local,
+  sin TMDB ni JustWatch): se quedan los narrativos — *Super Size Me* (9372),
+  *Chimpancés* (72334), *Un mentiroso honesto* (262481), *Hot Girls Wanted*
+  (318256), *Amanda Knox* (411009) — y salen como `especial-no-narrativo` en
+  `data/ruleta-exclusiones.json` (versionada, test en `exclusiones.test.mjs`)
+  *Jackass: La película* (9012, compilado de proezas) y *Justin Bieber:
+  Believe* (229296, concierto/promoción de gira). Aplicado con
+  `--aplicar-exclusiones`: reserva 721 → 719 (de las 203 dirigidas quedan 201);
+  pool 2901 y sus títulos idénticos (sólo cambia `generated_at` de
+  `pool-ruleta.json`); estado `bcbcaead`.
+- *Respaldo* `backups-yump/ruleta-2026-12-04-pre-textos-tramo1-122351`
+  (79/79 por hash), tomado ANTES de aplicar las exclusiones. `carga_pendiente`
+  vacía; la cola dirigida, con reloj, queda vacía (250 quitados: ninguno
+  vuelve a consultarse).
+- *Uso del plan* (tarjeta de uso de la app): Max, 5 h 3 %, semanal 4 %, uso
+  extra deshabilitado.
+- *Sonda* (`claude -p`, Sonnet, hijo sin `ANTHROPIC_BASE_URL`, única variable
+  de facturación presente en el padre; sin `ANTHROPIC_API_KEY`):
+  `apiKeySource=none`, modelo `claude-sonnet-5`, pero la respuesta real falló
+  con **"OAuth session expired and could not be refreshed"** (igual que el
+  07/10). Por la regla del dueño no se generó nada ni se clasificó contexto.
+- *Cola lista* `data/ruleta-cola-textos-2026-12-04-1228.json` (nuevo
+  `--cola-textos N --foto`, función `colaTextos` con 2 tests): 200 títulos
+  nuevos, todos anteriores a 2020 (2000s 78, 2010s 71, 1990s 44, 1980s 2,
+  <1980 5), 63 cortas reales primero, votos <300 41 / 300–999 101 / 1000+ 58,
+  52 con saga sin clasificar. Fuera: 105 "no conoce", 16 ya listos; los 60
+  sin "pero" van detrás de los 499 nuevos. `generate-copy --dry-run` con
+  `--ids … --todos --batch 40`: 200 pendientes, 5 lotes (sin `--todos` el
+  recorte por década deja sólo 4).
+- Tests: `test:ruleta` 141/141; suite 2759 aprobados, 0 fallas, 10 omitidos;
+  `tsc` limpio.
+
+**Primer tramo REANUDADO y COMPLETO (04/12, tras renovar el dueño el login).**
+- Sonda real OK: `apiKeySource=none`, `claude-sonnet-5`, respuesta exitosa;
+  quitada del hijo `ANTHROPIC_BASE_URL`. Uso medido con la tarjeta de uso de
+  la app antes y después de cada lote.
+- 5/5 lotes de 40 con la misma cola, 0 reintentos, 0 fallos. Por lote
+  (completos / "no conoce" / sin "pero"): 35/4/1, 24/8/8, 36/4/0, 31/8/1,
+  36/4/0 → **162 completos, 28 "no conoce", 10 sin "pero"**. Costo informado
+  (de la cuota) USD 0,94 / 0,57 / 1,19 / 0,52 / 1,24. Uso 5 h 4 % → 12 %
+  (lote 3 marcó +4 por redondeo: el lote 1 había marcado +0; total
+  consistente), semanal 4 % → 5 %; uso extra deshabilitado. Las 3136 filas
+  previas de `copy-ruleta.json`, intactas; 200 nuevas, todas de la cola.
+- `--sincronizar-textos`: 318 a `con_texto`; estado `b3ec4355`.
+- **Contexto:** `elegiblesAmpliacion` contaba como "saga sin clasificar" a la
+  primera de su saga (`es_secuela=false`); corregido con test (sólo secuelas y
+  colecciones con `es_secuela` sin resolver). De los 178 con texto completo,
+  34 sagas sin resolver (20 secuelas, 14 sin determinar) se clasificaron con
+  `classify-context --entrada data/ruleta-contexto-entrada-2026-12-04.json
+  --sin-sql` (1 lote, sonda OK, modelo `claude-sonnet-5-5`, sin SQL, sin
+  pisar las 547 previas): **7 requieren contexto** (Ginger Snaps II, [REC]²,
+  Godzilla vs Destoroyah, La película de Stitch, Halloweentown 3, Enredados
+  otra vez, Un príncipe de Navidad: Bebé real), 27 se sostienen solas. Uso
+  5 h 13 %, sin cambio.
+- **Propuesta provisoria** (`--proponer-ampliacion 300 --solo-listos`,
+  `data/ruleta-propuesta-ampliacion-2026-12-04-1311.json`): 171 cargables
+  (máximo válido hoy), incompleta, faltan 129. Décadas <1980 3, 1980s 1,
+  1990s 38, 2000s 69, 2010s 51, 2020s 9; 45 cortas; votos <100 14, 100–299
+  13, 300–999 77, 1000–2999 60, 3000+ 7.
+- Tests: `test:ruleta` 141/141; suite 2759/0/10 omitidos; `tsc` limpio.
+
+**Segundo tramo de textos (04/12, autorizado): COMPLETO, pero no alcanza 300.**
+- Respaldo `backups-yump/ruleta-2026-12-04-pre-textos-tramo2-142347` (84/84
+  por hash; estado, textos, contexto, colecciones, exclusiones y colas). Pool
+  2901, `carga_pendiente` vacía, 171 cargables. Cola
+  `data/ruleta-cola-textos-2026-12-04-1424.json`: 143 nuevos anteriores a 2020
+  + 57 de 2020s, 0 repetidos del primer tramo, 0 "no conoce", 0 duplicados.
+- Sonda OK (Max, `apiKeySource=none`, `claude-sonnet-5-5`, sin API key,
+  `ANTHROPIC_BASE_URL` retirada del hijo, uso extra deshabilitado). Cortes:
+  2 fallos de un lote, +5 puntos de 5 h en un lote o costo > 2 × la mediana
+  de referencia (USD 0,94 del primer tramo → 1,88). Ninguno se activó.
+- 5/5 lotes, 0 reintentos, 0 fallos (completos / "no conoce" / sin "pero";
+  costo): 20/10/10 USD 0,21; 24/10/6 0,25; 29/1/10 0,24; 22/15/3 0,22;
+  16/14/10 0,21 → **111 completos, 50 "no conoce", 39 sin "pero"**. Tras el
+  lote 4 había 257 cargables (no alcanzaba): se corrió el 5. Uso 5 h 14 % →
+  16 %, semanal 5 % → 6 %. Las 3336 filas previas, intactas.
+- `--sincronizar-textos`: 150 a `con_texto`. Contexto de las 13 sagas nuevas
+  con texto completo (`--entrada data/ruleta-contexto-entrada-2026-12-04-tramo2.json
+  --sin-sql`, sin pisar las 581 previas): 3 requieren (Guardianes de la noche,
+  Luther: Cae la noche, Maravilloso desastre). ⚠️ *Guardianes de la noche*
+  (2004) es la PRIMERA de su saga y el motivo describe la secuela: probable
+  error del clasificador, pendiente de revisión del dueño (no se pisó).
+- **Propuesta máxima válida: 279, no 300** (`--proponer-ampliacion 300
+  --solo-listos`, `data/ruleta-propuesta-ampliacion-2026-12-04-1432.json`).
+  Verificada aparte: 0 duplicados, 33 de 2020s, 246 anteriores, texto
+  completo, ningún contexto requerido ni saga sin clasificar, ninguna
+  exclusión, servibles con flatrate Yump y disponibilidad vigente, ninguna en
+  Producción; las 45 cortas cargables, todas adentro. Décadas <1980 3, 1980s
+  1, 1990s 39, 2000s 112, 2010s 91, 2020s 33; votos <100 19, 100–299 20,
+  300–999 125, 1000–2999 97, 3000+ 18. No queda reserva cargable.
+- Reserva con texto: 279 listos, 109 sin "pero", 183 "no conoce", 99 nuevos
+  (todos de 2020s, largos).
+- Tests: `test:ruleta` 141/141; suite 2759/0/10 omitidos; `tsc` limpio.
+
+**Siguiente paso:** faltan 21 (decisión del dueño). Opción recomendada: un
+tramo con los 99 nuevos de 2020s (lotes de 40; rindieron ~40 % en el lote 5,
+≈ 40 cargables, tope de 2020s holgado: 33 + 40 ≤ 120). Alternativa: reintentar
+los 109 sin "pero" (necesita una opción de reintento en `generate-copy`, que
+hoy saltea toda fila existente). → Elegida la primera (tramo 3, abajo).
+
+**Tercer tramo (04/12, autorizado): PROPUESTA DE 300 CERRADA, con reserva de 20.**
+- Respaldo `backups-yump/ruleta-2026-12-04-pre-textos-tramo3-154810` (87/87 por
+  hash, contra copia y original). Pool 2901, `carga_pendiente` vacía, máximo
+  279. Cola `data/ruleta-cola-textos-2026-12-04-1549.json`: los 99 nuevos, todos
+  largos y de 2020–2026, 0 en los tramos 1 y 2, 0 con fila de texto, 0 en
+  Producción; fuera 183 "no conoce" y 109 sin "pero". Sonda OK (Max,
+  `apiKeySource=none`, `claude-sonnet-5-5`, sin API key, `ANTHROPIC_BASE_URL`
+  retirada, uso extra deshabilitado).
+- **Guardianes de la noche (3040, 2004, colección 3106 "Guardianes del....",
+  `es_secuela` null).** En los datos locales es el único miembro de su colección
+  (no hay entrega anterior conocida; resolverlo del todo exige TMDB, prohibido).
+  La causa: el prompt de `classify-context` afirmaba "NO son la primera por fecha
+  de estreno" también para las de posición sin determinar, y la respuesta
+  original ("Guardianes del día continúa directamente la trama de Guardianes de
+  la noche") habla de la SECUELA, no de algo anterior a esta. Corregida la fila
+  a `requiere_contexto=false` (motivo marcado "corregido 04/12") y el prompt
+  movido a `scripts/ruleta/contexto.mjs` con posición "secuela" / "sin
+  determinar" (3 tests en `contexto.test.mjs`). ⚠️ *Maravilloso desastre*
+  (1016121, 2023) tiene la misma causa posible (su sinopsis presenta a los
+  personajes de cero, el motivo dice que continúa "la primera película") pero
+  los datos locales no lo prueban: sigue `true`, decisión del dueño.
+- Lotes (completos / "no conoce" / sin "pero"; costo; uso 5 h / semanal):
+  1) 14/15/11, USD 0,20, 17 % / 6 % (+0); 2) 27/11/1 + 1 sin respuesta
+  (*Coma*, sigue nuevo), USD 0,22, 18 % / 6 % (+1). Ningún corte. Tras cada lote
+  `--sincronizar-textos` y contexto sólo de las sagas con texto completo
+  (`--entrada …-tramo3-lote1.json` y `…-lote2.json`, `--sin-sql`, sin pisar
+  previas): 6 sagas, 1 requiere (After: Aquí acaba todo). Tras el lote 2, 320
+  cargables → **el lote 3 (19 + Coma) NO se corrió**.
+- **Propuesta** `data/ruleta-propuesta-ampliacion-2026-12-04-1557.json`
+  (`--proponer-ampliacion 300 --solo-listos`): 300 exactos, completa; reserva
+  editorial de 20 (17 anteriores a 2020, 3 de 2020s), todos cargables. Verificada
+  aparte (300 y reserva): 0 duplicados, 0 solapados, 70 de 2020s (≤120) y 230
+  anteriores (≥180), las 45 cortas cargables adentro, texto completo, ningún
+  contexto requerido ni saga sin clasificar, ninguna exclusión, Yump vigente,
+  ninguna en Producción. Décadas <1980 3, 1980s 1, 1990s 39, 2000s 97, 2010s
+  90, 2020s 70; duración ≤90 45, 91–120 223, 121–150 27, >150 5; votos <100 17,
+  100–299 25, 300–999 149, 1000–2999 95, 3000+ 14.
+- Tests: `test:ruleta` 144/144; suite 2759/0/10 omitidos y `scripts` 224/224;
+  `tsc` limpio.
+
+**Auditoría local final de los 320 (04/12, sin red ni Claude; base aceptada por el dueño).**
+Informe `data/ruleta-auditoria-320-2026-12-04.md`.
+- Integridad sin fallas; las 3136 filas de texto y las 547 de contexto previas a
+  la ampliación, idénticas (todas las correcciones caen sobre filas nuevas).
+- Corregido: los 3 especiales de stand-up de Jim Gaffigan (108930, 263111,
+  20837), que `esStandUp` no detecta por la sinopsis, van a la lista editorial
+  (test en `exclusiones.test.mjs`); 15 ajustes puntuales de texto (spoiler en
+  Premonición; datos erróneos en Snow Buddies, Sniper: El legado, Tau, The Hit,
+  Las aventuras de Sammy, El mundo mágico de Bella; contradicción de contexto en
+  La sirenita 2; repeticiones; "instituto" ×3 y un tuteo), con antes/después en
+  `data/ruleta-correcciones-textos-2026-12-04.json`.
+- Propuesta determinística nueva `data/ruleta-propuesta-ampliacion-2026-12-04-1620.json`:
+  300 + 17 (entran Becky, Cellular y Machete), 71 de 2020s, 229 anteriores, 42/42
+  cortas cargables. La de las 15:57 queda como referencia.
+- Plataformas: el "Diamond Films" del informe anterior es `Diamond Films Plus
+  Amazon Channel`, EXCLUIDO (no es de Yump); los 10 títulos conservan otra
+  soportada, como los 46 con algún proveedor excluido. `Magellan TV` (1 título,
+  también en MovistarTV) no figura en ninguna lista.
+- Decisiones pendientes del dueño: excluir Will Ferrell: You're Welcome America
+  (recomendado; entra Hombre lobo), dejar fuera Maravilloso desastre, suavizar
+  la razón de Tully, mantener 3 menciones de premios/elogios, sumar `Magellan TV`
+  a `NOMBRES_EXCLUIDOS` en un cambio aparte.
+- Tests: `test:ruleta` 145/145; `scripts` 225/225; suite 2759/0/10 omitidos;
+  `tsc` limpio.
+
+**Decisiones del dueño aplicadas y paquete SQL preparado (04/12, sin red ni Claude; NO ejecutado).**
+Commit `b0ead35` y el del paquete. El registro antes/después está en
+`supabase/propuestas/2026-12-04-carga-ruleta-300/correcciones-decisiones-2026-12-04.json`.
+- Will Ferrell: You're Welcome America (16239) → `especial-no-narrativo` en la lista editorial (con test).
+- Maravilloso desastre (1016121) → `requiere_contexto=false`. Es la primera de su saga
+  (Beautiful Wedding es la secuela); es el único miembro local de la colección 1123192
+  y la sinopsis presenta a los protagonistas. Regresión en `contexto.test.mjs`: una
+  película con posición sin determinar que es la primera local de su colección no
+  puede requerir contexto salvo con evidencia propia enumerada. Hoy hay tres: Batman:
+  El largo Halloween, Parte 2; La chica que mató a sus padres: Confesión; Luther.
+- Tully: "una niñera que parece casi demasiado buena para ser real" → "la niñera
+  nocturna que le cambia la rutina".
+- Se mantienen, verificadas:
+  - Vuelven: respaldo de Guillermo del Toro, como paráfrasis.
+  - Ya no me siento a gusto en este mundo: Gran Premio del Jurado, drama, Sundance 2017.
+  - Rich Hill: Gran Premio del Jurado, documental, Sundance 2014.
+- `Magellan TV` entra en `NOMBRES_EXCLUIDOS` (`lib/roulette-providers.ts`, con test) y
+  no da código. Un mentiroso honesto (262481) sigue servible sólo por MovistarTV.
+- Propuesta final `data/ruleta-propuesta-ampliacion-2026-12-04-1704.json`: 300 más una
+  reserva de 17 (todos los listos cargables restantes).
+  - Respecto de la 1620 salen Ferrell y Becky (Becky pasa a la reserva por el orden
+    determinístico) y entran Maravilloso desastre y Hombre lobo.
+  - 72 de 2020s, 228 anteriores, 41 de 41 cortas.
+  - Décadas: <1980 3, 80s 1, 90s 39, 2000s 95, 2010s 90, 2020s 72.
+- Auditoría repetida:
+  - integridad sin fallas;
+  - 0 alertas de texto nuevas;
+  - las filas previas de texto y contexto, idénticas;
+  - 0 títulos servibles sólo por un proveedor excluido.
+- Respaldo con hashes: `../backups-yump/ruleta-2026-12-04-pre-sql-carga300-170610`
+  (96 archivos, validado).
+- Paquete `supabase/propuestas/2026-12-04-carga-ruleta-300/` (instrucciones en su `LEEME.md`).
+  - Orden: previas → 4 partes transaccionales con comprobaciones internas (títulos,
+    294 disponibilidades, textos, 59 sagas) → posteriores. La reversión completa va aparte.
+  - Esperado: 2901 → 3201 títulos y 3000 → 3294 disponibilidades; servibles 1816 → 2116.
+  - Las 6 disponibilidades que ya existían (chips) se conservan intactas.
+  - Auditoría automática sin problemas; la reversión simulada vuelve exacto a la foto.
+- 🔴 No probado contra Postgres (no hay base local). Las huellas se calcularon en JS y
+  se recalcularon por separado desde el texto del SQL. Si difirieran, la transacción
+  aborta sin escribir.
+- Tests:
+  - `test:ruleta` 148/148;
+  - `scripts` 228/228;
+  - suite 2760/0, con 10 omitidos;
+  - `tsc` limpio;
+  - `npm run build` correcto.
+
+**Carga manual de los 300 APLICADA en Producción por el dueño (04/12) y verificada.**
+- Informado por el dueño: las partes 01–04 terminaron bien y las diez posteriores
+  dieron lo esperado. La huella de los textos previos se conserva en `21725f12…`.
+- Comprobado por la sesión, sólo lectura, con la foto
+  `data/produccion-foto-2026-12-04-post-carga300.json` (20:42 UTC) y un GET de
+  las columnas de texto. Evidencia en
+  `supabase/propuestas/2026-12-04-carga-ruleta-300/resultado-*.json`.
+  - Totales: 3201 títulos y 3294 disponibilidades AR.
+  - Columnas editoriales: razón 3059, advertencia 2582, contexto 144, excluidos 86.
+  - Servibles: chicos 302, corta 298, larga 1516.
+  - Reserva cargada: 0.
+  - Las seis huellas, iguales a las esperadas.
+  - Contra la foto previa entraron exactamente los 300 títulos y 294 filas de
+    disponibilidad, y no cambió ninguna fila previa. Las 6 de chips quedaron
+    idénticas, con su `checked_at` incluido.
+  - Textos, sagas y disponibilidades de los 300, idénticos a los locales.
+- RPC `get_roulette_picks` con la anon key: 259 llamadas, 10 combinaciones de
+  plataformas × 3 escenarios agotando el conjunto, más otra semilla.
+  - 0 fallas en plataformas, exclusiones, contexto, reserva, título y duración.
+  - Totales con todas las plataformas: 298/1516/302.
+  - Se sirven los 300 nuevos.
+  - No se probó `/api/ruleta` de la app: llama a TMDB para enriquecer las tarjetas.
+- Reconciliación local (`--reconciliar`, sin red):
+  - pool de 3201; reserva de 419, con los 17 reemplazos incluidos;
+  - `carga_pendiente` vacía; `--generar-sql` responde "no hay nada pendiente";
+  - plan inmediato con 0 consultas de disponibilidad y 0 de datos. Las 2028 llamadas
+    estimadas son sólo de un descubrimiento nuevo, igual que antes de la carga.
+  - Las 6 filas de chips tenían proveedores idénticos pero `disp_at` local más
+    nuevo que el `checked_at` de Producción. Dejarlas pendientes habría hecho que
+    el próximo SQL reescribiera esas filas, así que se alineó el `disp_at` local a
+    Producción. Registro en `resultado-reconciliacion-6-chips.json`.
+  - `colecciones-ruleta.json` (archivo legado) no se actualiza al reconciliar: ya le
+    faltaban 242 títulos de cargas anteriores. Las sagas viven en el estado y en
+    Producción.
+- Respaldos:
+  - `../backups-yump/ruleta-2026-12-04-pre-reconciliar-carga300-174611` (99 archivos);
+  - checkpoint posterior `../backups-yump/ruleta-2026-12-04-post-carga300-174757`
+    (100 archivos, hashes validados).
+
+**PR #26 abierto (05/12) y test corregido antes del merge.** En la revisión del
+PR, un test nuevo de `scripts/ruleta/contexto.test.mjs` leía
+`data/ruleta-estado.json` (gitignorado). En un clon limpio de `56c8571` fallaba
+con `ENOENT` (`test:ruleta` 147/148). La regla pasó a una función pura,
+`primerasSinRespaldo` en `scripts/ruleta/contexto.mjs`, probada con un fixture
+autónomo que reproduce el caso de Guardianes de la noche. Aplicarla a las
+colecciones reales queda como **auditoría del estado operativo**: es un test
+aparte, que se omite con un mensaje cuando el archivo no existe. En este
+worktree, con el estado presente, la auditoría corre y pasa. `main` avanzó 10
+commits (Yump Play, migración `030`) que no tocan archivos de la ruleta salvo
+este documento, y el merge se probó sin conflictos.
+
+**Siguiente paso:** decisión del dueño sobre integrar la rama
+`feat/ruleta-ampliacion-diciembre-2026` (código: exclusiones, contexto y
+`Magellan TV` en `lib/roulette-providers.ts`). Ninguno de esos cambios altera lo
+que ve el usuario: `Magellan TV` ya no daba código y la app sirve los 300 desde
+Producción sin deploy. Después, cerrar el worktree. El estado operativo (`data/`, ignorado por git) queda
+sólo en este worktree y en los respaldos.
 
 **«Yump Play» (antes «Jugá con Don Tito») — DISEÑO APROBADO y preparación de la etapa 1 de
 implementación (21/11/2026; rama `diseno/juga-con-don-tito` desde

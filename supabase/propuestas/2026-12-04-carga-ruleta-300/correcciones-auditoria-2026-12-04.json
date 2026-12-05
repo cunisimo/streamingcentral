@@ -1,0 +1,125 @@
+{
+ "nota": "Correcciones puntuales de la auditoría local de los 320 (sin Claude, sin red). Reemplazo exacto; nada inventado: sólo se quitó texto o se reescribió con datos de la sinopsis.",
+ "correcciones": [
+  {
+   "tmdb_id": 339527,
+   "titulo": "Premonición",
+   "campo": "razon",
+   "antes": "Es un thriller policial con Anthony Hopkins como médico que ve cosas que los demás no ven. Colin Farrell aparece como el asesino. Funciona bien para quien disfruta del género y no busca originalidad.",
+   "despues": "Es un thriller policial con Anthony Hopkins como médico que ve cosas que los demás no ven. Funciona bien para quien disfruta del género y no busca originalidad.",
+   "motivo": "Spoiler: revela la identidad del asesino, que la película descubre recién en la segunda mitad."
+  },
+  {
+   "tmdb_id": 14059,
+   "titulo": "Snow Buddies",
+   "campo": "razon",
+   "antes": "Es la cuarta entrega de la saga Buddies y repite la fórmula al pie de la letra: cachorros que hablan y un desafío en equipo. Funciona bien como entretenimiento para chicos chiquitos, sin vueltas ni sustos.",
+   "despues": "Es parte de la saga de Air Bud y sus cachorros, con la fórmula de siempre: cachorros que hablan y un desafío en equipo. Funciona bien como entretenimiento para chicos chiquitos, sin vueltas ni sustos.",
+   "motivo": "Dato incorrecto: no es la cuarta de las Buddies (los datos sólo dicen 'continuación de la saga Air Bud'); además repetía la advertencia."
+  },
+  {
+   "tmdb_id": 290729,
+   "titulo": "Sniper. El legado",
+   "campo": "razon",
+   "antes": "Es la cuarta de la saga Sniper, con Chad Michael Collins como el hijo del personaje que hacía Tom Berenger en las primeras. Es acción de bajo presupuesto, pensada para el mercado de video más que para el cine. Sirve para fans de la franquicia que ya aceptaron ese nivel de producción.",
+   "despues": "Es una de las secuelas de la saga Sniper, con Chad Michael Collins como el hijo del personaje que hacía Tom Berenger en las primeras. Es acción de bajo presupuesto, pensada para el mercado de video más que para el cine. Sirve para fans de la franquicia que ya aceptaron ese nivel de producción.",
+   "motivo": "Dato incorrecto: no es la cuarta entrega de Sniper; se quita el número."
+  },
+  {
+   "tmdb_id": 411143,
+   "titulo": "Tau",
+   "campo": "razon",
+   "antes": "Es de las primeras series originales grandes de Netflix en ciencia ficción, con Gary Oldman como la voz de la inteligencia artificial que la encierra. La relación entre Julia y esa voz pesa más que la persecución en sí. Funciona para quien busca un thriller de encierro, con pocos personajes y mucho diseño de producción.",
+   "despues": "Es una película original de Netflix de ciencia ficción, con Gary Oldman como la voz de la inteligencia artificial que la encierra. La relación entre Julia y esa voz pesa más que la persecución en sí. Funciona para quien busca un thriller de encierro, con pocos personajes y mucho diseño de producción.",
+   "motivo": "Dato incorrecto: es una película, no una serie, y 'de las primeras' no está respaldado."
+  },
+  {
+   "tmdb_id": 19621,
+   "titulo": "La venganza (The Hit)",
+   "campo": "razon",
+   "antes": "Stephen Frears filma un policial español de ritmo lento, con tres actores en estado de gracia. Terence Stamp hace de delator resignado a morir, John Hurt de asesino profesional y Tim Roth debuta como el novato nervioso. Es un viaje por carretera hacia la muerte, filmado con una calma inusual para el género.",
+   "despues": "Stephen Frears filma un policial británico ambientado en España, de ritmo lento, con tres actores en estado de gracia. Terence Stamp hace de delator resignado a morir, John Hurt de asesino profesional y Tim Roth debuta como el novato nervioso. Es un viaje por carretera hacia la muerte, filmado con una calma inusual para el género.",
+   "motivo": "Dato incorrecto: la sinopsis describe un gángster inglés escondido en una aldea española; no es un policial español."
+  },
+  {
+   "tmdb_id": 49953,
+   "titulo": "Las aventuras de Sammy",
+   "campo": "razon",
+   "antes": "Sigue a una tortuga centenaria que atraviesa, sin querer, algunos de los momentos más importantes del siglo XX. Es una producción europea con una mirada distinta sobre la historia reciente.",
+   "despues": "Sigue unos cincuenta años en la vida de una tortuga, con los efectos del calentamiento global como telón de fondo. Es una producción europea con una mirada distinta sobre la historia reciente.",
+   "motivo": "Contradice los datos: la sinopsis habla de unos cincuenta años y del calentamiento global, no de una tortuga centenaria ni de hechos del siglo XX."
+  },
+  {
+   "tmdb_id": 10898,
+   "titulo": "La sirenita 2: Regreso al mar",
+   "campo": "razon",
+   "antes": "Es la Sirenita pensada para quienes ya eran chicos grandes en los 2000, con Melody como protagonista en lugar de Ariel. Es una producción más chica que la original, pero cumple como continuación familiar. Funciona mejor si la ves de corrido con la primera, no como película independiente.",
+   "despues": "Tiene a Melody, la hija de Ariel, como protagonista en lugar de Ariel. Es una producción más chica que la original, pero cumple como continuación familiar.",
+   "motivo": "Contradecía su clasificación de contexto (autoconclusiva) al decir que no funciona como película independiente; la primera frase era poco natural y no estaba respaldada."
+  },
+  {
+   "tmdb_id": 20235,
+   "titulo": "La bella y la bestia: El mundo mágico de Bella",
+   "campo": "razon",
+   "antes": "Es una de las secuelas directas a video que hacía Disney en los 90, armada como antología de tres historias cortas con los personajes del castillo. La animación es notoriamente más simple que la de la película original. Funciona de fondo para fans chiquitos de la Bella y la Bestia.",
+   "despues": "Es una de las secuelas directas a video que hacía Disney en los 90, armada como antología de historias cortas con los personajes del castillo. Funciona de fondo para fans chiquitos de la Bella y la Bestia.",
+   "motivo": "Contradice los datos (la sinopsis habla de cuatro historias) y repetía la advertencia sobre la animación."
+  },
+  {
+   "tmdb_id": 606679,
+   "titulo": "Personal Assistant",
+   "campo": "razon",
+   "antes": "La película se llama The High Note y mezcla comedia romántica con el mundo de la música. Tracee Ellis Ross y Dakota Johnson sostienen una relación entre estrella y asistente. Tiene buenas canciones y un tono agradable.",
+   "despues": "Mezcla comedia romántica con el mundo de la música. Tracee Ellis Ross y Dakota Johnson sostienen una relación entre estrella y asistente. Tiene buenas canciones y un tono agradable.",
+   "motivo": "Frase poco natural: la tarjeta muestra otro título (Personal Assistant)."
+  },
+  {
+   "tmdb_id": 284274,
+   "titulo": "Iron Man y Capitán América: Héroes Unidos",
+   "campo": "razon",
+   "antes": "Animación directa a video de Marvel, pensada para acompañar el lanzamiento de juguetes, no para encajar con las películas del UCM. El dibujo es más simple que el de las series de Marvel más conocidas. Sirve para los más chicos fans de los superhéroes, no para quien busca continuidad con las películas grandes.",
+   "despues": "Animación directa a video de Marvel, que no busca encajar con las películas del UCM. Sirve para los más chicos fans de los superhéroes, no para quien busca continuidad con las películas grandes.",
+   "motivo": "Afirmación no respaldada (lanzamiento de juguetes) y frase que repetía la advertencia."
+  },
+  {
+   "tmdb_id": 15657,
+   "titulo": "Tarzán 2",
+   "campo": "razon",
+   "antes": "Es una precuela más que una secuela: muestra a Tarzán de chico, antes de ser el personaje que ya conocés. La animación es más chata que la de la primera película de Disney, típica de las secuelas directas a video. Sirve para completar la historia con los más chicos de la casa.",
+   "despues": "Es una precuela más que una secuela: muestra a Tarzán de chico, antes de ser el personaje que ya conocés. Sirve para completar la historia con los más chicos de la casa.",
+   "motivo": "Repetía la advertencia (animación y música por debajo de la original)."
+  },
+  {
+   "tmdb_id": 87440,
+   "titulo": "Struck by Lightning",
+   "campo": "razon",
+   "antes": "Chris Colfer escribe y protagoniza esta comedia negra sobre un adolescente ambicioso que extorsiona a sus compañeros para armar una revista literaria, contada después de su propia muerte. Tiene ese tono ácido de las comedias de instituto que se la bancan contra el resto del mundo.",
+   "despues": "Chris Colfer escribe y protagoniza esta comedia negra sobre un adolescente ambicioso que extorsiona a sus compañeros para armar una revista literaria, contada después de su propia muerte. Tiene ese tono ácido de las comedias de secundario que se la bancan contra el resto del mundo.",
+   "motivo": "Vocabulario de España ('instituto')."
+  },
+  {
+   "tmdb_id": 499701,
+   "titulo": "Dora y la ciudad perdida",
+   "campo": "razon",
+   "antes": "Isabela Moner le pone el cuerpo a Dora grande, y la gracia está en chocar el optimismo infantil de la caricatura contra el instituto real. Se ríe de sí misma todo el tiempo, pensada tanto para los padres que crecieron con la serie como para los chicos. Funciona bien en familia, con un humor que no es solo para los más chiquitos.",
+   "despues": "Isabela Moner le pone el cuerpo a Dora grande, y la gracia está en chocar el optimismo infantil de la caricatura contra el secundario real. Se ríe de sí misma todo el tiempo, pensada tanto para los padres que crecieron con la serie como para los chicos. Funciona bien en familia, con un humor que no es solo para los más chiquitos.",
+   "motivo": "Vocabulario de España ('instituto')."
+  },
+  {
+   "tmdb_id": 9293,
+   "titulo": "Todas contra él",
+   "campo": "razon",
+   "antes": "Es una comedia adolescente clásica de mediados de los 2000, con el gancho simple de tres chicas vengándose del mismo galán. Jesse Metcalfe hace de galán de manual y el trío protagonista tiene buena química. Sirve para una noche sin pretensiones, tipo comedia de instituto de esa época.",
+   "despues": "Es una comedia adolescente clásica de mediados de los 2000, con el gancho simple de tres chicas vengándose del mismo galán. Jesse Metcalfe hace de galán de manual y el trío protagonista tiene buena química. Sirve para una noche sin pretensiones, tipo comedia de secundario de esa época.",
+   "motivo": "Vocabulario de España ('instituto')."
+  },
+  {
+   "tmdb_id": 10025,
+   "titulo": "Devuélveme mi suerte",
+   "campo": "advertencia",
+   "antes": "La lógica del intercambio de suerte no se sostiene si te pones a pensarla demasiado.",
+   "despues": "La lógica del intercambio de suerte no se sostiene si te ponés a pensarla demasiado.",
+   "motivo": "Tuteo en lugar de voseo."
+  }
+ ]
+}
