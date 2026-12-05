@@ -1076,7 +1076,7 @@ las últimas correcciones, círculo de la llamita incluido, y dio por aprobada l
 Sigue sólo en local (migraciones 026 y 027 sin aplicar en Producción).
 
 **05/12 (noche): INSCRIPCIÓN DURANTE EL TORNEO E «INVITAR A ALGUIEN»** (pedido del dueño; detalle
-en `YUMP-PLAY-ETAPA3.md` §11.17).
+en `YUMP-PLAY-ETAPA3.md` §11.17). **Publicado:** PR #27 → merge `5df0d61`, deploy de Producción `success` (05/12, 18:56 UTC); migración 031 aplicada antes del merge (suma de control igual a la base aislada; totales del torneo en curso idénticos a la fórmula anterior). Comprobado en `app.yump.ar` que el código servido trae el botón, las reglas nuevas, la salida definitiva y el aviso de ingreso tardío.
 - **Hecho:** se puede entrar hasta el final del último día; quien organiza cierra y reabre dentro de
   ese plazo; quien entra tarde suma desde su día de ingreso (la trivia de ese día cuenta); salir
   después del inicio sigue siendo definitivo y ahora queda registrado; bloqueos y límites iguales.
