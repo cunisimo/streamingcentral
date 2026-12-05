@@ -51,3 +51,38 @@ test("un error que no es de TMDB (500 propio, cuerpo sin motivo) no enciende el 
   const r = reducirBusqueda(ESTADO_INICIAL, { tipo: "respuesta", ok: false, body: { error: "Error: algo", ...vacio } });
   assert.equal(r.fuenteCaida, false);
 });
+
+// --- 05/12/2026: sin parpadeo, error distinguible y «Quizás buscabas…» -------
+
+test("mientras llega la letra nueva se CONSERVA lo anterior (la vista lo atenúa, no vacía la pantalla)", () => {
+  const con = reducirBusqueda(ESTADO_INICIAL, { tipo: "respuesta", ok: true, body: { titles: [{ id: 1 }], people: [] } });
+  const nueva = reducirBusqueda(con, { tipo: "nuevo-termino" });
+  assert.equal(nueva.cargando, true);
+  assert.equal(nueva.res.titles.length, 1);
+});
+
+test("un fallo de RED es un estado propio (no «Sin resultados») y no deja resultados de otro término", () => {
+  const con = reducirBusqueda(ESTADO_INICIAL, { tipo: "respuesta", ok: true, body: { titles: [{ id: 1 }], people: [] } });
+  const red = reducirBusqueda(reducirBusqueda(con, { tipo: "nuevo-termino" }), { tipo: "fallo-red" });
+  assert.equal(red.fallo, "red");
+  assert.deepEqual(red.res, vacio);
+  const otra = reducirBusqueda(red, { tipo: "nuevo-termino" });
+  assert.equal(otra.fallo, null, "al reintentar o escribir, el aviso se apaga");
+});
+
+test("un 500 propio es fallo de servidor; un 503 de TMDB sigue siendo «la fuente no responde»", () => {
+  const r500 = reducirBusqueda(ESTADO_INICIAL, { tipo: "respuesta", ok: false, body: { error: "Error: algo", ...vacio } });
+  assert.equal(r500.fallo, "servidor");
+  const r503 = reducirBusqueda(ESTADO_INICIAL, { tipo: "respuesta", ok: false, body: { error: "tmdb-no-disponible", ...vacio } });
+  assert.equal(r503.fallo, null);
+  assert.equal(r503.fuenteCaida, true);
+  const ok = reducirBusqueda(ESTADO_INICIAL, { tipo: "respuesta", ok: true, body: vacio });
+  assert.equal(ok.fallo, null, "una respuesta válida y vacía es «Sin resultados», no un error");
+});
+
+test("«quizas» viaja si el servidor lo manda; si no, no aparece (snapshots y respuestas viejas)", () => {
+  const con = reducirBusqueda(ESTADO_INICIAL, { tipo: "respuesta", ok: true, body: { titles: [], people: [], quizas: [{ id: 157336 }] } });
+  assert.equal(con.res.quizas?.length, 1);
+  const sin = reducirBusqueda(ESTADO_INICIAL, { tipo: "respuesta", ok: true, body: { titles: [], people: [] } });
+  assert.equal("quizas" in sin.res, false);
+});

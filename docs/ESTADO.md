@@ -1075,6 +1075,25 @@ comprobación final:
 las últimas correcciones, círculo de la llamita incluido, y dio por aprobada la prueba manual.
 Sigue sólo en local (migraciones 026 y 027 sin aplicar en Producción).
 
+**05/12 (noche): BUSCADOR — TÍTULOS PRIMERO, «QUIZÁS BUSCABAS…» Y SIN PARPADEO** (pedido del
+dueño antes del próximo AAB; detalle, mediciones y límites en [`BUSCADOR.md`](BUSCADOR.md)).
+**Publicación:** ver la línea «Publicado» al final de esta entrada.
+- **Diagnóstico:** ningún título faltaba en TMDB ni lo filtraba la interfaz. Las personas salían
+  primero por el orden del JSX; «el padrino» mostraba primero «El Padrino de Harlem» porque «lo
+  disponible primero» era global; TMDB ya resuelve prefijos, tildes y espacios, pero **no tolera
+  errores de tipeo** (verificado contra la API).
+- **Hecho:** títulos → «Quizás buscabas…» → «Personas»; la disponibilidad desempata dentro de cada
+  nivel de relevancia; cuenta el título original; homónimos exactos marginales bajan; sugerencias
+  por recorte de prefijo + distancia ≤ 1 (2-4 llamadas sólo con ≤ 3 títulos y ≥ 7 letras), en un
+  campo nuevo `quizas`, sin cambiar la consulta; resultados anteriores atenuados mientras carga;
+  error de conexión con «Reintentar»; flecha abajo al primer resultado. Clave `search:…v3`.
+- **Comprobado:** tests (suite sin fallos), `tsc`, build; servidor local con TMDB real (21
+  consultas); navegador a 1280 y 375 px: orden, sólo-personas sin hueco, sin resultados, fallo de
+  red simulado + Reintentar, teclado, y 24 teclas rápidas → 1 pedido sin pantalla vacía.
+- **Límite:** un error en las primeras letras («matirx», «brakeing bad») no se recupera.
+- **Android:** el AAB publicado recibe sólo el orden nuevo de títulos (servidor); el resto de la
+  interfaz llega con el próximo AAB. **Sin AAB.**
+
 **05/12 (noche): INSCRIPCIÓN DURANTE EL TORNEO E «INVITAR A ALGUIEN»** (pedido del dueño; detalle
 en `YUMP-PLAY-ETAPA3.md` §11.17). **Publicado:** PR #27 → merge `5df0d61`, deploy de Producción `success` (05/12, 18:56 UTC); migración 031 aplicada antes del merge (suma de control igual a la base aislada; totales del torneo en curso idénticos a la fórmula anterior). Comprobado en `app.yump.ar` que el código servido trae el botón, las reglas nuevas, la salida definitiva y el aviso de ingreso tardío.
 - **Hecho:** se puede entrar hasta el final del último día; quien organiza cierra y reabre dentro de

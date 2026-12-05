@@ -1250,7 +1250,7 @@ supabase/schema.sql   — editorial_reviews (en uso desde el 3/10/2026, a criter
 | `GET /api/recomendaciones` | pool del "modo indeciso" (día + offset) |
 | `GET /api/mas-votados` | "Lo más votados" (votos ta buena+petacular, `top_voted` 2-3) |
 | `GET /api/hacete-cargo` | "No gustaron" (votos malaso, `top_voted` 1-1). La ruta y la clave siguen diciendo `hacete-cargo`: cambió el rótulo, no el riel |
-| `GET /api/search` | búsqueda (títulos + personas). `providers` **ordena, no filtra** |
+| `GET /api/search` | búsqueda (títulos + personas + `quizas` opcional). `providers` **ordena, no filtra** (dentro de cada nivel de relevancia). Ver `docs/BUSCADOR.md` |
 | `GET /api/latest` | últimos estrenos por fecha. `?tipo=movie` (default) o `tv`; en `tv` mezcla el catálogo regional con candidatos por red oficial. `?page=` se normaliza (entero ≥ 1, o 1) |
 | `GET /api/person/[id]` | **Contrato VERSIONADO** (issue #25, `lib/filmografia-ruta.ts`); cada petición ejecuta UNA versión. **Sin `filmografia`** (bundles Android anteriores): v1 `{ person, titles, hidden }`, **compatibilidad legacy EXACTA** (decisión del dueño, opción A): `seleccionV1` = la selección del código anterior (`candidatasLegado` con su índice de idioma viejo, reglas separadas de las de v2), mismas obras, mismo orden, mismos títulos visibles, mismo costo, sin la reparación de roles (no recupera Dune: aceptado); `?providers=` decide `titles`. La reparación completa llega con v2. **`?filmografia=v2`** (web y todo AAB nuevo): filmografía COMPLETA como **datos básicos** (`direccion`, `actuacion`, orden en `secciones`, por fecha desc.) + disponibilidad **sólo del bloque inicial** (≤ 12 obras, `inicial`/`disponibilidad`/`sinDisponibilidad`); no recibe plataformas: sólo ordenan, en el cliente. **`?filmografia=v2&items=movie:1,tv:2`** (máx. 24): sólo disponibilidad, para "Ver más"; sin la versión, 400. **Ninguna versión enriquece la carrera entera** (se rechazó en el issue #25). Lógica en `lib/filmografia.ts`, `lib/filmografia-bloques.ts` y `lib/filmografia-cliente.ts` |
 | `GET /api/personas` | actores populares paginados (`?page=`) |
@@ -1284,6 +1284,13 @@ Ya resueltos en iteraciones anteriores (por si aparecen reportados de nuevo):
   nombre completo, a una persona se la busca tecleando de a poco, y premiar el
   nombre completo ahí devolvía cuatro desconocidos llamados "Coco".
   El resultado se cachea 1 h por consulta + plataformas (`TTL.search`).
+  **Desde el 05/12/2026** (detalle en `docs/BUSCADOR.md`): la vista muestra títulos →
+  «Quizás buscabas…» → «Personas»; la disponibilidad desempata **dentro** de cada nivel de
+  relevancia (nunca le gana a un acierto exacto) y el título original también cuenta. TMDB **no
+  tolera errores de tipeo**: `lib/busqueda-tolerancia.ts` recorta la palabra larga a su mitad,
+  deja que TMDB complete el prefijo y elige en local con distancia ≤ 1 (2-4 llamadas, sólo con
+  ≤ 3 títulos y ≥ 7 letras). Las sugerencias viajan en el campo opcional `quizas`; la consulta
+  original nunca se reemplaza. Un error en las primeras letras no se recupera.
 - Filtros de género/país combinables y funcionales en `/categoria/[slug]`.
 - Filtro de edad (solo movie, ver limitación arriba).
 - Chips Todo/Películas/Series/Actores del buscador son modos de navegación

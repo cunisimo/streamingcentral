@@ -14,14 +14,22 @@
 import { motivoDeRespuesta } from "./api-motivo.ts";
 import type { UIPerson, UITitle } from "../lib/types.ts";
 
-export interface Resultados { titles: UITitle[]; people: UIPerson[] }
+// `quizas` es opcional: lo agrega el servidor desde el 05/12/2026 («Quizás
+// buscabas…», ver lib/busqueda-tolerancia.ts) y un snapshot viejo no lo trae.
+export interface Resultados { titles: UITitle[]; people: UIPerson[]; quizas?: UITitle[] }
 export interface EstadoBusqueda {
   res: Resultados;
+  /** Hay un pedido vigente en camino. `res` CONSERVA lo anterior mientras
+   *  tanto: la vista lo atenúa en vez de vaciar la pantalla entre letras. */
   cargando: boolean;
   /** La respuesta VIGENTE fue un 503 con motivo `tmdb-no-disponible`. */
   fuenteCaida: boolean;
+  /** El pedido vigente no llegó a responder (`red`) o respondió con un error
+   *  propio (`servidor`). Distinto de «Sin resultados», que es una respuesta
+   *  válida y vacía. */
+  fallo: null | "red" | "servidor";
 }
-export const ESTADO_INICIAL: EstadoBusqueda = { res: { titles: [], people: [] }, cargando: false, fuenteCaida: false };
+export const ESTADO_INICIAL: EstadoBusqueda = { res: { titles: [], people: [] }, cargando: false, fuenteCaida: false, fallo: null };
 
 export type EventoBusqueda =
   | { tipo: "nuevo-termino" }
@@ -34,20 +42,25 @@ export function reducirBusqueda(estado: EstadoBusqueda, e: EventoBusqueda): Esta
   switch (e.tipo) {
     case "nuevo-termino":
       // Empieza otro pedido: el aviso del anterior ya no describe nada.
-      return { ...estado, cargando: true, fuenteCaida: false };
+      return { ...estado, cargando: true, fuenteCaida: false, fallo: null };
     case "termino-corto":
-      return { res: { titles: [], people: [] }, cargando: false, fuenteCaida: false };
+      return ESTADO_INICIAL;
     case "fallo-red":
-      return { ...estado, cargando: false, fuenteCaida: false };
+      // Lo anterior era de OTRO término: no se deja en pantalla bajo el aviso.
+      return { res: { titles: [], people: [] }, cargando: false, fuenteCaida: false, fallo: "red" };
     case "restaurado":
-      return { res: e.res, cargando: false, fuenteCaida: false };
+      return { res: e.res, cargando: false, fuenteCaida: false, fallo: null };
     case "respuesta": {
       if (e.vigente === false) return estado;
       const b = (e.body && typeof e.body === "object" ? e.body : {}) as Partial<Resultados>;
+      const fuenteCaida = motivoDeRespuesta(e.ok, e.body) === "tmdb-no-disponible";
+      const res: Resultados = { titles: b.titles ?? [], people: b.people ?? [] };
+      if (Array.isArray(b.quizas) && b.quizas.length) res.quizas = b.quizas;
       return {
-        res: { titles: b.titles ?? [], people: b.people ?? [] },
+        res,
         cargando: false,
-        fuenteCaida: motivoDeRespuesta(e.ok, e.body) === "tmdb-no-disponible",
+        fuenteCaida,
+        fallo: !e.ok && !fuenteCaida ? "servidor" : null,
       };
     }
   }

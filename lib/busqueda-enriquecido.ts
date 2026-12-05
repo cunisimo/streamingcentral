@@ -57,12 +57,16 @@ export interface Fase1<E extends Elegido, P> {
   people: P[];
   /** El respaldo de idioma de las páginas falló: no se cachea. */
   falloIdioma: boolean;
+  /** «Quizás buscabas…»: títulos parecidos a la consulta, ya elegidos (≤ 3). */
+  quizas?: E[];
 }
 
 export interface ResultadoBusqueda<P> {
   titles: UITitle[];
   people: P[];
   degradacion?: { proveedores: number };
+  /** Campo NUEVO y opcional: un cliente viejo (AAB publicado) lo ignora. */
+  quizas?: UITitle[];
 }
 
 /**
@@ -82,10 +86,22 @@ export async function producirBusquedaConFallos<E extends Elegido, P>(o: {
 } & DepsEnriquecido<E>): Promise<{ valor: ResultadoBusqueda<P>; fallo: boolean }> {
   const { res, fallos } = await withFallosDeFuentes(async () => {
     const fase1 = await o.paginas();
-    const { titles, sinProveedores } = await enriquecerElegidos(fase1.elegidos, o);
+    const [principal, sugeridos] = await Promise.all([
+      enriquecerElegidos(fase1.elegidos, o),
+      fase1.quizas?.length ? enriquecerElegidos(fase1.quizas, o) : null,
+    ]);
+    const { titles } = principal;
+    const sinProveedores = principal.sinProveedores + (sugeridos?.sinProveedores ?? 0);
     const ordenados = o.partir ? o.partir(titles) : titles;
     const valor: ResultadoBusqueda<P> = { titles: ordenados, people: fase1.people };
     if (sinProveedores) valor.degradacion = { proveedores: sinProveedores };
+    // Las sugerencias no repiten lo que ya está arriba (también tras el dedup
+    // por identidad oficial, que puede juntar una serie con su película).
+    if (sugeridos) {
+      const arriba = new Set(titles.map((t) => `${t.type}:${t.id}`));
+      const quizas = sugeridos.titles.filter((t) => !arriba.has(`${t.type}:${t.id}`));
+      if (quizas.length) valor.quizas = quizas;
+    }
     return { valor, falloIdioma: fase1.falloIdioma };
   });
   return { valor: res.valor, fallo: res.falloIdioma || fallos > 0 };

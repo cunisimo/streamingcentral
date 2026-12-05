@@ -203,9 +203,13 @@ export function claveRecoPerfil(tipo: MediaType, id: number, huella: string): Cl
  *  SÍ es localizada, aunque `searchDeTipo` esté clavado en es-MX: el resultado
  *  incluye personas, y su `knownFor` sale del IDIOMA BASE. Con es-MX la mitad
  *  del payload cambia. La primera auditoría la dejó fuera mirando solo la parte
- *  de títulos. */
+ *  de títulos.
+ *
+ *  v3 (05/12/2026): cambia el CONTENIDO — el orden pone primero el acierto claro
+ *  (la disponibilidad desempata dentro de cada nivel), el título original cuenta
+ *  para la relevancia y aparece el campo opcional `quizas`. */
 export function claveSearch(q: string, providers: string, huella: string): ClaveLocalizada {
-  return marcar(`search:${pre(huella)}v2.${dv}:${q}:${providers}`);
+  return marcar(`search:${pre(huella)}v3.${dv}:${q}:${providers}`);
 }
 
 /**
