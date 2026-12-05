@@ -1339,6 +1339,8 @@ interfaz de Yump Play, junto con «¿Sabías que?» y «Su música».
 
 Pedido del dueño (05/12) para cerrar la revisión de torneos. Sin popup ni AAB.
 
+**Publicado:** PR #27 → merge `5df0d61`, deploy de Producción `success` (05/12, 18:56 UTC); migración 031 aplicada antes del merge (suma de control igual a la base aislada; totales del torneo en curso idénticos a la fórmula anterior). Comprobado en `app.yump.ar` que el código servido trae el botón, las reglas nuevas, la salida definitiva y el aviso de ingreso tardío.
+
 **Reglas nuevas (migración 031, aditiva; la base es la autoridad).**
 - **Inscripción:** se puede entrar hasta el final del último día (00:00 argentinas del día
   siguiente); quien organiza puede cerrar y reabrir dentro de ese plazo. Finalizando, terminado y
