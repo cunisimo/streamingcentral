@@ -40,12 +40,12 @@ function responderItems(ruta: string, plat: PlatformCode[] = ["d"]) {
   return { disponibilidad: Object.fromEntries(claves.map((k) => [k, plat])), sinDisponibilidad: [] };
 }
 
-test("abrir: UNA petición, con el contrato v2 explícito", async () => {
+test("abrir: UNA petición, con el contrato v3 explícito", async () => {
   const { t, pedidos } = transporteDoble();
   const c = crearControladorFilmografia(t, () => {});
   const p = c.abrir("31");
   assert.equal(pedidos.length, 1);
-  assert.equal(pedidos[0].ruta, "/api/person/31?filmografia=v2");
+  assert.equal(pedidos[0].ruta, "/api/person/31?filmografia=v3");
   assert.equal(pedidos[0].ruta, urlApertura("31"));
   pedidos[0].resolver(filmografia(31));
   await p;
@@ -98,7 +98,7 @@ test("'Ver más': una petición con las 24 siguientes; nunca repite una obra res
   const m1 = c.verMas("actuacion");
   const items1 = new URL(pedidos[1].ruta, "http://x").searchParams.get("items")!.split(",");
   assert.equal(items1.length, 24);
-  assert.ok(pedidos[1].ruta.startsWith("/api/person/31?filmografia=v2&items="));
+  assert.ok(pedidos[1].ruta.startsWith("/api/person/31?filmografia=v3&items="));
   pedidos[1].resolver(responderItems(pedidos[1].ruta)); await m1;
   const m2 = c.verMas("actuacion");
   const items2 = new URL(pedidos[2].ruta, "http://x").searchParams.get("items")!.split(",");
@@ -171,6 +171,6 @@ test("apertura sin conexión → 'offline'; con error HTTP → 'error' (y reinte
 });
 
 test("las URLs llevan la versión y codifican el id", () => {
-  assert.equal(urlItems("31", ["movie:1", "tv:2"]), "/api/person/31?filmografia=v2&items=movie:1,tv:2");
-  assert.equal(urlApertura("a/b"), "/api/person/a%2Fb?filmografia=v2");
+  assert.equal(urlItems("31", ["movie:1", "tv:2"]), "/api/person/31?filmografia=v3&items=movie:1,tv:2");
+  assert.equal(urlApertura("a/b"), "/api/person/a%2Fb?filmografia=v3");
 });

@@ -1382,6 +1382,17 @@ export async function personFilmography(id: number): Promise<FilmografiaPersona>
   return { person, ...res };
 }
 
+/**
+ * Contrato v3 (`?filmografia=v3`): v2 + la sección «Música» (CP2D). MISMOS
+ * créditos (las mismas 2 peticiones de `creditosDePersona`) y el mismo tope de
+ * apertura: cero llamadas nuevas a TMDB.
+ */
+export async function personFilmographyV3(id: number): Promise<FilmografiaPersona> {
+  const { det, credits, aObra, person } = await creditosDePersona(id);
+  const res = await armarFilmografia({ credits, conocidoPor: det.known_for_department, aObra, plataformasDe: plataformasDeObra(), conMusica: true });
+  return { person, ...res };
+}
+
 /** Contrato v1 (sin `filmografia`): bundles Android anteriores. ≤ 40 evaluadas. */
 export async function personFilmographyLegado(id: number, providers: PlatformCode[]): Promise<FilmografiaLegado> {
   const { credits, aObra, person } = await creditosDePersona(id);

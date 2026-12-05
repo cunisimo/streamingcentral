@@ -21,6 +21,12 @@ if (hayFirmaDeCarga) {
 // La unica API que puede viajar adentro de un artefacto publicable.
 def BASE_PRODUCCION = "https://app.yump.ar"
 
+// Compilacion de PRUEBA (`-PcompilacionPrueba=true`, solo con assembleRelease): una COPIA
+// aparte, `ar.yump.app.prueba` / "Yump prueba", que se instala al lado de la Yump de Play sin
+// tocarla, con la medicion de Meta APAGADA por defecto. Contra la API de Produccion, firmada con
+// la clave de carga. `verificarNoEsPrueba` impide que algo de esto llegue a un AAB.
+def compilacionPrueba = (findProperty("compilacionPrueba") ?: "false").toString() == "true"
+
 android {
     namespace = "ar.yump.app"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -38,6 +44,9 @@ android {
         // CLAUDE.md, "Versionado de la app Android".
         versionCode 5
         versionName "1.3.0"
+        buildConfigField "boolean", "META_POR_DEFECTO", compilacionPrueba ? "false" : "true"
+        manifestPlaceholders = [etiquetaApp: compilacionPrueba ? "Yump prueba" : "@string/app_name"]
+        if (compilacionPrueba) applicationIdSuffix ".prueba"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -54,6 +63,9 @@ android {
                 keyPassword firmaDeCarga.getProperty("keyPassword")
             }
         }
+    }
+    buildFeatures {
+        buildConfig = true
     }
     buildTypes {
         release {
@@ -166,9 +178,34 @@ tasks.register("verificarPaqueteConSalas") {
     }
 }
 
+// 4. Que un AAB nunca sea la compilacion de prueba.
+//
+// La de prueba cambia el applicationId (.prueba), apaga Meta por defecto y su paquete web
+// enciende la presentacion de Yump Play sin el interruptor publico (marca
+// COMPILACION-DE-PRUEBA.txt, que escribe `build-capacitor --presentacion-prueba`). Nada de eso
+// puede subir a Play: el AAB falla si ve la propiedad o la marca.
+tasks.register("verificarNoEsPrueba") {
+    description = "Falla si el AAB se arma como compilacion de prueba o con su paquete web."
+    doLast {
+        if (compilacionPrueba) {
+            throw new GradleException("-PcompilacionPrueba=true es solo para el APK de prueba (assembleRelease), nunca para un AAB.")
+        }
+        def marca = file("src/main/assets/public/COMPILACION-DE-PRUEBA.txt")
+        if (marca.exists()) {
+            throw new GradleException(
+                "el paquete web es el de la compilacion de prueba (${marca.name}): reconstrui sin " +
+                "--presentacion-prueba y volve a sincronizar antes de armar el AAB.")
+        }
+        logger.lifecycle("verificarNoEsPrueba: el paquete web no es el de prueba")
+    }
+}
+
 afterEvaluate {
     tasks.matching { it.name == "bundleRelease" || it.name == "assembleRelease" }.configureEach {
         dependsOn("verificarFirmaDeCarga", "verificarBaseDeApi", "verificarPaqueteConSalas")
+    }
+    tasks.matching { it.name == "bundleRelease" }.configureEach {
+        dependsOn("verificarNoEsPrueba")
     }
 }
 

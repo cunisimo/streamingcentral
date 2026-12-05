@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { disponibilidadFilmografia, personFilmography, personFilmographyLegado } from "@/lib/enrich";
+import { disponibilidadFilmografia, personFilmography, personFilmographyLegado, personFilmographyV3 } from "@/lib/enrich";
 import { responderFilmografia } from "@/lib/filmografia-ruta";
 import { conCors, opcionesCors } from "@/lib/cors";
 import { conFrontera } from "@/lib/fondo-frontera";
@@ -21,7 +21,7 @@ export const dynamic = "force-dynamic";
 // permitir trabajo de más.
 async function manejar(req: NextRequest, { params }: { params: { id: string } }) {
   const r = await responderFilmografia(params.id, req.nextUrl.searchParams, {
-    v1: personFilmographyLegado, v2: personFilmography, items: disponibilidadFilmografia,
+    v1: personFilmographyLegado, v2: personFilmography, v3: personFilmographyV3, items: disponibilidadFilmografia,
   });
   return NextResponse.json(r.body, { status: r.status });
 }

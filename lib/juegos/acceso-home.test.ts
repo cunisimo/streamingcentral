@@ -17,5 +17,6 @@ test("la 029 devuelve el interruptor público y el acceso por cuenta, y la consu
   assert.match(sql, /jsonb_build_object\('yump_play', juegos_area_publica\(\), 'acceso', juegos_area_activa\(\)\)/);
   assert.match(sql, /grant execute on function juegos_estado\(\) to anon, authenticated;/);
   const comp = readFileSync(new URL("../../components/juegos/YumpPlayBanner.tsx", import.meta.url), "utf8");
-  assert.ok(comp.includes("bannerVisible(") && comp.includes("[ready, uid]"), "el banner usa el acceso y se recalcula al cambiar la cuenta");
+  const estado = readFileSync(new URL("../../components/juegos/estado-juegos.ts", import.meta.url), "utf8");
+  assert.ok(comp.includes("bannerVisible(useEstadoJuegos(ready, uid))") && estado.includes("[ready, uid]"), "el banner usa el acceso y se recalcula al cambiar la cuenta");
 });

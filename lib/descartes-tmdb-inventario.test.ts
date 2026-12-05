@@ -610,6 +610,10 @@ const INVENTARIO: Fila[] = [
   { archivo: "lib/eliminar-cuenta-deps.ts", ancla: "} catch {", clase: "no-tmdb", motivo: "getUserById de Auth que lanza → 'indeterminado' (nunca 'no existe')" },
   { archivo: "lib/eliminar-cuenta-flujo.ts", ancla: "} catch {", clase: "no-tmdb", motivo: "un paso del borrado que lanza vale como su respuesta pesimista" },
   { archivo: "app/api/te-va-a-gustar/route.ts", ancla: "} catch {", clase: "no-tmdb", motivo: "JSON del cliente" },
+  // «Su música» (CP2), en el cliente: la RPC musica_de_titulo de Supabase. Nunca toca TMDB.
+  { archivo: "lib/su-musica-carga.ts", ancla: "} catch {", clase: "no-tmdb", motivo: "la consulta a la RPC de Supabase lanzó sin promesa: «no hay música»" },
+  { archivo: "lib/su-musica-carga.ts", ancla: ".catch(() => [] as T[])", clase: "no-tmdb", motivo: "la RPC de Supabase rechazó: «no hay música», la sección no aparece" },
+  { archivo: "lib/su-musica-carga.ts", ancla: "} catch {", clase: "no-tmdb", motivo: "el navegador no pudo crear el IntersectionObserver: alternativa diferida" },
 ];
 
 const registran = () => emparejar().filter((p): p is { sitio: Sitio; fila: Fila & { clase: "tmdb-registra" } } => p.fila?.clase === "tmdb-registra");

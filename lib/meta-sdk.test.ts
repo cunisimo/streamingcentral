@@ -121,7 +121,10 @@ test("🔴 la elección: activada sin elección guardada, persistente y aplicada
   // Sin elección guardada, true: es lo único que hace "activada por defecto".
   // Una actualización no borra las SharedPreferences, así que no reactiva una
   // elección desactivada.
-  assert.match(MEDICION, /getBoolean\(CLAVE, true\)/);
+  // El valor por defecto sale del build: true en la app de Play; false SÓLO en la copia de
+  // prueba `ar.yump.app.prueba` (-PcompilacionPrueba=true), que no debe hablar con Meta.
+  assert.match(MEDICION, /getBoolean\(CLAVE, BuildConfig\.META_POR_DEFECTO\)/);
+  assert.match(leer("android/app/build.gradle"), /buildConfigField "boolean", "META_POR_DEFECTO", compilacionPrueba \? "false" : "true"/);
   assert.match(MEDICION, /putBoolean\(CLAVE, activar\)\.commit\(\)/);
   assert.match(MEDICION, /static void alArrancar\(Application app\) \{\s*if \(activa\(app\)\) encender\(app\);\s*\}/);
   // Apagar = eventos automáticos e ID de publicidad en false, sin reiniciar, y

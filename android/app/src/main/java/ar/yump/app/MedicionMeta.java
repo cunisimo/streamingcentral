@@ -36,9 +36,11 @@ final class MedicionMeta {
 
     private MedicionMeta() {}
 
-    /** Activada salvo que la persona la haya desactivado: sin elección guardada, true. */
+    /** Activada salvo que la persona la haya desactivado: sin elección guardada, el valor por
+     *  defecto del build (true; false SÓLO en la compilación de prueba `ar.yump.app.prueba`,
+     *  que no debe registrar instalaciones ni aperturas en Meta). */
     static boolean activa(Context contexto) {
-        return prefs(contexto).getBoolean(CLAVE, true);
+        return prefs(contexto).getBoolean(CLAVE, BuildConfig.META_POR_DEFECTO);
     }
 
     /** Al arrancar la app, antes de cualquier Activity. */

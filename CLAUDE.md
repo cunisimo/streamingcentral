@@ -630,6 +630,18 @@ directas, sin relleno, con las limitaciones reales marcadas antes de codear
   Redis y sin tocar `/api/title`. Reglas puras en `lib/curiosidades-nucleo.ts`; batería local
   `scripts/sabias-que/pruebas-local.mjs`. Los AAB publicados no la muestran (bundle viejo); el
   próximo AAB sí.
+- **«Su música» (migraciones `023`/`024`, aplicadas en Producción; integrada en `main` el 05/12/2026;
+  `docs/SU-MUSICA.md`).** Álbumes y canciones por título (`musica_albumes`, `musica_titulos`,
+  `musica_canciones`), lectura pública SÓLO por la RPC `musica_de_titulo` desde el cliente
+  (`components/SuMusica.tsx`, acordeón entre Reseñas y «¿Sabías que?», diferido); sin álbumes
+  publicados no dibuja nada. Carga editorial con dos fuentes y dos revisiones (lo exige la base).
+- **«¡Llegó Yump Play!» (migración `032`; `lib/juegos/presentacion.ts`).** Popup de lanzamiento
+  sólo en el Home, una vez por usuario (cuenta: `juegos_presentaciones_vistas`; invitado:
+  localStorage), sólo con `acceso` a Yump Play y si la sesión entró por el Home. Interruptor público
+  `juegos_presentaciones.activa` (nace APAGADO; se enciende por SQL, sin AAB ni deploy). La
+  compilación de prueba de Android (`build-capacitor --presentacion-prueba`, APK
+  `ar.yump.app.prueba` con `-PcompilacionPrueba=true`) lo ignora; `verificarNoEsPrueba` impide
+  que eso llegue a un AAB. Comparte la consulta `juegos_estado` con el banner (sin pedidos nuevos).
 - **El segundo factor del admin se comprueba en TRES lugares, y sólo dos son
   seguridad.** La sesión vive en `localStorage`, no en cookies, así que el
   servidor no la ve: el guard de `/admin/layout.tsx` es **experiencia de
@@ -1254,7 +1266,7 @@ supabase/schema.sql   — editorial_reviews (en uso desde el 3/10/2026, a criter
 | `GET /api/hacete-cargo` | "No gustaron" (votos malaso, `top_voted` 1-1). La ruta y la clave siguen diciendo `hacete-cargo`: cambió el rótulo, no el riel |
 | `GET /api/search` | búsqueda (títulos + personas + `quizas` opcional). `providers` **ordena, no filtra** (dentro de cada nivel de relevancia). Ver `docs/BUSCADOR.md` |
 | `GET /api/latest` | últimos estrenos por fecha. `?tipo=movie` (default) o `tv`; en `tv` mezcla el catálogo regional con candidatos por red oficial. `?page=` se normaliza (entero ≥ 1, o 1) |
-| `GET /api/person/[id]` | **Contrato VERSIONADO** (issue #25, `lib/filmografia-ruta.ts`); cada petición ejecuta UNA versión. **Sin `filmografia`** (bundles Android anteriores): v1 `{ person, titles, hidden }`, **compatibilidad legacy EXACTA** (decisión del dueño, opción A): `seleccionV1` = la selección del código anterior (`candidatasLegado` con su índice de idioma viejo, reglas separadas de las de v2), mismas obras, mismo orden, mismos títulos visibles, mismo costo, sin la reparación de roles (no recupera Dune: aceptado); `?providers=` decide `titles`. La reparación completa llega con v2. **`?filmografia=v2`** (web y todo AAB nuevo): filmografía COMPLETA como **datos básicos** (`direccion`, `actuacion`, orden en `secciones`, por fecha desc.) + disponibilidad **sólo del bloque inicial** (≤ 12 obras, `inicial`/`disponibilidad`/`sinDisponibilidad`); no recibe plataformas: sólo ordenan, en el cliente. **`?filmografia=v2&items=movie:1,tv:2`** (máx. 24): sólo disponibilidad, para "Ver más"; sin la versión, 400. **Ninguna versión enriquece la carrera entera** (se rechazó en el issue #25). Lógica en `lib/filmografia.ts`, `lib/filmografia-bloques.ts` y `lib/filmografia-cliente.ts` |
+| `GET /api/person/[id]` | **Contrato VERSIONADO** (issue #25, `lib/filmografia-ruta.ts`); cada petición ejecuta UNA versión. **Sin `filmografia`** (bundles Android anteriores): v1 `{ person, titles, hidden }`, **compatibilidad legacy EXACTA** (decisión del dueño, opción A): `seleccionV1` = la selección del código anterior (`candidatasLegado` con su índice de idioma viejo, reglas separadas de las de v2), mismas obras, mismo orden, mismos títulos visibles, mismo costo, sin la reparación de roles (no recupera Dune: aceptado); `?providers=` decide `titles`. La reparación completa llega con v2. **`?filmografia=v2`** (web y todo AAB nuevo): filmografía COMPLETA como **datos básicos** (`direccion`, `actuacion`, orden en `secciones`, por fecha desc.) + disponibilidad **sólo del bloque inicial** (≤ 12 obras, `inicial`/`disponibilidad`/`sinDisponibilidad`); no recibe plataformas: sólo ordenan, en el cliente. **`?filmografia=v2&items=movie:1,tv:2`** (máx. 24): sólo disponibilidad, para "Ver más"; sin la versión, 400. **Ninguna versión enriquece la carrera entera** (se rechazó en el issue #25). Lógica en `lib/filmografia.ts`, `lib/filmografia-bloques.ts` y `lib/filmografia-cliente.ts`. **`?filmografia=v3`** (05/12/2026, «Su música»): v2 + la sección «Música» (obras como compositor), que usa la web y el próximo AAB; `items=` acepta v2 y v3. |
 | `GET /api/personas` | actores populares paginados (`?page=`) |
 | `GET /api/directores` | lista curada de directores (`DIRECTOR_IDS` en `lib/enrich.ts`) |
 | `GET /api/genre-covers` | un póster representativo por género, cacheado 24h |

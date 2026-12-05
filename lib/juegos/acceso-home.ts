@@ -6,6 +6,10 @@
 export interface EstadoJuegos {
   yump_play?: boolean;
   acceso?: boolean;
+  /** 032: interruptor público de la presentación de lanzamiento. */
+  presentacion?: boolean;
+  /** 032: la cuenta que consulta ya la vio (false sin sesión). */
+  presentacion_vista?: boolean;
 }
 
 export function bannerVisible(data: EstadoJuegos | null | undefined): boolean {

@@ -7,25 +7,16 @@
 // durante la prueba restringida, una cuenta autorizada. Mientras consulta, no
 // dibuja nada. Se vuelve a consultar al cambiar la cuenta (entrar o salir).
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { supabaseBrowser } from "@/lib/supabase";
 import { BAJADA_AREA, NOMBRE_AREA } from "@/lib/juegos/catalogo";
 import { useAuth } from "@/components/AuthContext";
-import { bannerVisible, type EstadoJuegos } from "@/lib/juegos/acceso-home";
+import { bannerVisible } from "@/lib/juegos/acceso-home";
+import { useEstadoJuegos } from "./estado-juegos";
 
 export default function YumpPlayBanner() {
   const { user, ready } = useAuth();
   const uid = user?.id ?? null;
-  const [activa, setActiva] = useState(false);
-  useEffect(() => {
-    if (!ready) return;
-    let vivo = true;
-    supabaseBrowser().rpc("juegos_estado").then(
-      ({ data }) => { if (vivo) setActiva(bannerVisible(data as EstadoJuegos | null)); },
-      () => {},
-    );
-    return () => { vivo = false; };
-  }, [ready, uid]);
+  // Misma consulta que la presentación de lanzamiento (estado-juegos.ts): una sola por cuenta.
+  const activa = bannerVisible(useEstadoJuegos(ready, uid));
   if (!activa) return null;
   return (
     <div className="dsmp">
