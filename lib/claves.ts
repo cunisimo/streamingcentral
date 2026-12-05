@@ -207,9 +207,12 @@ export function claveRecoPerfil(tipo: MediaType, id: number, huella: string): Cl
  *
  *  v3 (05/12/2026): cambia el CONTENIDO — el orden pone primero el acierto claro
  *  (la disponibilidad desempata dentro de cada nivel), el título original cuenta
- *  para la relevancia y aparece el campo opcional `quizas`. */
+ *  para la relevancia y aparece el campo opcional `quizas`.
+ *  v4 (05/12/2026, noche): la palabra incompleta con un error («interestella»)
+ *  ya encuentra sugerencia; sin subir, las búsquedas vacías guardadas en v3
+ *  seguían respondiendo vacío hasta 1 h después del deploy. */
 export function claveSearch(q: string, providers: string, huella: string): ClaveLocalizada {
-  return marcar(`search:${pre(huella)}v3.${dv}:${q}:${providers}`);
+  return marcar(`search:${pre(huella)}v4.${dv}:${q}:${providers}`);
 }
 
 /**

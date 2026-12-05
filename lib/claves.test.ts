@@ -41,7 +41,7 @@ test("modo compatible: las doce familias producen los bytes pre-tanda-1", () => 
   assert.equal(clavePeoplePopular(3, H), "people:popular:3");
   // La familia 11: `search:v2` SÍ es localizada, aunque `searchDeTipo` esté
   // clavado en es-MX — el `knownFor` de las personas sale del idioma base.
-  assert.equal(claveSearch("matrix", "d,m,n", H), "search:v3.d2:matrix:d,m,n");
+  assert.equal(claveSearch("matrix", "d,m,n", H), "search:v4.d2:matrix:d,m,n");
   assert.equal(claveUltimosSeries("2026-08-30", "d,n", "reg:p1", H), "ultimos:v1.d2:tv:2026-08-30:d,n:reg:p1");
 });
 
@@ -72,7 +72,7 @@ test("tanda 2: las doce familias llevan la huella es-MX+f.r1", () => {
   assert.equal(claveRecoCruce("movie", 557, "d,m,n", [], H), "reco:cruce:es-MX+f.r1:v2.-:movie:557:d,m,n");
   assert.equal(claveRecoPerfil("movie", 557, H), "reco:perfil:es-MX+f.r1:v2:movie:557");
   assert.equal(clavePeoplePopular(3, H), "people:popular:es-MX+f.r1:3");
-  assert.equal(claveSearch("matrix", "d,m,n", H), "search:es-MX+f.r1:v3.d2:matrix:d,m,n");
+  assert.equal(claveSearch("matrix", "d,m,n", H), "search:es-MX+f.r1:v4.d2:matrix:d,m,n");
   assert.equal(claveUltimosSeries("2026-08-30", "d,n", "reg:p1", H),
     "ultimos:es-MX+f.r1:v1.d2:tv:2026-08-30:d,n:reg:p1");
 });
