@@ -1022,6 +1022,8 @@ cuentas, celulares, Android (el AAB publicado no tiene estos cambios).
 
 ### 11.11 «Su música»: tablas aplicadas, código NO publicado (revisado el 01/12/2026)
 
+> **Histórico, resuelto el 05/12/2026:** la rama se fusionó con `main` y se publicó (PR #34). Estado vigente en `ESTADO.md` y `SU-MUSICA.md`.
+
 - **En Producción:** las migraciones 023 y 024 están aplicadas (`musica_titulos`,
   `musica_albumes`, `musica_canciones`), **vacías** (0/0/0). El código no está desplegado: la
   API de persona rechaza `filmografia=v3`.
