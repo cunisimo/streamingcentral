@@ -109,21 +109,30 @@ export function definitivoDesde(p: Periodo): string {
   return sumarDias(p.fin, 2);
 }
 
-/** DEFINIDO POR EL DUEÑO (27/11): la inscripción CIERRA CUANDO EMPIEZA el torneo (00:00 del
- *  primer día). Hay que sumarse antes; una vez comenzado no entra nadie nuevo. Antes del
- *  inicio, además, quien organiza puede cerrarla y reabrirla. */
+/** DEFINIDO POR EL DUEÑO (05/12, reemplaza la regla del 27/11): se puede entrar hasta el
+ *  final del ÚLTIMO día (hora argentina), también con el torneo empezado. Quien organiza
+ *  puede cerrarla y reabrirla dentro de ese plazo. Finalizando y terminado: nadie entra. */
 export function inscripcionAbierta(p: Periodo, ahora: string, abiertaPorOrganizador: boolean): boolean {
   if (!abiertaPorOrganizador) return false;
-  return estadoTorneo(p, ahora) === "pendiente";
+  const e = estadoTorneo(p, ahora);
+  return e === "pendiente" || e === "activo";
+}
+
+/** Primer día que cuenta para un participante: el inicio, o el día argentino en que se sumó
+ *  si fue después (`torneo_desde` en la migración 031). */
+export function primerDiaQueCuenta(p: Periodo, diaDeIngreso: string): string {
+  aUtc(diaDeIngreso);
+  return diaDeIngreso > p.inicio ? diaDeIngreso : p.inicio;
 }
 
 /** Cuenta un desafío si y sólo si su FECHA (día argentino del desafío, no de la partida)
- *  cae dentro del período. Nunca el acumulado del mes. Como la inscripción cierra al
- *  empezar (27/11), todo participante está anotado desde el primer día: no existe el caso
- *  de resultados anteriores al ingreso. */
-export function desafioCuenta(p: Periodo, fechaDesafio: string): boolean {
+ *  cae entre el primer día que cuenta para esa persona y el último del torneo. Nunca el
+ *  acumulado del mes. Quien entra tarde (05/12) suma desde su día de ingreso, y la trivia de
+ *  ese día cuenta aunque la haya jugado antes de sumarse. */
+export function desafioCuenta(p: Periodo, fechaDesafio: string, diaDeIngreso?: string): boolean {
   aUtc(fechaDesafio);
-  return fechaDesafio >= p.inicio && fechaDesafio <= p.fin;
+  const desde = diaDeIngreso ? primerDiaQueCuenta(p, diaDeIngreso) : p.inicio;
+  return fechaDesafio >= desde && fechaDesafio <= p.fin;
 }
 
 /** Día del torneo (1…dias) para una fecha dentro del período; null fuera. */

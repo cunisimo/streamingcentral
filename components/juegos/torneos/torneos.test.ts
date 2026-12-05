@@ -47,17 +47,22 @@ test("estado como etiqueta; «Finalizando» con una sola indicación de resultad
   assert.doesNotMatch(TODO, /En revisión|medianoche|24 h/);
 });
 
-test("invitación: un solo lugar, sólo quien organiza y mientras se pueda invitar; alternativas si falla", () => {
-  assert.equal((TORNEO.match(/<Invitar\b/g) ?? []).length, 1);
-  assert.match(TORNEO, /\{org && t\.inscripcion_efectiva && t\.token && <Invitar/);
-  assert.match(PIEZAS, /Invitá a alguien/);
-  assert.match(PIEZAS, /resultado === "bloqueado" && \(<div className="jt-aviso jt-to-alt" role="alert">/);
+test("invitación: UN botón en la cabecera junto a las opciones, mientras admita inscripciones; alternativas si falla", () => {
+  assert.equal((TORNEO.match(/<InvitarBoton\b/g) ?? []).length, 1);
+  assert.match(TORNEO, /const invitacion = org && t\.inscripcion_efectiva && t\.token \? mensajeInvitar\(/);
+  assert.match(TORNEO, /<div className="jt-to-cab-acc">\s*\{invitacion && <InvitarBoton[^]*?\{org && <OpcionesTorneo items=\{items\} \/>\}<\/div>/);
+  assert.match(PIEZAS, /<IconoWa \/>Invitar a alguien<\/button>/);
+  assert.match(PIEZAS, /mensajeInvitacionTorneo\(nombre, dias, urlInvitacion\(token\)\)/, "el mensaje aprobado y el enlace existente");
+  assert.match(TORNEO, /invitacion && waFallo && <InvitarAlternativas/);
+  assert.doesNotMatch(TODO, /<Invitar\s|Invitá a alguien/, "sin el módulo anterior duplicado");
   assert.doesNotMatch(TODO, /Así llega el mensaje|jt-to-burbuja|[Ee]nviad[ao]s? por WhatsApp/);
 });
 
 test("reglas: el texto del dueño, en un solo acordeón", () => {
   for (const regla of [
-    "Sumate antes del inicio. Las inscripciones cierran cuando empieza el torneo.",
+    "Podés sumarte hasta el final del último día",
+    "Si te sumás con el torneo empezado, cuentan los desafíos desde el día en que entrás hasta el último día; los de días anteriores no. La trivia de ese día cuenta aunque ya la hayas jugado antes de sumarte. No se juega dos veces.",
+    "Antes del inicio podés salir y volver mientras las inscripciones sigan abiertas. Después del inicio, salir es definitivo.",
     "jugá la trivia diaria con tu cuenta. No tenés que jugar otra partida: tu resultado suma en este torneo y en el ranking general de la trivia.",
     "Gana quien acumule más respuestas correctas. Si hay empate, gana quien haya tardado menos en total, incluyendo las respuestas incorrectas y las preguntas sin responder.",
     "Si también empatan en tiempo, comparten el puesto. Si quedan primeros, comparten la medalla.",
@@ -70,13 +75,15 @@ test("reglas: el texto del dueño, en un solo acordeón", () => {
 test("salir: acción secundaria con la consecuencia según el momento; nunca en un terminado", () => {
   assert.match(TORNEO, /\{t\.participo && !terminado && \(/);
   assert.match(TORNEO, /Podés volver con el enlace mientras las inscripciones sigan abiertas\./);
-  assert.match(TORNEO, /Salir es definitivo: dejás de aparecer en la clasificación de este torneo y no podés volver a entrar\. Tus resultados en el ranking general no cambian\./);
+  assert.match(TORNEO, /Salir es definitivo: dejás de aparecer en la clasificación de este torneo y no podés volver a entrar, aunque las inscripciones sigan abiertas\. Tus resultados en el ranking general no cambian\./);
   assert.doesNotMatch(TODO, /Tu participación/);
 });
 
-test("administración: «Opciones del torneo» sólo para quien organiza; quitar y renombrar sólo antes del inicio", () => {
+test("administración: «Opciones del torneo» sólo para quien organiza; quitar y renombrar sólo antes del inicio; inscripciones hasta el último día", () => {
   assert.match(TORNEO, /\{org && <OpcionesTorneo items=\{items\} \/>\}/);
-  assert.match(TORNEO, /if \(org && t\.estado === "pendiente"\) \{\s*items\.push\(\["Cambiar el nombre"/);
+  assert.match(TORNEO, /if \(org && t\.estado === "pendiente"\) items\.push\(\["Cambiar el nombre"/);
+  assert.match(TORNEO, /if \(org && t\.estado === "pendiente"\) items\.push\(\["Participantes"/, "quitar sólo antes del inicio");
+  assert.match(TORNEO, /const admite = t\.estado === "pendiente" \|\| t\.estado === "activo";[^]*?if \(org && admite\) \{\s*items\.push\(\[t\.inscripcion_abierta \? "Cerrar inscripciones"/, "cerrar/reabrir también en juego");
   assert.doesNotMatch(TODO, />Administrar</);
 });
 
@@ -178,4 +185,31 @@ test("baterías aisladas: no corren sobre el recorrido manual y tienen su propia
   assert.match(c, /^port = 55421/m);
   assert.match(leer(".gitignore"), /^\.supabase-pruebas\/$/m);
   assert.match(leer(".gitignore"), /^\.env\.pruebas-local$/m);
+});
+
+test("031: inscripción hasta el último día, puntaje desde el ingreso y salida definitiva registrada", () => {
+  const M = leer("supabase/migrations/031_torneos_inscripcion_tardia.sql").replace(/--.*$/gm, "");
+  assert.match(M, /if est not in \('pendiente', 'activo'\) then raise exception 'torneo_inscripcion_finalizada'/);
+  assert.match(M, /d\.fecha between torneo_desde\(p\.unido_en, t\.inicio\) and t\.fin/);
+  assert.match(M, /greatest\(p_inicio, \(p_unido at time zone 'America\/Argentina\/Buenos_Aires'\)::date\)/);
+  assert.match(M, /if est <> 'pendiente' then insert into torneo_salidas/);
+  assert.match(M, /torneo_salidas where torneo_id = t\.id and user_id = yo\) then raise exception 'torneo_salida_definitiva'/);
+  assert.doesNotMatch(M, /create or replace function torneo_(quitar|desbloquear)\b/, "nadie expulsa ni desbloquea después del inicio");
+  assert.doesNotMatch(M, /\b(delete from|update) (torneo_clasificacion_final|torneo_campeones|trivia_partida)/, "no toca resultados ni partidas");
+  assert.match(M, /revoke all on torneo_salidas from public, anon, authenticated;/);
+  assert.ok(existsSync(new URL("../../../supabase/migrations/031_torneos_inscripcion_tardia_down.sql", import.meta.url)));
+});
+
+test("ingreso tardío: el aviso del dueño antes de confirmar; la explicación sólo en el acordeón", () => {
+  assert.match(INVITACION, /export const AVISO_EMPEZADO = "El torneo ya empezó\. Sumás desde hoy y tenés menos días para acumular aciertos\.";/);
+  assert.match(INVITACION, /\{t\.empezo\s*\? <p className="jt-aviso" role="note">\{AVISO_EMPEZADO\}<\/p>/);
+  assert.doesNotMatch(TODO, /cierran cuando empieza|cerraron cuando empezó/);
+});
+
+test("salir: confirmación explícita en un diálogo; la flecha Volver nunca llama a torneoSalir", () => {
+  assert.equal((TORNEO.match(/api\.torneoSalir\(/g) ?? []).length, 1);
+  assert.match(TORNEO, /<Dialogo titulo="¿Salir del torneo\?"[^]*?\{pie\("Salir", \(\) => \{ setOcupado\(true\); api\.torneoSalir\(t\.id\)/);
+  assert.match(TORNEO, /onClick=\{\(\) => setDlg\("salir"\)\}>Salir del torneo<\/button>/);
+  assert.match(TORNEO, /<NavYump volver="\/jugar\/torneos" \/>/, "la flecha es un enlace fijo, sin acciones");
+  assert.doesNotMatch(leer("components/juegos/NavYump.tsx"), /torneoSalir|torneo_salir|onSalir/);
 });

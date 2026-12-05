@@ -2697,6 +2697,9 @@ campeón lo determina Yump automáticamente** al cierre definitivo; ni el organi
 administrador lo eligen. Detalle en `YUMP-PLAY-ETAPA3.md` §1 y §2.1. Las demás decisiones de
 §3 siguen abiertas.
 
+⚠️ **Reemplazado el 05/12** (`YUMP-PLAY-ETAPA3.md` §11.17): ahora se puede entrar hasta el final del
+último día y quien entra tarde suma desde su día de ingreso.
+
 **Inscripción hasta el inicio (dueño, 27/11):** la inscripción cierra cuando empieza el
 torneo; una vez comenzado no entran participantes nuevos, así que se eliminó la regla que
 sumaba resultados anteriores al ingreso. El acordeón «Cómo funciona el torneo» usa el texto del

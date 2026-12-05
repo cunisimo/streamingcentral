@@ -2279,3 +2279,9 @@ body.tde-arrastrando{user-select:none;-webkit-user-select:none}
 .jt-premio-h{font-family:var(--display);font-size:17px;margin:0 0 6px}
 .jt-reglas-sub{font-family:var(--display);font-size:15px;margin:14px 0 6px}
 .jt-reglas-sub:first-child{margin-top:4px}
+
+/* Torneo (05/12): «Invitar a alguien» y «Opciones del torneo» juntos, abajo a la derecha de
+   la cabecera; en celular bajan a su propio renglón sin desbordar. */
+.jt-to-cab-acc{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;max-width:100%}
+.jt-to-cab-invitar{min-height:40px;padding:8px 14px;font-size:14px;white-space:nowrap;gap:8px}
+@media (max-width:520px){.jt-to-cab-acc{flex-basis:100%;justify-content:flex-end}}

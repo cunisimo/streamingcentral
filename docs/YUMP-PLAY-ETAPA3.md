@@ -62,9 +62,8 @@ Del 26/11 (tarde) y del cambio de diseño del 26/11 (noche):
 - La competencia **permanece dentro de Trivia Yump**; Yump Play sigue como catálogo.
 - Cada torneo y cada clasificación **identifica su juego**. No se construye nada para juegos
   futuros.
-- **La inscripción cierra cuando empieza el torneo** (27/11). Hay que sumarse antes del
-  inicio; una vez comenzado no entran participantes nuevos. Por eso no existe la regla de
-  sumar resultados anteriores al ingreso (§3.3).
+- **Inscripción hasta el final del último día** (dueño, 05/12; reemplaza la regla del 27/11 que
+  la cerraba al empezar). Quien entra tarde suma desde su día de ingreso (§11.17).
 - **El campeón lo determina Yump, automáticamente** (27/11). Ni el organizador ni un
   administrador lo eligen ni lo modifican. Al cierre definitivo y con las partidas pendientes
   resueltas: más aciertos; a igualdad, menor tiempo total (incluidas incorrectas y agotadas);
@@ -85,8 +84,9 @@ cualquier texto anterior de este documento. Las aplica la base (migración 028).
    15 empiezan a las 00:00 (Argentina) de una fecha posterior a la creación: mañana por defecto
    o dentro de los próximos 14 días. El mes empieza el día 1 del próximo mes y termina su
    último día. Las fechas exactas se muestran antes de confirmar.
-2. **Inscripción.** Quien organiza participa desde la creación. Las inscripciones cierran solas
-   al empezar; antes, quien organiza puede cerrarlas y reabrirlas. Cada persona confirma su
+2. **Inscripción.** Quien organiza participa desde la creación. Se puede entrar hasta el final
+   del último día (hora argentina); dentro de ese plazo quien organiza puede cerrarlas y
+   reabrirlas (05/12, §11.17; hasta entonces cerraban solas al empezar). Cada persona confirma su
    participación en ESE torneo: no hay grupos ni inscripción automática en torneos futuros.
 3. **Partidas y clasificación.** La misma partida competitiva diaria de Trivia Yump, sin otra
    partida ni resultados duplicados. Sólo cuentan los desafíos con fecha dentro del torneo.
@@ -156,7 +156,8 @@ Una sola pantalla por torneo, con esta jerarquía:
    anotados.
 6. **«Cómo funciona el torneo»**: el único acordeón con las reglas, cerrado por defecto, sólo
    en esta pantalla. Texto del dueño (27/11), con las fechas reales de cada torneo:
-   - Sumate antes del inicio. Las inscripciones cierran cuando empieza el torneo.
+   - (Hasta el 05/12) «Sumate antes del inicio. Las inscripciones cierran cuando empieza el
+     torneo.» Reemplazada por tres reglas nuevas: ver §11.17.
    - Del [fecha de inicio] al [fecha de fin], jugá la trivia diaria con tu cuenta. No tenés que
      jugar otra partida: tu resultado suma en este torneo y en el ranking general de la
      trivia.
@@ -212,6 +213,8 @@ independiente y nada impide que una persona juegue dos a la vez, dentro de los l
 
 ### 3.2 Inicio del torneo e inscripciones antes del inicio
 
+⚠️ **Reemplazado el 05/12 (§11.17):** ahora se puede entrar hasta el final del último día.
+
 **Decidido por el dueño (27/11):** la inscripción **cierra cuando empieza el torneo**. Ya no es
 parte de esta decisión. Siguen abiertos el día de inicio y el manejo de las inscripciones
 antes de empezar.
@@ -231,6 +234,9 @@ antes de empezar.
   flexible, pero puede arrancar a mitad de un día y dejar la partida de ese día a medias.
 
 ### 3.3 Resultados previos al ingreso: YA NO APLICA
+
+⚠️ **Reemplazado el 05/12 (§11.17):** quien entra tarde suma desde su día de ingreso; los
+desafíos anteriores no cuentan.
 
 Como la inscripción cierra al empezar (§3.2), nadie entra con el torneo en marcha: todos los
 participantes están anotados desde el primer día. El dueño pidió eliminar la regla que
@@ -295,6 +301,7 @@ no fija el horario.
   quitar no tiene efecto.
 - ⚠️ **A revisar con la regla de inscripción (27/11):** «puede volver con un enlace vigente
   mientras el torneo siga» se escribió antes de decidir que la inscripción cierra al empezar.
+  (05/12: salir después del inicio sigue siendo definitivo y ahora queda registrado, §11.17.)
   Con esa regla, volver sólo es posible **antes del inicio**; una vez empezado, salir sería
   definitivo (y quitar, también). El texto del diálogo «¿Salir del torneo?» del prototipo
   todavía dice «Podés volver con el enlace mientras el torneo siga»: se ajusta cuando se
@@ -349,7 +356,8 @@ https://app.yump.ar/torneo/Hk2v9QpLx7cT
 ### 5.2 Comportamiento propuesto
 
 - **Un solo lugar:** la pantalla principal del torneo, sólo para quien organiza y sólo
-  antes de que empiece (la inscripción cierra al empezar). Una fila: **«Invitá
+  antes de que empiece (la inscripción cierra al empezar; 05/12: ahora es el botón «Invitar a
+  alguien» de la cabecera, también en juego, §11.17). Una fila: **«Invitá
   a alguien» + «Enviar por WhatsApp»**. Al crear un torneo se llega a esa pantalla, sin otra
   sección de invitación.
 - **El mensaje no se muestra:** el botón lleva el texto completo aprobado, con nombre,
@@ -1267,13 +1275,14 @@ corregir ocho puntos de UX, publicados en web. Sin popup ni AAB.
 
 **Publicado:** PR #24 → merge `859e67f`, deploy de Producción `success` (05/12, 16:38 UTC). Comprobado en `app.yump.ar` sin sesión y sin jugar, a 375 px: flecha «Volver» con destino `/jugar` y `/`, sin migas; los cuatro módulos; corona; leyenda «Cambio respecto de ayer» una vez con «–» y «Nuevo»; acordeones cerrados de «Cómo se juega» (al final) y del Don Tito de Oro; «Juegos» naranja y en 800; sin desborde.
 
-**Participante (investigado en Producción, sólo lectura; nada restaurado).** La cuenta dejó el
-torneo por su cuenta: hay exactamente una llamada exitosa a `torneo_salir` registrada para ella,
-la función sólo actúa sobre la propia sesión (el organizador no puede salir y nadie puede sacar a
-otro), no existe bloqueo ni expulsión, y `torneo_unirse` figura una sola vez. Su partida del 5/12
-sigue intacta en `trivia_partidas` y suma a su ranking mensual. La pantalla no tenía ningún filtro
-que la ocultara: una persona inscripta sin partidas aparece igual (verificado en la base aislada,
-en el detalle y en Mis torneos). Por ser una salida voluntaria, **no se restauró** la participación.
+**Participante (investigado en Producción, sólo lectura; nada restaurado).** Su fila de
+participación ya no está; no hay bloqueo ni expulsión, y la base registra una ejecución de
+`torneo_salir`, la única función que borra esa fila para una cuenta que no organiza (actúa sobre
+la sesión que la llama). Su partida del 5/12 sigue intacta y suma a su ranking mensual. La pantalla
+no tenía ningún filtro que la ocultara: una persona inscripta sin partidas aparece igual
+(verificado en la base aislada, en el detalle y en Mis torneos). **Aclaración (dueño, 05/12): la
+participante niega haber salido; la intención y la causa siguen SIN confirmar.** No se restauró la
+participación (pedido expreso del dueño).
 **No se determinó la hora exacta** de la salida: está en los registros de API del panel de
 Supabase (`/rest/v1/rpc/torneo_salir`), que no se consultaron.
 
@@ -1325,3 +1334,59 @@ limpiaron después. Tests, `tsc` y build limpios.
 **No verificado:** teléfonos reales, Android, lector de pantalla, jugar en Producción con una
 cuenta registrada y la hora exacta de la salida de la participante. **Próximo AAB:** toda la
 interfaz de Yump Play, junto con «¿Sabías que?» y «Su música».
+
+### 11.17 Inscripción durante el torneo e invitación desde la cabecera (05/12/2026)
+
+Pedido del dueño (05/12) para cerrar la revisión de torneos. Sin popup ni AAB.
+
+**Reglas nuevas (migración 031, aditiva; la base es la autoridad).**
+- **Inscripción:** se puede entrar hasta el final del último día (00:00 argentinas del día
+  siguiente); quien organiza puede cerrar y reabrir dentro de ese plazo. Finalizando, terminado y
+  cancelado: nadie entra. Límites (50 por torneo, 10 participaciones), bloqueos y validaciones,
+  iguales. Rechazo nuevo: `torneo_inscripcion_finalizada`.
+- **Quien entra tarde:** cuentan los desafíos desde el día argentino de su incorporación
+  (`torneo_desde`) hasta el último día; los anteriores no. La trivia de ese día cuenta aunque la haya
+  jugado antes de sumarse (cuenta la fecha del desafío). No se juega otra partida ni se duplica: son
+  los mismos totales de 027. El ranking general no cambia. Quien estaba anotado antes del inicio no
+  pierde nada (su ventana sigue siendo el torneo entero).
+- **Salidas:** antes del inicio se puede salir y volver con las inscripciones abiertas. Después del
+  inicio salir es definitivo: ahora queda en `torneo_salidas` y `torneo_unirse` lo rechaza
+  (`torneo_salida_definitiva`) aunque las inscripciones se reabran. Quitar y desbloquear siguen
+  siendo sólo antes del inicio: una persona bloqueada no vuelve y nadie expulsa después del inicio.
+  ⚠️ Las salidas anteriores a 031 no dejaron registro (028 borraba la fila).
+- **Invitación:** `torneo_invitacion` devuelve `ok` con `empezo` en juego, `finalizando` y `salio`;
+  `torneo_ver` entrega el enlace a quien organiza mientras admita inscripciones.
+
+**Pantallas.**
+- Cabecera del torneo, abajo a la derecha: **«Invitar a alguien»** (ícono de WhatsApp) junto a
+  «Opciones del torneo». Abre WhatsApp con el mensaje aprobado y el enlace existente. Sólo para quien
+  organiza (es quien tiene el enlace) y mientras admita inscripciones. Reemplaza al módulo
+  «Invitá a alguien»; las alternativas (otra app, copiar) aparecen sólo si WhatsApp no abre. En
+  celular el par baja a su propio renglón, alineado a la derecha.
+- Opciones en juego: «Cerrar/Abrir inscripciones» y «Renovar el enlace»; cambiar el nombre,
+  participantes (quitar) y cancelar siguen siendo sólo antes del inicio.
+- Confirmación con el torneo empezado: «El torneo ya empezó. Sumás desde hoy y tenés menos días
+  para acumular aciertos.» La explicación completa, sólo en «Cómo funciona el torneo».
+- «Salir del torneo» abre siempre un diálogo de confirmación; la flecha «Volver» es un enlace fijo
+  a Mis torneos y no ejecuta ninguna acción (test estructural).
+
+**Datos existentes.** Antes de aplicar se comprobó en Producción que nadie tenía fecha de ingreso
+posterior al inicio, así que ningún resultado cambia. No se tocan partidas, clasificaciones
+finales, medallas ni torneos terminados. La participante del §11.16 no se restauró ni se le
+registró una salida: si usa el enlace mientras las inscripciones estén abiertas, entraría como
+incorporación tardía (decisión pendiente del dueño).
+
+**Verificado en la base aislada** (en una transacción revertida al final): ingreso antes del inicio
+y en juego; exclusión de desafíos anteriores (ingreso simulado el 3/12: cuentan 3/12 y 4/12); trivia
+jugada antes de sumarse el mismo día (cuenta); quien estaba antes, idéntico a la fórmula de 028;
+último día (entra) y Finalizando (no entra, ni se pueden reabrir inscripciones); cierre manual en
+juego y reapertura; capacidad completa; bloqueada (no entra, no se puede desbloquear en juego);
+salida en juego registrada y reingreso rechazado; salir y volver antes del inicio; cierre de un
+torneo con ingresos en fechas distintas (puestos correctos, segundo cierre sin efecto, torneos
+terminados y partidas sin cambios). Bajada probada: restaura exactamente las funciones de 028. En
+navegador (375 y 1280 px): botón junto a las opciones, sin desborde, abre `wa.me` con el mensaje y el
+enlace; menú con «Cerrar inscripciones» en juego; confirmación tardía con el texto del dueño (sin
+confirmar). Tests, `tsc` y build.
+
+**No verificado:** WhatsApp real en teléfono, Android, lector de pantalla y una incorporación real
+en Producción.

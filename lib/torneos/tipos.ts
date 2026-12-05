@@ -19,7 +19,8 @@ export interface ResumenTorneo {
   /** Resultados definitivos: 00:00 (Argentina) del segundo día posterior al último. */
   definitivo_desde: string;
   inscripcion_abierta: boolean;
-  /** Abierta por quien organiza Y todavía no empezó (la inscripción cierra al empezar). */
+  /** Abierta por quien organiza Y programado o en juego: se puede entrar hasta el final del
+   *  último día (031, 05/12). */
   inscripcion_efectiva: boolean;
 }
 
@@ -42,7 +43,9 @@ export interface TorneoDetalle extends ResumenTorneo {
   organizador: PersonaPublica & { yo: boolean };
   soy_organizador: boolean;
   participo: boolean;
-  /** Sólo para quien organiza y antes del inicio. */
+  /** Primer día que te cuenta (inicio, o tu día de ingreso si entraste tarde). */
+  mi_desde?: string | null;
+  /** Sólo para quien organiza y mientras admita inscripciones (programado o en juego). */
   token: string | null;
   participantes: number;
   max_participantes: number;
@@ -68,7 +71,8 @@ export interface MisTorneos {
   torneos: TorneoMio[];
 }
 
-export type EstadoInvitacion = "ok" | "invalido" | "cancelado" | "ya_estas" | "terminado" | "empezado" | "bloqueado" | "cerradas" | "lleno" | "limite";
+/** `empezado` ya no lo emite la base (031): queda por compatibilidad. */
+export type EstadoInvitacion = "ok" | "invalido" | "cancelado" | "ya_estas" | "terminado" | "finalizando" | "empezado" | "bloqueado" | "salio" | "cerradas" | "lleno" | "limite";
 
 export interface InvitacionTorneo {
   estado: EstadoInvitacion;
@@ -84,5 +88,8 @@ export interface InvitacionTorneo {
     participantes: number;
     max_participantes: number;
     organizador: PersonaPublica;
+    /** En juego: quien entra suma desde hoy (031). */
+    empezo?: boolean;
+    hoy?: string;
   };
 }

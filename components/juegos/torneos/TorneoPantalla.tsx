@@ -6,14 +6,16 @@
 // provisionales y cuándo son definitivos. Terminado: campeón y clasificación final, sin
 // invitación a jugar. Dentro del torneo se juega LA MISMA trivia diaria: nunca se promete que
 // sume a un torneo que no empezó o que ya terminó. La
-// invitación vive sólo acá y la administración, en «Opciones del torneo». El campeón lo
+// invitación es UN botón en la cabecera («Invitar a alguien», junto a las opciones) mientras el
+// torneo admita inscripciones (también en juego, 05/12) y la administración, en «Opciones del torneo». El campeón lo
 // determina Yump al cierre: no hay ninguna acción para elegirlo. Se lee al abrir y
 // después de cada acción; nunca en segundo plano.
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useId, useState } from "react";
 import { useAuth } from "@/components/AuthContext";
-import { LIMITES, NOMBRE_JUEGO, diaDelTorneo, diasEntre, fechaCorta, textoPeriodo } from "@/lib/torneos/torneo-nucleo";
+import { ES_NATIVO } from "@/lib/plataforma";
+import { LIMITES, NOMBRE_JUEGO, abrirWhatsapp, diaDelTorneo, diasEntre, fechaCorta, textoPeriodo } from "@/lib/torneos/torneo-nucleo";
 import type { TorneoDetalle } from "@/lib/torneos/tipos";
 import { mensajeTorneo } from "@/lib/torneos/mensajes";
 import { tiempoMes } from "@/lib/trivia/ranking-nucleo";
@@ -21,8 +23,8 @@ import { pasoAlReanudar } from "@/lib/trivia/juego-nucleo";
 import { avatarSrc, useClienteTrivia } from "@/components/juegos/trivia/RankingPiezas";
 import NavYump from "@/components/juegos/NavYump";
 import {
-  Cabecera, Cargando, Dialogo, Envoltura, EstadoChip, FilaTabla, Invitar, Medalla, OpcionesTorneo, PodioTorneo,
-  ReglasTorneo, Toast, finalesEl, nombreDe, useAviso,
+  Cabecera, Cargando, Dialogo, Envoltura, EstadoChip, FilaTabla, InvitarAlternativas, InvitarBoton, Medalla, OpcionesTorneo,
+  PodioTorneo, ReglasTorneo, Toast, finalesEl, mensajeInvitar, nombreDe, useAviso,
 } from "./TorneoPiezas";
 
 type Accion = "nombre" | "renovar" | "participantes" | "organizacion" | "cancelar" | "salir";
@@ -51,6 +53,7 @@ function Torneo({ id }: { id: string }) {
   const [error, setError] = useState<string | null>(null);
   const [dlg, setDlg] = useState<Accion | null>(null);
   const [aviso, avisar] = useAviso();
+  const [waFallo, setWaFallo] = useState(false);
   const cargar = useCallback(() => api.torneo(id).then((x) => { setT(x); setError(null); }).catch((e) => setError(mensajeTorneo(e))), [api, id]);
   useEffect(() => { if (ready && user) void cargar(); }, [ready, user, cargar]);
 
@@ -71,25 +74,32 @@ function Torneo({ id }: { id: string }) {
     catch (e) { avisar(mensajeTorneo(e)); }
   };
   const items: [string, () => void][] = [];
-  if (org && t.estado === "pendiente") {
-    items.push(["Cambiar el nombre", () => setDlg("nombre")]);
+  // Inscripciones y enlace: hasta el final del último día (programado o en juego).
+  const admite = t.estado === "pendiente" || t.estado === "activo";
+  if (org && t.estado === "pendiente") items.push(["Cambiar el nombre", () => setDlg("nombre")]);
+  if (org && admite) {
     items.push([t.inscripcion_abierta ? "Cerrar inscripciones" : "Abrir inscripciones",
       () => void hacer(() => api.torneoInscripciones(t.id, !t.inscripcion_abierta), t.inscripcion_abierta ? "Inscripciones cerradas" : "Inscripciones abiertas")]);
     items.push(["Renovar el enlace", () => setDlg("renovar")]);
-    items.push(["Participantes", () => setDlg("participantes")]);
   }
+  if (org && t.estado === "pendiente") items.push(["Participantes", () => setDlg("participantes")]);
   if (org && !terminado) items.push(["Pasar la organización", () => setDlg("organizacion")]);
   if (org && t.estado === "pendiente") items.push(["Cancelar el torneo", () => setDlg("cancelar")]);
 
   const bienvenida = t.estado === "pendiente" || t.estado === "activo";
+  // La invitación (mensaje aprobado + enlace existente) sólo mientras admita incorporaciones.
+  const invitacion = org && t.inscripcion_efectiva && t.token ? mensajeInvitar(t.nombre, t.dias, t.token) : null;
   return (<div className="jt"><NavYump volver="/jugar/torneos" />
     <Cabecera kicker={`Torneo · ${NOMBRE_JUEGO[t.juego]}`}
       titulo={bienvenida ? `Bienvenido al torneo “${t.nombre}”` : t.nombre}
       bajada={bienvenida ? "Poné a prueba tu lado cinéfilo. Cada acierto suma y cada segundo cuenta." : undefined} ilus="ninguna"
-      meta={<><EstadoChip e={t.estado} /><span className="jt-to-cab-dato">{textoPeriodo(t)} · {quienOrganiza}</span>{org && <OpcionesTorneo items={items} />}</>} />
+      meta={<><EstadoChip e={t.estado} /><span className="jt-to-cab-dato">{textoPeriodo(t)} · {quienOrganiza}</span>
+        {(invitacion || (org && items.length > 0)) && <div className="jt-to-cab-acc">
+          {invitacion && <InvitarBoton m={invitacion} onBloqueado={() => setWaFallo(true)} />}
+          {org && <OpcionesTorneo items={items} />}</div>}</>} />
     <Envoltura>
+      {invitacion && waFallo && <InvitarAlternativas m={invitacion} avisar={avisar} reintentar={() => { if (abrirWhatsapp(invitacion, { esNativo: ES_NATIVO }) === "abierto") setWaFallo(false); }} />}
       <AccionPrincipal t={t} participa={t.participo} />
-      {org && t.inscripcion_efectiva && t.token && <Invitar key={t.token} nombre={t.nombre} dias={t.dias} token={t.token} avisar={avisar} />}
 
       {conResultados ? (<>
         <div className="jt-rank-top jt-sec">
@@ -190,7 +200,7 @@ function DialogoAccion({ accion, t, api, hacer, avisar, cerrar, abrir }: {
       return (<Dialogo titulo="¿Salir del torneo?" onCerrar={cerrar}>
         <p className="jt-to-sub">{antes
           ? "Dejás de participar. Podés volver con el enlace mientras las inscripciones sigan abiertas."
-          : "Salir es definitivo: dejás de aparecer en la clasificación de este torneo y no podés volver a entrar. Tus resultados en el ranking general no cambian."}</p>
+          : "Salir es definitivo: dejás de aparecer en la clasificación de este torneo y no podés volver a entrar, aunque las inscripciones sigan abiertas. Tus resultados en el ranking general no cambian."}</p>
         {pie("Salir", () => { setOcupado(true); api.torneoSalir(t.id).then(() => router.push("/jugar/torneos")).catch((e) => { setOcupado(false); avisar(mensajeTorneo(e)); }); })}</Dialogo>);
     }
   }

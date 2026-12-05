@@ -723,11 +723,27 @@ comprobación final:
 las últimas correcciones, círculo de la llamita incluido, y dio por aprobada la prueba manual.
 Sigue sólo en local (migraciones 026 y 027 sin aplicar en Producción).
 
+**05/12 (noche): INSCRIPCIÓN DURANTE EL TORNEO E «INVITAR A ALGUIEN»** (pedido del dueño; detalle
+en `YUMP-PLAY-ETAPA3.md` §11.17).
+- **Hecho:** se puede entrar hasta el final del último día; quien organiza cierra y reabre dentro de
+  ese plazo; quien entra tarde suma desde su día de ingreso (la trivia de ese día cuenta); salir
+  después del inicio sigue siendo definitivo y ahora queda registrado; bloqueos y límites iguales.
+  Botón «Invitar a alguien» (WhatsApp) en la cabecera, junto a las opciones, mientras admita
+  inscripciones; aviso antes de confirmar con el torneo empezado.
+- **Producción:** migración **031** (aditiva). Ningún resultado existente cambia (nadie tenía
+  ingreso posterior al inicio).
+- **Comprobado:** batería en la base aislada (transacción revertida), navegador 375/1280 px, tests,
+  `tsc` y build.
+- **Pendiente del dueño:** la participante del 05/12 no tiene registro de salida; si vuelve a usar
+  el enlace con las inscripciones abiertas, entraría como incorporación tardía.
+- **Sin popup ni AAB.**
+
 **05/12 (tarde): SEGUNDA REVISIÓN DE UX DE YUMP PLAY Y PARTICIPANTE QUE «DESAPARECIÓ»** (pedido
 del dueño; detalle en `YUMP-PLAY-ETAPA3.md` §11.16). **Publicado:** PR #24 → merge `859e67f`, deploy de Producción `success` (05/12, 16:38 UTC). Comprobado en `app.yump.ar` sin sesión y sin jugar, a 375 px: flecha «Volver» con destino `/jugar` y `/`, sin migas; los cuatro módulos; corona; leyenda «Cambio respecto de ayer» una vez con «–» y «Nuevo»; acordeones cerrados de «Cómo se juega» (al final) y del Don Tito de Oro; «Juegos» naranja y en 800; sin desborde.
-- **Participante:** salida voluntaria con `torneo_salir` (una llamada exitosa, sin bloqueo ni
-  expulsión; su partida sigue intacta). No hubo error de la pantalla y no se restauró nada. Falta
-  la hora exacta (registros de API del panel de Supabase, no consultados).
+- **Participante:** su fila ya no está; hay una ejecución de `torneo_salir` y ningún bloqueo ni
+  expulsión; su partida sigue intacta. No hubo error de la pantalla y no se restauró nada. **La
+  participante niega haber salido (dueño, 05/12): intención y causa SIN confirmar.** Falta la hora
+  exacta (registros de API del panel de Supabase, no consultados).
 - **Hecho:** flecha «Volver» con destinos seguros en lugar de migas; «Juegos» en naranja; módulos
   con imagen en la portada de Trivia y «Cómo se juega» al final; corona del líder (con empates;
   sin corona en meses cerrados); movimiento diario en el ranking mensual; acordeón del Don Tito de
@@ -957,7 +973,7 @@ local `feat/yump-play-etapa3-torneos`; `YUMP-PLAY.md` §25).
   acordeón «Cómo funciona el torneo» pasa a tener el texto del dueño, sin medianoche ni «24
   horas» de revisión; «Finalizando» sólo muestra «Resultados finales el [fecha] a las [hora]».
   Las demás decisiones de §3 siguen abiertas, incluido el plazo exacto del cierre.
-- **Hecho (comprobado en código/Git):** `inscripcionAbierta` cierra al empezar (con test); la
+- **Hecho (comprobado en código/Git; reemplazado el 05/12, ver arriba):** `inscripcionAbierta` cierra al empezar (con test); la
   invitación, «Abrir/Cerrar inscripciones» y «Renovar el enlace» sólo aparecen antes del
   inicio; la confirmación ya no muestra resultados previos; el torneo de la invitación pasó a
   ser «Maratón de series», programado (30/11 al 14/12); nuevo estado del enlace «Ya empezó»; el
