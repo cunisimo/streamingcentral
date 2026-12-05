@@ -92,6 +92,8 @@ export default function PresentacionYumpPlay() {
         <div className="yp-pres-cuerpo">
           <h2 id="yp-pres-t">{TEXTOS.titulo}</h2>
           <p id="yp-pres-d">{TEXTOS.texto}</p>
+        </div>
+        <div className="yp-pres-pie">
           <a ref={boton} className="btn yp-pres-btn" href={TEXTOS.destino} onClick={descubrir}>{TEXTOS.boton}</a>
         </div>
       </div>
