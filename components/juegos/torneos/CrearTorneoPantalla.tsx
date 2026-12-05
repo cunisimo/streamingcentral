@@ -33,7 +33,7 @@ export default function CrearTorneoPantalla() {
     api.torneosMios().then((x) => { setM(x); setInicio(iniciosPosibles(x.hoy)[0]); }).catch((e) => setError(mensajeTorneo(e)));
   }, [api, ready, user]);
 
-  if (!m || !inicio) return (<div className="jt"><NavYump /><Cabecera migas={["/jugar/torneos", "Mis torneos"]} kicker={NOMBRE_JUEGO.trivia} titulo="Crear torneo" ilus="claqueta" />
+  if (!m || !inicio) return (<div className="jt"><NavYump volver="/jugar/torneos" /><Cabecera kicker={NOMBRE_JUEGO.trivia} titulo="Crear torneo" ilus="claqueta" />
     <Envoltura>{error ? <div className="jt-aviso jt-sec" role="alert">{error}</div> : <Cargando />}</Envoltura></div>);
 
   const opciones = iniciosPosibles(m.hoy);
@@ -49,8 +49,8 @@ export default function CrearTorneoPantalla() {
       router.push(rutaTorneo(r.id));
     } catch (e) { setError(mensajeTorneo(e)); setEnviando(false); }
   };
-  return (<div className="jt"><NavYump />
-    <Cabecera migas={["/jugar/torneos", "Mis torneos"]} kicker={NOMBRE_JUEGO.trivia} titulo="Crear torneo" ilus="claqueta" />
+  return (<div className="jt"><NavYump volver="/jugar/torneos" />
+    <Cabecera kicker={NOMBRE_JUEGO.trivia} titulo="Crear torneo" ilus="claqueta" />
     <Envoltura>
       <form className="jt-card jt-sec" onSubmit={(e) => { e.preventDefault(); if (limpio && !limite && !enviando) void crear(); }}>
         <div className="jt-to-campo" style={{ marginTop: 0 }}><label htmlFor={idNombre}>Nombre</label>

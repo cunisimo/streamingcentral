@@ -34,10 +34,10 @@ export default function ArchivoPantalla() {
     if (d && !pedido.current) { pedido.current = true; void jugar(d); }
   }, [api, jugar]);
 
-  if (juego) return <><div className="jt"><NavYump /></div><Recorrido juego={juego} inicio={INICIO} extra={{ acciones: <button className="jt-btn jt-btn-yump" onClick={() => { history.replaceState(history.state, "", location.pathname); setJuego(null); }}>Volver al archivo</button> }} /></>;
-  return (<><div className="jt"><NavYump /></div>
+  // La flecha de una partida de práctica vuelve a la lista del archivo (sin `?desafio=`).
+  if (juego) return <><div className="jt"><NavYump volver={() => { history.replaceState(history.state, "", location.pathname); setJuego(null); }} /></div><Recorrido juego={juego} inicio={INICIO} /></>;
+  return (<><div className="jt"><NavYump volver="/jugar/trivia" /></div>
     <Marco>
-      <Link className="jt-btn jt-btn-sec jt-btn-ch jt-volver-hoy" href="/jugar/trivia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>Volver a Trivia Yump</Link>
       <Boleto kicker="Trivia Yump"><h1>Archivo</h1>
         <p className="jt-nota">Desafíos anteriores. Se juegan por gusto: no suman al ranking, a los grupos ni a la racha.</p></Boleto>
       {error && <div className="jt-aviso" role="alert">{error}</div>}

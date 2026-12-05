@@ -2,7 +2,7 @@
 // lo que pidió el dueño para que una edición futura no lo deshaga en silencio.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const leer = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
 const sinComentarios = (s: string) => s.replace(/^\s*\/\/.*$/gm, "");
@@ -20,24 +20,42 @@ const PANTALLAS = [
   "components/juegos/torneos/InvitacionPantalla.tsx",
 ];
 
-test("navegación compacta: Inicio de Yump, Yump Play y Trivia Yump, con texto (no sólo un logo)", () => {
+test("volver: una flecha con nombre accesible «Volver», en el mismo lugar, sin migas", () => {
   const nav = leer("components/juegos/NavYump.tsx");
-  assert.match(nav, /href="\/"[\s\S]*Inicio<span className="jt-nav-largo"> de Yump<\/span>/);
-  assert.match(nav, /href="\/jugar" aria-current/);
-  assert.match(nav, /href="\/jugar\/trivia" aria-current[^>]*>Trivia Yump<\/Link>/);
-  assert.match(nav, /aria-label="Navegación de Yump Play"/);
-  // Tamaño táctil y foco visible.
+  assert.match(nav, /className="jt-volver" href=\{volver\} aria-label="Volver"/);
+  assert.match(nav, /className="jt-volver" onClick=\{volver\} aria-label="Volver"/);
+  assert.doesNotMatch(sinComentarios(nav), /history\.back|router\.back/);
   const css = leer("app/globals.css");
-  assert.match(css, /\.jt-nav-l\{[^}]*min-height:44px/);
-  assert.match(css, /\.jt-nav-l:focus-visible\{outline:2px solid var\(--accent\)/);
+  assert.match(css, /\.jt-volver\{[^}]*width:44px;height:44px/);
+  assert.match(css, /\.jt-volver:focus-visible\{outline:2px solid var\(--accent\)/);
+  for (const p of [...PANTALLAS, "components/juegos/torneos/TorneoPiezas.tsx", "components/juegos/trivia/RankingPiezas.tsx", "components/juegos/vitrina/MiVitrinaPantalla.tsx"]) {
+    assert.doesNotMatch(leer(p), /jt-migas|migas=|>Volver a |‹ Volver/, p);
+  }
 });
 
-test("cada pantalla de /jugar tiene la salida al Inicio de Yump", () => {
-  for (const p of PANTALLAS) assert.match(leer(p), /<NavYump\b/, p);
+test("volver: destino interno fijo por pantalla (enlace directo o recarga incluidos)", () => {
+  const destinos: [string, string][] = [
+    ["components/juegos/AreaPantalla.tsx", "/"],
+    ["components/juegos/trivia/TriviaPantalla.tsx", "/jugar"],
+    ["components/juegos/trivia/RankingPantalla.tsx", "/jugar/trivia"],
+    ["components/juegos/trivia/PremioPantalla.tsx", "/jugar/trivia"],
+    ["components/juegos/VitrinaPantalla.tsx", "/jugar/trivia"],
+    ["components/juegos/trivia/ArchivoPantalla.tsx", "/jugar/trivia"],
+    ["components/juegos/torneos/MisTorneosPantalla.tsx", "/jugar/trivia"],
+    ["components/juegos/torneos/TorneoPantalla.tsx", "/jugar/torneos"],
+    ["components/juegos/torneos/CrearTorneoPantalla.tsx", "/jugar/torneos"],
+    ["components/juegos/torneos/InvitacionPantalla.tsx", "/jugar/torneos"],
+    ["components/juegos/vitrina/MiVitrinaPantalla.tsx", "/cuenta"],
+  ];
+  for (const [p, d] of destinos) assert.ok(leer(p).includes(`<NavYump volver="${d}"`), `${p} → ${d}`);
+  // Partida y resultado vuelven a la portada: back real si se abrieron desde ella; si no, replace.
+  const t = leer("components/juegos/trivia/TriviaPantalla.tsx");
+  assert.match(t, /if \(desdePortada\.current\) \{ desdePortada\.current = false; router\.back\(\); \} else router\.replace\(ruta\);/);
+  assert.equal((t.match(/<NavYump volver=\{aPortada\}/g) ?? []).length, 2);
 });
 
 test("Mi vitrina conserva su vuelta a Mi cuenta", () => {
-  assert.match(leer("components/juegos/vitrina/MiVitrinaPantalla.tsx"), /migas=\{\["\/cuenta", "Mi cuenta"\]\}/);
+  assert.ok(leer("components/juegos/vitrina/MiVitrinaPantalla.tsx").includes(`<NavYump volver="/cuenta" />`));
 });
 
 test("portada de Yump Play: hero a todo el ancho, fuera de la tarjeta y sin botón de juego", () => {
@@ -69,8 +87,6 @@ test("la portada nunca muestra sola el resumen de las cinco respuestas; el resul
   assert.match(t, /if \(vistaUrl === "resultado" && estado\.tipo === "terminada" && estado\.r\)/);
   // La partida sólo se muestra si ya está empezada: recargar nunca arranca un intento.
   assert.match(t, /if \(vistaUrl === "partida" && estado\.tipo === "empezada"\)/);
-  // «Volver a Trivia Yump» desde la partida y el resultado.
-  assert.match(t, /onClick=\{\(\) => ir\(null\)\}>Volver a Trivia Yump<\/button>/);
   // Durante la partida se avisa que el reloj sigue, sin impedir salir.
   assert.match(t, /si salís, el reloj no se detiene/);
 });
@@ -99,4 +115,49 @@ test("torneo: bienvenida en programado y en juego; nunca invita a jugar si termi
   assert.doesNotMatch(inv, /migas=\{\[token \? rutaInvitacion/);
   // Nombres largos sin desborde.
   assert.match(leer("app/globals.css"), /\.jt-cab h1,\.jt-boleto h1,[^{]*\{overflow-wrap:anywhere\}/);
+});
+
+test("portada de Yump Play: «Juegos» en negrita, naranja de la paleta y con aire debajo", () => {
+  assert.ok(leer("components/juegos/AreaPantalla.tsx").includes(`<h2 id="h-juegos" className="jt-titulo-juegos">Juegos</h2>`));
+  assert.match(leer("app/globals.css"), /\.jt-titulo-juegos\{[^}]*font-weight:800;[^}]*color:var\(--accent\);margin:0 0 20px\}/);
+});
+
+test("portada de Trivia Yump: accesos con imagen, sin listar torneos; racha sin explicación", () => {
+  const c = leer("components/juegos/trivia/CompetenciaTrivia.tsx");
+  for (const [href, titulo] of [["/jugar/torneos", "Mis torneos"], ["/jugar/trivia/premio", "Don Tito de Oro"], ["/jugar/trivia/vitrina", "Vitrina de campeones"], ["/jugar/trivia/archivo", "Archivo de desafíos"]]) {
+    assert.ok(c.includes(`{ href: "${href}", titulo: "${titulo}"`), titulo);
+  }
+  assert.doesNotMatch(c, /torneosMios|ResumenTorneos|MasDeTrivia|Reconocimiento personal/);
+  // La vitrina de campeones es la pública de la trivia, no Mi vitrina.
+  assert.doesNotMatch(c, /href: "\/cuenta\/vitrina"/);
+  for (const f of ["mod-torneos", "mod-premio", "mod-vitrina", "mod-archivo"]) {
+    assert.ok(existsSync(new URL(`../../public/juegos/trivia/${f}.webp`, import.meta.url)), f);
+  }
+  const css = leer("app/globals.css");
+  assert.match(css, /\.jt-accesos\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css, /\.jt-acceso:focus-visible\{outline:3px solid var\(--accent\)/);
+});
+
+test("Don Tito de Oro: explicaciones en un único acordeón cerrado, abajo", () => {
+  const p = leer("components/juegos/trivia/PremioPantalla.tsx");
+  assert.equal((p.match(/<Acordeon /g) ?? []).length, 1);
+  const acc = p.slice(p.indexOf('<Acordeon titulo="Sobre el Don Tito de Oro">'));
+  for (const x of ["Qué recibe quien gana", "Cuándo se entrega", "Qué no incluye"]) assert.ok(acc.includes(x), x);
+  const fuera = p.slice(0, p.indexOf("<Acordeon "));
+  assert.doesNotMatch(fuera, /Qué recibe quien gana|Sin premios materiales/);
+  assert.match(fuera, /<h1 id="tit-premio"[^>]*className="jt-premio-titulo">Don Tito de Oro<\/h1>/);
+  assert.ok(fuera.includes("Ver la vitrina de campeones"));
+});
+
+test("ranking: movimiento respecto de ayer sólo con la referencia de la base (030)", () => {
+  const sql = leer("supabase/migrations/030_trivia_ranking_movimiento.sql");
+  assert.match(sql, /con_mov := not cerrado and m = actual;/);
+  assert.match(sql, /rank\(\) over \(order by a\.aciertos desc, div\(a\.us \+ 99999, 100000\) asc\)/);
+  assert.match(sql, /where t\.mes = m and d\.fecha < trivia_hoy_ar\(\)/);
+  assert.doesNotMatch(sql, /create table|alter table|drop table|cron\./i);
+  const down = leer("supabase/migrations/030_trivia_ranking_movimiento_down.sql");
+  assert.doesNotMatch(down, /'ayer'|con_mov/);
+  const r = leer("components/juegos/trivia/RankingPantalla.tsx");
+  assert.equal((r.match(/Cambio respecto de ayer/g) ?? []).length, 1);
+  assert.match(r, /const conMov = !!r\?\.con_movimiento;/);
 });

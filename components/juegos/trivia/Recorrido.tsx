@@ -40,7 +40,7 @@ type Vista =
 
 export default function Recorrido({ juego, inicio, extra, alCambiarFase }: {
   juego: Juego; inicio: Paso;
-  /** Pie del resultado (p. ej. «Volver a Trivia Yump», el aviso del invitado con sesión). */
+  /** Pie del resultado (p. ej. el aviso del invitado con sesión). */
   extra?: { kicker?: string; nota?: React.ReactNode; acciones?: React.ReactNode };
   /** true mientras hay una pregunta en juego (la navegación avisa que el reloj sigue). */
   alCambiarFase?: (enCurso: boolean) => void;

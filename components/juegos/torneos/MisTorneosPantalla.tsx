@@ -52,7 +52,7 @@ export default function MisTorneosPantalla() {
     : m.organizados_abiertos >= m.limites.organizados ? `Ya organizás ${m.limites.organizados} torneos sin terminar. Cuando termine alguno, vas a poder crear otro.`
     : m.participaciones_abiertas >= m.limites.participaciones ? `Ya participás en ${m.limites.participaciones} torneos sin terminar. Cuando termine alguno, vas a poder crear otro.`
     : null;
-  return (<div className="jt"><NavYump />
+  return (<div className="jt"><NavYump volver="/jugar/trivia" />
     <Cabecera kicker={NOMBRE_JUEGO.trivia} titulo="Mis torneos" bajada="Competí con tu gente usando la trivia de cada día." />
     <SubnavTrivia actual="torneos" />
     <Envoltura>

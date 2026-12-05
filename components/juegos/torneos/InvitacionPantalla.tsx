@@ -63,11 +63,11 @@ function Invitacion({ token }: { token: string | null }) {
     catch (e) { setError(mensajeTorneo(e)); setEnviando(false); setConfirmar(false); if (token) api.torneoInvitacion(token).then(setInv).catch(() => {}); }
   };
 
-  if (!inv) return <div className="jt"><NavYump /><Envoltura>{error ? <div className="jt-aviso jt-sec" role="alert">{error}</div> : <Cargando />}</Envoltura></div>;
+  if (!inv) return <div className="jt"><NavYump volver="/jugar/torneos" /><Envoltura>{error ? <div className="jt-aviso jt-sec" role="alert">{error}</div> : <Cargando />}</Envoltura></div>;
   const t = inv.torneo;
   const err = ERRORES[inv.estado];
 
-  if (confirmar && t && inv.estado === "ok") return (<div className="jt"><NavYump />
+  if (confirmar && t && inv.estado === "ok") return (<div className="jt"><NavYump volver="/jugar/torneos" />
     <Cabecera kicker={`Torneo · ${NOMBRE_JUEGO[t.juego]}`} titulo={t.nombre} bajada={`${textoPeriodo(t)} · organiza ${nombreDe(t.organizador)}`} />
     <Envoltura>
       <section className="jt-card jt-sec" aria-labelledby="h-confirmar">
@@ -81,7 +81,7 @@ function Invitacion({ token }: { token: string | null }) {
       </section>
     </Envoltura></div>);
 
-  return (<div className="jt"><NavYump /><Envoltura>
+  return (<div className="jt"><NavYump volver="/jugar/torneos" /><Envoltura>
     <section className="jt-to-invitacion">
       <img className="jt-to-inv-fondo" src="/juegos/trivia/fondo-760.webp" alt="" />
       <div className="jt-to-inv-in">

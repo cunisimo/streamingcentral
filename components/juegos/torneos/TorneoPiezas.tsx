@@ -25,12 +25,11 @@ export const finalesEl = (t: Pick<ResumenTorneo, "fin">) => `${fechaCorta(sumarD
 export const rutaTorneo = (id: string) => `/jugar/torneos/torneo/?id=${encodeURIComponent(id)}`;
 export const nombreDe = (p: PersonaPublica) => nombreVisible(p);
 
-export function Cabecera({ migas, kicker, titulo, bajada, meta, ilus = "telefono" }: { migas?: [string, string]; kicker?: string; titulo: string; bajada?: string; meta?: React.ReactNode; ilus?: "telefono" | "claqueta" | "ninguna" }) {
+export function Cabecera({ kicker, titulo, bajada, meta, ilus = "telefono" }: { kicker?: string; titulo: string; bajada?: string; meta?: React.ReactNode; ilus?: "telefono" | "claqueta" | "ninguna" }) {
   return (<header className="jt-cab">
     <img className="jt-cab-fondo" src="/juegos/trivia/fondo-760.webp" srcSet="/juegos/trivia/fondo-760.webp 760w, /juegos/trivia/fondo-1400.webp 1400w" sizes="100vw" alt="" />
     <div className="jt-cab-in">
       <div className="jt-cab-txt">
-        {migas && <nav className="jt-migas" aria-label="Volver"><Link href={migas[0]}>‹ {migas[1]}</Link></nav>}
         <div>{kicker && <span className="jt-kicker">{kicker}</span>}<h1 tabIndex={-1}>{titulo}</h1></div>
         {bajada && <p>{bajada}</p>}
         {meta && <div className="jt-to-cab-meta">{meta}</div>}
@@ -92,7 +91,7 @@ export function FilaTabla({ f }: { f: FilaClasificacion }) {
   </tr>);
 }
 
-/** Podio: llamita del líder provisional mientras se juega o finaliza; al terminar, la
+/** Podio: corona del líder provisional mientras se juega o finaliza; al terminar, la
  *  MEDALLA plateada (nunca el trofeo dorado del Don Tito de Oro), sólo si hay campeón. */
 export function PodioTorneo({ filas, terminado, conCampeon }: { filas: FilaClasificacion[]; terminado: boolean; conCampeon: boolean }) {
   const top = filas.filter((f) => f.pos !== null).slice(0, 3);

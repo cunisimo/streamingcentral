@@ -723,6 +723,21 @@ comprobación final:
 las últimas correcciones, círculo de la llamita incluido, y dio por aprobada la prueba manual.
 Sigue sólo en local (migraciones 026 y 027 sin aplicar en Producción).
 
+**05/12 (tarde): SEGUNDA REVISIÓN DE UX DE YUMP PLAY Y PARTICIPANTE QUE «DESAPARECIÓ»** (pedido
+del dueño; detalle en `YUMP-PLAY-ETAPA3.md` §11.16).
+- **Participante:** salida voluntaria con `torneo_salir` (una llamada exitosa, sin bloqueo ni
+  expulsión; su partida sigue intacta). No hubo error de la pantalla y no se restauró nada. Falta
+  la hora exacta (registros de API del panel de Supabase, no consultados).
+- **Hecho:** flecha «Volver» con destinos seguros en lugar de migas; «Juegos» en naranja; módulos
+  con imagen en la portada de Trivia y «Cómo se juega» al final; corona del líder (con empates;
+  sin corona en meses cerrados); movimiento diario en el ranking mensual; acordeón del Don Tito de
+  Oro. Corregido un bug de `router.back()` tras entrar por enlace de sesión.
+- **Producción:** migración **030** APLICADA el 05/12 (aditiva; recalcula la posición de ayer en la
+  consulta, sin tabla nueva ni tarea programada); suma de control y permisos comprobados.
+- **Comprobado:** tests, `tsc`, build y recorrido en la base aislada (375/1280 px), con limpieza.
+- **No comprobado:** teléfonos reales, Android, lector de pantalla, partida registrada en Producción.
+- **Sin popup ni AAB.** El próximo AAB lleva Yump Play con «¿Sabías que?» y «Su música».
+
 **05/12: NAVEGACIÓN Y PORTADAS DE YUMP PLAY Y TRIVIA YUMP** (pedido del dueño; detalle en
 `YUMP-PLAY-ETAPA3.md` §11.15). **Publicado:** PR #22 → merge `8bab66d`, deploy de Producción `success` (05/12, 14:45 UTC).
 - **Hecho:** barra Inicio de Yump · Yump Play · Trivia Yump en todas las pantallas de `/jugar`;

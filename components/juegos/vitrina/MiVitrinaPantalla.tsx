@@ -13,6 +13,7 @@ import { Suspense, useEffect, useId, useState } from "react";
 import TopBar from "@/components/TopBar";
 import BottomNav from "@/components/BottomNav";
 import { useAuth } from "@/components/AuthContext";
+import NavYump from "@/components/juegos/NavYump";
 import { JUEGOS, NOMBRE_AREA } from "@/lib/juegos/catalogo";
 import {
   TIPOS_PREMIO, coleccionDeJuego, tarjetasVitrina, textoPremios, textoVictoria,
@@ -50,13 +51,13 @@ function Vitrina({ juego }: { juego: string | null }) {
     api.miVitrina().then(setVictorias).catch((e) => setError(mensajeTorneo(e)));
   }, [api, ready, user]);
 
-  if (error) return <div className="jt"><Envoltura><div className="jt-aviso jt-sec" role="alert">{error}</div></Envoltura></div>;
-  if (!victorias) return <div className="jt"><Envoltura><Cargando /></Envoltura></div>;
+  if (error) return <div className="jt"><NavYump volver="/cuenta" /><Envoltura><div className="jt-aviso jt-sec" role="alert">{error}</div></Envoltura></div>;
+  if (!victorias) return <div className="jt"><NavYump volver="/cuenta" /><Envoltura><Cargando /></Envoltura></div>;
   if (juego) return <PremiosDeJuego victorias={victorias} id={juego} />;
 
   const tarjetas = tarjetasVitrina(victorias, JUEGOS_VITRINA);
-  return (<div className="jt">
-    <Cabecera migas={["/cuenta", "Mi cuenta"]} kicker={NOMBRE_AREA} titulo="Mi vitrina" bajada="Tus premios de todos los juegos." ilus="ninguna" />
+  return (<div className="jt"><NavYump volver="/cuenta" />
+    <Cabecera kicker={NOMBRE_AREA} titulo="Mi vitrina" bajada="Tus premios de todos los juegos." ilus="ninguna" />
     <Envoltura>
       {tarjetas.length === 0 ? (
         <section className="jt-card jt-to-vacio jt-sec">
@@ -82,13 +83,12 @@ function PremiosDeJuego({ victorias, id }: { victorias: Victoria[]; id: string }
   const juego = JUEGOS_VITRINA.find((j) => j.id === id);
   const grupos = juego ? coleccionDeJuego(victorias, juego.id, TIPOS_PREMIO) : [];
   const total = grupos.reduce((n, g) => n + g.cantidad, 0);
-  return (<div className="jt">
-    <Cabecera migas={["/cuenta/vitrina", "Mi vitrina"]} kicker="Mi vitrina" titulo={juego?.nombre ?? "Mi vitrina"} bajada={total ? textoPremios(total) : undefined} ilus="ninguna" />
+  return (<div className="jt"><NavYump volver="/cuenta/vitrina" />
+    <Cabecera kicker="Mi vitrina" titulo={juego?.nombre ?? "Mi vitrina"} bajada={total ? textoPremios(total) : undefined} ilus="ninguna" />
     <Envoltura>
       {grupos.length === 0
         ? <p className="jt-to-sub jt-sec">No hay premios de este juego en tu vitrina.</p>
         : <div className="jt-vi-grupos jt-sec">{grupos.map((g) => <Grupo key={g.tipo.id} g={g} />)}</div>}
-      <div className="jt-to-pie"><Link className="jt-btn jt-btn-sec jt-btn-ch" href="/cuenta/vitrina">‹ Volver a Mi vitrina</Link></div>
     </Envoltura>
   </div>);
 }

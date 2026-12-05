@@ -33,28 +33,30 @@ export function Insignia({ mes }: { mes: string }) {
 }
 
 /** Avatar con el trofeo chico al costado (podio de un mes cerrado y vitrina). */
-/** Llamita del LÍDER PROVISIONAL (mes en curso o en revisión): no es un premio; el trofeo
- *  queda reservado al ganador de un mes cerrado. Va en un círculo negro con borde sutil,
- *  superpuesto al borde inferior derecho del avatar, para distinguirla del aro dorado. */
-export function Llamita() {
-  return (<span className="jt-llama" role="img" aria-label="Líder provisional" title="Líder provisional"><svg viewBox="0 0 24 24" aria-hidden="true">
-    <defs><linearGradient id="jt-llama-g" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#ed2f59" /><stop offset=".55" stopColor="#f58634" /><stop offset="1" stopColor="#f5c04a" /></linearGradient></defs>
-    <path fill="url(#jt-llama-g)" d="M12 2.5c.6 3-1.6 4.6-3.2 6.6C7.3 11 6.5 12.8 6.5 14.8A5.5 5.5 0 0 0 12 20.5a5.5 5.5 0 0 0 5.5-5.7c0-2.3-1.1-3.9-2.2-5.2-.2 1.3-.8 2.3-1.8 2.8.3-3.4-.4-7.1-1.5-9.9Z" />
-    <path fill="#fff4d6" d="M12 13.2c-1.3 1.3-2.2 2.4-2.2 3.7a2.2 2.2 0 0 0 4.4 0c0-1.2-.8-2.3-2.2-3.7Z" /></svg></span>);
+/** Corona del LÍDER PROVISIONAL (mes o torneo en curso o finalizando). Reemplazó a la llamita
+ *  (05/12/2026): el fuego quedó sólo para la racha. No es un premio: en un mes cerrado manda el
+ *  Don Tito de Oro (y en un torneo terminado, la medalla), sin acumular corona. Va sobre el borde
+ *  superior del círculo del avatar, sin tapar la cara. Con empate exacto en el primer puesto,
+ *  todos los líderes la llevan (todos tienen la posición 1). */
+export function Corona() {
+  return (<span className="jt-corona" role="img" aria-label="Líder provisional" title="Líder provisional"><svg viewBox="0 0 32 22" aria-hidden="true">
+    <defs><linearGradient id="jt-corona-g" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#f58634" /><stop offset="1" stopColor="#ffd36b" /></linearGradient></defs>
+    <path fill="url(#jt-corona-g)" stroke="#1a0f24" strokeWidth="1.6" strokeLinejoin="round" d="M3 19.5 1.6 6.8l7.6 5.4L16 2.2l6.8 10 7.6-5.4L29 19.5Z" />
+    <rect x="3" y="17" width="26" height="3.6" rx="1.4" fill="#ed2f59" stroke="#1a0f24" strokeWidth="1.2" />
+    <circle cx="16" cy="11.6" r="1.9" fill="#fff4d6" /></svg></span>);
 }
 
 export function AvatarConTrofeo({ avatar, trofeo, eliminada = false, lider = false }: { avatar: string | null; trofeo: boolean; eliminada?: boolean; lider?: boolean }) {
   return (<div className="jt-av"><img className="jt-a" src={avatarSrc(avatar, eliminada)} alt="" width={76} height={76} />
     {trofeo && <img className="jt-t" src={TROFEO_CHICO} alt="Don Tito de Oro" />}
-    {!trofeo && lider && <Llamita />}</div>);
+    {!trofeo && lider && <Corona />}</div>);
 }
 
-export function Cabecera({ migas, kicker, titulo, bajada }: { migas?: { href: string; texto: string }; kicker?: string; titulo: string; bajada?: string }) {
+export function Cabecera({ kicker, titulo, bajada }: { kicker?: string; titulo: string; bajada?: string }) {
   return (<header className="jt-cab">
     <img className="jt-cab-fondo" src="/juegos/trivia/fondo-760.webp" srcSet="/juegos/trivia/fondo-760.webp 760w, /juegos/trivia/fondo-1400.webp 1400w" sizes="100vw" alt="" />
     <div className="jt-cab-in">
       <div className="jt-cab-txt">
-        {migas && <nav className="jt-migas" aria-label="Volver"><Link href={migas.href}>‹ {migas.texto}</Link></nav>}
         <div>{kicker && <span className="jt-kicker">{kicker}</span>}<h1 tabIndex={-1}>{titulo}</h1></div>
         {bajada && <p>{bajada}</p>}
       </div>
@@ -63,7 +65,7 @@ export function Cabecera({ migas, kicker, titulo, bajada }: { migas?: { href: st
 }
 
 /** Podio aprobado (2.º, 1.º, 3.º): trofeo sólo en un mes cerrado; en curso o en
- *  revisión, la llamita del líder provisional. Lo usan el ranking y la portada. */
+ *  revisión, la corona del líder provisional. Lo usan el ranking y la portada. */
 export function Podio({ r }: { r: Ranking }) {
   const cerrado = r.estado === "cerrado";
   return (<section className="jt-podio-card" aria-label="Podio">

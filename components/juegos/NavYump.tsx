@@ -1,27 +1,26 @@
 "use client";
-// «Yump Play» · navegación compacta y consistente (05/12/2026): las pantallas de /jugar no
-// tienen la barra de Yump, así que ESTA es la salida al Inicio. Tres enlaces con texto
-// (nunca sólo un logo ni el «atrás» del navegador): Inicio de Yump, la portada de Yump Play
-// y la portada de Trivia Yump. Durante una partida avisa, sin impedir salir, que el reloj
-// sigue corriendo: la partida y su reloj viven en el servidor (o en el token del invitado),
-// así que salir nunca la reinicia ni la duplica.
+// «Yump Play» · VOLVER (05/12/2026, segunda revisión): una flecha hacia la izquierda, siempre en
+// el mismo lugar (arriba a la izquierda) y con nombre accesible «Volver». Reemplazó a las migas.
+// El destino es FIJO por pantalla (la pantalla madre), no `history.back()`: así funciona igual
+// al entrar por un enlace directo o al recargar, nunca saca de Yump y no arma bucles entre
+// resultado, partida y portada. La cadena: Resultado/Partida → Trivia Yump → Yump Play →
+// Inicio de Yump; Torneo → Mis torneos → Trivia Yump; Mi vitrina → Mi cuenta.
+// Durante una partida avisa, sin impedir salir, que el reloj sigue corriendo: la partida y su
+// reloj viven en el servidor (o en el token del invitado), así que salir nunca la reinicia.
 import Link from "next/link";
 import { useId, useState } from "react";
-import { NOMBRE_AREA } from "@/lib/juegos/catalogo";
 
-export type SeccionNav = "play" | "trivia" | null;
+/** Destino de la flecha: una ruta interna o una acción (p. ej. dejar la vista de la partida). */
+export type Volver = string | (() => void);
 
-export default function NavYump({ actual = null, aviso }: { actual?: SeccionNav; aviso?: string }) {
+const FLECHA = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>;
+
+export default function NavYump({ volver, aviso }: { volver: Volver; aviso?: string }) {
   return (<div className="jt-nav-cont">
-    <nav className="jt-nav" aria-label="Navegación de Yump Play">
-      <Link className="jt-nav-l jt-nav-inicio" href="/">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-7 9 7v9a2 2 0 0 1-2 2h-4v-6h-6v6H5a2 2 0 0 1-2-2z" /></svg>
-        <span>Inicio<span className="jt-nav-largo"> de Yump</span></span>
-      </Link>
-      <span className="jt-nav-sep" aria-hidden="true">›</span>
-      <Link className="jt-nav-l" href="/jugar" aria-current={actual === "play" ? "page" : undefined}>{NOMBRE_AREA}</Link>
-      <span className="jt-nav-sep" aria-hidden="true">›</span>
-      <Link className="jt-nav-l" href="/jugar/trivia" aria-current={actual === "trivia" ? "page" : undefined}>Trivia Yump</Link>
+    <nav className="jt-nav" aria-label="Navegación">
+      {typeof volver === "string"
+        ? <Link className="jt-volver" href={volver} aria-label="Volver" title="Volver">{FLECHA}</Link>
+        : <button type="button" className="jt-volver" onClick={volver} aria-label="Volver" title="Volver">{FLECHA}</button>}
     </nav>
     {aviso && <p className="jt-nav-aviso" role="note">{aviso}</p>}
   </div>);
