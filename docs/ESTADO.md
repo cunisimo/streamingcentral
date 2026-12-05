@@ -724,7 +724,7 @@ las últimas correcciones, círculo de la llamita incluido, y dio por aprobada l
 Sigue sólo en local (migraciones 026 y 027 sin aplicar en Producción).
 
 **05/12 (tarde): SEGUNDA REVISIÓN DE UX DE YUMP PLAY Y PARTICIPANTE QUE «DESAPARECIÓ»** (pedido
-del dueño; detalle en `YUMP-PLAY-ETAPA3.md` §11.16).
+del dueño; detalle en `YUMP-PLAY-ETAPA3.md` §11.16). **Publicado:** PR #24 → merge `859e67f`, deploy de Producción `success` (05/12, 16:38 UTC). Comprobado en `app.yump.ar` sin sesión y sin jugar, a 375 px: flecha «Volver» con destino `/jugar` y `/`, sin migas; los cuatro módulos; corona; leyenda «Cambio respecto de ayer» una vez con «–» y «Nuevo»; acordeones cerrados de «Cómo se juega» (al final) y del Don Tito de Oro; «Juegos» naranja y en 800; sin desborde.
 - **Participante:** salida voluntaria con `torneo_salir` (una llamada exitosa, sin bloqueo ni
   expulsión; su partida sigue intacta). No hubo error de la pantalla y no se restauró nada. Falta
   la hora exacta (registros de API del panel de Supabase, no consultados).

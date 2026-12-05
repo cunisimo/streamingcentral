@@ -1265,6 +1265,8 @@ real). **Próximo AAB:** toda la interfaz de Yump Play, junto con «¿Sabías qu
 Pedido del dueño (05/12, tarde): investigar una participante que dejó de verse en un torneo y
 corregir ocho puntos de UX, publicados en web. Sin popup ni AAB.
 
+**Publicado:** PR #24 → merge `859e67f`, deploy de Producción `success` (05/12, 16:38 UTC). Comprobado en `app.yump.ar` sin sesión y sin jugar, a 375 px: flecha «Volver» con destino `/jugar` y `/`, sin migas; los cuatro módulos; corona; leyenda «Cambio respecto de ayer» una vez con «–» y «Nuevo»; acordeones cerrados de «Cómo se juega» (al final) y del Don Tito de Oro; «Juegos» naranja y en 800; sin desborde.
+
 **Participante (investigado en Producción, sólo lectura; nada restaurado).** La cuenta dejó el
 torneo por su cuenta: hay exactamente una llamada exitosa a `torneo_salir` registrada para ella,
 la función sólo actúa sobre la propia sesión (el organizador no puede salir y nadie puede sacar a
