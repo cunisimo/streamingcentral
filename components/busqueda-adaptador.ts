@@ -72,6 +72,13 @@ export function crearAdaptadorBusqueda(deps: DepsControlador) {
       aceptado = null;
       ctl.restaurar(res);
     },
+    /** «Reintentar» tras un fallo: el mismo término vuelve a pedirse aunque ya
+     *  se hubiera aceptado. */
+    reintentar(q: string, plataformas: string[]) {
+      qRestaurado = null;
+      aceptado = null;
+      aceptar(q, plataformas);
+    },
     desmontar() { ctl.desmontar(); },
     estado: ctl.estado,
   };

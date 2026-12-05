@@ -55,7 +55,8 @@ import {
 } from "./ultimos";
 import type { DatosTitulo, ResumenRegional } from "./enlace-oficial";
 import { excludedGenres, audienceRule } from "./audience";
-import { ordenarPorRelevancia } from "./busqueda-orden";
+import { ordenarPorRelevancia, calcularNiveles, partirPorNivelYDisponibilidad } from "./busqueda-orden";
+import { convieneSugerir, elegirSugerencias, variantes } from "./busqueda-tolerancia";
 import { primaryCountry } from "./countries";
 import { hoyAR } from "./fecha";
 import { pickTrailer } from "./trailer";
@@ -1017,7 +1018,8 @@ const BUSQUEDA_PERSONAS = 24;
 // encontró por un nombre alternativo.
 
 export async function search(query: string, providers: PlatformCode[] = []) {
-  const q = query.trim();
+  // Espacios de más en el medio no cambian nada para TMDB: tampoco la clave.
+  const q = query.trim().replace(/\s+/g, " ");
   if (!q) return { titles: [] as UITitle[], people: [] as UIPerson[] };
   // Las plataformas van en la clave porque cambian el ORDEN del resultado, no
   // solo su presentación: dos usuarios con plataformas distintas reciben las
@@ -1030,6 +1032,9 @@ export async function search(query: string, providers: PlatformCode[] = []) {
   // títulos vienen en es-MX (pin de `searchDeTipo`) pero el `knownFor` de las
   // personas sale del idioma base.
   let fallo = false;
+  // El nivel de relevancia de cada elegido, para que la partición por
+  // plataformas no le gane a un acierto claro (ver partirPorNivelYDisponibilidad).
+  let niveles = new Map<string, number>();
   return cachedLocIf(
     claveSearch(q.toLowerCase(), [...providers].sort().join(","), HUELLA_IDIOMA),
     TTL.search,
@@ -1043,11 +1048,15 @@ export async function search(query: string, providers: PlatformCode[] = []) {
       // El contexto compuesto (idioma + disponibilidad + descartes de TMDB) lo
       // abre el productor; acá sólo se decide guardar o no.
       const r = await producirBusquedaConFallos({
-        paginas: () => paginasDeBusqueda(q),
+        paginas: async () => {
+          const f = await paginasDeBusqueda(q);
+          niveles = f.niveles;
+          return f;
+        },
         enriquecer: (c) => toUITitle(c.raw, c.tipo, c.pub),
         sinPlataformas: (c) => tituloSinPlataformas(c.raw, c.tipo, c.pub),
         identidadDe: identidadDeBusqueda,
-        partir: (titles) => partirPorPlataformas(titles, providers),
+        partir: (titles) => partirPorPlataformas(titles, providers, niveles),
       });
       fallo = r.fallo;
       return r.valor;
@@ -1063,12 +1072,17 @@ export async function search(query: string, providers: PlatformCode[] = []) {
 //
 // Es una partición estable, no un orden nuevo: dentro de "disponible" y
 // dentro de "no disponible" se conserva el orden por relevancia.
-function partirPorPlataformas(titles: UITitle[], providers: PlatformCode[]): UITitle[] {
+//
+// Desde el 05/12/2026 la partición va DENTRO de cada nivel de relevancia: un
+// título disponible que sólo empieza con la consulta ya no le gana al que se
+// llama exactamente así («el padrino» mostraba primero «El Padrino de Harlem»).
+function partirPorPlataformas(titles: UITitle[], providers: PlatformCode[], niveles: Map<string, number>): UITitle[] {
   if (!providers.length) return titles;
-  const disponibles: UITitle[] = [];
-  const resto: UITitle[] = [];
-  for (const t of titles) (onUserPlatforms(t, providers) ? disponibles : resto).push(t);
-  return [...disponibles, ...resto];
+  return partirPorNivelYDisponibilidad(
+    titles,
+    (t) => niveles.get(`${t.type}:${t.id}`) ?? 0,
+    (t) => onUserPlatforms(t, providers),
+  );
 }
 
 // Fase 1 de la búsqueda: las páginas (el dato PRINCIPAL), las personas y la
@@ -1132,19 +1146,50 @@ async function paginasDeBusqueda(q: string) {
     vistos.add(k);
     return true;
   });
-  const elegidos = ordenarPorRelevancia(unicos, q, {
-    nombreDe: (c) => c.raw.title || c.raw.name || "",
-    popDe: (c) => c.raw.popularity ?? 0,
+  const nombresDe = (c: { raw: RawTitle }) => [
+    c.raw.title || c.raw.name || "",
+    c.raw.original_title || c.raw.original_name || "",
+  ];
+  const optsTitulos = {
+    nombreDe: nombresDe,
+    popDe: (c: { raw: RawTitle }) => c.raw.popularity ?? 0,
     exacto: true,          // en títulos, el nombre completo sí manda
     conservarAlias: true,  // "La jungla de cristal" tiene que encontrar la 562
-  }).slice(0, BUSQUEDA_TITULOS);
+  };
+  const elegidos = ordenarPorRelevancia(unicos, q, optsTitulos).slice(0, BUSQUEDA_TITULOS);
 
   // TMDB a veces carga el MISMO programa dos veces, una como serie y otra como
   // película: la deduplicación por identidad oficial —un dato comprobable, nunca
   // el nombre ni el parecido— la hace `enriquecerElegidos`, sólo acá (en el
   // Home el dedup es por `tipo:id`). `pub` viaja con cada elegido para que el
   // enriquecido lo use sin cerrar sobre esta función.
-  return { elegidos: elegidos.map((c) => ({ ...c, pub })), people, falloIdioma };
+  const nivelesUnicos = calcularNiveles(unicos, q, optsTitulos);
+  const niveles = new Map(unicos.map((c, i) => [`${c.tipo}:${c.raw.id}`, nivelesUnicos[i]] as const));
+
+  // «Quizás buscabas…»: sólo si la búsqueda trajo casi nada (ver
+  // lib/busqueda-tolerancia.ts). Hasta 2 variantes × película/serie = 4
+  // llamadas, página 1, y nunca reemplaza lo encontrado: va aparte. Si alguna
+  // falla, `settleAll` la descarta y la registra en el contexto de fallos: la
+  // búsqueda responde igual (con lo que llegó) y no se guarda en caché.
+  let quizas: typeof unicos = [];
+  if (convieneSugerir(q, unicos.length)) {
+    const extra = (await settleAll(
+      variantes(q).flatMap((v) => (["movie", "tv"] as MediaType[]).map((tipo) =>
+        searchDeTipo(tipo, v, 1).then((r) => (r.results ?? []).map((raw) => ({ raw, tipo }))))),
+      `search:quizas «${q}»`,
+    )).flat();
+    quizas = elegirSugerencias(
+      q,
+      extra.map((c) => ({ item: c, clave: `${c.tipo}:${c.raw.id}`, nombres: nombresDe(c), popularidad: c.raw.popularity ?? 0 })),
+      new Set(unicos.map((c) => `${c.tipo}:${c.raw.id}`)),
+    );
+  }
+
+  return {
+    elegidos: elegidos.map((c) => ({ ...c, pub })),
+    people, falloIdioma, niveles,
+    quizas: quizas.map((c) => ({ ...c, pub })),
+  };
 }
 
 // La card de un resultado de búsqueda cuyo `watch/providers` falló por TMDB:

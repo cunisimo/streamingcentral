@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, type KeyboardEvent } from "react";
 import { usePlatforms } from "./PlatformsContext";
 import TitleCard from "./TitleCard";
 import PersonCard from "./PersonCard";
@@ -32,6 +32,8 @@ export default function SearchView() {
   const res = busqueda.res;
   const fuenteCaida = busqueda.fuenteCaida;
   const loading = busqueda.cargando;
+  const fallo = busqueda.fallo;
+  const resultadosRef = useRef<HTMLDivElement>(null);
   const adaptador = useRef<ReturnType<typeof crearAdaptadorBusqueda> | null>(null);
   if (!adaptador.current) {
     adaptador.current = crearAdaptadorBusqueda({
@@ -134,6 +136,17 @@ export default function SearchView() {
     : filter === "directores" ? res.people.filter((p) => p.department === "Directing")
     : filter === "todo" ? res.people
     : [];
+  // «Quizás buscabas…» respeta el chip de tipo; con Actores/Directores no aplica.
+  const showQuizas = filter === "actores" || filter === "directores" ? []
+    : (res.quizas ?? []).filter((t) => filter === "todo" || t.type === filter);
+  const hayAlgo = showTitles.length > 0 || showQuizas.length > 0 || showPeople.length > 0;
+  // Flecha abajo desde el input baja al primer resultado; desde ahí, Tab recorre
+  // las tarjetas (son enlaces) y Enter abre la ficha.
+  const bajarAResultados = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== "ArrowDown") return;
+    const primero = resultadosRef.current?.querySelector<HTMLElement>("a[href]");
+    if (primero) { e.preventDefault(); primero.focus(); }
+  };
 
   return (
     <div className="wrap buscar">
@@ -151,7 +164,11 @@ export default function SearchView() {
             setExplore(null);
             adaptador.current!.escribir(texto, { plataformas: platforms, listo: listaParaBuscar });
           }}
+          onKeyDown={bajarAResultados}
           placeholder="¿Qué querés ver?"
+          aria-label="Buscar películas, series o personas"
+          enterKeyHint="search"
+          autoComplete="off"
         />
       </div>
       <div className="bchips">
@@ -197,29 +214,49 @@ export default function SearchView() {
 
       {!hasQuery && filter === "directores" && <BrowseDirectors volvio={esParaMi(ticket, "directores")} onDecidido={cerrarTicket} />}
 
-      {/* ---- CON QUERY: los chips filtran resultados ---- */}
+      {/* ---- CON QUERY: los chips filtran resultados ----
+          Orden: títulos (por relevancia) → «Quizás buscabas…» → personas.
+          Mientras llega la respuesta de la letra nueva se SIGUE mostrando lo
+          anterior, atenuado: vaciar la pantalla entre letras era el parpadeo. */}
       {hasQuery && (
-        <>
-          {loading && <p className="loading">Buscando…</p>}
-          {!loading && showPeople.length > 0 && (
-            <>
-              <h2 className="bres-h">{filter === "directores" ? "Directores" : "Actores"}</h2>
-              <div className="people-grid">{showPeople.map((p) => <PersonCard key={p.id} p={p} />)}</div>
-            </>
-          )}
-          {!loading && showTitles.length > 0 && (
+        <div ref={resultadosRef} className={`bres${loading && hayAlgo ? " bres-cargando" : ""}`} aria-busy={loading}>
+          <p className={`bres-estado${hayAlgo ? "" : " bres-estado-solo"}`} role="status" aria-live="polite">
+            {loading ? "Buscando…" : ""}
+          </p>
+          {showTitles.length > 0 && (
             <>
               <h2 className="bres-h">Títulos</h2>
               <div className="grid">{showTitles.map((t) => <TitleCard key={`${t.type}-${t.id}`} t={t} />)}</div>
             </>
           )}
+          {showQuizas.length > 0 && (
+            <>
+              <h2 className="bres-h">Quizás buscabas…</h2>
+              {showTitles.length === 0 && (
+                <p className="bres-nota">No encontramos «{q.trim()}» tal cual. Estos títulos se escriben parecido.</p>
+              )}
+              <div className="grid">{showQuizas.map((t) => <TitleCard key={`q-${t.type}-${t.id}`} t={t} />)}</div>
+            </>
+          )}
+          {showPeople.length > 0 && (
+            <>
+              <h2 className="bres-h">{filter === "directores" ? "Directores" : filter === "actores" ? "Actores" : "Personas"}</h2>
+              <div className="people-grid">{showPeople.map((p) => <PersonCard key={p.id} p={p} />)}</div>
+            </>
+          )}
           {!loading && fuenteCaida && (
             <p className="empty-note">La fuente de datos (TMDB) no responde. Reintentá en unos segundos.</p>
           )}
-          {!loading && !fuenteCaida && showTitles.length === 0 && showPeople.length === 0 && (
-            <p className="empty-note">Sin resultados para “{q}”.</p>
+          {!loading && fallo && (
+            <p className="empty-note">
+              {fallo === "red" ? "No pudimos conectarnos. Revisá tu conexión." : "No pudimos completar la búsqueda."}{" "}
+              <button type="button" className="bres-reintentar" onClick={() => adaptador.current!.reintentar(q, platforms)}>Reintentar</button>
+            </p>
           )}
-        </>
+          {!loading && !fuenteCaida && !fallo && !hayAlgo && (
+            <p className="empty-note">Sin resultados para “{q.trim()}”.</p>
+          )}
+        </div>
       )}
     </div>
   );

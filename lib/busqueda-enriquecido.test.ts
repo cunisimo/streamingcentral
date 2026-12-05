@@ -117,3 +117,28 @@ test("búsqueda cacheada: un fallo de las páginas principales propaga el ErrorT
   assert.equal(cache.escrituras, 0);
   assert.deepEqual(d.llamadasProviders, []);
 });
+
+// --- «Quizás buscabas…» (05/12/2026) ------------------------------------------
+
+test("las sugerencias se enriquecen aparte, van en `quizas` y no repiten lo de arriba", async () => {
+  const d = doble(new Set());
+  const { valor, fallo } = await withFallosTmdb(() => producirBusquedaConFallos({
+    paginas: async () => ({
+      elegidos: [elegidos[0]], people: [], falloIdioma: false,
+      quizas: [elegidos[0], elegidos[2]],
+    }),
+    ...d,
+  })).then((r) => r.res);
+  assert.deepEqual(valor.titles.map((t) => t.id), [1]);
+  assert.deepEqual(valor.quizas?.map((t) => t.id), [3], "el 1 ya está arriba: no se sugiere");
+  assert.equal(fallo, false);
+});
+
+test("sin sugerencias no aparece el campo (el contrato de siempre, byte a byte)", async () => {
+  const d = doble(new Set());
+  const { valor } = await withFallosTmdb(() => producirBusquedaConFallos({
+    paginas: async () => ({ elegidos, people: [], falloIdioma: false }),
+    ...d,
+  })).then((r) => r.res);
+  assert.equal("quizas" in valor, false);
+});

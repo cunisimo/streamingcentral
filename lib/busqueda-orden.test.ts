@@ -97,3 +97,50 @@ test("con la lista vacía no rompe", () => {
   const vacio: { id: number; title: string; popularity: number }[] = [];
   assert.deepEqual(ordenarPorRelevancia(vacio, "matrix", { ...OPTS, conservarAlias: true }), []);
 });
+
+// --- Orden del 05/12/2026: título original y disponibilidad por nivel --------
+import { calcularNiveles, nivelDe, partirPorNivelYDisponibilidad } from "./busqueda-orden.ts";
+
+test("el título ORIGINAL también cuenta: «the godfather» encuentra «El padrino» como acierto exacto", () => {
+  assert.equal(nivelDe(["El padrino", "The Godfather"], "the godfather", true), 3);
+  assert.equal(nivelDe(["Duro de matar", "Die Hard"], "la jungla", true), 0, "un alias sigue siendo alias");
+  const r = ordenarPorRelevancia(
+    [{ n: ["The Godfather Trilogy", "The Godfather Trilogy"], p: 5 }, { n: ["El padrino", "The Godfather"], p: 1 }],
+    "the godfather", { nombreDe: (x) => x.n, popDe: (x) => x.p, exacto: true },
+  );
+  assert.equal(r[0].n[0], "El padrino", "la popularidad no le gana a un acierto claro");
+});
+
+test("🔴 la disponibilidad desempata DENTRO del nivel: no le gana al título que se llama exactamente así", () => {
+  const items = [
+    { t: "El Padrino", nivel: 3, disp: false },
+    { t: "El Padrino de Harlem", nivel: 2, disp: true },
+    { t: "El Padrino II", nivel: 2, disp: false },
+    { t: "Otra con alias", nivel: 0, disp: true },
+  ];
+  const r = partirPorNivelYDisponibilidad(items, (x) => x.nivel, (x) => x.disp).map((x) => x.t);
+  assert.deepEqual(r, ["El Padrino", "El Padrino de Harlem", "El Padrino II", "Otra con alias"]);
+});
+
+test("dentro de un mismo nivel, lo disponible primero y el resto en su orden", () => {
+  const items = [{ id: 1, d: false }, { id: 2, d: true }, { id: 3, d: false }, { id: 4, d: true }];
+  assert.deepEqual(partirPorNivelYDisponibilidad(items, () => 2, (x) => x.d).map((x) => x.id), [2, 4, 1, 3]);
+});
+
+test("homónimos exactos marginales bajan al grupo «empieza con»; el exacto conocido no se mueve", () => {
+  // Popularidades reales de TMDB (05/12/2026).
+  const items = [
+    t(1, "Matrix", 41.83), t(2, "Matrix", 0.21), t(3, "Matrix", 3.85),
+    t(4, "Matrix recargado", 9.5), t(5, "Matrix resurrecciones", 7),
+  ];
+  const r = ordenarPorRelevancia(items, "matrix", { ...OPTS, exacto: true }).map((x) => x.id);
+  assert.deepEqual(r, [1, 3, 4, 5, 2], "el de 1971 (0,21) compite por popularidad; el de 1993 (3,85) sigue arriba");
+});
+
+test("la referencia es el mejor EXACTO, no el resultado más popular («it»)", () => {
+  const items = [t(1, "It (Eso)", 13.13), t(2, "Eso", 14.77), t(3, "It Ends With Us", 880), t(4, "It", 0.98)];
+  const opts = { nombreDe: (x: { title: string }) => (x.title === "Eso" ? ["Eso", "It"] : x.title), popDe: OPTS.popDe, exacto: true };
+  const niveles = calcularNiveles(items, "it", opts);
+  assert.equal(niveles[1], 3, "Eso (It, 1990) es exacto por su título original");
+  assert.equal(niveles[3], 3, "It (1927): 0,98 ≥ 5% de 14,77 — se queda");
+});

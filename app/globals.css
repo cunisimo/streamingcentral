@@ -323,6 +323,15 @@ main{padding-bottom:calc(var(--nav-total) + 20px);min-height:60vh}
 .bchip{flex:0 0 auto;height:36px;padding:0 16px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);font-size:13px;font-weight:500;color:var(--text);cursor:pointer;box-shadow:var(--sh)}
 .bchip.on{background:var(--text);border-color:var(--text);color:var(--bg);font-weight:600}
 .bres-h{font-family:var(--display);font-size:20px;font-weight:700;letter-spacing:-.015em;margin:22px 0 14px}
+/* Buscador con texto: lo anterior queda visible y atenuado mientras llega la
+   letra nueva (sin vaciar la pantalla). "Buscando…" va superpuesto arriba a la
+   derecha para no empujar los resultados ni dejar espacio vacío. */
+.bres{position:relative;min-height:40px}
+.bres-estado{position:absolute;top:0;right:0;margin:0;font-size:12px;color:var(--faint);pointer-events:none}
+.bres-cargando .grid,.bres-cargando .people-grid,.bres-cargando .bres-h{opacity:.55;transition:opacity .15s ease}
+.bres-estado-solo{position:static;font-size:13px;padding:18px 0 0}
+.bres-nota{color:var(--faint);font-size:13px;margin:-6px 0 12px}
+.bres-reintentar{background:none;border:0;padding:0;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;text-decoration:underline}
 .explore-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 @media(max-width:760px){.explore-grid{grid-template-columns:repeat(2,1fr)}}
 .explore-tile{position:relative;height:104px;border-radius:13px;padding:14px;display:flex;align-items:flex-end;color:#fff;font-family:var(--display);font-size:18px;font-weight:700;letter-spacing:-.01em;overflow:hidden;box-shadow:var(--sh);cursor:pointer;background-size:cover;background-position:center;border:none;text-align:left;text-decoration:none}
