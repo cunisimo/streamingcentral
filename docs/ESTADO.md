@@ -1115,6 +1115,24 @@ comprobación final:
 las últimas correcciones, círculo de la llamita incluido, y dio por aprobada la prueba manual.
 Sigue sólo en local (migraciones 026 y 027 sin aplicar en Producción).
 
+**05/12 (noche, después): POPUP COMPACTO, NUEVO APK DE PRUEBA Y CIRCUITO DE CARGA DE «SU MÚSICA»**
+(pedidos del dueño).
+- **Popup:** tarjeta compacta (≤ 95 % en celular, tope de 400 px en tablet/escritorio; × y botón
+  siempre alcanzables). PR #37 → merge `dc88fbf`. Sigue APAGADO en Producción
+  (`juegos_presentaciones.activa = false`). Verificado en navegador en 8 tamaños; `npm test` sin
+  fallos. Detalle en [`LANZAMIENTO-1.4.md`](LANZAMIENTO-1.4.md) §3.
+- **APK de prueba vigente:** `releases/Yump-prueba-1.4.0-vc6-popup-compacto.apk` (SHA-256
+  `92a52f9d…2bac`), rama `release/1.4.0` en `90738ed`. Se instala encima del anterior. No probado
+  en un teléfono por Claude.
+- **«Su música»:** no hay panel; la carga es por SQL en Supabase con tres pasos (borrador →
+  primera revisión → segunda revisión y publicación), que la base hace cumplir. Guía y SQL del
+  piloto Interestelar (datos reales de Spotify/YouTube Music/MusicBrainz/Wikipedia) en
+  [`SU-MUSICA-CARGA.md`](SU-MUSICA-CARGA.md). Probado sólo en la base local descartable (ficha y
+  8 enlaces correctos; circuito con ROLLBACK). **Nada cargado en Producción**: espera la revisión
+  del dueño.
+- **Siguiente paso:** el dueño prueba el APK nuevo y revisa los enlaces del piloto; con su OK se
+  corre el paso 1 en Producción (borrador invisible).
+
 **05/12 (noche): LANZAMIENTO ANDROID 1.4.0 PREPARADO, AAB PENDIENTE DE APROBACIÓN** (pedido del
 dueño; detalle completo, pasos y checklist en [`LANZAMIENTO-1.4.md`](LANZAMIENTO-1.4.md)).
 - **«Su música» integrada en `main`:** la rama local `feat/su-musica-cp2d` se fusionó con el `main`

@@ -9,6 +9,8 @@ está atrasado respecto de `origin/main`, así que editarlo acá generaría conf
 
 ## Estado
 
+> **Carga del catálogo real:** guía y piloto en [`SU-MUSICA-CARGA.md`](SU-MUSICA-CARGA.md) (05/12/2026).
+
 | Checkpoint | Estado |
 |---|---|
 | 0A, catálogo de 10 películas | Aprobado por el dueño |
