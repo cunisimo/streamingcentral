@@ -1115,6 +1115,33 @@ comprobación final:
 las últimas correcciones, círculo de la llamita incluido, y dio por aprobada la prueba manual.
 Sigue sólo en local (migraciones 026 y 027 sin aplicar en Producción).
 
+**05/12 (noche): LANZAMIENTO ANDROID 1.4.0 PREPARADO, AAB PENDIENTE DE APROBACIÓN** (pedido del
+dueño; detalle completo, pasos y checklist en [`LANZAMIENTO-1.4.md`](LANZAMIENTO-1.4.md)).
+- **«Su música» integrada en `main`:** la rama local `feat/su-musica-cp2d` se fusionó con el `main`
+  actual (conflictos en `.gitignore`, `globals.css` y `DetailView` resueltos sin perder nada). Orden
+  en la ficha: Reseñas → Su música → ¿Sabías que?. **Producción sigue con las tablas musicales
+  VACÍAS**: la sección no aparece en ninguna ficha hasta cargar contenido real (no se cargó nada).
+- **Presentación «¡Llegó Yump Play!»:** popup de lanzamiento (sólo ×, una vez por usuario/dispositivo,
+  sólo en el Home y con acceso a Yump Play). Interruptor público `juegos_presentaciones.activa`,
+  nace APAGADO. **Migración `032` APLICADA en Producción el 05/12 a las 23:08 UTC** (Claude,
+  autorizada por el dueño): `activa = false`, tablas cerradas (RLS sin políticas ni privilegios),
+  `juegos_presentacion_vista()` sólo para `authenticated`; la web sigue sin mostrar el popup.
+  Verificación en [`LANZAMIENTO-1.4.md`](LANZAMIENTO-1.4.md) §3.1.
+- **Publicado:** PR #34 → merge `7be5cc34`, deploy de Producción `success` (05/12, 22:14 UTC).
+  Comprobado en `app.yump.ar`: Home, `/jugar`, ficha, búsqueda, curiosidad y `/api/person`
+  v1/v2/v3 (v3 de Hans Zimmer con «Música») responden 200; el popup NO aparece, el banner sí.
+- **Compilación de prueba:** `releases/Yump-prueba-1.4.0-vc6.apk` (`ar.yump.app.prueba`, «Yump
+  prueba», `6 (1.4.0)`, API de Producción, Meta apagado por defecto, popup en modo revisión), rama
+  `release/1.4.0` (`8ff2df5`, en GitHub, sin merge). `verificarNoEsPrueba` impide que la prueba
+  llegue a un AAB.
+- **Verificado:** `tsc` 0 errores; `npm test` 2895 (0 fallos, 16 omitidos); `npm run build`; popup
+  en navegador (local, base aislada) y SQL con ROLLBACK; inspección del APK.
+- **NO verificado:** nada en un teléfono (no había ninguno conectado); la actualización real sobre
+  la Yump de Play (sólo posible vía Play); flujos con la cuenta del dueño.
+- **Siguiente paso:** el dueño prueba el APK con la checklist; confirma en Play Console que el
+  mayor `versionCode` es 5; decide la carga de «Su música» (el orden de la ficha ya lo aprobó). Con su aprobación, AAB
+  definitivo (sin subir a Play).
+
 **05/12 (noche): BUSCADOR — «interestella» SIN RESULTADOS** (informado por el dueño; causa y
 verificación en [`BUSCADOR.md`](BUSCADOR.md) §8). TMDB sí traía el candidato; lo descartaba el filtro
 de sugerencias, que sólo comparaba el comienzo del título cortado en un espacio, y la consulta era
