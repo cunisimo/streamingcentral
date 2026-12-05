@@ -1077,7 +1077,7 @@ Sigue sólo en local (migraciones 026 y 027 sin aplicar en Producción).
 
 **05/12 (noche): BUSCADOR — TÍTULOS PRIMERO, «QUIZÁS BUSCABAS…» Y SIN PARPADEO** (pedido del
 dueño antes del próximo AAB; detalle, mediciones y límites en [`BUSCADOR.md`](BUSCADOR.md)).
-**Publicación:** ver la línea «Publicado» al final de esta entrada.
+**Publicado:** PR #29 → merge `60fec5b`, deploy de Producción `success` (05/12, 19:43 UTC). Comprobado en `app.yump.ar`: «intersellar», «la casa de papl» y «volver al futro» devuelven «Quizás buscabas…»; «el padrino» y «the godfather», El Padrino primero; «zzqxvw» sin llamadas extra; el bundle servido de `/buscar` trae las secciones nuevas.
 - **Diagnóstico:** ningún título faltaba en TMDB ni lo filtraba la interfaz. Las personas salían
   primero por el orden del JSX; «el padrino» mostraba primero «El Padrino de Harlem» porque «lo
   disponible primero» era global; TMDB ya resuelve prefijos, tildes y espacios, pero **no tolera
