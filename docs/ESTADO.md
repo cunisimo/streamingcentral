@@ -1120,7 +1120,7 @@ verificación en [`BUSCADOR.md`](BUSCADOR.md) §8). TMDB sí traía el candidato
 de sugerencias, que sólo comparaba el comienzo del título cortado en un espacio, y la consulta era
 una palabra incompleta con un error. Ahora, con ≥ 8 letras, también se corta dentro de la última
 palabra. Sin llamadas nuevas; clave `search:…v4`.
-**Pendiente de publicar.**
+**Publicado:** PR #32 → merge `16e7021`, deploy de Producción `success` (05/12, 20:10 UTC). Comprobado en `app.yump.ar`: «interestella» e «interestellar» → Quizás: Interestelar; «interestelar», «interstellar» e «interestel» → Interestelar primero; «titanc» sigue sin sugerencias.
 
 **05/12 (noche): BUSCADOR — TÍTULOS PRIMERO, «QUIZÁS BUSCABAS…» Y SIN PARPADEO** (pedido del
 dueño antes del próximo AAB; detalle, mediciones y límites en [`BUSCADOR.md`](BUSCADOR.md)).
