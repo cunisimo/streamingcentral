@@ -502,6 +502,37 @@ main{padding-bottom:calc(var(--nav-total) + 20px);min-height:60vh}
 .sq-aviso{font-size:13px;color:var(--dim)}
 .sq-mostrar{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:600 13.5px var(--body);cursor:pointer}
 .sq-mostrar:hover{border-color:var(--accent);color:var(--accent)}
+/* «Su música» (components/SuMusica.tsx): el MISMO acordeón de Reseñas (.resenas), cerrado al entrar y
+   SIN ventana con scroll propio (.resenas-panel). El ancla no ocupa lugar: sin álbumes la ficha queda
+   exactamente como antes. Las tarjetas van en --surface para separarse del fondo del acordeón. */
+.resenas-panel{padding:0 16px 16px;border-top:1px solid var(--line)}
+.musica-ancla{height:0;margin:0;padding:0}
+.musica-lista{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.musica-alb{border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);padding:14px 16px}
+.musica-tipo{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.musica-titulo{font-family:var(--display);font-size:16px;font-weight:700;letter-spacing:-.01em;line-height:1.3;margin:5px 0 0;overflow-wrap:anywhere}
+.musica-ed{font-weight:500;color:var(--dim)}
+.musica-meta{font-size:13.5px;color:var(--dim);margin-top:4px;overflow-wrap:anywhere}
+.musica-dest-h{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;font-weight:700;margin-top:12px}
+.musica-dest{margin:6px 0 0;padding:0;list-style:none;font-size:13.5px;color:var(--text);line-height:1.55;overflow-wrap:anywhere}
+.musica-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.musica-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font-size:14px;font-weight:600;text-decoration:none}
+.musica-link:hover{border-color:var(--accent)}
+.musica-link:focus-visible,.musica-pista:focus-visible,.musica-artista:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Canciones: el título y, al lado o debajo, sus enlaces. El botón se ve de 32 px pero su área táctil
+   es de 44 px (::after): las filas van separadas lo suficiente para que dos áreas no se pisen. */
+.musica-cancion{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:6px 0}
+.musica-cancion+.musica-cancion{border-top:1px solid var(--line)}
+.musica-cancion-t{flex:1 1 140px;min-width:0}
+.musica-pistas{display:flex;flex-wrap:wrap;gap:8px}
+.musica-pista{position:relative;display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 11px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font-size:12.5px;font-weight:600;text-decoration:none;white-space:nowrap}
+.musica-pista::after{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px}
+.musica-pista:hover{border-color:var(--accent)}
+.musica-pista svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.musica-dest-h+.musica-links{margin-top:8px}
+.musica-artista{color:var(--text);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
+.musica-artista:hover{text-decoration-color:var(--accent)}
+.musica-link svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 .gtags{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .gt{font-size:12px;color:var(--dim);border:1px solid var(--line-2);border-radius:999px;padding:4px 12px}
 

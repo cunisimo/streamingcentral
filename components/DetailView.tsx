@@ -24,6 +24,7 @@ import { COUNTRIES, genreLabel } from "./data";
 import type { UITitleDetail, MediaType, PlatformCode } from "@/lib/types";
 import AyudasBusqueda from "@/components/AyudasBusqueda";
 import ResenasAcordeon from "./ResenasAcordeon";
+import SuMusica from "./SuMusica";
 import { resenasDeFicha } from "@/lib/resenas";
 import SabiasQue from "./SabiasQue";
 
@@ -224,6 +225,9 @@ export default function DetailView({ tipo, id }: { tipo: MediaType; id: string }
             leen sólo con sesión desde el cliente; sin sesión, la invitación.
             Con el módulo apagado, sólo la de Yump, como antes. */}
         <ResenasAcordeon key={`${t.type}:${t.id}`} resenas={resenas} titulo={{ tipo: t.type, tmdbId: t.id }} />
+
+        {/* «Su música» (CP2): consulta propia y diferida a la RPC; sin álbumes no dibuja nada. */}
+        <SuMusica key={`${t.type}:${t.id}`} tipo={t.type} id={t.id} />
 
         {/* «¿Sabías que…?»: debajo de las reseñas (y en ese mismo lugar del
             recorrido si no hay ninguna). Pide su dato recién al montarse, así

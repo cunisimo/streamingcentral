@@ -48,6 +48,13 @@ const nextConfig = esCapacitor
       images: { unoptimized: true },
     }
   : {
+      // Páginas de REVISIÓN LOCAL (`page.dev.tsx`): existen sólo en `next dev`. En
+      // `next build` (NODE_ENV=production) la extensión no está en la lista y la
+      // ruta ni se compila: no figura en el build ni se publica su JavaScript.
+      // Con "tsx" en la lista, `page.dev.tsx` NO es una página (su nombre sería
+      // `page.dev`): la reconoce sólo la extensión `dev.tsx`. Lo fija
+      // lib/su-musica.test.ts. El camino Capacitor ya la excluye (sin "dev.tsx").
+      ...(process.env.NODE_ENV === "production" ? {} : { pageExtensions: ["dev.tsx", "tsx", "ts", "jsx", "js"] }),
       images: {
         remotePatterns: [
           { protocol: "https", hostname: "image.tmdb.org" },

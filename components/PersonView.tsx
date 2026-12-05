@@ -12,7 +12,7 @@ import {
 } from "@/lib/filmografia-cliente";
 import type { ObraPersona, PlatformCode, UITitle } from "@/lib/types";
 
-// Carga PROGRESIVA con el contrato v2 (issue #25). Qué se pide y cuándo lo
+// Carga PROGRESIVA con el contrato v3 (issue #25; v3 = v2 + «Música», CP2D). Qué se pide y cuándo lo
 // decide lib/filmografia-cliente.ts: la ruta trae la filmografía entera como
 // datos básicos y la disponibilidad sólo del bloque inicial, y cada "Ver más"
 // pide la del bloque siguiente de esa sección (máx. 24).
@@ -21,7 +21,9 @@ import type { ObraPersona, PlatformCode, UITitle } from "@/lib/types";
 // (que re-pide al cambiarlas) y el pedido depende sólo del id. Cambiar
 // plataformas reordena localmente lo ya cargado, sin colapsar nada.
 
-const ROTULO: Record<Seccion, string> = { direccion: "Dirección", actuacion: "Actuación" };
+const ROTULO: Record<Seccion, string> = { direccion: "Dirección", actuacion: "Actuación", musica: "Música" };
+// «Música» (contrato v3, CP2D): los dos oficios de lib/filmografia.ts.
+const OFICIO_MUSICA: Record<string, string> = { "Original Music Composer": "Música original", Music: "Música" };
 // Los trabajos de equipo más comunes, en castellano; el resto va tal cual.
 const OFICIO: Record<string, string> = {
   Director: "Dirección", Screenplay: "Guion", Writer: "Guion", Story: "Historia", Novel: "Novela",
@@ -30,7 +32,9 @@ const OFICIO: Record<string, string> = {
 };
 const personaje = (r: string) => r.replace(/\(voice\)/gi, "(voz)").replace(/\(uncredited\)/gi, "(sin acreditar)");
 function rotuloRoles(s: Seccion, roles: string[]): string {
-  const vistos = s === "direccion" ? roles.map((r) => OFICIO[r] ?? r) : roles.map(personaje);
+  const vistos = s === "direccion" ? roles.map((r) => OFICIO[r] ?? r)
+    : s === "musica" ? roles.map((r) => OFICIO_MUSICA[r] ?? r)
+    : roles.map(personaje);
   return [...new Set(vistos)].join(" · ");
 }
 
@@ -93,6 +97,7 @@ export default function PersonView({ id }: { id: string }) {
   const clavesDe = useMemo(() => ({
     direccion: (vista?.base.direccion ?? []).map(claveDe),
     actuacion: (vista?.base.actuacion ?? []).map(claveDe),
+    musica: (vista?.base.musica ?? []).map(claveDe),
   }), [vista?.base]);
 
   if (!vista && (estado.fase === "offline" || estado.fase === "error") && estado.personId === id) {
@@ -110,7 +115,7 @@ export default function PersonView({ id }: { id: string }) {
           </p>
           {base.secciones.map((s) => (
             <SeccionFilmografia
-              key={s} seccion={s} obras={base[s]} claves={clavesDe[s]} inicial={base.inicial[s]}
+              key={s} seccion={s} obras={base[s] ?? []} claves={clavesDe[s]} inicial={base.inicial[s] ?? 0}
               vista={vista} platforms={platforms} cargando={estado.cargando === s}
               ocupado={estado.cargando !== null}
               onMas={() => void ctrl.current!.verMas(s)} onReintentar={() => void ctrl.current!.reintentar(s)}
@@ -128,7 +133,7 @@ function SeccionFilmografia({ seccion, obras, claves, inicial, vista, platforms,
   seccion: Seccion; obras: ObraPersona[]; claves: string[]; inicial: number; vista: Vista;
   platforms: PlatformCode[]; cargando: boolean; ocupado: boolean; onMas: () => void; onReintentar: () => void;
 }) {
-  const visibles = vista.visibles[seccion];
+  const visibles = vista.visibles[seccion] ?? 0;
   const porClave = useMemo(() => new Map(obras.map((o) => [claveDe(o), o])), [obras]);
   // El orden por plataformas se calcula ACÁ, al dibujar: cambiarlas reordena lo
   // ya cargado sin ninguna petición y sin tocar cuántas se ven.
