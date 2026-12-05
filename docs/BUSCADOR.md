@@ -11,7 +11,7 @@
    teclear, cancelan el pedido anterior (`AbortController`) y descartan cualquier respuesta de un
    pedido superado (contador de generación). No hace falta Enter.
 2. `GET /api/search?q=…&providers=…` → `search()` en `lib/enrich.ts`, cacheado **1 h** por consulta
-   normalizada + plataformas (`claveSearch`, hoy `v3`).
+   normalizada + plataformas (`claveSearch`, hoy `v4`).
 3. `paginasDeBusqueda`: 3 páginas de `/search/person` y 2 de `/search/movie` y `/search/tv`
    (es-MX). Las personas se filtran por nombre; los títulos se ordenan por relevancia y se
    enriquecen los 24 primeros (`providersOf`).
@@ -43,7 +43,8 @@
   ≤ 3 títulos y la consulta tiene ≥ 7 letras sin números. Se recorta la palabra más larga (y la
   segunda) a su primera mitad para que TMDB la complete por prefijo («intersellar» → «inters»), y
   lo que vuelve se compara en local con distancia de Damerau-Levenshtein ≤ 1 contra el título
-  visible, el original o su comienzo (cortado en límite de palabra). Máximo 3 sugerencias, sin
+  visible, el original o su comienzo: cortado en un límite de palabra o, con ≥ 8 letras, dentro de
+  la última palabra (consulta con la última palabra incompleta, ver §8). Máximo 3 sugerencias, sin
   repetir lo encontrado y descartando las mucho menos conocidas que la primera. **La consulta
   original no se cambia ni se reemplaza**: las sugerencias van en un campo aparte (`quizas`) y en su
   propia sección, debajo de los resultados exactos.
@@ -102,3 +103,25 @@ como orden de magnitud (distinta red y caché).
 - **Necesita el próximo AAB** (interfaz empaquetada): títulos antes que personas y la sección
   «Personas», «Quizás buscabas…», el estado sin parpadeo, el aviso de conexión con «Reintentar» y la
   flecha abajo.
+
+## 8. Caso «interestella» (05/12/2026, noche; informado por el dueño)
+
+**Síntoma en Producción:** «interestella» no devolvía nada; «interestellar» sí sugería Interestelar.
+
+**Causa: el filtro, no la fuente.** TMDB da 0 resultados directos para «interestella», pero la
+variante «intere» SÍ trae Interestelar (puesto 3 de la página 1). El candidato llegaba y se
+descartaba en `cercania`: la consulta es la palabra a medio escribir **y** con una «l» de más, así
+que contra el título entero («interestelar») y contra el original («interstellar») está a
+distancia 2, y el único «comienzo del título» que se comparaba era el cortado en un espacio.
+«interestellar» funcionaba porque, completa, sí queda a 1.
+
+**Arreglo:** con ≥ 8 letras (`MIN_LARGO_PREFIJO_LIBRE`) el comienzo del título también se corta
+dentro de la última palabra («interestel|a» → «interestela», a 1). Con consultas más cortas sigue
+exigiendo el límite de palabra (si no, «titanc» volvía a sugerir Titanes). **Cero llamadas nuevas**:
+es la misma variante de antes, con un filtro local más justo. La clave pasó a `v4` para no seguir
+sirviendo durante una hora las respuestas vacías guardadas.
+
+**Verificado** (servidor local, TMDB real, 23 consultas): «interestella» e «interestellar» → Quizás:
+Interestelar; «interestelar», «interstellar» (original) e «interestel» (incompleta) → Interestelar
+primero como resultado directo. El resto de la tabla de §5 no cambió: ninguna sugerencia nueva, y
+«titanc», «matirx» y «zzqxvw» siguen sin sugerencias.

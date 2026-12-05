@@ -75,3 +75,29 @@ test("elegirSugerencias: tope de sugerencias", () => {
   const muchos = Array.from({ length: 8 }, (_, i) => c(i, [`Avengers ${i}`], i));
   assert.equal(elegirSugerencias("avengres", muchos.map((m, i) => ({ ...m, nombres: ["Avengers"], clave: `movie:${i}` })), new Set()).length, MAX_SUGERENCIAS);
 });
+
+// --- Caso del dueño (05/12/2026): palabra incompleta + un error -------------
+
+test("🔴 «interestella»: última palabra incompleta con una letra de más → cerca de Interestelar y de Interstellar", () => {
+  assert.equal(cercania("interestella", "Interestelar"), 1, "«interestel(a)» + una l de más");
+  assert.equal(cercania("interestella", "Interstellar"), 1, "el original: «inter(e)stella»");
+  // Antes del arreglo daba 2 contra los dos: el comienzo sólo se probaba cortado en un espacio.
+});
+
+test("«interestella» elige Interestelar entre lo que trae la variante «intere», sin sumar ruido", () => {
+  // Candidatos reales de TMDB para «intere» (página 1), recortados.
+  const r = elegirSugerencias("interestella", [
+    c(1, ["Intereses ocultos", "Hidden Interests"], 3),
+    c(157336, ["Interestelar", "Interstellar"], 30),
+    c(3, ["Interestatal 60", "Interstate 60"], 2),
+    c(4, ["Interferencia", "Interference"], 4),
+  ], new Set());
+  assert.deepEqual(r, [157336]);
+});
+
+test("las otras formas siguen bien: exacto, original, incompleta sin error", () => {
+  assert.equal(cercania("interestelar", "Interestelar"), 0);
+  assert.equal(cercania("interstellar", "Interstellar"), 0);
+  assert.equal(cercania("interestellar", "Interestelar"), 1);
+  assert.equal(cercania("interestel", "Interestelar"), 0, "prefijo exacto dentro de la palabra");
+});

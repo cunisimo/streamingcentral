@@ -102,20 +102,31 @@ export function variantes(q: string): string[] {
 
 /**
  * Qué tan cerca está un título de la consulta: la distancia contra el título
- * entero, o contra sus primeras palabras (el usuario puede haber escrito sólo
- * el comienzo: «piratas del carive» → «Piratas del Caribe: La maldición…»).
+ * entero, o contra su comienzo (el usuario puede haber escrito sólo el
+ * principio: «piratas del carive» → «Piratas del Caribe: La maldición…»).
  *
- * 🔴 El comienzo tiene que terminar EN UN LÍMITE DE PALABRA. Sin eso, «titanc»
- * quedaba a distancia 1 de «titane(s)» y se sugería Titanes, que no es lo que
- * nadie buscó.
+ * Dos formas de comienzo:
+ *  - Cortado en un LÍMITE DE PALABRA, para cualquier largo.
+ *  - Cortado DENTRO de la última palabra (la consulta termina en una palabra
+ *    incompleta), sólo con ≥ MIN_LARGO_PREFIJO_LIBRE letras. Caso del dueño
+ *    (05/12/2026): «interestella» es «Interestelar» a medio escribir y con una
+ *    l de más. TMDB SÍ traía el candidato (la variante «intere» lo devuelve en
+ *    el puesto 3), pero contra el título entero está a 2 y el único comienzo
+ *    que se probaba terminaba en un espacio: se descartaba acá, en el filtro.
+ *
+ * 🔴 Con consultas cortas el corte libre no se usa: «titanc» quedaba a 1 de
+ * «titane(s)» y se sugería Titanes, que no es lo que nadie buscó.
  */
+export const MIN_LARGO_PREFIJO_LIBRE = 8;
+
 export function cercania(qNorm: string, titulo: string): number {
   const n = normalizar(titulo);
   if (!n || !qNorm) return Infinity;
   let mejor = distancia(qNorm, n);
   for (const L of [qNorm.length - 1, qNorm.length, qNorm.length + 1]) {
     if (L < 4 || L >= n.length) continue;
-    if (n[L] !== " ") continue;
+    const enLimite = n[L] === " ";
+    if (!enLimite && L < MIN_LARGO_PREFIJO_LIBRE) continue;
     mejor = Math.min(mejor, distancia(qNorm, n.slice(0, L)));
   }
   return mejor;

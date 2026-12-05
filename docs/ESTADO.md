@@ -1075,6 +1075,13 @@ comprobación final:
 las últimas correcciones, círculo de la llamita incluido, y dio por aprobada la prueba manual.
 Sigue sólo en local (migraciones 026 y 027 sin aplicar en Producción).
 
+**05/12 (noche): BUSCADOR — «interestella» SIN RESULTADOS** (informado por el dueño; causa y
+verificación en [`BUSCADOR.md`](BUSCADOR.md) §8). TMDB sí traía el candidato; lo descartaba el filtro
+de sugerencias, que sólo comparaba el comienzo del título cortado en un espacio, y la consulta era
+una palabra incompleta con un error. Ahora, con ≥ 8 letras, también se corta dentro de la última
+palabra. Sin llamadas nuevas; clave `search:…v4`.
+**Pendiente de publicar.**
+
 **05/12 (noche): BUSCADOR — TÍTULOS PRIMERO, «QUIZÁS BUSCABAS…» Y SIN PARPADEO** (pedido del
 dueño antes del próximo AAB; detalle, mediciones y límites en [`BUSCADOR.md`](BUSCADOR.md)).
 **Publicado:** PR #29 → merge `60fec5b`, deploy de Producción `success` (05/12, 19:43 UTC). Comprobado en `app.yump.ar`: «intersellar», «la casa de papl» y «volver al futro» devuelven «Quizás buscabas…»; «el padrino» y «the godfather», El Padrino primero; «zzqxvw» sin llamadas extra; el bundle servido de `/buscar` trae las secciones nuevas.
