@@ -1207,6 +1207,8 @@ Pedido del dueño (05/12): ordenar la navegación y la experiencia de Yump Play 
 sola entrega publicada en web. Sin cambios de reglas, juegos, base ni preferencias; sin popup ni
 AAB.
 
+**Publicado:** PR #22 → merge `8bab66d`, deploy de Producción `success` (05/12, 14:45 UTC). Comprobado en `app.yump.ar` sin sesión y sin jugar: barra de navegación, hero a todo el ancho, portada «La trivia de hoy te espera» con la línea de reglas y el orden de botones del invitado, sin desborde a 375 px.
+
 **Navegación.** `components/juegos/NavYump.tsx`: una barra compacta (Inicio de Yump · Yump Play ·
 Trivia Yump, con `aria-current`, 44 px táctiles y foco visible) en las diez pantallas de `/jugar`.
 Se retiraron los «‹ Trivia Yump» duplicados y la miga de la invitación que volvía a sí misma. Mi

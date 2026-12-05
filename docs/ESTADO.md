@@ -724,7 +724,7 @@ las últimas correcciones, círculo de la llamita incluido, y dio por aprobada l
 Sigue sólo en local (migraciones 026 y 027 sin aplicar en Producción).
 
 **05/12: NAVEGACIÓN Y PORTADAS DE YUMP PLAY Y TRIVIA YUMP** (pedido del dueño; detalle en
-`YUMP-PLAY-ETAPA3.md` §11.15).
+`YUMP-PLAY-ETAPA3.md` §11.15). **Publicado:** PR #22 → merge `8bab66d`, deploy de Producción `success` (05/12, 14:45 UTC).
 - **Hecho:** barra Inicio de Yump · Yump Play · Trivia Yump en todas las pantallas de `/jugar`;
   hero de Yump Play a todo el ancho y sin botón; portada propia de Trivia Yump con un estado por
   situación (sin jugar, en curso, terminada, sin tanda) y el resultado sólo a pedido; salir de la
