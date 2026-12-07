@@ -64,8 +64,11 @@ El procedimiento es retirar, no borrar. La revisión de enlaces es trimestral.
 ## 5. Piloto: Interestelar (`movie/157336`) — datos reales preparados el 05/12/2026
 
 Reunidos por Claude desde las páginas públicas de Spotify, YouTube Music, MusicBrainz y
-Wikipedia, y comprobados por oEmbed (títulos y canal «Hans Zimmer - Topic»). **Todavía no
-revisados por el dueño ni cargados en Producción.** Vista previa en la base local descartable
+Wikipedia, y comprobados por oEmbed (títulos y canal «Hans Zimmer - Topic»). **Estado en Producción:
+paso 1 HECHO el 07/12/2026 a las 19:04 UTC** (Claude, autorizado por el dueño): álbum en
+`borrador`, 3 canciones sin fechas de verificación, vínculo `publicado = false`; la RPC de la ficha
+devuelve 0 filas (no se ve). Enlaces recomprobados por oEmbed ese día. **Pendientes:** primera
+revisión del dueño (paso 2) y segunda revisión en otro momento (paso 3). Vista previa en la base local descartable
 (`yump-musica-cp2`): la ficha muestra la tarjeta y los 8 botones abren lo correcto
 (captura `docs/medidas/2026-12-05-lanzamiento-1.4/su-musica-interestelar-real.jpg`).
 
@@ -80,7 +83,21 @@ Fuentes: `https://es.wikipedia.org/wiki/Interstellar_(banda_sonora)` y
 `https://musicbrainz.org/release-group/4513c7b9-854e-457f-81d6-3dbeb001beb8` (release group).
 Artista: Hans Zimmer, TMDB `947`.
 
-### 5.1 Paso 1 — borrador (no se ve en la app)
+### 5.0 Cómo completa el dueño las revisiones (sin leer SQL)
+
+1. **Primera revisión:** abrir los 8 enlaces (álbum y 3 canciones, en Spotify y YouTube Music) y
+   comprobar que cada uno es la edición o la pista correcta, con audio oficial. Avisar a Claude
+   «primera revisión OK» (o qué está mal). Claude corre el paso 2, que fecha las verificaciones y la
+   revisión. Si algo está mal, se corrige el dato y se vuelve a revisar.
+2. **Segunda revisión, en otro momento** (otro día, o al menos un rato después; la base exige
+   que sea posterior a la primera): volver a mirar la tarjeta y los enlaces y avisar «segunda
+   revisión OK». Claude corre el paso 3: el álbum pasa a `verificado`, el vínculo se publica y la
+   sección aparece en `app.yump.ar/titulo/movie/157336` (recargando). La puede hacer la misma
+   persona.
+3. Alternativa sin Claude: pegar el SQL de §5.2 y luego el de §5.3 en el SQL Editor de Supabase
+   (Producción), en dos momentos distintos.
+
+### 5.1 Paso 1 — borrador (no se ve en la app) — HECHO el 07/12/2026
 
 ```sql
 begin;

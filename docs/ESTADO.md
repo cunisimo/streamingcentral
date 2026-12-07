@@ -1115,6 +1115,17 @@ comprobación final:
 las últimas correcciones, círculo de la llamita incluido, y dio por aprobada la prueba manual.
 Sigue sólo en local (migraciones 026 y 027 sin aplicar en Producción).
 
+**07/12: «SU MÚSICA» — PILOTO INTERESTELAR CARGADO EN PRODUCCIÓN COMO BORRADOR** (autorizado por el
+dueño; detalle en [`SU-MUSICA-CARGA.md`](SU-MUSICA-CARGA.md) §5).
+- **Antes:** tablas musicales vacías (0/0/0), sin choque de identificadores.
+- **Hecho (19:04 UTC):** paso 1 de la guía tal cual: álbum *Interstellar (Original Motion Picture
+  Soundtrack) · Expanded Edition* en `borrador`, 3 canciones, vínculo a `movie/157336` con
+  `publicado = false`. Sin fechas de verificación ni revisiones.
+- **Verificado:** por SQL (estado, vínculo sin publicar) y la RPC de la ficha devuelve 0 filas: no
+  aparece en la app. Los 8 enlaces recomprobados por oEmbed (canal «Hans Zimmer - Topic»).
+- **Pendiente:** primera revisión del dueño (paso 2) y segunda en otro momento (paso 3, publica).
+  El AAB sigue sin generarse.
+
 **05/12 (noche, después): POPUP COMPACTO, NUEVO APK DE PRUEBA Y CIRCUITO DE CARGA DE «SU MÚSICA»**
 (pedidos del dueño).
 - **Popup:** tarjeta compacta (≤ 95 % en celular, tope de 400 px en tablet/escritorio; × y botón
