@@ -18,7 +18,7 @@ el dueño), **Producción** (comprobado contra `app.yump.ar`).
 
 **Piso de descubrimientos en los rieles de género — IMPLEMENTADO EN RAMA, SIN
 PUSH NI DEPLOY (05/12/2026; rama `feat/rieles-descubrimientos` desde
-`origin/main` = `adbbdbb`, worktree `wt-rieles-descubrimientos`).** Pedido del
+`origin/main` = `adbbdbb`, rebasada el 07/12 sin conflictos sobre `03ba17a`; worktree `wt-rieles-descubrimientos`).** Pedido del
 dueño (opción C, elegida tras la medición previa): cada riel completo de 20
 garantiza 6 descubrimientos; el que ya tiene 6 no se toca. Definición, reglas
 y kill switch `RIELES_DESCUBRIMIENTOS=0` en `CLAUDE.md`; sube `VERSION_HOME` a
@@ -35,13 +35,18 @@ código anterior; 0 rieles con ≥ 6 cambiaron; +8,9 enriquecidos por Home y 0
 `discover` extra (`docs/medidas/2026-12-05-rieles-descubrimientos.md`). **No
 probado:** Producción, Preview, tiempos, otras combinaciones de plataformas.
 **Fuera de este cambio:** superhéroes y Terror dentro de Acción (informados en
-la medición, sin tocar reglas); los topes 2000/700 tampoco se cambian. Los 5
+la medición, sin tocar reglas); los topes 2000/700 tampoco se cambian.
+**Revisión visual local (07/12, encendido vs apagado, 30/11, 02/12 y 03/12):**
+sin tarjetas defectuosas, duplicados ni rieles incompletos. Que el piso saque
+un estreno o un título local (30/11: *Gutiérrez Is mai neim*) es **decisión
+aceptada del dueño** para favorecer variedad: no se protegen. **El piso NO
+controla la cantidad de superhéroes** (03/12 subieron de 3 a 4 en Acción ·
+películas): es un problema separado, sin regla ni tarea en esta rama. Los 5
 riel-día que no llegan a 6 (Acción y Drama · series en `taquilla`) son límite
-de la definición, no del presupuesto. **Pendiente antes de integrar:** revisión
-visual en una Preview aislada del Redis de Producción, incluida la muestra
-preservada de Drama · series con títulos de 10-29 votos (en la medición).
-**Siguiente paso:** esa revisión visual; sin push, merge ni deploy hasta que el
-dueño lo pida.
+de la definición, no del presupuesto. La muestra preservada de Drama · series
+no se reprodujo en la revisión (deriva de TMDB). **No probado:** una Preview de
+Vercel (la revisión fue en `next dev` local). **Siguiente paso:** push de la
+rama cuando el dueño lo autorice; sin merge ni deploy hasta que lo pida.
 
 **Mantenimiento de diciembre de la ruleta — fase LOCAL (02/12/2026; rama
 `maint/ruleta-diciembre-2026` desde `origin/main` = `e4f4abc`, worktree

@@ -138,6 +138,36 @@ si el conjunto se siente como "algo para descubrir" o como relleno. El
 catálogo de TMDB deriva solo (MANTENIMIENTO §8.c): en otra fecha de medición
 estos títulos pueden no reproducirse exactamente.
 
+### Revisión visual local (07/12/2026)
+
+Dos `next dev` de la rama (caché en memoria, sin Redis), uno con el piso y otro
+con `RIELES_DESCUBRIMIENTOS=0`, mismas fechas y n,d,m. **La muestra de arriba no
+se reprodujo**: con el mismo eje, el catálogo de TMDB ya era otro (deriva,
+§8.c). Lo que se comparó es encendido contra apagado en la misma ventana.
+
+- **02/12 · Drama · series**: idéntico; el riel ya tenía 6 descubrimientos
+  naturales y el piso no actúa.
+- **30/11 · Drama · series** (5 + 1): sale *Gutiérrez Is mai neim* (estreno
+  argentino de 2026, Disney+) y entra *Reinas del Soho* (2025, Max). **Decisión
+  del dueño: comportamiento correcto.** El objetivo es variedad; reemplazar
+  desde el final puede sacar un día un estreno, un popular o un título local,
+  que sigue en el catálogo y en otras superficies. No se protegen estrenos ni
+  locales y no se usa `vote_average` para decidir qué queda.
+- **03/12 · Acción · películas** (eje `top`, 4 + 2): entran *Superman II: El
+  montaje de Richard Donner* y *Sisu: Camino a la venganza*; salen *Avatar* y
+  *El ultimátum de Bourne*. Superhéroes de 3 a 4 ese día: **el piso no
+  controla la cantidad de superhéroes**; ese problema queda separado (decisión
+  del dueño, 07/12). En el mismo Home cambian también Sci-fi (entran
+  *Réplicas*, *Star Trek V*, *Invasión*; salen *Ready Player One*, *Lucy*,
+  *Black Panther: Wakanda Forever*), Drama (*Laura*, *La voz de Hind* por
+  *Corazones de acero*, *Mystic River*), Comedia (*Crónicas de una santa
+  errante* por *Bugonia*) y Documental (*Primera Ministra* por *La vida de
+  Albert Brooks*).
+
+En todos los casos: 20 tarjetas por riel, sin duplicados, ningún payload
+degradado, póster y sinopsis en español en todo lo que entra, ningún error de
+consola propio. Capturas fuera del repo (scratchpad de la sesión).
+
 ## Interruptor y Home en caché: qué pasa de verdad
 
 `RIELES_DESCUBRIMIENTOS=0` se lee en cada armado, pero **no forma parte de la

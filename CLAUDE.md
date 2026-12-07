@@ -515,7 +515,12 @@ directas, sin relleno, con las limitaciones reales marcadas antes de codear
   que un riel de abajo lo tomara y cambiara aunque ya tuviera sus 6 (medido).
   Sólo se libera su cuenta de saga (`topeDeSagas().liberar`). Si el pool no
   tiene más descubrimientos, queda con lo normal: nunca hay huecos (Acción en
-  `taquilla` y Drama · series en `taquilla` no llegan). **No es un tope**: un
+  `taquilla` y Drama · series en `taquilla` no llegan). **Reemplazar desde el
+  final puede sacar por un día un estreno, un título popular o uno local**
+  (30/11: *Gutiérrez Is mai neim* por *Reinas del Soho*): decisión ACEPTADA
+  del dueño (07/12/2026) para favorecer variedad. El título sigue en el
+  catálogo y en otras superficies (Top incluido). No proteger estrenos ni
+  locales, y nunca usar `vote_average` para decidir qué queda. **No es un tope**: un
   riel puede tener más de 6 por azar de la mezcla. Medido: 79 de 84 riel-día
   llegan a 6. Kill switch **`RIELES_DESCUBRIMIENTOS=0`**, que **no entra en la
   clave del Home**: rige en el deployment siguiente, y cada Home fresco ya
@@ -523,7 +528,9 @@ directas, sin relleno, con las limitaciones reales marcadas antes de codear
   cambia el día; después puede salir una vez más el último bueno mientras se
   recompone. No es instantáneo. Contadores en el log `[home] DESCUBRIMIENTOS`.
   Medición: `docs/medidas/2026-12-05-rieles-descubrimientos.md`. **No resuelve**
-  la concentración de superhéroes en Acción ni el Terror dentro de Acción.
+  la concentración de superhéroes en Acción ni el Terror dentro de Acción: el
+  piso no controla cuántos superhéroes hay (puede subir un día) y ese problema
+  queda separado.
 - **Un eje que no puede llenar no se usa** (`candidatosConEje` en `lib/pools.ts`).
   Los cinco ejes se calibraron contra superficies grandes, donde siempre hay
   material. En una angosta no: "Contacto extraterrestre" tiene 19 títulos en
