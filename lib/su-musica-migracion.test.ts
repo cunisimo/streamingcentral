@@ -121,3 +121,19 @@ test("la verificación se niega a correr fuera de la base descartable y termina 
   assert.match(v, /\nrollback;\s*$/);
   assert.doesNotMatch(v.replace(/--.*$/gm, ""), /\bcommit\b/i);
 });
+
+// 033 (07/12/2026, decisión del dueño): UNA revisión alcanza; el resto de 023 se conserva.
+test("033: verificado exige una revisión y conserva fuentes y fechas de verificación", () => {
+  const m = leer("supabase/migrations/033_musica_una_revision.sql").split("\n").map((l) => l.replace(/--.*$/, "")).join("\n");
+  const c = /add constraint musica_album_verificado check \(([\s\S]*?)\n\) not valid;/.exec(m)?.[1] ?? "";
+  assert.match(c, /musica_cantidad_fuentes\(fuentes\) >= 2/);
+  assert.match(c, /primera_revision_en is not null/);
+  assert.match(c, /segunda_revision_en is null or segunda_revision_en > primera_revision_en/);
+  assert.doesNotMatch(c, /segunda_revision_en is not null/);
+  assert.match(c, /spotify_verificado_en is not null or youtube_verificado_en is not null/);
+  assert.match(c, /spotify_album_id is null or spotify_verificado_en is not null/);
+  assert.match(c, /youtube_music_id is null or youtube_verificado_en is not null/);
+  assert.match(m, /validate constraint musica_album_verificado/);
+  // Sólo esa restricción: nada de RLS, grants, la RPC ni el trigger.
+  assert.doesNotMatch(m, /policy|grant|revoke|musica_de_titulo|trigger|drop table|musica_titulos/i);
+});
