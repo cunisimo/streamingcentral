@@ -188,7 +188,8 @@ test("versionCode 6, versionName 1.4.0 y release no depurable", () => {
   // invitaciones, géneros y la opción de Meta). El mayor subido a Play es 4,
   // confirmado por el dueño el 22/10.
   // 05/12: 5 → 6 y 1.3.0 → 1.4.0 (MINOR: Yump Play, «¿Sabías que?», «Su música» y el
-  // buscador). El último publicado es 5 (1.3.0); el dueño lo confirma antes del AAB.
+  // buscador). 07/12: Play Console («Todos los app bundles») lista 5 versiones y la
+  // mayor es 5 (1.3.0), en cualquier canal.
   assert.match(GRADLE, /versionCode 6\b/, "cambió el versionCode de la sexta subida");
   assert.match(GRADLE, /versionName "1\.4\.0"/, "el versionName no es 1.4.0");
   assert.match(GRADLE, /debuggable false/, "la release no declara debuggable false");
