@@ -1,6 +1,6 @@
 # Estado de Yump
 
-> **Estado canónico. Actualizado el 5 de diciembre de 2026.**
+> **Estado canónico. Actualizado el 7 de diciembre de 2026.**
 > Leer este bloque antes de los antecedentes históricos. Arquitectura y reglas:
 > [`CLAUDE.md`](../CLAUDE.md). Problemas históricos: [`ISSUES.md`](ISSUES.md).
 > No duplicar este estado en otros manuales: enlazarlo.
@@ -1114,6 +1114,45 @@ comprobación final:
 **26/11 (tarde): la ETAPA 2 está APROBADA** (informado por el dueño; `YUMP-PLAY.md` §23): probó
 las últimas correcciones, círculo de la llamita incluido, y dio por aprobada la prueba manual.
 Sigue sólo en local (migraciones 026 y 027 sin aplicar en Producción).
+
+**07/12 (tarde): AAB DEFINITIVO `6 (1.4.0)` GENERADO Y FIRMADO — SIN SUBIR A PLAY** (autorizado por
+el dueño tras aprobar la prueba del APK, popup compacto y «Su música» incluidos; detalle en
+[`LANZAMIENTO-1.4.md`](LANZAMIENTO-1.4.md) §7).
+- **versionCode comprobado en Play Console por Claude** (sólo lectura, sesión del dueño): «Todos
+  los app bundles» lista 5 versiones, 1 a 5, en cualquier canal; la mayor es `5 (1.3.0)`. El 6 es
+  estrictamente mayor.
+- **Archivo:** `D:\DESARROLLO\stream central\releases\Yump-1.4.0-vc6.aab`, 9.114.812 bytes,
+  SHA-256 `24df942b34d4a5421f23c944584041ca88eecef9e0ce9f0f32c2af2a492d0e52` (idéntico a
+  `android/app/build/outputs/bundle/release/app-release.aab`).
+- **Commit:** `b8e2bdc` en `release/1.4.0` (= `main` `527961e` + la versión 6/1.4.0). Compilado con
+  `build-capacitor --release --api-base=https://app.yump.ar` (sin `--presentacion-prueba`),
+  `cap sync android` y `bundleRelease` (sin `-PcompilacionPrueba`; `verificarNoEsPrueba` en verde).
+  `.env.local` y `keystore.properties` copiados sin abrirse y borrados al terminar. Antes: `tsc` 0
+  errores y `npm test` 2890 pasan, 0 fallos, 6 omitidos.
+- **Controles del artefacto:** `jarsigner -verify` → `jar verified.`, certificado de SUBIDA
+  `2D:18:A7:…:95:AE` (el de los AAB 4 y 5). Manifest: `ar.yump.app`, `versionCode 6`,
+  `versionName 1.4.0`, etiqueta `@string/app_name` (Yump), sin `debuggable` ni
+  `usesCleartextTraffic`, sin `FacebookInitProvider` ni `ACCESS_ADSERVICES_*`, con `YumpApp`, AD_ID
+  y `com.facebook.sdk.ApplicationId`. `BuildConfig.META_POR_DEFECTO = true` (la elección guardada
+  en el dispositivo se respeta como siempre). Paquete web: sin `COMPILACION-DE-PRUEBA.txt`;
+  `NEXT_PUBLIC_YUMP_PLAY_PRESENTACION` sin valor inyectado (el popup obedece al interruptor y al
+  registro de vistas); `capacitor.config.json` sin `server.url`; Supabase sólo
+  `aibqqebwlladjjkeqllo.supabase.co`, JWT sólo de rol `anon`; 0 `vercel.app`, `54321`,
+  `revision-local`, `service_role`, `TMDB_READ_TOKEN`, `CRON_SECRET`, `COMUNIDAD_HMAC`, Upstash,
+  claves privadas, `.env`, source maps o keystores. Únicos `localhost:9999`/`127.0.0.1`: constantes
+  internas de supabase-js. Presentes: Yump Play (`/jugar`, trivia, torneos, vitrina), «¡Llegó Yump
+  Play!», «¿Sabías que?», «SU MÚSICA», `filmografia=v3` y «Quizás buscabas…».
+- **Configuración de «Yump prueba»:** no llega al AAB. Nombre, `.prueba`, modo revisión del popup y
+  Meta apagado por defecto sólo existen con las banderas de la compilación de prueba, y
+  `verificarNoEsPrueba` impide armar un AAB con ellas. El mecanismo se conserva para próximas
+  pruebas.
+- **Interruptor del popup:** sigue en `false` en Producción (no se tocó).
+- **NO verificado:** la instalación del AAB (Play lo vuelve a firmar) ni la actualización real
+  sobre la Yump de Play.
+- **Siguiente paso (dueño):** subir el AAB en Play Console con las notas de
+  `LANZAMIENTO-1.4.md` §6; antes de enviar, revisar si la Seguridad de los datos declarada para
+  1.3.0 cubre lo que Yump Play guarda en la cuenta (partidas, ranking, premios); coordinar el
+  encendido del popup.
 
 **07/12 (después): «SU MÚSICA» — UNA REVISIÓN ALCANZA (MIGRACIÓN 033) E INTERESTELAR PUBLICADO**
 (decisión del dueño: su revisión quedó aprobada y una sola revisión manual alcanza para publicar).
