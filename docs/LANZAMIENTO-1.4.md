@@ -1,7 +1,7 @@
 # Lanzamiento Android 1.4.0 (`versionCode 6`)
 
 > Estado vigente en [`ESTADO.md`](ESTADO.md). Preparado el 05/12/2026 por pedido del dueño.
-> **AAB definitivo GENERADO el 07/12/2026 (§7). Nada subido a Google Play.** El dueño aprobó la
+> **AAB definitivo GENERADO el 07/12/2026 y reemplazado esa noche con el aviso del ranking (§7). Nada subido a Google Play.** El dueño aprobó la
 > prueba del APK (popup compacto y «Su música» incluidos).
 
 ## 1. Qué incluye y en qué estado está (comprobado el 05/12/2026)
@@ -163,11 +163,16 @@ y SQL local) y en la inspección del APK.
   Si se publica antes de encender el popup, las notas siguen valiendo: Yump Play ya está abierto
   al público y se entra desde el banner del Home.
 
-## 7. AAB definitivo — GENERADO el 07/12/2026 (sin subir a Play)
+## 7. AAB definitivo — GENERADO el 07/12/2026, reemplazado esa noche (sin subir a Play)
 
-- **Archivo:** `D:\DESARROLLO\stream central\releases\Yump-1.4.0-vc6.aab`, 9.114.812 bytes.
-- **SHA-256:** `24df942b34d4a5421f23c944584041ca88eecef9e0ce9f0f32c2af2a492d0e52`.
-- **Commit:** `b8e2bdc` (rama `release/1.4.0` = `main` `527961e` + versión 6/1.4.0).
+- **Archivo:** `D:\DESARROLLO\stream central\releases\Yump-1.4.0-vc6.aab`, 9.114.971 bytes.
+- **SHA-256:** `50a4669bd76a3db06259114dd89ae5374b32a704f4b4f07aec96b95a07c8f534`.
+- **Commit:** `9dda97e` (rama `feat/aviso-ranking-1.4` = `main` `03ba17a` + el aviso del ranking en
+  «Cómo se juega»).
+- **Reemplaza** al primero (`b8e2bdc`, SHA-256 `24df942b…a492d0e52`, 9.114.812 bytes) por pedido
+  del dueño. Comparados archivo por archivo: manifest, `dex`, recursos y certificado iguales; en el
+  paquete web sólo cambia el fragmento de `/jugar/trivia` (el texto y nombres minificados) y el id
+  de compilación. Antes: `tsc` sin errores y `npm test` 2891 pasan, 0 fallos.
 - **Cómo se compiló:** `node scripts/build-capacitor.mjs --release --api-base=https://app.yump.ar`
   (sin `--presentacion-prueba`), `npx cap sync android`, `./gradlew :app:bundleRelease` (sin
   `-PcompilacionPrueba`) con el JBR 21; `.env.local` y `keystore.properties` copiados sin abrirse
