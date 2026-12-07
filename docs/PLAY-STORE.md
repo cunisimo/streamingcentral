@@ -790,6 +790,51 @@ consentimiento previo ni acredita cumplimiento legal. El dueño informó el 05/1
 que `5 (1.3.0)` está publicada; Claude no vio Play Console ni estas
 declaraciones.
 
+### 2.i ✅ Revisión para el AAB 6 (1.4.0), 07/12/2026: SIN CAMBIOS NECESARIOS
+
+Claude leyó, sin modificar nada, la declaración **publicada** en la ficha pública de Play
+(`play.google.com/store/apps/datasafety?id=ar.yump.app`) y la comparó con el código de `b8e2bdc`.
+No se revisó si hay un borrador sin enviar dentro de Play Console.
+
+**Declaración publicada:**
+- **Compartido:** IDs del dispositivo y Interacciones en la app, para Estadísticas y Publicidad o
+  marketing (Meta).
+- **Recopilado:**
+  - IDs del dispositivo (opcional): Estadísticas, Publicidad.
+  - Nombre (opcional): Funciones de la app, Personalización.
+  - Correo (opcional): Administración de la cuenta.
+  - IDs de usuario (opcional): Funciones de la app, Administración de la cuenta.
+  - Interacciones en la app (opcional): Funciones de la app, Estadísticas, Publicidad,
+    Personalización.
+  - Historial de búsqueda (obligatorio): Funciones de la app.
+  - Otro contenido generado por usuarios (opcional): Funciones de la app, Seguridad.
+  - Otras acciones (obligatorio): Funciones de la app, Personalización.
+- **Prácticas:** datos cifrados en tránsito; se puede pedir el borrado.
+
+**Qué agrega 1.4.0 y dónde cae:**
+- **Partidas y respuestas de la trivia** (también la del invitado, que viaja en un token firmado
+  sin guardarse en la base), ranking mensual y premios: van en **Otras acciones**. Google pone
+  *gameplay* como ejemplo de ese tipo, que ya está declarado como obligatorio y con Funciones de
+  la app.
+- **Nombre del torneo** (texto libre de hasta 32 caracteres): es **Otro contenido generado por
+  usuarios**, ya declarado.
+- **Participación en torneos y marca de «popup visto»**, ligadas a la cuenta: entran en
+  **Otras acciones** e **Interacciones en la app**, ya declarados.
+- **Nombre y avatar en el ranking y los torneos:** se muestran a otros usuarios de Yump, que no son
+  un tercero según la definición de Google. Ya están declarados (Nombre; el avatar dentro de
+  Otras acciones).
+- **«Su música»** (enlaces a Spotify y YouTube Music), las fuentes de **«¿Sabías que?»** e
+  **«Invitar a alguien»** por WhatsApp: son transferencias iniciadas por el usuario. La app no
+  carga contenido de esos dominios.
+- **SDK de Meta:** sin cambios desde 1.3.0 (ver 2.h).
+- **Borrado:** los datos de la trivia y los torneos se borran en cascada con la cuenta. Los
+  rankings finales y premios conservan la fila sin `user_id` (anonimizada) y el ranking muestra
+  «cuenta eliminada».
+
+**Conclusión:** la declaración publicada cubre 1.4.0. Google exige actualizarla sólo cuando hay
+cambios relevantes en las prácticas de datos, y ninguno de estos agrega un tipo de dato, un
+destinatario o una finalidad.
+
 ## 3. Eliminación de cuenta
 
 ### 3.a El flujo actual, ✅ verificado en el código

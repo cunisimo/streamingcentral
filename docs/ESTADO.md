@@ -1115,6 +1115,14 @@ comprobación final:
 las últimas correcciones, círculo de la llamita incluido, y dio por aprobada la prueba manual.
 Sigue sólo en local (migraciones 026 y 027 sin aplicar en Producción).
 
+**07/12 (tarde, después): SEGURIDAD DE LOS DATOS REVISADA PARA 1.4.0 — SIN CAMBIOS NECESARIOS**
+(pedido del dueño, sólo lectura). Claude comparó la declaración publicada en la ficha de Play con el
+código de `b8e2bdc`, Yump Play y el SDK de Meta incluidos. Todo lo nuevo cae en tipos ya declarados:
+la trivia, el ranking y los premios en «Otras acciones» (Google pone *gameplay* como ejemplo); el
+nombre del torneo en «Otro contenido generado por usuarios»; los enlaces de «Su música» son
+iniciados por el usuario. El formulario no se modificó ni se envió, y no se revisó si hay un
+borrador en Play Console. Detalle en [`PLAY-STORE.md`](PLAY-STORE.md) §2.i.
+
 **07/12 (tarde): AAB DEFINITIVO `6 (1.4.0)` GENERADO Y FIRMADO — SIN SUBIR A PLAY** (autorizado por
 el dueño tras aprobar la prueba del APK, popup compacto y «Su música» incluidos; detalle en
 [`LANZAMIENTO-1.4.md`](LANZAMIENTO-1.4.md) §7).
