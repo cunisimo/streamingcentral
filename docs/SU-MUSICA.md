@@ -22,7 +22,7 @@ está atrasado respecto de `origin/main`, así que editarlo acá generaría conf
 | **2D, mejoras** | Acordeón, canciones con enlace propio, artistas enlazados y sección «Música» en la ficha de persona (10/11/2026). Rama `feat/su-musica-cp2d`, commits locales. Ver la sección CP2D |
 | **2E, Android real** | Aprobado por el dueño (probado en un Motorola Edge 60). Ver la sección CP2E |
 | **2F, `024` en Producción** | **`024` APLICADA en Producción el 17/11/2026 00:01 UTC** (Claude, autorizada por el dueño). Tablas musicales vacías; sin deploy. Ver la sección CP2F |
-| **Integración** | **Fusionada con `main` y publicada el 05/12/2026** (PR #34, merge `7be5cc34`; deploy de Producción OK, `/api/person?filmografia=v3` comprobado). **Piloto Interestelar cargado como BORRADOR el 07/12/2026** (sin publicar, no se ve; primera revisión hecha el 07/12, falta la segunda; ver `SU-MUSICA-CARGA.md` §5). Ningún álbum publicado todavía. Entra en el AAB 1.4.0 (ver `LANZAMIENTO-1.4.md`) |
+| **Integración** | **Fusionada con `main` y publicada el 05/12/2026** (PR #34, merge `7be5cc34`; deploy de Producción OK, `/api/person?filmografia=v3` comprobado). **Piloto Interestelar cargado como BORRADOR el 07/12/2026** → **PUBLICADO el 07/12/2026** con una revisión (migración `033`); se ve en la ficha. Ver `SU-MUSICA-CARGA.md` §5. Ningún álbum publicado todavía. Entra en el AAB 1.4.0 (ver `LANZAMIENTO-1.4.md`) |
 | **2, componente** (antecedente) | **Desarrollado y probado, pendiente de revisión visual del dueño.** Rama `feat/su-musica-cp2` (worktree `wt-su-musica-cp2`), commit local sin push. No publicado: Producción no tiene álbumes, así que la sección no aparece en ninguna ficha. Ver la sección CP2 |
 
 ## Decisiones aprobadas
@@ -54,8 +54,9 @@ Archivo: `supabase/migrations/023_musica.sql`.
 Un álbum `verificado` necesita:
 1. Dos fuentes `https` de **dominios distintos**. `en.wikipedia.org` y
    `es.wikipedia.org` cuentan como una.
-2. Dos revisiones en momentos distintos: `segunda_revision_en > primera_revision_en`.
-   Puede ser la misma persona.
+2. **Una revisión** registrada (`primera_revision_en`). Desde la `033` (07/12/2026, decisión del
+   dueño) la segunda es opcional; si se registra, `segunda_revision_en > primera_revision_en`.
+   Hasta entonces se exigían dos revisiones en momentos distintos (023).
 3. Un enlace verificado como mínimo, y ningún identificador sin su fecha.
 
 Un vínculo solo se publica sobre un álbum `verificado` (trigger). Retirar un álbum

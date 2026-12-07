@@ -1115,6 +1115,23 @@ comprobación final:
 las últimas correcciones, círculo de la llamita incluido, y dio por aprobada la prueba manual.
 Sigue sólo en local (migraciones 026 y 027 sin aplicar en Producción).
 
+**07/12 (después): «SU MÚSICA» — UNA REVISIÓN ALCANZA (MIGRACIÓN 033) E INTERESTELAR PUBLICADO**
+(decisión del dueño: su revisión quedó aprobada y una sola revisión manual alcanza para publicar).
+- **Migración `033_musica_una_revision.sql`:** reemplaza sólo `musica_album_verificado`; conserva dos
+  fuentes de dominios distintos, una revisión obligatoria, un enlace verificado y fecha en cada id;
+  la segunda revisión pasa a opcional (si existe, posterior a la primera). Trigger, RLS, grants y RPC
+  sin cambios. Probada en la base local (ida, 6 casos, vuelta, ida) y con test textual.
+  **Aplicada en Producción el 07/12** (Claude, autorizado por el dueño); restricción validada y las
+  otras 17 sin cambios. Un primer envío no aplicó nada (la CLI tomó el encabezado de comentarios
+  como opciones); se reenvió sin comentarios.
+- **Interestelar publicado:** `verificado` + vínculo publicado, **sin segunda revisión**
+  (`segunda_revision_en` NULL, como pidió el dueño). Comprobado: la RPC devuelve el álbum con sus 3
+  canciones y `app.yump.ar/titulo/movie/157336` muestra «Su música» con los 8 botones correctos.
+  Es el primer álbum publicado de Producción.
+- **Procedimiento simplificado** para las próximas cargas en [`SU-MUSICA-CARGA.md`](SU-MUSICA-CARGA.md)
+  §4 y §6 (borrador → revisión del dueño → publicación en una transacción); probado en la base local.
+- **No verificado:** la sección en el AAB (sigue sin generarse) ni en un teléfono.
+
 **07/12: «SU MÚSICA» — PILOTO INTERESTELAR CARGADO EN PRODUCCIÓN COMO BORRADOR** (autorizado por el
 dueño; detalle en [`SU-MUSICA-CARGA.md`](SU-MUSICA-CARGA.md) §5).
 - **Antes:** tablas musicales vacías (0/0/0), sin choque de identificadores.
@@ -1126,7 +1143,7 @@ dueño; detalle en [`SU-MUSICA-CARGA.md`](SU-MUSICA-CARGA.md) §5).
 - **Primera revisión (19:24 UTC):** el dueño revisó los 8 enlaces y los dio por buenos (informado
   por el dueño); se corrió el paso 2: verificaciones fechadas 2026-12-07 y `primera_revision_en`.
   Comprobado por SQL: sigue en `borrador`, vínculo sin publicar, RPC 0 filas.
-- **Pendiente:** segunda revisión en otro momento (paso 3: verifica y publica).
+- **Resuelto después:** ver la entrada «UNA REVISIÓN ALCANZA» (arriba); no se hizo segunda revisión.
   El AAB sigue sin generarse.
 
 **05/12 (noche, después): POPUP COMPACTO, NUEVO APK DE PRUEBA Y CIRCUITO DE CARGA DE «SU MÚSICA»**
