@@ -27,7 +27,8 @@ Interestelar; captura en `docs/medidas/2026-12-05-lanzamiento-1.4/su-musica-inte
 
 1. **«Su música» no tiene contenido en Producción.** Sin carga editorial (dos fuentes, dos
    revisiones: lo exige la base) la sección no aparece. O se carga antes del lanzamiento, o se
-   saca de las notas de la versión.
+   saca de las notas de la versión. Circuito de carga y piloto Interestelar preparados en
+   [`SU-MUSICA-CARGA.md`](SU-MUSICA-CARGA.md) (pendiente de la revisión del dueño).
 2. ~~La migración `032` no está aplicada en Producción.~~ **Resuelto:** aplicada el 05/12/2026 a las
    23:08 UTC con autorización del dueño (ver §3.1). El interruptor sigue en `false`.
 3. **No hay teléfono conectado.** Ninguna prueba de §5 está hecha en un teléfono.
@@ -37,7 +38,13 @@ Interestelar; captura en `docs/medidas/2026-12-05-lanzamiento-1.4/su-musica-inte
 
 ## 3. Presentación «¡Llegó Yump Play!»
 
-Título, texto y botón aprobados; una sola ×; el botón lleva a `/jugar`. Arte: el fondo de la
+Título, texto y botón aprobados; una sola ×; el botón lleva a `/jugar`. **Tarjeta compacta**
+(PR #37, pedido del dueño): en celular margen lateral `max(4vw, 16px, área segura)` y tope de
+340 px (90–91 % del ancho en 320/360 px, 82 % en 412 px); desde 600 px de ancho, tope de 400 px.
+La × y el botón quedan fuera de la zona desplazable y el arte se achica en pantallas bajas
+(≤ 640 y ≤ 480 px de alto). Medido en navegador en 320×480, 320×568, 360×640, 412×915, 640×280,
+740×360, 768×1024 y 1366×768: tarjeta, × y botón siempre dentro de la pantalla. Capturas
+`popup-yump-play-movil-v2.jpg` y `popup-yump-play-apaisado-v2.jpg`. Arte: el fondo de la
 trivia con Don Tito y el teléfono (`public/juegos/trivia/`). Capturas:
 `docs/medidas/2026-12-05-lanzamiento-1.4/popup-yump-play-{movil,escritorio}.jpg`.
 
@@ -81,8 +88,12 @@ trivia con Don Tito y el teléfono (`public/juegos/trivia/`). Capturas:
 
 ## 4. Compilación instalable de prueba
 
-**Archivo:** `D:\DESARROLLO\stream central\releases\Yump-prueba-1.4.0-vc6.apk` (10.651.090 bytes,
-SHA-256 `a580a30fa27a54b70efa9a0919b95cd102132e2960f6908a2a6c46053ccac59a`).
+**Archivo vigente (05/12, noche, popup compacto):**
+`D:\DESARROLLO\stream central\releases\Yump-prueba-1.4.0-vc6-popup-compacto.apk` (10.651.350
+bytes, SHA-256 `92a52f9d689706f0e78959d50bb4c40c9f9246915ed3f8ec182215b696162bac`), rama
+`release/1.4.0` en `90738ed` (incluye PR #37). Mismo paquete, versión y firma que el anterior: se
+instala ENCIMA de la primera «Yump prueba» conservando sus datos.
+Anterior (reemplazado): `Yump-prueba-1.4.0-vc6.apk` (SHA-256 `a580a30f…c59a`, popup a lo ancho).
 
 - `ar.yump.app.prueba`, «Yump prueba», `6 (1.4.0)`: **una copia aparte**, se instala al lado de la
   Yump de Play sin tocarla ni sus datos.

@@ -1115,6 +1115,55 @@ comprobación final:
 las últimas correcciones, círculo de la llamita incluido, y dio por aprobada la prueba manual.
 Sigue sólo en local (migraciones 026 y 027 sin aplicar en Producción).
 
+**07/12 (después): «SU MÚSICA» — UNA REVISIÓN ALCANZA (MIGRACIÓN 033) E INTERESTELAR PUBLICADO**
+(decisión del dueño: su revisión quedó aprobada y una sola revisión manual alcanza para publicar).
+- **Migración `033_musica_una_revision.sql`:** reemplaza sólo `musica_album_verificado`; conserva dos
+  fuentes de dominios distintos, una revisión obligatoria, un enlace verificado y fecha en cada id;
+  la segunda revisión pasa a opcional (si existe, posterior a la primera). Trigger, RLS, grants y RPC
+  sin cambios. Probada en la base local (ida, 6 casos, vuelta, ida) y con test textual.
+  **Aplicada en Producción el 07/12** (Claude, autorizado por el dueño); restricción validada y las
+  otras 17 sin cambios. Un primer envío no aplicó nada (la CLI tomó el encabezado de comentarios
+  como opciones); se reenvió sin comentarios.
+- **Interestelar publicado:** `verificado` + vínculo publicado, **sin segunda revisión**
+  (`segunda_revision_en` NULL, como pidió el dueño). Comprobado: la RPC devuelve el álbum con sus 3
+  canciones y `app.yump.ar/titulo/movie/157336` muestra «Su música» con los 8 botones correctos.
+  Es el primer álbum publicado de Producción.
+- **Procedimiento simplificado** para las próximas cargas en [`SU-MUSICA-CARGA.md`](SU-MUSICA-CARGA.md)
+  §4 y §6 (borrador → revisión del dueño → publicación en una transacción); probado en la base local.
+- **No verificado:** la sección en el AAB (sigue sin generarse) ni en un teléfono.
+
+**07/12: «SU MÚSICA» — PILOTO INTERESTELAR CARGADO EN PRODUCCIÓN COMO BORRADOR** (autorizado por el
+dueño; detalle en [`SU-MUSICA-CARGA.md`](SU-MUSICA-CARGA.md) §5).
+- **Antes:** tablas musicales vacías (0/0/0), sin choque de identificadores.
+- **Hecho (19:04 UTC):** paso 1 de la guía tal cual: álbum *Interstellar (Original Motion Picture
+  Soundtrack) · Expanded Edition* en `borrador`, 3 canciones, vínculo a `movie/157336` con
+  `publicado = false`. Sin fechas de verificación ni revisiones.
+- **Verificado:** por SQL (estado, vínculo sin publicar) y la RPC de la ficha devuelve 0 filas: no
+  aparece en la app. Los 8 enlaces recomprobados por oEmbed (canal «Hans Zimmer - Topic»).
+- **Primera revisión (19:24 UTC):** el dueño revisó los 8 enlaces y los dio por buenos (informado
+  por el dueño); se corrió el paso 2: verificaciones fechadas 2026-12-07 y `primera_revision_en`.
+  Comprobado por SQL: sigue en `borrador`, vínculo sin publicar, RPC 0 filas.
+- **Resuelto después:** ver la entrada «UNA REVISIÓN ALCANZA» (arriba); no se hizo segunda revisión.
+  El AAB sigue sin generarse.
+
+**05/12 (noche, después): POPUP COMPACTO, NUEVO APK DE PRUEBA Y CIRCUITO DE CARGA DE «SU MÚSICA»**
+(pedidos del dueño).
+- **Popup:** tarjeta compacta (≤ 95 % en celular, tope de 400 px en tablet/escritorio; × y botón
+  siempre alcanzables). PR #37 → merge `dc88fbf`. Sigue APAGADO en Producción
+  (`juegos_presentaciones.activa = false`). Verificado en navegador en 8 tamaños; `npm test` sin
+  fallos. Detalle en [`LANZAMIENTO-1.4.md`](LANZAMIENTO-1.4.md) §3.
+- **APK de prueba vigente:** `releases/Yump-prueba-1.4.0-vc6-popup-compacto.apk` (SHA-256
+  `92a52f9d…2bac`), rama `release/1.4.0` en `90738ed`. Se instala encima del anterior. No probado
+  en un teléfono por Claude.
+- **«Su música»:** no hay panel; la carga es por SQL en Supabase con tres pasos (borrador →
+  primera revisión → segunda revisión y publicación), que la base hace cumplir. Guía y SQL del
+  piloto Interestelar (datos reales de Spotify/YouTube Music/MusicBrainz/Wikipedia) en
+  [`SU-MUSICA-CARGA.md`](SU-MUSICA-CARGA.md). Probado sólo en la base local descartable (ficha y
+  8 enlaces correctos; circuito con ROLLBACK). **Nada cargado en Producción**: espera la revisión
+  del dueño.
+- **Siguiente paso:** el dueño prueba el APK nuevo y revisa los enlaces del piloto; con su OK se
+  corre el paso 1 en Producción (borrador invisible).
+
 **05/12 (noche): LANZAMIENTO ANDROID 1.4.0 PREPARADO, AAB PENDIENTE DE APROBACIÓN** (pedido del
 dueño; detalle completo, pasos y checklist en [`LANZAMIENTO-1.4.md`](LANZAMIENTO-1.4.md)).
 - **«Su música» integrada en `main`:** la rama local `feat/su-musica-cp2d` se fusionó con el `main`

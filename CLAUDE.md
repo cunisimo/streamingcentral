@@ -635,7 +635,7 @@ directas, sin relleno, con las limitaciones reales marcadas antes de codear
   `docs/SU-MUSICA.md`).** Álbumes y canciones por título (`musica_albumes`, `musica_titulos`,
   `musica_canciones`), lectura pública SÓLO por la RPC `musica_de_titulo` desde el cliente
   (`components/SuMusica.tsx`, acordeón entre Reseñas y «¿Sabías que?», diferido); sin álbumes
-  publicados no dibuja nada. Carga editorial con dos fuentes y dos revisiones (lo exige la base).
+  publicados no dibuja nada. Carga editorial con dos fuentes y UNA revisión (lo exige la base; la `033` del 07/12/2026 hizo opcional la segunda). Procedimiento en `docs/SU-MUSICA-CARGA.md`.
 - **«¡Llegó Yump Play!» (migración `032`, aplicada en Producción el 05/12/2026 con el interruptor apagado; `lib/juegos/presentacion.ts`).** Popup de lanzamiento
   sólo en el Home, una vez por usuario (cuenta: `juegos_presentaciones_vistas`; invitado:
   localStorage), sólo con `acceso` a Yump Play y si la sesión entró por el Home. Interruptor público
