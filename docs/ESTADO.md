@@ -1123,7 +1123,10 @@ dueño; detalle en [`SU-MUSICA-CARGA.md`](SU-MUSICA-CARGA.md) §5).
   `publicado = false`. Sin fechas de verificación ni revisiones.
 - **Verificado:** por SQL (estado, vínculo sin publicar) y la RPC de la ficha devuelve 0 filas: no
   aparece en la app. Los 8 enlaces recomprobados por oEmbed (canal «Hans Zimmer - Topic»).
-- **Pendiente:** primera revisión del dueño (paso 2) y segunda en otro momento (paso 3, publica).
+- **Primera revisión (19:24 UTC):** el dueño revisó los 8 enlaces y los dio por buenos (informado
+  por el dueño); se corrió el paso 2: verificaciones fechadas 2026-12-07 y `primera_revision_en`.
+  Comprobado por SQL: sigue en `borrador`, vínculo sin publicar, RPC 0 filas.
+- **Pendiente:** segunda revisión en otro momento (paso 3: verifica y publica).
   El AAB sigue sin generarse.
 
 **05/12 (noche, después): POPUP COMPACTO, NUEVO APK DE PRUEBA Y CIRCUITO DE CARGA DE «SU MÚSICA»**
