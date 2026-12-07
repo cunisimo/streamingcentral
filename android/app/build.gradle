@@ -34,7 +34,10 @@ android {
         applicationId "ar.yump.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        // versionCode 5 / versionName 1.3.0 (decision del dueno, 30/10): el
+        // versionCode 6 / versionName 1.4.0 (07/12/2026): Play Console > Todos los app
+        // bundles lista 5 versiones (1 a 5) en todos los canales; el mayor es 5 (1.3.0).
+        // MINOR: Yump Play, «¿Sabias que?», «Su musica» y el buscador.
+        // Antes: versionCode 5 / versionName 1.3.0 (decision del dueno, 30/10): el
         // ultimo subido a Play es 4 (1.2.0), confirmado por el dueno el 22/10.
         // MINOR: resenas de usuarios, compartir invitaciones, generos y la
         // opcion de Meta. Play exige versionCode estrictamente
@@ -42,8 +45,8 @@ android {
         // Play App Signing vuelve a firmar con la misma clave. La convencion
         // (versionCode creciente; versionName MAJOR.MINOR.PATCH) esta en
         // CLAUDE.md, "Versionado de la app Android".
-        versionCode 5
-        versionName "1.3.0"
+        versionCode 6
+        versionName "1.4.0"
         buildConfigField "boolean", "META_POR_DEFECTO", compilacionPrueba ? "false" : "true"
         manifestPlaceholders = [etiquetaApp: compilacionPrueba ? "Yump prueba" : "@string/app_name"]
         if (compilacionPrueba) applicationIdSuffix ".prueba"

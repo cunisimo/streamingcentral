@@ -172,7 +172,7 @@ test("🔴 keystore.properties y los keystores están fuera de Git", () => {
 // 4. LA CONFIGURACIÓN DE RELEASE
 // ============================================================================
 
-test("versionCode 5, versionName 1.3.0 y release no depurable", () => {
+test("versionCode 6, versionName 1.4.0 y release no depurable", () => {
   // 27/09: pasó de 1 a 2 para la segunda subida al canal cerrado, la que lleva
   // Yumpeá. El dueño confirmó en Play Console que 1 era el mayor subido a
   // cualquier canal, y Play exige estrictamente mayor. Cuando haya una tercera
@@ -187,8 +187,11 @@ test("versionCode 5, versionName 1.3.0 y release no depurable", () => {
   // 30/10: 4 → 5 y 1.2.0 → 1.3.0 (MINOR: reseñas de usuarios, compartir
   // invitaciones, géneros y la opción de Meta). El mayor subido a Play es 4,
   // confirmado por el dueño el 22/10.
-  assert.match(GRADLE, /versionCode 5\b/, "cambió el versionCode de la quinta subida");
-  assert.match(GRADLE, /versionName "1\.3\.0"/, "el versionName no es 1.3.0");
+  // 05/12: 5 → 6 y 1.3.0 → 1.4.0 (MINOR: Yump Play, «¿Sabías que?», «Su música» y el
+  // buscador). 07/12: Play Console («Todos los app bundles») lista 5 versiones y la
+  // mayor es 5 (1.3.0), en cualquier canal.
+  assert.match(GRADLE, /versionCode 6\b/, "cambió el versionCode de la sexta subida");
+  assert.match(GRADLE, /versionName "1\.4\.0"/, "el versionName no es 1.4.0");
   assert.match(GRADLE, /debuggable false/, "la release no declara debuggable false");
   assert.match(GRADLE, /minifyEnabled false/, "cambió minifyEnabled sin decidirlo");
   assert.match(GRADLE, /applicationId "ar\.yump\.app"/, "cambió el package definitivo");

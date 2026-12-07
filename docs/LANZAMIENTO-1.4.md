@@ -1,8 +1,8 @@
 # Lanzamiento Android 1.4.0 (`versionCode 6`)
 
 > Estado vigente en [`ESTADO.md`](ESTADO.md). Preparado el 05/12/2026 por pedido del dueño.
-> **Nada subido a Google Play.** El AAB definitivo se genera recién cuando el dueño apruebe la
-> prueba en Android.
+> **AAB definitivo GENERADO el 07/12/2026 (§7). Nada subido a Google Play.** El dueño aprobó la
+> prueba del APK (popup compacto y «Su música» incluidos).
 
 ## 1. Qué incluye y en qué estado está (comprobado el 05/12/2026)
 
@@ -10,7 +10,7 @@
 |---|---|---|---|
 | Yump Play: trivia, ranking, premios, torneos, invitaciones, Mi vitrina y las correcciones de UX | Publicado (PR #10 … #27) | 026–031 aplicadas; **área ABIERTA al público** (`juegos_config.yump_play = true`, lista de prueba vacía) | Sí (interfaz empaquetada) |
 | «¿Sabías que?» | Publicado (merge `7f88d41`) | 025 aplicada | Sí |
-| «Su música» | **Integrada y publicada hoy** (PR #34, merge `7be5cc34`; `/api/person?filmografia=v3` comprobado) | 023/024 aplicadas; **tablas VACÍAS (0 álbumes)** | Sí, pero **no se ve en ninguna ficha hasta cargar contenido real** |
+| «Su música» | **Integrada y publicada** (PR #34, merge `7be5cc34`; `/api/person?filmografia=v3` comprobado) | 023/024/033 aplicadas; **Interestelar publicado el 07/12** (único álbum) | Sí; se ve en las fichas con álbum publicado |
 | Buscador (títulos primero, «Quizás buscabas…», «interestella») | Publicado (PR #29, #32) | — | Sí (la vista); el orden ya llega al AAB publicado |
 | Rendimiento del Home y «Elegidas para vos» | Publicado (PR #13, #14; copia utilizable 02/12) | — | Ya llega al AAB publicado (es el servidor) |
 | Presentación «¡Llegó Yump Play!» | Publicado **apagado** (PR #34) | **032 APLICADA** (05/12, 23:08 UTC); interruptor en `false` | Sí; apagada hasta encender el interruptor |
@@ -25,10 +25,9 @@ Interestelar; captura en `docs/medidas/2026-12-05-lanzamiento-1.4/su-musica-inte
 
 ## 2. Bloqueos reales
 
-1. **«Su música» no tiene contenido en Producción.** Sin carga editorial (dos fuentes, dos
-   revisiones: lo exige la base) la sección no aparece. O se carga antes del lanzamiento, o se
-   saca de las notas de la versión. Circuito de carga y piloto Interestelar preparados en
-   [`SU-MUSICA-CARGA.md`](SU-MUSICA-CARGA.md) (pendiente de la revisión del dueño).
+1. ~~«Su música» no tiene contenido en Producción.~~ **Resuelto el 07/12:** Interestelar
+   publicado con una revisión (migración `033`); procedimiento en
+   [`SU-MUSICA-CARGA.md`](SU-MUSICA-CARGA.md). Con un solo álbum, la sección se ve en pocas fichas.
 2. ~~La migración `032` no está aplicada en Producción.~~ **Resuelto:** aplicada el 05/12/2026 a las
    23:08 UTC con autorización del dueño (ver §3.1). El interruptor sigue en `false`.
 3. **No hay teléfono conectado.** Ninguna prueba de §5 está hecha en un teléfono.
@@ -148,28 +147,40 @@ y SQL local) y en la inspección del APK.
 
 ## 6. Versión y notas
 
-- **Propuesta:** `versionCode 6`, `versionName 1.4.0` (MINOR). Ninguna rama del repo pasó de 5;
-  el último publicado es `5 (1.3.0)` (informado por el dueño, 03/11). **Confirmar en Play
-  Console que el mayor subido sigue siendo 5** antes del AAB.
-- `applicationId ar.yump.app` y firma de subida sin cambios para el AAB.
-- **Notas (es-419):**
-  > ¡Llegó Yump Play! Juegos de cine y series: jugá Trivia Yump, subí en el ranking, armá torneos
-  > con tus amigos y guardá tus premios en Mi vitrina.
-  > Novedades en las fichas: «¿Sabías que?» con curiosidades y «Su música» con bandas sonoras y
-  > canciones para escuchar en Spotify o YouTube Music.
-  > Buscador más inteligente: encuentra aunque escribas con errores y te sugiere lo que quisiste decir.
-  > Inicio y «Elegidas para vos» más rápidos.
+- **`versionCode 6`, `versionName 1.4.0`** (MINOR). Comprobado por Claude en Play Console el
+  07/12/2026 (sólo lectura): «Todos los app bundles» lista 5 versiones (1 a 5) en todos los
+  canales; la mayor es `5 (1.3.0)`.
+- `applicationId ar.yump.app` y firma de subida sin cambios.
+- **Notas de la versión para Google Play (es-419, 416 caracteres, tope 500):**
 
-  Si «Su música» no tiene contenido al publicar, quitar su mención.
+  ```
+  ¡Llegó Yump Play! Jugá Trivia Yump, subí en el ranking, sumate a torneos e invitá a tus amigos, y guardá tus premios en Mi vitrina.
+  Fichas con más para descubrir: «¿Sabías que?» con curiosidades y «Su música» con la banda sonora para escuchar en Spotify o YouTube Music.
+  Buscador mejorado: primero los títulos, y si escribís con algún error te sugiere lo que quisiste decir.
+  Inicio y «Elegidas para vos» más rápidos.
+  ```
 
-## 7. AAB definitivo (después de la aprobación)
+  Si se publica antes de encender el popup, las notas siguen valiendo: Yump Play ya está abierto
+  al público y se entra desde el banner del Home.
 
-1. Dueño: confirma el mayor `versionCode` en Play Console.
-2. `node scripts/build-capacitor.mjs --release --api-base=https://app.yump.ar` (**sin**
-   `--presentacion-prueba`), `cap sync android`, `./gradlew :app:bundleRelease` (sin
-   `-PcompilacionPrueba`), con el JBR 21 y las copias temporales de `.env.local` y
-   `keystore.properties` (borradas al terminar). `verificarNoEsPrueba` falla si queda algo de la
-   prueba.
-3. Controles del artefacto como en el AAB 5 (firma, versión, destino, sin configuración de pruebas,
-   sin `COMPILACION-DE-PRUEBA.txt`). Copia en `releases/Yump-1.4.0-vc6.aab`.
-4. Merge de `release/1.4.0` (sólo la versión) cuando el dueño lo indique. No se sube nada a Play.
+## 7. AAB definitivo — GENERADO el 07/12/2026 (sin subir a Play)
+
+- **Archivo:** `D:\DESARROLLO\stream central\releases\Yump-1.4.0-vc6.aab`, 9.114.812 bytes.
+- **SHA-256:** `24df942b34d4a5421f23c944584041ca88eecef9e0ce9f0f32c2af2a492d0e52`.
+- **Commit:** `b8e2bdc` (rama `release/1.4.0` = `main` `527961e` + versión 6/1.4.0).
+- **Cómo se compiló:** `node scripts/build-capacitor.mjs --release --api-base=https://app.yump.ar`
+  (sin `--presentacion-prueba`), `npx cap sync android`, `./gradlew :app:bundleRelease` (sin
+  `-PcompilacionPrueba`) con el JBR 21; `.env.local` y `keystore.properties` copiados sin abrirse
+  y borrados al terminar. `verificarNoEsPrueba`: «el paquete web no es el de prueba».
+- **Controles:** firma de subida `2D:18:A7:…:95:AE` (`jar verified.`); `ar.yump.app`,
+  `versionCode 6`, `versionName 1.4.0`, nombre Yump; sin `debuggable`/`usesCleartextTraffic`;
+  Meta activado por defecto y desactivable (la elección guardada se respeta); popup sin modo
+  revisión (obedece a `juegos_presentaciones.activa` y al registro de vistas); sin secretos,
+  `.env`, source maps, keystores, URLs locales de configuración, Previews ni herramientas de
+  revisión local. Detalle en `ESTADO.md` (07/12, tarde).
+- **La configuración de «Yump prueba»** (nombre, `.prueba`, modo revisión del popup, Meta apagado)
+  sólo existe con las banderas de la compilación de prueba; no está en el AAB y
+  `verificarNoEsPrueba` impide que llegue a uno. El mecanismo queda para futuras pruebas.
+- **Pendiente (dueño):** subir el AAB en Play Console con las notas de §6, revisar la Seguridad de
+  los datos y coordinar el encendido del popup (`update juegos_presentaciones set activa = true,
+  actualizado_en = now() where clave = 'yump-play-1.4';`, recién con la versión publicada).
