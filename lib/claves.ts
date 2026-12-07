@@ -68,6 +68,12 @@ const marcar = (s: string) => s as ClaveLocalizada;
  * `v9`: 8 supresiones nuevas de Disney+ AR (2026-12-03; Jurassic Park I-III,
  * Jurassic World, Casper, Mascotas 1-2, Déjame salir). Sube con `d2`.
  *
+ * `v10`: piso de descubrimientos en los rieles de género (lib/descubrimientos.ts).
+ * Un `v9` cacheado traería la composición anterior hasta 36 h (último bueno).
+ * El interruptor `RIELES_DESCUBRIMIENTOS=0` NO entra en la clave: igual que
+ * `EJES_RIELES`, rige en el deployment siguiente y lo ya cacheado se sirve
+ * hasta que vence.
+ *
  * Etapa 2 (#17): las CINCO familias del Home la comparten —fresca, último
  * bueno, generación, degradado compartido y turno—, porque el último bueno y el
  * degradado son el MISMO contrato de payload que la fresca. Subirla las
@@ -79,7 +85,7 @@ const marcar = (s: string) => s as ClaveLocalizada;
 export const VERSION_HOME: number =
   process.env.YUMP_BANCO === "1" && /^\d+$/.test(process.env.YUMP_BANCO_VERSION_HOME ?? "")
     ? Number(process.env.YUMP_BANCO_VERSION_HOME)
-    : 9;
+    : 10;
 
 /**
  * La versión de las PLATAFORMAS RESUELTAS que viaja en cuatro familias: card,

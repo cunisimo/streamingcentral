@@ -16,6 +16,33 @@ debajo de "Antecedentes anteriores al 09/09/2026" es histórico. Categorías de 
 pública de deployments de GitHub, estado `success`), **dueño** (informado por
 el dueño), **Producción** (comprobado contra `app.yump.ar`).
 
+**Piso de descubrimientos en los rieles de género — IMPLEMENTADO EN RAMA, SIN
+PUSH NI DEPLOY (05/12/2026; rama `feat/rieles-descubrimientos` desde
+`origin/main` = `adbbdbb`, worktree `wt-rieles-descubrimientos`).** Pedido del
+dueño (opción C, elegida tras la medición previa): cada riel completo de 20
+garantiza 6 descubrimientos; el que ya tiene 6 no se toca. Definición, reglas
+y kill switch `RIELES_DESCUBRIMIENTOS=0` en `CLAUDE.md`; sube `VERSION_HOME` a
+**10**. **Verificado (Git local):** tests escritos antes del código
+(`lib/descubrimientos.test.ts`, `lib/descubrimientos-cableado.test.ts`), suite
+completa verde y `tsc` limpio. **Medido (local, caché en memoria, n,d,m, 7
+fechas, variantes alternadas):** descubrimientos 5,7 → 6,7 de 20; **79 de 84
+riel-día llegan al piso** y los otros 5 no tienen suficientes candidatos
+válidos (se completan con normales, sin huecos). "Descubrimiento" = menos
+popular, no mejor valorado. El interruptor no entra en la clave del Home: no
+es instantáneo (hasta 6 h por combinación cacheada, ver la medición). Con el
+interruptor apagado los 84 rieles son idénticos al
+código anterior; 0 rieles con ≥ 6 cambiaron; +8,9 enriquecidos por Home y 0
+`discover` extra (`docs/medidas/2026-12-05-rieles-descubrimientos.md`). **No
+probado:** Producción, Preview, tiempos, otras combinaciones de plataformas.
+**Fuera de este cambio:** superhéroes y Terror dentro de Acción (informados en
+la medición, sin tocar reglas); los topes 2000/700 tampoco se cambian. Los 5
+riel-día que no llegan a 6 (Acción y Drama · series en `taquilla`) son límite
+de la definición, no del presupuesto. **Pendiente antes de integrar:** revisión
+visual en una Preview aislada del Redis de Producción, incluida la muestra
+preservada de Drama · series con títulos de 10-29 votos (en la medición).
+**Siguiente paso:** esa revisión visual; sin push, merge ni deploy hasta que el
+dueño lo pida.
+
 **Mantenimiento de diciembre de la ruleta — fase LOCAL (02/12/2026; rama
 `maint/ruleta-diciembre-2026` desde `origin/main` = `e4f4abc`, worktree
 `wt-ruleta-diciembre`; la fase local se hizo con CERO llamadas a TMDB,

@@ -113,7 +113,9 @@ test("Home: la ventana del riel Y la página extra llevan la misma exclusión y 
   assert.ok(m, "no se encontró genreRail");
   assert.match(m![0], /const sinRiel = excluidosDelRiel\(genre, tipo\);/);
   assert.match(m![0], /filtrarRiel\(genre, tipo,\s*await categoryCandidates\(\{[\s\S]*?sinGeneros: sinRiel/);
-  assert.match(m![0], /armarRiel\([\s\S]*?filtrarRiel\(genre, tipo, candidatos\)/);
+  // La ventana filtrada se nombra (`ventana`) porque también la usa la
+  // clasificación de descubrimientos; es la misma que recibe `armarRiel`.
+  assert.match(m![0], /const ventana = filtrarRiel\(genre, tipo, candidatos\);[\s\S]*?armarRiel\([^)]*?\bventana\b/);
 });
 
 test("Home: subir VERSION_HOME invalida los payloads y últimos buenos que traían It 2", () => {

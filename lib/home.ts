@@ -61,6 +61,11 @@ import { metricasIdiomaActuales, withMetricasIdioma } from "./idioma";
 import { anotar, lineaHome } from "./metricas";
 import { conRegistroDeEjes, type Eje } from "./pools";
 import {
+  aplicarPisoDescubrimientos, cfgDescubrimientos, contarSupervivencia, descubrimientosActivos,
+  idsDescubrimiento, pisoDescubrimientos, supervivenciaVacia, type Supervivencia,
+} from "./descubrimientos";
+import { hoyAR } from "./fecha";
+import {
   MINISERIES_KEY, MINISERIES_LISTA_HREF, MINISERIES_PISO, MINISERIES_TITULO, alcanzaElPiso,
   consultaMiniseries, rielMiniseriesActivo, soloMiniseries,
 } from "./miniseries";
@@ -146,7 +151,15 @@ const vacioDeSuperficie = {
 // varios requests en la misma instancia y un contador global mezclaría los
 // números de todos (el mismo motivo por el que las métricas de cache y el
 // registro de ejes usan AsyncLocalStorage).
-interface GastoRiel { vueltas: number; pagados: number }
+interface GastoRiel {
+  vueltas: number;
+  pagados: number;
+  // Sólo en los rieles de género (piso de descubrimientos, lib/descubrimientos.ts).
+  // `antes`: descubrimientos con el armado de siempre; `agregados`: los que sumó
+  // el piso; `pagadosPiso`: enriquecidos extra que costó; `sup`: cuántos
+  // normales y descubrimientos pagados sobrevivieron al filtro de plataformas.
+  desc?: { antes: number; agregados: number; pagadosPiso: number; sup: Supervivencia };
+}
 
 async function safe<T>(c: Contador, etiqueta: string, vacio: T, fn: () => Promise<T>): Promise<T> {
   try {
@@ -234,9 +247,14 @@ function mismaSaga(a: string, b: string): boolean {
 
 // Devuelve el predicado de `take` que aplica el tope. Tiene estado: cuenta lo
 // que va aceptando a lo largo de las vueltas del riel.
-function topeDeSagas(tope = TOPE_SAGA) {
+//
+// `liberar` deshace la cuenta de un título ya aceptado. La usa el piso de
+// descubrimientos cuando reemplaza un normal: sin ella, el lugar que deja un
+// Spider-Man seguiría contando y el tope quedaría más estricto que 2.
+type TopeSagas = ((t: UITitle) => boolean) & { liberar: (t: UITitle) => void };
+function topeDeSagas(tope = TOPE_SAGA): TopeSagas {
   const vistas: { clave: string; n: number }[] = [];
-  return (t: UITitle) => {
+  const admite = (t: UITitle) => {
     const clave = claveSaga(t.title);
     if (!clave) return true;
     const saga = vistas.find((v) => mismaSaga(v.clave, clave));
@@ -245,6 +263,14 @@ function topeDeSagas(tope = TOPE_SAGA) {
     saga.n++;
     return true;
   };
+  const liberar = (t: UITitle) => {
+    const clave = claveSaga(t.title);
+    if (!clave) return;
+    const i = vistas.findIndex((v) => mismaSaga(v.clave, clave));
+    if (i < 0) return;
+    if (--vistas[i].n <= 0) vistas.splice(i, 1);
+  };
+  return Object.assign(admite, { liberar });
 }
 
 // --- Etapa: Source (con buffer y relleno) ------------------------------------
@@ -311,11 +337,19 @@ const SUPERFICIE_RIEL = "riel";
 //
 // `etiqueta` es lo que desplaza la semilla de la mezcla. Para los géneros sigue
 // siendo el slug, así que el Home de siempre no se mueve ni un título.
+//
+// `desc` (sólo rieles de género): los ids que son descubrimiento en este pool y
+// el piso. Con `activo: false` sólo cuenta, no toca la composición — es el
+// interruptor `RIELES_DESCUBRIMIENTOS=0`, y los contadores siguen saliendo para
+// poder comparar.
 async function armarRiel(
   c: Contador, etiqueta: string, tipo: MediaType, providers: PlatformCode[], used: Set<string>,
-  candidatos: RawTitle[], admite: ((t: UITitle) => boolean) | undefined,
+  candidatos: RawTitle[], admite: ((t: UITitle) => boolean) | TopeSagas | undefined,
   limite: number, pedirPaginaExtra: () => Promise<RawTitle[]>,
+  desc?: { ids: Set<number>; piso: number; activo: boolean },
 ): Promise<{ items: UITitle[]; gasto: GastoRiel }> {
+  const esDesc = (t: { id: number }) => !!desc?.ids.has(t.id);
+  const sup = supervivenciaVacia();
   const out: UITitle[] = [];
   let pagados = 0;
   // Mezcla determinística del día: sin esto el riel se lleva siempre los 20
@@ -357,15 +391,46 @@ async function armarRiel(
     pagados += tanda.length;
     const enriquecidos = await safe(c, `${etiqueta} enrich`, [] as UITitle[], () =>
       enrichRaw(tanda, tipo, providers));
+    if (desc) contarSupervivencia(tanda, enriquecidos, esDesc, sup);
     out.push(...take(enriquecidos, used, faltan, admite));
     if (!pool.length && pedidaExtra) break;
   }
-  return { items: out, gasto: { vueltas, pagados } };
+  if (!desc) return { items: out, gasto: { vueltas, pagados } };
+
+  // --- Piso de descubrimientos (lib/descubrimientos.ts) ---------------------
+  // Sólo reusa lo que quedó del pool del riel, en el orden de la mezcla del
+  // día: ninguna página nueva de discover. Lo único que cuesta es enriquecer
+  // los descubrimientos que hacen falta (con el mismo margen del 40%).
+  const antes = out.filter(esDesc).length;
+  const faltanDesc = desc.piso - antes;
+  let items = out;
+  let agregados = 0;
+  let pagadosPiso = 0;
+  if (desc.activo && faltanDesc > 0 && out.length) {
+    const extraRaw = pool.filter((r) => esDesc(r) && !used.has(rawKey(r, tipo)))
+      .slice(0, Math.ceil(faltanDesc * 1.4));
+    if (extraRaw.length) {
+      pagadosPiso = extraRaw.length;
+      const extra = await safe(c, `${etiqueta} enrich piso`, [] as UITitle[], () =>
+        enrichRaw(extraRaw, tipo, providers));
+      contarSupervivencia(extraRaw, extra, esDesc, sup);
+      const r = aplicarPisoDescubrimientos({
+        items: out, extra, piso: desc.piso, esDesc, clave: keyOf, used,
+        admite, liberar: admite && "liberar" in admite ? admite.liberar : undefined,
+      });
+      items = r.items;
+      agregados = r.agregados;
+    }
+  }
+  return {
+    items,
+    gasto: { vueltas, pagados: pagados + pagadosPiso, desc: { antes, agregados, pagadosPiso, sup } },
+  };
 }
 
 function genreRail(
   c: Contador, genre: string, tipo: MediaType, providers: PlatformCode[], used: Set<string>,
-  candidatos: RawTitle[], admite: (t: UITitle) => boolean,
+  candidatos: RawTitle[], admite: TopeSagas,
   desde = 1, eje: Eje | null = null,
 ): Promise<{ items: UITitle[]; gasto: GastoRiel }> {
   // La página extra es la SIGUIENTE a la ventana que ya se pidió, y se pide una
@@ -392,8 +457,15 @@ function genreRail(
         // además así no se vuelve a correr la verificación del guard.
         ...(eje ? { superficie: SUPERFICIE_RIEL, ejeFijo: eje } : {}),
       })));
+  // Descubrimientos: se clasifican sobre la ventana YA filtrada por las
+  // exclusiones del riel, que es el pool real de este riel hoy. La página extra
+  // de fallback no se clasifica (sus títulos cuentan como normales). La fecha es
+  // `hoyAR()`, así que con `YUMP_FECHA` la clasificación también queda clavada.
+  const ventana = filtrarRiel(genre, tipo, candidatos);
+  const ids = idsDescubrimiento(ventana, tipo, hoyAR(), cfgDescubrimientos());
   return armarRiel(
-    c, genre, tipo, providers, used, filtrarRiel(genre, tipo, candidatos), admite, VISIBLE_CARDS, pedirExtra,
+    c, genre, tipo, providers, used, ventana, admite, VISIBLE_CARDS, pedirExtra,
+    { ids, piso: pisoDescubrimientos(VISIBLE_CARDS), activo: descubrimientosActivos() },
   );
 }
 
@@ -555,6 +627,7 @@ export async function composeHome(opts: {
   //    primero, así que Sci-fi ve lo que Acción no usó.
   const generos: HomeRail[] = [];
   const gasto: string[] = [];
+  const descub: string[] = [];
   const admiteSaga = topeDeSagas();
   for (let i = 0; i < generosTipo.length; i++) {
     const { g, tipo } = generosTipo[i];
@@ -564,6 +637,14 @@ export async function composeHome(opts: {
       fuente.startPage, fuente.eje,
     );
     gasto.push(`${g}=${riel.gasto.vueltas}v/${riel.gasto.pagados}`);
+    const d = riel.gasto.desc;
+    // `accion/movie=3+3/20 piso=9 n=20/24 d=7/8`: 3 descubrimientos del armado
+    // de siempre + 3 del piso, de 20 tarjetas; el piso pagó 9 enriquecidos; de
+    // los normales pagados sobrevivieron 20 de 24 y de los descubrimientos 7 de 8.
+    if (d) {
+      descub.push(`${g}/${tipo}=${d.antes}+${d.agregados}/${riel.items.length} piso=${d.pagadosPiso} ` +
+        `n=${d.sup.normal.sobreviven}/${d.sup.normal.pagados} d=${d.sup.desc.sobreviven}/${d.sup.desc.pagados}`);
+    }
     generos.push({
       key: `genre:${g}`,
       genre: g,
@@ -652,6 +733,7 @@ export async function composeHome(opts: {
   // Vueltas y títulos enriquecidos por riel. Es el dato con el que se calibra
   // MAX_VUELTAS, y el único que distingue "el tope me cortó" de "llené y salí".
   console.log(`[home] VUELTAS ${gasto.join(" ")} (tope ${MAX_VUELTAS})`);
+  console.log(`[home] DESCUBRIMIENTOS ${descubrimientosActivos() ? "piso" : "apagado"} ${descub.join(" ")}`);
   if (c.fallos) console.error(`[home] payload degradado: ${c.fallos} fuente(s) caída(s)`);
 
   // Un fallo de la reparación de idioma degrada el payload IGUAL que una fuente

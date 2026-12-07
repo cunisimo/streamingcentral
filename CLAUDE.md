@@ -499,6 +499,31 @@ directas, sin relleno, con las limitaciones reales marcadas antes de codear
   ser la página siguiente de la MISMA receta. Con `hondo`, que arranca en la 4,
   la ventana ya trajo 4-6 y la extra es la 7 — pedir la 4 fija le habría dado lo
   que ya tenía, y justo al riel más profundo, que es el único que la necesita.
+- **Piso de descubrimientos en los rieles de género: 6 de cada 20**
+  (`lib/descubrimientos.ts`, puro; cableado en `armarRiel`/`genreRail`). Estado
+  de despliegue en `docs/ESTADO.md`. **Descubrimiento** = contra el pool del
+  propio riel ese día: no es estreno (≥ 365 días), está en el 40% con menos
+  `vote_count` de los no estrenos y no pasa un tope ABSOLUTO (2000 votos en
+  películas, 700 en series; configurables con `DESCUBRIMIENTOS_TOPE_PELICULAS` /
+  `DESCUBRIMIENTOS_TOPE_SERIES`). Nunca mira `vote_average`: **descubrimiento
+  = menos popular, no mejor valorado**. Sin el tope, en
+  `taquilla`/`top` contaba Superman (5852 votos). **El riel se arma igual que
+  siempre; si quedó con menos de 6, se reemplazan los ÚLTIMOS normales en su
+  lugar** por descubrimientos del resto del pool (ninguna página nueva; sólo
+  enriquecer los que hacen falta: +8,9 por Home en promedio). Con 6 o más no se
+  toca. 🔴 **El normal reemplazado sigue reservado en `used`**: liberarlo hacía
+  que un riel de abajo lo tomara y cambiara aunque ya tuviera sus 6 (medido).
+  Sólo se libera su cuenta de saga (`topeDeSagas().liberar`). Si el pool no
+  tiene más descubrimientos, queda con lo normal: nunca hay huecos (Acción en
+  `taquilla` y Drama · series en `taquilla` no llegan). **No es un tope**: un
+  riel puede tener más de 6 por azar de la mezcla. Medido: 79 de 84 riel-día
+  llegan a 6. Kill switch **`RIELES_DESCUBRIMIENTOS=0`**, que **no entra en la
+  clave del Home**: rige en el deployment siguiente, y cada Home fresco ya
+  cacheado sigue saliendo con la composición anterior hasta que vence (6 h) o
+  cambia el día; después puede salir una vez más el último bueno mientras se
+  recompone. No es instantáneo. Contadores en el log `[home] DESCUBRIMIENTOS`.
+  Medición: `docs/medidas/2026-12-05-rieles-descubrimientos.md`. **No resuelve**
+  la concentración de superhéroes en Acción ni el Terror dentro de Acción.
 - **Un eje que no puede llenar no se usa** (`candidatosConEje` en `lib/pools.ts`).
   Los cinco ejes se calibraron contra superficies grandes, donde siempre hay
   material. En una angosta no: "Contacto extraterrestre" tiene 19 títulos en
