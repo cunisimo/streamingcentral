@@ -1120,8 +1120,21 @@ Sigue sólo en local (migraciones 026 y 027 sin aplicar en Producción).
 código de `b8e2bdc`, Yump Play y el SDK de Meta incluidos. Todo lo nuevo cae en tipos ya declarados:
 la trivia, el ranking y los premios en «Otras acciones» (Google pone *gameplay* como ejemplo); el
 nombre del torneo en «Otro contenido generado por usuarios»; los enlaces de «Su música» son
-iniciados por el usuario. El formulario no se modificó ni se envió, y no se revisó si hay un
-borrador en Play Console. Detalle en [`PLAY-STORE.md`](PLAY-STORE.md) §2.i.
+iniciados por el usuario. El formulario no se modificó ni se envió.
+**Segunda pasada (mismo día):**
+- **Formulario en Play Console** leído sin guardar: coincide con la ficha pública, más «Otra
+  información» (contraseña, temporal). Sin borrador ni cambios sin enviar.
+- **Corrección del fundamento de los rankings:** no se apoya en una excepción. Para Google un
+  tercero es una organización, así que mostrar el nombre a otros jugadores no es compartir.
+- **Diferencias reales, fuera del formulario:**
+  1. el ranking mensual no avisa antes de competir que el «Nombre para mostrar», el avatar y los
+     resultados quedan visibles para cualquiera (los torneos sí avisan);
+  2. la política de privacidad (30/10) no cubre Yump Play y contradice el ranking en el nombre y
+     en la visibilidad;
+  3. ni la política ni `yump.ar/eliminar-cuenta` nombran los datos de juego ni los resultados que
+     quedan desvinculados.
+- **Pendiente (dueño):** decidir el aviso y actualizar las dos páginas antes de publicar 1.4.0.
+Detalle en [`PLAY-STORE.md`](PLAY-STORE.md) §2.i.
 
 **07/12 (tarde): AAB DEFINITIVO `6 (1.4.0)` GENERADO Y FIRMADO — SIN SUBIR A PLAY** (autorizado por
 el dueño tras aprobar la prueba del APK, popup compacto y «Su música» incluidos; detalle en

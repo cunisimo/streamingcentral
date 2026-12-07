@@ -790,11 +790,23 @@ consentimiento previo ni acredita cumplimiento legal. El dueño informó el 05/1
 que `5 (1.3.0)` está publicada; Claude no vio Play Console ni estas
 declaraciones.
 
-### 2.i ✅ Revisión para el AAB 6 (1.4.0), 07/12/2026: SIN CAMBIOS NECESARIOS
+### 2.i Revisión para el AAB 6 (1.4.0), 07/12/2026: formulario sin cambios; aviso y política pendientes
 
 Claude leyó, sin modificar nada, la declaración **publicada** en la ficha pública de Play
 (`play.google.com/store/apps/datasafety?id=ar.yump.app`) y la comparó con el código de `b8e2bdc`.
-No se revisó si hay un borrador sin enviar dentro de Play Console.
+
+**Formulario en Play Console** (revisado el mismo día; se avanzó con «Siguiente», se abrió cada
+tipo de dato y se cerró sin guardar; «Guardar borrador» estuvo desactivado todo el tiempo):
+- **No hay borrador pendiente.** «Contenido de la aplicación» dice «Ya estás al día» y el
+  «Resumen de publicación» no lista cambios sin enviar (última publicación: 03/11/2026).
+- **Paso 2:**
+  - recoge datos: Sí; cifrado en tránsito: Sí;
+  - creación de cuenta: «Nombre de usuario y contraseña»;
+  - URL de eliminación de cuenta y URL de borrado parcial: `https://yump.ar/eliminar-cuenta/`.
+- **Pasos 3 y 4:** coinciden con la ficha pública. Además está declarada **Otra información**
+  (la contraseña al dar de baja la cuenta: recogida, procesada de forma temporal, opcional,
+  Administración de la cuenta), que la ficha pública no muestra. Ningún otro tipo está marcado
+  como procesado de forma temporal.
 
 **Declaración publicada:**
 - **Compartido:** IDs del dispositivo y Interacciones en la app, para Estadísticas y Publicidad o
@@ -820,9 +832,22 @@ No se revisó si hay un borrador sin enviar dentro de Play Console.
   usuarios**, ya declarado.
 - **Participación en torneos y marca de «popup visto»**, ligadas a la cuenta: entran en
   **Otras acciones** e **Interacciones en la app**, ya declarados.
-- **Nombre y avatar en el ranking y los torneos:** se muestran a otros usuarios de Yump, que no son
-  un tercero según la definición de Google. Ya están declarados (Nombre; el avatar dentro de
-  Otras acciones).
+- **Nombre y avatar en el ranking y los torneos** (CORREGIDO el 07/12). El fundamento NO es una
+  excepción de Google. Mostrarlos a otras personas no es «compartir», porque la guía define a un
+  tercero como *"any organization other than the first party or its service providers"*, y un
+  jugador no es una organización. La guía no menciona perfiles públicos ni rankings. El dato ya
+  está declarado como recogido (Nombre; el avatar dentro de Otras acciones). La excepción por
+  acción iniciada por el usuario (*"where the user reasonably expects the data to be shared"*) o
+  por *"prominent in-app disclosure and consent"* sólo haría falta si fuera compartir con un
+  tercero.
+  **Lo que ve el jugador antes de competir:**
+  - **Torneos:** sí hay aviso, en la invitación y antes de aceptar: «Los demás ven tu nombre, tu
+    avatar y tus resultados del torneo» (`InvitacionPantalla.tsx`). Unirse es una acción
+    explícita.
+  - **Ranking mensual:** **no hay aviso.** La primera partida competitiva con sesión entra sola
+    al ranking. La portada sólo dice «Jugando como invitado no aparecés en el ranking». El ranking
+    usa `profiles.display_name` («Nombre para mostrar» del registro, que no avisa que será
+    público) y `trivia_ranking` se puede leer sin sesión (`anon`).
 - **«Su música»** (enlaces a Spotify y YouTube Music), las fuentes de **«¿Sabías que?»** e
   **«Invitar a alguien»** por WhatsApp: son transferencias iniciadas por el usuario. La app no
   carga contenido de esos dominios.
@@ -831,9 +856,21 @@ No se revisó si hay un borrador sin enviar dentro de Play Console.
   rankings finales y premios conservan la fila sin `user_id` (anonimizada) y el ranking muestra
   «cuenta eliminada».
 
-**Conclusión:** la declaración publicada cubre 1.4.0. Google exige actualizarla sólo cuando hay
-cambios relevantes en las prácticas de datos, y ninguno de estos agrega un tipo de dato, un
-destinatario o una finalidad.
+**Conclusión:** el formulario de Seguridad de los datos cubre 1.4.0 y no necesita cambios. Las
+diferencias reales están **fuera del formulario**:
+1. **Ranking mensual sin aviso previo** (ver arriba).
+2. **Política de privacidad** (`yump.ar/privacidad`, actualizada el 30/10/2026):
+   - no menciona partidas, respuestas y tiempos, el ranking, los premios, los torneos (nombre,
+     participación, clasificación) ni Yump Play;
+   - **contradice** el ranking: dice que las funciones de comunidad no toman el nombre privado de
+     la cuenta y que lo comunitario lo ven usuarios con sesión, pero el ranking muestra el
+     «Nombre para mostrar» y cualquiera puede verlo;
+   - la conservación (§14: «registros históricos de participación… desvinculados») es genérica y
+     no nombra los rankings cerrados ni los premios que quedan como «Cuenta eliminada»;
+   - el apartado de eliminación (§15) no menciona los datos de juego.
+3. **`yump.ar/eliminar-cuenta`** (30/10/2026): la lista de lo que se elimina no menciona los
+   datos de juego. La ayuda de Google sobre borrado de cuentas pide informar la conservación de
+   datos, *"for example, within your privacy policy"*.
 
 ## 3. Eliminación de cuenta
 
