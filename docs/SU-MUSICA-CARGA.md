@@ -67,8 +67,10 @@ Reunidos por Claude desde las páginas públicas de Spotify, YouTube Music, Musi
 Wikipedia, y comprobados por oEmbed (títulos y canal «Hans Zimmer - Topic»). **Estado en Producción:
 paso 1 HECHO el 07/12/2026 a las 19:04 UTC** (Claude, autorizado por el dueño): álbum en
 `borrador`, 3 canciones sin fechas de verificación, vínculo `publicado = false`; la RPC de la ficha
-devuelve 0 filas (no se ve). Enlaces recomprobados por oEmbed ese día. **Pendientes:** primera
-revisión del dueño (paso 2) y segunda revisión en otro momento (paso 3). Vista previa en la base local descartable
+devuelve 0 filas (no se ve). Enlaces recomprobados por oEmbed ese día. **Paso 2 HECHO el
+07/12/2026 a las 19:24 UTC**: el dueño revisó los 8 enlaces («todos OK»); fechas de verificación
+del álbum y de las 3 canciones en 2026-12-07 y `primera_revision_en` registrada. Sigue en
+`borrador` y sin publicar (RPC 0 filas). **Pendiente:** segunda revisión en otro momento (paso 3). Vista previa en la base local descartable
 (`yump-musica-cp2`): la ficha muestra la tarjeta y los 8 botones abren lo correcto
 (captura `docs/medidas/2026-12-05-lanzamiento-1.4/su-musica-interestelar-real.jpg`).
 
@@ -125,7 +127,7 @@ select 157336, 'movie', a.id, 'oficial', 0, false from a;
 commit;
 ```
 
-### 5.2 Paso 2 — primera revisión (después de abrir los 8 enlaces)
+### 5.2 Paso 2 — primera revisión (después de abrir los 8 enlaces) — HECHO el 07/12/2026
 
 ```sql
 begin;
