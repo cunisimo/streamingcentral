@@ -186,6 +186,8 @@ y SQL local) y en la inspección del APK.
 - **La configuración de «Yump prueba»** (nombre, `.prueba`, modo revisión del popup, Meta apagado)
   sólo existe con las banderas de la compilación de prueba; no está en el AAB y
   `verificarNoEsPrueba` impide que llegue a uno. El mecanismo queda para futuras pruebas.
+- **Confirmado el 08/12** (SHA-256 recalculado, igual al esperado por el dueño; no se regeneró). El
+  mismo aviso está publicado en `app.yump.ar` desde el merge `16d7581`.
 - **Pendiente (dueño):** subir el AAB en Play Console con las notas de §6, revisar la Seguridad de
   los datos y coordinar el encendido del popup (`update juegos_presentaciones set activa = true,
   actualizado_en = now() where clave = 'yump-play-1.4';`, recién con la versión publicada).
