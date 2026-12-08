@@ -1,6 +1,6 @@
 # Estado de Yump
 
-> **Estado canónico. Actualizado el 7 de diciembre de 2026.**
+> **Estado canónico. Actualizado el 8 de diciembre de 2026.**
 > Leer este bloque antes de los antecedentes históricos. Arquitectura y reglas:
 > [`CLAUDE.md`](../CLAUDE.md). Problemas históricos: [`ISSUES.md`](ISSUES.md).
 > No duplicar este estado en otros manuales: enlazarlo.
@@ -16,9 +16,26 @@ debajo de "Antecedentes anteriores al 09/09/2026" es histórico. Categorías de 
 pública de deployments de GitHub, estado `success`), **dueño** (informado por
 el dueño), **Producción** (comprobado contra `app.yump.ar`).
 
-**Piso de descubrimientos en los rieles de género — IMPLEMENTADO EN RAMA, SIN
-PUSH NI DEPLOY (05/12/2026; rama `feat/rieles-descubrimientos` desde
-`origin/main` = `adbbdbb`, rebasada el 07/12 sin conflictos sobre `03ba17a`; worktree `wt-rieles-descubrimientos`).** Pedido del
+**Piso de descubrimientos en los rieles de género — EN PRODUCCIÓN desde el
+08/12/2026.** **Git:** integrado en `main` por fast-forward en `1396e4c`
+(`03ba17a..1396e4c`: `24fcb0d` código + `1396e4c` docs), sin force y **sin
+Preview** por decisión del dueño (la rama remota provisional se creó apuntando
+a `main` y se borró después). **Deploy:** Vercel Production
+`dpl_CJi6LFxcLCDuCqB3qNpTSZfL3d7k`, `success` (12:33:53 UTC). Antes de integrar:
+157 tests focalizados, suite completa (2906 pass, 0 fail), `tsc` y
+`npm run build` en verde; diff limitado a 14 archivos. **Producción (sólo
+lecturas, n,d,m, toggles por defecto):** `/api/health` 200 con `cache: redis`,
+lectura y escritura OK, 0 respuestas 429 y 0 pausas; Home 200, no degradado,
+`fallos` 0, todos los rieles de género con 20 títulos y **0 duplicados** en el
+Home; el primer armado `v10` compuso en 13,5 s con 267 llamadas a TMDB (0
+fallidas) y quedó publicado en Redis (las visitas siguientes, `HIT`); el log
+`[home] DESCUBRIMIENTOS piso` apareció (Acción · películas 4+2, Comedia 3+3,
+Documental · series 3+3); en 30 min de logs, 0 errores, 0 degradados y 0 429.
+**Visual:** Acción · películas (20 tarjetas; entra *Superman II: El montaje de
+Richard Donner* por el piso) y Drama · series (20 tarjetas, ya tenía sus 6) sin
+errores de consola. **No se tocaron** Supabase, Redis (más allá del uso normal
+de la app), variables de Vercel ni se generó ningún AAB. Historia de la rama
+(05/12, desde `adbbdbb`, rebasada el 07/12 sobre `03ba17a`). Pedido del
 dueño (opción C, elegida tras la medición previa): cada riel completo de 20
 garantiza 6 descubrimientos; el que ya tiene 6 no se toca. Definición, reglas
 y kill switch `RIELES_DESCUBRIMIENTOS=0` en `CLAUDE.md`; sube `VERSION_HOME` a
@@ -33,7 +50,8 @@ es instantáneo (hasta 6 h por combinación cacheada, ver la medición). Con el
 interruptor apagado los 84 rieles son idénticos al
 código anterior; 0 rieles con ≥ 6 cambiaron; +8,9 enriquecidos por Home y 0
 `discover` extra (`docs/medidas/2026-12-05-rieles-descubrimientos.md`). **No
-probado:** Producción, Preview, tiempos, otras combinaciones de plataformas.
+probado:** Preview, tiempos medidos, otras combinaciones de plataformas en
+Producción (sólo n,d,m).
 **Fuera de este cambio:** superhéroes y Terror dentro de Acción (informados en
 la medición, sin tocar reglas); los topes 2000/700 tampoco se cambian.
 **Revisión visual local (07/12, encendido vs apagado, 30/11, 02/12 y 03/12):**
@@ -44,9 +62,10 @@ controla la cantidad de superhéroes** (03/12 subieron de 3 a 4 en Acción ·
 películas): es un problema separado, sin regla ni tarea en esta rama. Los 5
 riel-día que no llegan a 6 (Acción y Drama · series en `taquilla`) son límite
 de la definición, no del presupuesto. La muestra preservada de Drama · series
-no se reprodujo en la revisión (deriva de TMDB). **No probado:** una Preview de
-Vercel (la revisión fue en `next dev` local). **Siguiente paso:** push de la
-rama cuando el dueño lo autorice; sin merge ni deploy hasta que lo pida.
+no se reprodujo en la revisión (deriva de TMDB). **Rollback:**
+`RIELES_DESCUBRIMIENTOS=0` + redeploy (no es instantáneo: ver la medición).
+**Siguiente paso:** ninguno pendiente en esta funcionalidad; los superhéroes en
+Acción quedan como problema aparte.
 
 **Mantenimiento de diciembre de la ruleta — fase LOCAL (02/12/2026; rama
 `maint/ruleta-diciembre-2026` desde `origin/main` = `e4f4abc`, worktree
