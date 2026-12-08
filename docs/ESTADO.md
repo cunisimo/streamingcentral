@@ -1187,7 +1187,30 @@ dueño). Resuelve las tres diferencias de la revisión de Seguridad de los datos
   `sitemap.xml`), armada sobre `yump web nueva`, que era idéntica a lo publicado. **No se publicó ni
   se tocó `yump web nueva`.** Contenido en [`PLAY-STORE.md`](PLAY-STORE.md) §2.i.
 - **Pendiente (dueño):** revisar y subir las dos páginas antes de publicar 1.4.0; subir el AAB; el
-  popup sigue apagado.
+  popup sigue apagado. *(Actualizado el 08/12: ver abajo.)*
+
+**08/12: AVISO DEL RANKING PUBLICADO EN `app.yump.ar` Y AAB CONFIRMADO** (autorizado por el dueño).
+- **Integración:** PR #45 (`9dda97e` + documentación `ba1399d`), merge `16d7581` en `main`. Antes de
+  integrar se revisó el diff: sólo el aviso dentro de «Cómo se juega», el ajuste de «Con tu cuenta»,
+  el test y la documentación. Ningún aviso junto al botón, modal, casilla ni otro paso.
+- **Deploy de Producción comprobado** (Vercel `success` sobre `16d7581`):
+  - `app.yump.ar/jugar/trivia` sirve el fragmento `page-0b6ac6e01ca93c1b.js`, con el aviso y sin el
+    texto anterior («nunca tu correo»);
+  - en el navegador, el acordeón aparece cerrado (`aria-expanded="false"`), el texto no se ve
+    hasta abrirlo y al abrirlo aparece después de «Ranking:».
+  - No probado en teléfono.
+- **AAB definitivo confirmado sin regenerar:** `D:\DESARROLLO\stream central\releases\Yump-1.4.0-vc6.aab`,
+  SHA-256 `50a4669bd76a3db06259114dd89ae5374b32a704f4b4f07aec96b95a07c8f534` (coincide con lo esperado
+  por el dueño). Es el compilado desde `9dda97e`; el código de la app en `16d7581` es el mismo (el
+  merge sólo suma cambios ajenos ya integrados en `main`: piso de descubrimientos, que no viaja en
+  el AAB porque es del servidor). El AAB de `b8e2bdc` (SHA-256 `24df942b…a492d0e52`) quedó
+  **reemplazado** y ya no existe en `releases`.
+- **Páginas `yump.ar/privacidad` y `yump.ar/eliminar-cuenta`:** publicadas por otro chat (informado
+  por el dueño el 08/12; **no verificado por Claude** y sin cambios de esta sesión en `yump.ar`). La
+  carpeta `yump web propuesta 1.4` queda como antecedente: no se comparó con lo publicado.
+- **Sin cambios:** formulario de Seguridad de los datos, Google Play (nada subido) y popup (apagado).
+- **Siguiente paso (dueño):** subir el AAB a Play con las notas de `LANZAMIENTO-1.4.md` §6 y, con
+  la versión publicada, decidir el encendido del popup.
 
 **07/12 (tarde, después): SEGURIDAD DE LOS DATOS REVISADA PARA 1.4.0 — SIN CAMBIOS NECESARIOS**
 (pedido del dueño, sólo lectura). Claude comparó la declaración publicada en la ficha de Play con el

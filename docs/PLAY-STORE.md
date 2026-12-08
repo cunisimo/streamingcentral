@@ -790,7 +790,7 @@ consentimiento previo ni acredita cumplimiento legal. El dueño informó el 05/1
 que `5 (1.3.0)` está publicada; Claude no vio Play Console ni estas
 declaraciones.
 
-### 2.i Revisión para el AAB 6 (1.4.0), 07/12/2026: formulario sin cambios; aviso agregado; política propuesta, sin publicar
+### 2.i Revisión para el AAB 6 (1.4.0), 07/12/2026: formulario sin cambios; aviso publicado; páginas publicadas por otro chat (08/12)
 
 Claude leyó, sin modificar nada, la declaración **publicada** en la ficha pública de Play
 (`play.google.com/store/apps/datasafety?id=ar.yump.app`) y la comparó con el código de `b8e2bdc`.
@@ -878,7 +878,11 @@ diferencias reales están **fuera del formulario**:
 
 **Estado de las tres diferencias (07/12, noche):**
 1. **Aviso:** agregado en la app (ver arriba).
-2. y 3. **Propuesta preparada, SIN PUBLICAR:**
+   **Actualización 08/12:** publicado en `app.yump.ar` (merge `16d7581`, deploy comprobado) y
+   en el AAB definitivo (SHA-256 `50a4669b…c8f534`).
+2. y 3. **Actualización 08/12:** el dueño informó que otro chat ya publicó `yump.ar/privacidad` y
+   `yump.ar/eliminar-cuenta`. Claude no lo verificó ni comparó lo publicado con la propuesta de
+   abajo, que queda como antecedente. **Propuesta preparada el 07/12 (no publicada por esta sesión):**
    - Carpeta `D:\DESARROLLO\stream central\yump web propuesta 1.4\`: `privacidad/index.html`,
      `eliminar-cuenta/index.html` y `sitemap.xml`.
    - Se armó sobre `yump web nueva`, que era byte a byte igual a lo publicado. Esa carpeta no se tocó.
