@@ -1147,6 +1147,29 @@ comprobación final:
 las últimas correcciones, círculo de la llamita incluido, y dio por aprobada la prueba manual.
 Sigue sólo en local (migraciones 026 y 027 sin aplicar en Producción).
 
+**07/12 (noche): AVISO DEL RANKING PÚBLICO Y AAB 1.4.0 REEMPLAZADO — SIN SUBIR A PLAY** (pedido del
+dueño). Resuelve las tres diferencias de la revisión de Seguridad de los datos (entrada siguiente).
+- **Aviso:** «Cómo se juega» (portada de Trivia, acordeón cerrado) suma «Tu nombre de perfil, avatar
+  y resultados serán visibles en el ranking público de Trivia Yump.», después de «Ranking:». La
+  portada no cambia. «Con tu cuenta» conserva «Tu correo nunca se muestra» y ya no repite nombre y
+  avatar. El test de `lib/juegos/navegacion.test.ts` fija el texto y que viva sólo en el acordeón.
+  Commit `9dda97e`.
+- **Corrección de la revisión anterior:** ese acordeón ya decía que el ranking muestra el nombre del
+  perfil y el avatar; faltaba que es público y que incluye los resultados.
+- **Verificado:** `tsc` sin errores; `npm test` 2891 pasan, 0 fallos, 6 omitidos; navegador local
+  con base descartable (`lanzamiento-pruebas`), portada y acordeón abierto en 702 px. **No probado
+  en teléfono.**
+- **AAB reemplazado:** mismo archivo, compilado desde `9dda97e` con el procedimiento de
+  `LANZAMIENTO-1.4.md` §7; SHA-256 `50a4669b…c8f534`. Comparado con el AAB anterior: manifest,
+  `dex`, recursos y certificado iguales; en el paquete web sólo cambia el fragmento de
+  `/jugar/trivia` (el texto y nombres de variables minificadas) y el id de compilación.
+- **Política y eliminación de cuenta:** propuesta lista en
+  `D:\DESARROLLO\stream central\yump web propuesta 1.4\` (`privacidad/`, `eliminar-cuenta/` y
+  `sitemap.xml`), armada sobre `yump web nueva`, que era idéntica a lo publicado. **No se publicó ni
+  se tocó `yump web nueva`.** Contenido en [`PLAY-STORE.md`](PLAY-STORE.md) §2.i.
+- **Pendiente (dueño):** revisar y subir las dos páginas antes de publicar 1.4.0; subir el AAB; el
+  popup sigue apagado.
+
 **07/12 (tarde, después): SEGURIDAD DE LOS DATOS REVISADA PARA 1.4.0 — SIN CAMBIOS NECESARIOS**
 (pedido del dueño, sólo lectura). Claude comparó la declaración publicada en la ficha de Play con el
 código de `b8e2bdc`, Yump Play y el SDK de Meta incluidos. Todo lo nuevo cae en tipos ya declarados:
@@ -1168,7 +1191,9 @@ iniciados por el usuario. El formulario no se modificó ni se envió.
 - **Pendiente (dueño):** decidir el aviso y actualizar las dos páginas antes de publicar 1.4.0.
 Detalle en [`PLAY-STORE.md`](PLAY-STORE.md) §2.i.
 
-**07/12 (tarde): AAB DEFINITIVO `6 (1.4.0)` GENERADO Y FIRMADO — SIN SUBIR A PLAY** (autorizado por
+**07/12 (tarde): AAB DEFINITIVO `6 (1.4.0)` GENERADO Y FIRMADO — SIN SUBIR A PLAY** (🔁 **reemplazado
+esa noche** por el de `9dda97e`, con el aviso del ranking: ver la entrada «07/12 (noche)»; los datos
+de archivo, SHA-256 y commit de abajo son los del primero) (autorizado por
 el dueño tras aprobar la prueba del APK, popup compacto y «Su música» incluidos; detalle en
 [`LANZAMIENTO-1.4.md`](LANZAMIENTO-1.4.md) §7).
 - **versionCode comprobado en Play Console por Claude** (sólo lectura, sesión del dueño): «Todos

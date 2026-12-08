@@ -790,7 +790,7 @@ consentimiento previo ni acredita cumplimiento legal. El dueño informó el 05/1
 que `5 (1.3.0)` está publicada; Claude no vio Play Console ni estas
 declaraciones.
 
-### 2.i Revisión para el AAB 6 (1.4.0), 07/12/2026: formulario sin cambios; aviso y política pendientes
+### 2.i Revisión para el AAB 6 (1.4.0), 07/12/2026: formulario sin cambios; aviso agregado; política propuesta, sin publicar
 
 Claude leyó, sin modificar nada, la declaración **publicada** en la ficha pública de Play
 (`play.google.com/store/apps/datasafety?id=ar.yump.app`) y la comparó con el código de `b8e2bdc`.
@@ -844,10 +844,14 @@ tipo de dato y se cerró sin guardar; «Guardar borrador» estuvo desactivado to
   - **Torneos:** sí hay aviso, en la invitación y antes de aceptar: «Los demás ven tu nombre, tu
     avatar y tus resultados del torneo» (`InvitacionPantalla.tsx`). Unirse es una acción
     explícita.
-  - **Ranking mensual:** **no hay aviso.** La primera partida competitiva con sesión entra sola
-    al ranking. La portada sólo dice «Jugando como invitado no aparecés en el ranking». El ranking
-    usa `profiles.display_name` («Nombre para mostrar» del registro, que no avisa que será
-    público) y `trivia_ranking` se puede leer sin sesión (`anon`).
+  - **Ranking mensual:** la primera partida competitiva con sesión entra sola al ranking. Usa
+    `profiles.display_name` («Nombre para mostrar» del registro, que no avisa que será público) y
+    `trivia_ranking` se puede leer sin sesión (`anon`). La portada dice «Jugando como invitado no
+    aparecés en el ranking». *Corrección:* el acordeón «Cómo se juega» ya decía que en el ranking
+    se ven el nombre del perfil y el avatar, pero no que es público ni que incluye los resultados.
+    **Resuelto el 07/12 (noche, `9dda97e`):** el acordeón suma «Tu nombre de perfil, avatar y
+    resultados serán visibles en el ranking público de Trivia Yump.», con la portada intacta, por
+    pedido del dueño. Está en el AAB reemplazado (`LANZAMIENTO-1.4.md` §7).
 - **«Su música»** (enlaces a Spotify y YouTube Music), las fuentes de **«¿Sabías que?»** e
   **«Invitar a alguien»** por WhatsApp: son transferencias iniciadas por el usuario. La app no
   carga contenido de esos dominios.
@@ -871,6 +875,47 @@ diferencias reales están **fuera del formulario**:
 3. **`yump.ar/eliminar-cuenta`** (30/10/2026): la lista de lo que se elimina no menciona los
    datos de juego. La ayuda de Google sobre borrado de cuentas pide informar la conservación de
    datos, *"for example, within your privacy policy"*.
+
+**Estado de las tres diferencias (07/12, noche):**
+1. **Aviso:** agregado en la app (ver arriba).
+2. y 3. **Propuesta preparada, SIN PUBLICAR:**
+   - Carpeta `D:\DESARROLLO\stream central\yump web propuesta 1.4\`: `privacidad/index.html`,
+     `eliminar-cuenta/index.html` y `sitemap.xml`.
+   - Se armó sobre `yump web nueva`, que era byte a byte igual a lo publicado. Esa carpeta no se tocó.
+   - Conserva el formato original (UTF-8 y CRLF). La fecha visible, `dateModified` y `lastmod`
+     dicen 7/12/2026: ajustarlas si se publica otro día.
+   - **Política:**
+     - §2: competir en Yump Play requiere cuenta.
+     - §4, apartado nuevo «Yump Play: partidas, rankings y torneos»:
+       - qué se trata: respuestas, aciertos y tiempos medidos por el servidor, totales, puesto,
+         racha, torneos (nombre, inscripción, salida y resultados), premios y avisos vistos;
+       - que se muestra el «nombre para mostrar» del perfil y el avatar, o «Jugador de Yump» si
+         el nombre está vacío o parece un correo; el correo nunca;
+       - que el ranking mensual y la Vitrina de campeones son públicos, también sin sesión;
+       - que en los torneos sólo ven los participantes y la invitación lo avisa; el enlace muestra
+         el nombre del torneo y a quien lo organiza;
+       - que la partida del invitado se corrige en el servidor y no se guarda en ninguna cuenta.
+     - §5: nueva finalidad, ofrecer Yump Play.
+     - §6: partidas del invitado y avisos vistos guardados en el dispositivo.
+     - §13: suma Yump Play y los rankings.
+     - §14: conservación **anonimizada** de los resultados cerrados (rankings mensuales cerrados,
+       premios, puesto y medalla en torneos terminados), sin cuenta, nombre ni avatar, como «Cuenta
+       eliminada» y sin reasignar puestos.
+     - §15: qué se borra de Yump Play: partidas, respuestas, tiempos, totales del mes, racha,
+       torneos sin terminar y avisos vistos. Si la persona organizaba un torneo abierto, la
+       organización pasa al participante más antiguo.
+   - **Eliminar cuenta:**
+     - en «Qué se elimina», lo mismo de Yump Play;
+     - el nombre y el avatar dejan de verse en rankings, vitrina y torneos;
+     - un párrafo «Resultados de Yump Play» sobre la conservación anonimizada;
+     - las partidas de invitado como dato local;
+     - competir en Yump Play entre lo que deja de estar disponible.
+   - Comprobado contra las migraciones 026–032: `on delete cascade` en partidas, totales,
+     mensual, participantes, salidas y vistas; `set null` en `trivia_ranking_final`,
+     `trivia_premios`, `torneo_clasificacion_final`, `torneo_campeones` y el organizador. La racha
+     se calcula desde las partidas.
+   - **Pendiente (dueño):** revisar el texto y subir las tres piezas a `yump.ar` antes de publicar
+     1.4.0.
 
 ## 3. Eliminación de cuenta
 

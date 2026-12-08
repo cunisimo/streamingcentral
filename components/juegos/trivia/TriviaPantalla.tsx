@@ -308,10 +308,11 @@ function ComoSeJuega({ plazoMs }: { plazoMs?: number }) {
   const seg = plazoMs ? Math.round(plazoMs / 1000) : null;
   return (<Acordeon titulo="Cómo se juega"><ul>
     <li><b>La partida:</b> {PREGUNTAS} preguntas de cine y series{seg ? `, ${seg} segundos para cada una` : ", con tiempo para cada una"}, sin volver atrás. La pausa entre preguntas no corre el reloj.</li>
-    <li><b>Con tu cuenta:</b> cuenta para el ranking del mes y para los torneos en juego en los que participás. En el ranking se ven el nombre de tu perfil y tu avatar, nunca tu correo. Tus respuestas y tus tiempos se guardan en tu cuenta.</li>
+    <li><b>Con tu cuenta:</b> cuenta para el ranking del mes y para los torneos en juego en los que participás. Tu correo nunca se muestra. Tus respuestas y tus tiempos se guardan en tu cuenta.</li>
     <li><b>Un solo intento</b> por desafío, en cualquier dispositivo. Si salís o cerrás la app, el reloj de la pregunta abierta sigue: podés volver y continuar donde quedaste. Lo que no respondas antes del cierre (00:30 del día siguiente) cuenta como sin responder, con el tiempo completo.</li>
     <li><b>El tiempo</b> lo mide Yump desde que te envía la pregunta hasta que recibe tu respuesta, con la conexión incluida. El reloj de la pantalla es una estimación: si tocás muy cerca del final, tu respuesta puede llegar tarde.</li>
     <li><b>Ranking:</b> gana quien suma más aciertos en el mes; a igualdad, quien tardó menos en total, incluidas las incorrectas y las sin responder.</li>
+    <li>Tu nombre de perfil, avatar y resultados serán visibles en el ranking público de Trivia Yump.</li>
     <li><b>Sin iniciar sesión</b> jugás como invitado: el resultado queda sólo en este dispositivo y no suma al ranking ni a los torneos, aunque después inicies sesión.</li>
     <li><b>El archivo</b> es práctica: no suma al ranking, a los torneos ni a la racha.</li>
   </ul></Acordeon>);

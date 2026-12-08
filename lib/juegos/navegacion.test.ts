@@ -100,6 +100,15 @@ test("explicaciones: «Cómo se juega» en un acordeón cerrado debajo de la acc
   assert.ok(portada.indexOf("{desafio}") < portada.indexOf("<ComoSeJuega"));
 });
 
+test("aviso del ranking público: sólo dentro de «Cómo se juega», no en la portada", () => {
+  const t = leer("components/juegos/trivia/TriviaPantalla.tsx");
+  const aviso = "Tu nombre de perfil, avatar y resultados serán visibles en el ranking público de Trivia Yump.";
+  assert.equal(t.split(aviso).length - 1, 1);
+  const como = t.slice(t.indexOf("function ComoSeJuega("));
+  assert.ok(como.indexOf(aviso) > 0 && como.indexOf(aviso) < como.indexOf("</Acordeon>"));
+  assert.ok(t.indexOf("function ComoSeJuega(") < t.indexOf(aviso));
+});
+
 test("torneo: bienvenida en programado y en juego; nunca invita a jugar si terminó", () => {
   const t = leer("components/juegos/torneos/TorneoPantalla.tsx");
   assert.match(t, /titulo=\{bienvenida \? `Bienvenido al torneo “\$\{t\.nombre\}”` : t\.nombre\}/);
