@@ -1,6 +1,6 @@
 # Estado de Yump
 
-> **Estado canónico. Actualizado el 8 de diciembre de 2026.**
+> **Estado canónico. Actualizado el 9 de diciembre de 2026.**
 > Leer este bloque antes de los antecedentes históricos. Arquitectura y reglas:
 > [`CLAUDE.md`](../CLAUDE.md). Problemas históricos: [`ISSUES.md`](ISSUES.md).
 > No duplicar este estado en otros manuales: enlazarlo.
@@ -1188,6 +1188,76 @@ dueño). Resuelve las tres diferencias de la revisión de Seguridad de los datos
   se tocó `yump web nueva`.** Contenido en [`PLAY-STORE.md`](PLAY-STORE.md) §2.i.
 - **Pendiente (dueño):** revisar y subir las dos páginas antes de publicar 1.4.0; subir el AAB; el
   popup sigue apagado. *(Actualizado el 08/12: ver abajo.)*
+
+**09/12: FLECHA DE «VOLVER» DE YUMP PLAY DEBAJO DE LA BARRA DE ESTADO — CORREGIDA EN CÓDIGO, SIN AAB**
+(informe del dueño con captura, sobre 1.4.0 publicada en Play; rama `fix/areas-seguras-android`).
+- **Causa (comprobada en código):** las pantallas de Yump Play no montan el `TopBar`, que es el que
+  suma `--safe-t` (`env(safe-area-inset-top)`) en el resto de la app. `NavYump` (`.jt-nav-cont`)
+  arrancaba en el borde superior y, con la WebView edge-to-edge de Android, la flecha quedaba debajo
+  de los iconos del sistema. El subnav fijo de ranking/torneos (`.jt-subnav`, `sticky; top:0`)
+  tenía el mismo problema al desplazarse.
+- **Corrección (`app/globals.css`, sólo CSS):** `.jt-nav-cont` suma `padding-top:var(--safe-t)` (el
+  valor que informa cada aparato; 0 en la web de escritorio), un velo fijo del alto de `--safe-t`
+  tapa la franja de estado al desplazarse, y `.jt-subnav` se detiene en `top:var(--safe-t)`. Donde
+  ya hay `TopBar` delante (Mi vitrina) no se suma de nuevo (`.topbar~main .jt-nav-cont`). Los
+  laterales usan `--safe-l`/`--safe-r` en apaisado. Test en `lib/juegos/navegacion.test.ts`.
+- **Verificado en navegador (servidor local, 375×812), NO en teléfono:** en las 10 pantallas del
+  circuito (portada, trivia, ranking, premio, archivo, vitrina, torneos, crear, torneo, invitación)
+  la flecha queda a 4 px con inset 0 (web) y a 50 px simulando el inset de 46 px del aparato de
+  prueba (forzando `--safe-t`, no un `env()` real), con 44×44 de área táctil; el subnav fijo pasa
+  de 0 a 46 px. En `/cuenta/vitrina` la barra no suma nada y el velo no se genera (el `TopBar` ya
+  aplica los 46 px). Escritorio a 1024 px: sin cambios. `tsc` y `npm test` sin fallos.
+- **No probado:** una partida en curso (sin datos locales; usa la misma barra) y el teléfono real.
+  **No se generó APK ni AAB** (pedido del dueño). Llega a Android con el próximo AAB; la web se
+  corrige al integrar (en la web móvil el inset es 0 salvo PWA en iPhone con notch, que también
+  queda cubierta).
+
+**08/12 (tarde): ERROR DE AD_ID EN PLAY CONSOLE — EL VC6 ESTÁ BIEN; LO CAUSAN PISTAS DE PRUEBA VIEJAS**
+(pedido del dueño, sólo lectura; nada se publicó, retiró ni declaró). Play bloqueaba la publicación:
+«la declaración indica uso de ID de publicidad, pero uno de los artefactos activos no incluye
+`com.google.android.gms.permission.AD_ID`».
+- **Manifest empaquetado del vc6 (no el del código):** `Yump-1.4.0-vc6.aab` (SHA `50a4669b…`)
+  convertido con `aapt2` → `ar.yump.app`, versionCode 6, versionName 1.4.0, **AD_ID presente** (sin
+  `maxSdkVersion`) e Install Referrer. El explorador de app bundles de Play muestra lo mismo para el 6
+  (8 permisos, AD_ID incluido). **No hace falta vc7.**
+- **Artefactos activos sin AD_ID (explorador de Play):** el **1 (1.0.0)**, versión «1.0.0 - Prueba
+  interna 1» en **Prueba interna** (5 permisos), y el **3 (1.1.0)** en **Prueba cerrada - Alpha**,
+  «Disponible para los testers» (6 permisos). Los dos son anteriores al SDK de Meta (que entró en el
+  5). El 5 (1.3.0, producción) sí tiene AD_ID; el 2 y el 4 están inactivos. Los AAB locales vc3 y vc4
+  confirman la ausencia; el vc1 no está guardado localmente.
+- **No se pudo leer el texto literal** con el versionCode que nombra Google: aparece en «Revisar y
+  confirmar», que exige avanzar el borrador; no se avanzó. Conclusión por descarte: son el 1 y el 3.
+- **Corrección propuesta (decide el dueño, sin hacer):** que el 1 y el 3 dejen de estar activos,
+  ya sea publicando en Prueba interna y en Alpha una versión con el bundle 6 (reutilizarlo desde la
+  biblioteca, no hace falta otro AAB) o pausando/deteniendo esas pistas. No cambiar la declaración a
+  «No» ni elegir «Publicar sin permiso»: la app oficial usa Meta.
+- **Intento autorizado (08/12, tarde): reemplazar Prueba interna por el bundle 6 → BLOQUEADO.**
+  Claude creó en Prueba interna la versión «6 (1.4.0)» con el bundle 6 desde la biblioteca (el 1 sin
+  incluir) y las notas de `LANZAMIENTO-1.4.md` §6. En «Revisar y confirmar» aparece el MISMO error
+  y «Guardar y publicar» queda desactivado: «Tu declaración de ID de publicidad indica que tu
+  aplicación usa un ID de publicidad. Un archivo de manifiesto de uno de tus artefactos activos no
+  incluye el permiso com.google.android.gms.permission.AD_ID.» La validación mira todos los
+  artefactos activos de la app, así que no se puede reemplazar el 1 ni el 3 publicando una versión
+  mientras el otro siga activo. Quedó **en borrador** (Prueba interna: «6 (1.4.0) — Borrador»); el 1
+  sigue activo. **No se tocó** Alpha, la declaración, los testers ni la configuración de las pistas,
+  y no se avanzó Producción (su borrador sigue guardado; daría el mismo error).
+- **Salida pendiente de decisión del dueño:** pausar las pistas Prueba interna y Prueba cerrada -
+  Alpha para que el 1 y el 3 dejen de estar activos (pausar conserva testers y configuración), y
+  después publicar en ellas el bundle 6 o reanudarlas. No verificado todavía que pausar alcance.
+- **Pistas pausadas (08/12, tarde, autorizado por el dueño) → ERROR RESUELTO.**
+  - **Prueba interna:** «Pausar canal» → pasó a «Inactivo» al instante (Play: «se publicará
+    inmediatamente»). Su borrador «6 (1.4.0)» sigue en borrador.
+  - **Prueba cerrada - Alpha:** «Pausar canal» → «Inactivo»; Play lo dejó como cambio pendiente y
+    Claude lo envió desde «Resumen de publicación», donde era el **único** cambio («Enviar 1 cambio
+    a revisión», Producción no figuraba). Quedó en «Cambios en revisión» con comprobaciones de hasta
+    15 min.
+  - Testers, países y configuración de las pistas: sin tocar. Producción no se pausó.
+  - En «Todos los app bundles», minutos después, el 1 y el 3 seguían como «Activo» (propagación).
+    Aun así, el borrador de Producción con el bundle 6 llegó a «Revisar y confirmar» **sin el error
+    de AD_ID**: sólo la advertencia de que no hay archivo de desofuscación (R8/ProGuard), que no
+    bloquea. El botón final («Guardar») quedó habilitado y **no se pulsó**: Producción no se envió.
+  - **Pendiente (dueño):** confirmar más tarde que la pausa de Alpha pasó la revisión; enviar
+    Producción; decidir si reanudar las pistas o publicar en ellas el bundle 6.
 
 **08/12: AVISO DEL RANKING PUBLICADO EN `app.yump.ar` Y AAB CONFIRMADO** (autorizado por el dueño).
 - **Integración:** PR #45 (`9dda97e` + documentación `ba1399d`), merge `16d7581` en `main`. Antes de
