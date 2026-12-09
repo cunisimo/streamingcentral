@@ -170,3 +170,20 @@ test("ranking: movimiento respecto de ayer sólo con la referencia de la base (0
   assert.equal((r.match(/Cambio respecto de ayer/g) ?? []).length, 1);
   assert.match(r, /const conMov = !!r\?\.con_movimiento;/);
 });
+
+test("áreas seguras: la barra de Yump Play baja con el inset del aparato, sin margen fijo ni duplicarlo", () => {
+  const css = leer("app/globals.css");
+  // El espacio sale del aparato (env(safe-area-inset-top) vía --safe-t), no de un número fijo.
+  assert.match(css, /--safe-t:env\(safe-area-inset-top,0px\)/);
+  assert.match(css, /\.jt-nav-cont\{[^}]*padding-top:var\(--safe-t\)/);
+  // Donde ya hay TopBar (que suma --safe-t), no se agrega de nuevo.
+  assert.match(css, /\.topbar~main \.jt-nav-cont\{padding-top:0\}/);
+  assert.match(css, /\.topbar~main \.jt-nav-cont::before\{content:none\}/);
+  // Velo de la barra de estado y subnav fijo debajo de ella.
+  assert.match(css, /\.jt-nav-cont::before\{[^}]*position:fixed;top:0;[^}]*height:var\(--safe-t\)/);
+  assert.match(css, /\.jt-subnav\{[^}]*position:sticky;top:var\(--safe-t\)/);
+  // Ninguna regla de la barra usa un margen superior fijo para esquivar la barra de estado.
+  assert.doesNotMatch(css, /\.jt-nav(-cont)?\{[^}]*(padding|margin)-top:\s*\d+px/);
+  // Todas las pantallas del circuito usan la barra compartida.
+  for (const p of PANTALLAS) assert.match(leer(p), /<NavYump /, p);
+});
