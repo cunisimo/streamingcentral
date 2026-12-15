@@ -47,10 +47,12 @@ export async function GET(req: NextRequest) {
     // sirven para distinguir dos títulos homónimos (dashboard del Top) y no
     // cuestan ninguna llamada.
     type Crudo = { id: number; tipo: MediaType; titulo: string; year: number | null;
-      original: string | null; resumen: string | null };
-    const extras = (r: { original_title?: string; original_name?: string; overview?: string }) => ({
+      original: string | null; resumen: string | null; fondo: string | null };
+    const extras = (r: { original_title?: string; original_name?: string; overview?: string; backdrop_path?: string | null }) => ({
       original: r.original_title || r.original_name || null,
       resumen: r.overview?.trim() || null,
+      // Path de TMDB (sin tamaño), como lo guarda la base.
+      fondo: r.backdrop_path || null,
     });
     const anio = (r: { release_date?: string; first_air_date?: string }) =>
       Number((r.release_date || r.first_air_date || "").slice(0, 4)) || null;
@@ -71,7 +73,7 @@ export async function GET(req: NextRequest) {
           // filtro de arriba ya las sacó; el cast lo hace explícito.
           const t = r as { id: number; media_type: MediaType; title?: string;
             name?: string; release_date?: string; first_air_date?: string;
-            original_title?: string; original_name?: string; overview?: string };
+            original_title?: string; original_name?: string; overview?: string; backdrop_path?: string | null };
           return {
             id: t.id, tipo: t.media_type,
             titulo: t.title || t.name || "", year: anio(t), ...extras(t),
@@ -99,6 +101,8 @@ export async function GET(req: NextRequest) {
         titulo: c?.title || r.titulo,
         year: c?.year ?? r.year,
         poster: c?.poster ?? null,
+        // Imagen de fondo: la usa el panel de Mundialito para elegir la portada de un mundial.
+        fondo: r.fondo,
         tituloOriginal: r.original,
         resumen: r.resumen,
         plataformas: c?.platforms ?? [],

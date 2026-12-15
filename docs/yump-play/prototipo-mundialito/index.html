@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Mundialito Yump · muestra navegable</title>
+<!-- Marco de REVISIÓN: no es parte del diseño. En un teléfono se abre directamente app.html. -->
+<script>if (matchMedia("(max-width:640px)").matches) location.replace("app.html" + (location.hash || "#/jugar"));</script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:#17161b;color:#e9e7ee;font:500 13px/1.4 "Plus Jakarta Sans",system-ui,sans-serif;display:flex;flex-direction:column}
+.rev{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:9px 16px;background:#222028;border-bottom:1px solid #37343f}
+.rev b{font-weight:700}.rev label{display:flex;align-items:center;gap:6px;color:#bcb8c6;cursor:pointer}
+select,button{font:inherit;color:#fff;background:#322f3a;border:1px solid #4a4654;border-radius:8px;height:32px;padding:0 9px;cursor:pointer}
+.rev span{margin-left:auto;color:#9a96a5}
+:focus-visible{outline:2px solid #F58634;outline-offset:2px}
+.esc{flex:1;min-height:0;display:grid;place-items:center;padding:14px}
+.tel{position:relative;width:390px;height:min(844px,100%);border-radius:34px;overflow:hidden;box-shadow:0 0 0 8px #08080a,0 0 0 9px #45424d,0 24px 60px #000a}
+.ancha .esc{padding:0}.ancha .tel{width:100%;height:100%;border-radius:0;box-shadow:none}
+iframe{width:100%;height:100%;border:0;display:block;background:#0F0E13}
+.barra{position:absolute;left:0;right:0;pointer-events:none;display:none;color:#fff;mix-blend-mode:difference}
+.barras .barra{display:flex}.ancha .barra{display:none}
+.arriba{top:0;height:40px;align-items:center;justify-content:space-between;padding:0 26px;font-weight:700}
+.abajo{bottom:0;height:24px;align-items:center;justify-content:center}.abajo i{width:120px;height:4px;border-radius:9px;background:#fff}
+</style>
+</head>
+<body class="barras">
+<div class="rev" role="region" aria-label="Controles de revisión">
+  <b>Muestra · Mundialito Yump</b>
+  <select id="ir" aria-label="Ir a una pantalla">
+    <option value="">Ir a…</option>
+    <option value="#/">Inicio de Yump</option>
+    <option value="#/jugar">Yump Play</option>
+    <option value="#/jugar/mundialito">Portada</option>
+    <option value="#/jugar/mundialito/m/terror">Mundial en octavos, con pendientes</option>
+    <option value="#/jugar/mundialito/m/terror/cruce/0-1">Votar un cruce</option>
+    <option value="#/jugar/mundialito/m/terror/cruce/0-0">Cruce ya votado, con parcial</option>
+    <option value="#/jugar/mundialito/m/argentino">Mundial en cuartos</option>
+    <option value="#/jugar/mundialito/m/argentino/cruce/0-3">Cruce cerrado: elegida eliminada</option>
+    <option value="#/jugar/mundialito/m/futuro/cuadro">Cuadro en semifinales</option>
+    <option value="#/jugar/mundialito/m/animadas">Mundial en la final</option>
+    <option value="#/jugar/mundialito/m/series">Mundial terminado (campeona)</option>
+    <option value="#/jugar/mundialito/m/series/cuadro">Cuadro terminado</option>
+    <option value="#/jugar/mundialito/ganadores">Ganadores</option>
+    <option value="#/jugar/mundialito/mis-votos">Mis votos</option>
+  </select>
+  <label>Pantalla <select id="vista"><option value="tel">Celular</option><option value="ancha">Escritorio</option></select></label>
+  <label>Votos <select id="votos"><option value="ejemplo">Con ejemplos</option><option value="vacio">Ninguno</option></select></label>
+  <label><input type="checkbox" id="parcial" checked> Parcial al votar</label>
+  <label><input type="checkbox" id="wafalla"> WhatsApp falla</label>
+  <label><input type="checkbox" id="barras" checked> Barras de Android</label>
+  <label><input type="checkbox" id="claro"> Tema claro</label>
+  <button id="reset" type="button">Reiniciar</button>
+  <span>Datos ficticios</span>
+</div>
+<div class="esc"><div class="tel"><iframe id="app" title="Muestra de Mundialito Yump"></iframe><div class="barra arriba" aria-hidden="true"><span style="all:unset">10:24</span><span style="all:unset">▲ ▮</span></div><div class="barra abajo" aria-hidden="true"><i></i></div></div></div>
+<script>
+const $ = (i) => document.getElementById(i), M = () => $("app").contentWindow.Muestra;
+$("app").onload = () => { const e = M().estado; $("parcial").checked = e.parcial; $("wafalla").checked = e.waFalla; $("votos").value = e.sinVotos ? "vacio" : "ejemplo"; aplicar(); };
+$("app").src = "app.html" + (location.hash || "#/jugar");
+function aplicar() {
+  const ancha = $("vista").value === "ancha";
+  document.body.classList.toggle("ancha", ancha); document.body.classList.toggle("barras", $("barras").checked);
+  $("barras").disabled = ancha; M().barras($("barras").checked && !ancha); M().tema($("claro").checked ? "light" : "dark");
+}
+$("ir").onchange = (e) => { if (e.target.value) M().ir(e.target.value); e.target.value = ""; };
+$("vista").onchange = $("barras").onchange = $("claro").onchange = aplicar;
+$("votos").onchange = (e) => M().votos(e.target.value);
+$("parcial").onchange = (e) => M().parcial(e.target.checked);
+$("wafalla").onchange = (e) => M().whatsapp(e.target.checked);
+$("reset").onclick = () => { M().votos("ejemplo"); $("votos").value = "ejemplo"; M().ir("#/jugar"); };
+addEventListener("message", (e) => { if (e.origin === location.origin && e.data?.muestra) history.replaceState(null, "", e.data.muestra); });
+</script>
+</body>
+</html>

@@ -65,3 +65,10 @@ out-capacitor/
 # Instancia local aislada de las baterías de Yump Play (scripts/trivia/instancia-pruebas.mjs).
 .supabase-pruebas/
 .env.pruebas-local
+
+# Instancia aislada de Mundialito Yump (scripts/mundialito/instancia.mjs).
+.supabase-mundialito/
+.env.mundialito-local
+.supabase-mundialito-bateria/
+.env.mundialito-bateria-local
+.recorrido-mundialito.local.json

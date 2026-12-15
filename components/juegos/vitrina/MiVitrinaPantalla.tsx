@@ -24,7 +24,8 @@ import { useClienteTrivia } from "@/components/juegos/trivia/RankingPiezas";
 import { Cabecera, Cargando, Envoltura } from "@/components/juegos/torneos/TorneoPiezas";
 
 /** Los juegos del catálogo, en su orden: sumar uno con premios no rediseña la vitrina. */
-const JUEGOS_VITRINA: JuegoVitrina[] = JUEGOS.map((j) => ({ id: j.id, nombre: j.nombre, imagen: j.imagen }));
+// Sólo los juegos con premio para las personas (Mundialito no tiene: ganan los títulos).
+const JUEGOS_VITRINA: JuegoVitrina[] = JUEGOS.filter((j) => j.premio !== null).map((j) => ({ id: j.id, nombre: j.nombre, imagen: j.imagen }));
 const rutaJuego = (id: string) => `/cuenta/vitrina/?juego=${encodeURIComponent(id)}`;
 const Chevron = () => (<svg className="jt-vi-chev" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>);
 

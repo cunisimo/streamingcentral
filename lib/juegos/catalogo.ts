@@ -19,7 +19,7 @@ export const BAJADA_AREA = "Trivias, desafíos y mucho más para poner a prueba 
 export const ANFITRION = "Don Tito";
 
 /** Identificador estable de un juego: se usa en rutas, tablas y premios. */
-export type IdJuego = "trivia";
+export type IdJuego = "trivia" | "mundialito";
 
 export interface Juego {
   id: IdJuego;
@@ -34,6 +34,9 @@ export interface Juego {
   premio: string | null;
   /** Arte del juego (3:1), para la portada y la tarjeta de «Mi vitrina». */
   imagen: string;
+  /** Interruptor PÚBLICO propio en la base (clave de `juegos_estado()`): sin él encendido, la
+   *  portada no lo lista. Mundialito nace apagado (migración 034). */
+  interruptor?: "mundialito";
 }
 
 export const JUEGOS: readonly Juego[] = [
@@ -46,11 +49,22 @@ export const JUEGOS: readonly Juego[] = [
     premio: "Don Tito de Oro",
     imagen: "/juegos/trivia/hero-trivia-v2-800.webp",
   },
+  {
+    // Ganan las películas y series: sin premio para las personas (reglas del 13/12/2026).
+    id: "mundialito",
+    nombre: "Mundialito Yump",
+    descripcion: "Elegí tus favoritas. Llevá tu película o serie hasta la final.",
+    ruta: "/jugar/mundialito",
+    disponible: true,
+    premio: null,
+    imagen: "/juegos/mundialito/hero-mundialito-800.webp",
+    interruptor: "mundialito",
+  },
 ];
 
 /** Lo que muestra la portada: los disponibles, en el orden del catálogo. */
-export function juegosDisponibles(catalogo: readonly Juego[] = JUEGOS): Juego[] {
-  return catalogo.filter((j) => j.disponible);
+export function juegosDisponibles(catalogo: readonly Juego[] = JUEGOS, encendidos: Partial<Record<NonNullable<Juego["interruptor"]>, boolean>> = {}): Juego[] {
+  return catalogo.filter((j) => j.disponible && (!j.interruptor || encendidos[j.interruptor] === true));
 }
 
 export function juegoPorId(id: string, catalogo: readonly Juego[] = JUEGOS): Juego | null {

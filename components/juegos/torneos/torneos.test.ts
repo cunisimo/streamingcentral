@@ -132,7 +132,8 @@ test("Mi vitrina: en la cuadrícula de Mi cuenta, en lugar de «Mis emblemas», 
 
 test("Mi vitrina: tarjetas por juego con premios, grupos por tipo, regreso visible y estado vacío", () => {
   assert.match(VITRINA, /tarjetasVitrina\(victorias, JUEGOS_VITRINA\)/);
-  assert.match(VITRINA, /JUEGOS\.map\(\(j\) => \(\{ id: j\.id, nombre: j\.nombre, imagen: j\.imagen \}\)\)/);
+  // Sólo los juegos con premio para las personas: Mundialito no tiene (ganan los títulos).
+  assert.match(VITRINA, /JUEGOS\.filter\(\(j\) => j\.premio !== null\)\.map\(\(j\) => \(\{ id: j\.id, nombre: j\.nombre, imagen: j\.imagen \}\)\)/);
   assert.match(VITRINA, /coleccionDeJuego\(victorias, juego\.id, TIPOS_PREMIO\)/);
   // 05/12: la flecha «Volver» reemplazó a las migas y al «‹ Volver a Mi vitrina».
   assert.match(VITRINA, /<NavYump volver="\/cuenta" \/>/);

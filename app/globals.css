@@ -2349,3 +2349,500 @@ body.tde-arrastrando{user-select:none;-webkit-user-select:none}
 @media(max-height:480px){.yp-pres-arte{height:84px}.yp-pres-arte-tito{height:112px;bottom:-22px}.yp-pres-cuerpo{padding-top:12px;gap:6px}.yp-pres-cuerpo h2{font-size:19px}.yp-pres-cuerpo p{font-size:13.5px;line-height:1.45}.yp-pres-pie{padding:10px 18px 14px}}
 @keyframes yp-pres-in{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.yp-pres-fondo{animation:none}}
+
+/* ---- Mundialito Yump (13/12/2026): diseño APROBADO de la muestra (docs/yump-play/prototipo-mundialito),
+   prefijo mu-. Las áreas seguras siguen el criterio del PR #47 (env() vía --safe-t/--safe-l/--safe-r)
+   sin copiar sus reglas: la flecha usa .jt-nav-cont, que el PR ajusta; lo propio (pestañas fijas del
+   cuadro, alertas) usa las mismas variables, así que integrarlo no choca con nada de acá. */
+/* ---- Comunes */
+.mu-ancho{max-width:1100px}
+.jt-wrap.mu-ancho{padding-left:max(16px,var(--safe-l));padding-right:max(16px,var(--safe-r))}
+.mu-ico{width:16px;height:16px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mu-chev{width:20px;height:20px;color:var(--dim)}
+.mu-h2{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.01em;margin:28px 0 12px}
+.mu-h3{font-size:14px;font-weight:700;color:var(--dim);margin:20px 0 10px}
+.mu-h3 span{color:var(--text);margin-left:2px}
+.mu-centro{text-align:center;margin-top:10px}
+.mu-poster{aspect-ratio:2/3;object-fit:cover;background:var(--jt-violet-2);border-radius:10px;width:100%}
+.mu-sin-img{visibility:visible;background:linear-gradient(160deg,var(--jt-violet-2),var(--jt-plum))}
+.mu h1:focus,.mu-h2:focus{outline:none}
+.mu a:focus-visible,.mu button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.mu .jt-btn[disabled]{opacity:.5;cursor:default;box-shadow:none;background:var(--surface-2);color:var(--dim)}
+.mu-avance{display:flex;gap:3px;width:88px}
+.mu-avance i{flex:1;height:5px;border-radius:9px;background:var(--line-2)}
+.mu-avance i.on{background:var(--accent)}
+.mu-dat{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:14px}
+.mu-dat b{font-weight:800}
+.mu-dat span{display:inline-flex;align-items:center;gap:5px;font-size:13px;opacity:.85}
+.mu-pct{font-weight:800;font-variant-numeric:tabular-nums;font-size:14px}
+
+/* Imagen de un mundial: cuatro de sus títulos en franjas inclinadas. Sin arte nuevo por mundial. */
+.mu-arte{display:flex;position:relative;overflow:hidden;background:var(--jt-violet);width:100%;height:100%}
+.mu-arte>span{flex:1;overflow:hidden;transform:skewX(-9deg);border-left:3px solid var(--jt-violet);margin-left:-1px}
+.mu-arte>span:first-child{margin-left:-8%;border:0}.mu-arte>span:last-child{margin-right:-8%}
+.mu-arte img{width:130%;max-width:none;height:100%;object-fit:cover;object-position:50% 22%;transform:skewX(9deg) translateX(-12%)}
+.mu-arte.mu-arte-una img{width:100%;transform:none;object-position:50% 35%}
+
+/* ---- Portada */
+.mu-portada{padding-top:14px;padding-bottom:24px}
+.mu-portada-arte{border-radius:22px;border:1px solid rgba(245,192,74,.3)}
+#vigentes,#recorrido{scroll-margin-top:calc(var(--safe-t) + 4px)}
+#vigentes .mu-h2{margin-top:22px}
+.mu-cards{display:grid;gap:14px}
+.mu-card{display:block;border-radius:22px;overflow:hidden;background:var(--surface);border:1px solid var(--line-2);box-shadow:var(--sh);transition:transform .18s,border-color .18s}
+.mu-card-img{display:block;position:relative;height:148px}
+.mu-card-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,10,30,.06) 22%,rgba(20,10,30,.9) 100%)}
+.mu-card-t{position:absolute;z-index:1;left:16px;right:16px;bottom:12px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.mu-card-t h3{font-family:var(--display);font-weight:800;font-size:22px;line-height:1.12;letter-spacing:-.01em;margin-top:2px}
+.mu-card-pie{display:flex;align-items:center;gap:12px;padding:13px 16px 14px}
+.mu-card-info{flex:1;min-width:0;display:grid;gap:7px}
+.mu-card .mu-dat span{color:var(--dim);opacity:1}
+.mu-mi{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--dim)}
+.mu-card .jt-btn{flex-shrink:0;min-width:76px}
+.mu-accesos{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:22px}
+.mu-fines{display:grid;gap:10px}
+.mu-fin{display:flex;align-items:center;gap:14px;padding:10px 12px 10px 10px;border-radius:18px;background:var(--surface);border:1px solid var(--line)}
+.mu-fin .mu-poster{width:62px;flex-shrink:0}
+.mu-fin-txt{flex:1;min-width:0;display:grid;gap:3px}
+.mu-fin h3{font-weight:600;font-size:13.5px;color:var(--dim)}
+.mu-fin-camp{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-size:17px;line-height:1.2}
+.mu-fin-camp img{width:20px}
+.mu-fin small{font-size:12px;color:var(--dim)}
+/* Mundial cancelado en curso (aprobado el 13/12/2026): sin campeona, con el motivo. */
+.mu-fin-arte{width:62px;height:62px;flex-shrink:0;border-radius:12px;overflow:hidden}
+.mu-cinta-can{display:inline-block;font-family:var(--body,inherit);font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:var(--surface-2);color:var(--text);border:1px solid var(--line-2)}
+.mu-cancelado{display:grid;gap:2px;margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.42);color:#fff;border:1px solid rgba(255,255,255,.28);max-width:560px}
+.mu-cancelado b{font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.mu-cancelado span{font-size:14.5px;line-height:1.4}
+.mu-cancelado small{font-size:12.5px;opacity:.85}
+.mu-cancelado-det{margin:4px 0 8px;font-size:13px;color:rgba(255,255,255,.85);max-width:560px}
+.mu-cancelado-cruce{margin:14px auto 0;background:var(--surface);color:var(--text);border-color:var(--line)}
+.mu-cancelado-cruce small{color:var(--dim);opacity:1}
+
+/* ---- Un mundial */
+.mu-cab{position:relative;color:#fff;background:var(--jt-violet);overflow:hidden;border-radius:0 0 24px 24px}
+.mu-cab>.mu-arte{position:absolute;inset:0}
+.mu-cab::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,9,32,.12) 0%,rgba(18,9,32,.72) 52%,rgba(18,9,32,.95) 100%)}
+.mu-cab-in{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:104px 16px 18px;display:grid;gap:6px}
+.mu-cab h1{font-family:var(--display);font-weight:800;font-size:29px;line-height:1.08;letter-spacing:-.02em}
+.mu-acciones{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}
+.mu-acciones .jt-btn{min-height:44px;padding:0 16px}
+.mu-tabs{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--surface-2);margin-top:18px}
+.mu-tabs button{position:relative;flex:1 1 auto;min-height:40px;padding:0 6px;border-radius:999px;font-weight:700;font-size:13px;color:var(--dim)}
+.mu-tabs button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.mu-tabs i{position:absolute;top:6px;right:8px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.mu-tabs [aria-pressed="true"] i{background:#fff}
+.mu-rondas{padding-bottom:24px}
+.mu-futura{margin:18px 2px 12px;font-size:13.5px}
+.mu-duelos,.mu-partidos{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.mu-duelo{display:grid;grid-template-columns:108px minmax(0,1fr) 108px;gap:12px;padding:10px;border-radius:20px;background:linear-gradient(160deg,var(--jt-violet-2),#1a1029 75%);border:1px solid rgba(245,192,74,.35);color:var(--jt-on)}
+.mu-duelo-txt{display:flex;flex-direction:column;justify-content:space-between;padding:6px 0;min-width:0}
+.mu-duelo-txt b{font-family:var(--display);font-weight:700;font-size:14.5px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.mu-duelo-txt b:last-child{text-align:right}
+.mu-duelo-vs{display:flex;align-items:center;gap:8px}
+.mu-duelo-vs::before,.mu-duelo-vs::after{content:"";flex:1;height:1px;background:rgba(245,192,74,.4)}
+
+.mu-partido{display:block;border-radius:16px;background:var(--surface);border:1px solid var(--line);overflow:hidden}
+.mu-lado{display:flex;align-items:center;gap:10px;padding:7px 12px 7px 8px;min-height:58px;position:relative}
+.mu-lado+.mu-lado{border-top:1px solid var(--line)}
+.mu-lado .mu-poster,.mu-hueco{width:32px;height:46px;flex-shrink:0;border-radius:6px}
+.mu-nom{flex:1;min-width:0;font-weight:600;font-size:14.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mu-voto{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:var(--accent);white-space:nowrap}
+.mu-voto .mu-ico{width:18px;height:18px;padding:3px;border-radius:50%;background:var(--accent);color:#fff;stroke-width:3.4}
+.mu-pasa .mu-nom{font-weight:800}
+.mu-cae>.mu-poster,.mu-cae .mu-op-img>.mu-poster{filter:grayscale(1) brightness(.75)}
+.mu-cae .mu-nom,.mu-cae .mu-pct{color:var(--dim);font-weight:500}
+.mu-partido-pie{display:block;padding:8px 12px;border-top:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--dim);background:var(--surface-2)}
+.mu-partido-pie.mu-bien{color:var(--jt-ok-ink)}
+.mu-partido-pie.mu-mal{color:var(--jt-bad-ink)}
+.mu-futuro{border-style:dashed;border-color:var(--line-2);background:transparent}
+.mu-futuro .mu-nom{color:var(--dim);font-weight:500;font-size:13.5px}
+.mu-hueco{border:1px dashed var(--line-2)}
+
+/* ---- Votar un cruce */
+.mu-voto-pant{max-width:620px;padding-top:8px;padding-bottom:20px}
+.mu-voto-cab{text-align:center;display:grid;justify-items:center;gap:8px}
+.mu-voto-cab p{font-size:13px;color:var(--dim);display:grid}
+.mu-voto-cab p b{color:var(--text);font-weight:700}
+.mu-voto-cab h1{font-family:var(--display);font-weight:800;font-size:24px;line-height:1.15;letter-spacing:-.02em}
+.mu-vs{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;align-items:start}
+.mu-vs-x{position:absolute;left:50%;top:calc((50cqw - 7px)*.75);z-index:2;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--jt-violet);border:2px solid var(--jt-gold);color:var(--jt-gold-2);font-weight:800;font-size:13px;pointer-events:none}
+.mu-voto-pant{container-type:inline-size}
+.mu-op{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;width:100%}
+.mu-op-img{position:relative;display:block;width:100%;border-radius:18px;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s}
+.mu-op-img .mu-poster{border-radius:18px;transition:filter .18s,opacity .18s}
+.mu-op-nom{font-family:var(--display);font-weight:800;font-size:16px;line-height:1.2;margin-top:10px;overflow-wrap:anywhere}
+.mu-op-anio{font-size:13px;color:var(--dim);margin-top:2px}
+button.mu-op:active .mu-op-img{transform:scale(.98)}
+.mu-op-marca,.mu-op-tag,.mu-op-pasa{position:absolute}
+.mu-op-marca{top:10px;right:10px;width:30px;height:30px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.4);display:grid;place-items:center;color:transparent}
+.mu-op[aria-checked="true"] .mu-op-marca{background:var(--accent);color:#fff}
+.mu-op[aria-checked="true"] .mu-op-img,.mu-mia .mu-op-img{box-shadow:0 0 0 4px var(--accent),0 14px 30px rgba(245,134,52,.28)}
+.mu-vs:has([aria-checked="true"]) .mu-op[aria-checked="false"] .mu-poster,.mu-otra .mu-poster{opacity:.45}
+.mu-op-tag{left:50%;bottom:10px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;font-size:13px;white-space:nowrap}
+.mu-op-pasa{top:10px;left:10px;padding:5px 11px;border-radius:999px;background:linear-gradient(180deg,var(--jt-gold-2),var(--jt-gold));color:var(--jt-gold-ink);font-weight:800;font-size:12.5px}
+.mu-op-pct{width:100%;margin-top:8px}
+.mu-op-pct b{font-family:var(--display);font-weight:800;font-size:22px;font-variant-numeric:tabular-nums}
+.mu-barra{display:block;height:7px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:4px}
+.mu-barra i{display:block;height:100%;border-radius:9px;background:var(--line-2);transform-origin:left;transform:scaleX(var(--p))}
+.mu-mia .mu-barra i{background:var(--accent)}.mu-pasa .mu-barra i{background:var(--jt-gold)}
+.mu-voto-pie{margin-top:18px}
+.mu-voto-pie .jt-btn{min-height:52px;line-height:1.2;text-align:center;padding:8px 20px}
+.mu-parcial{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--dim);margin-bottom:14px;text-align:center}
+.mu-parcial span{border:1px dashed var(--jt-gold);border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700;color:var(--text)}
+
+/* ---- Mundial terminado */
+.mu-campeon{position:relative;overflow:hidden;background:var(--jt-violet);color:var(--jt-on);border-radius:0 0 24px 24px}
+.mu-campeon .jt-cab-fondo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mu-campeon::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 60% at 50% 40%,rgba(245,192,74,.28),transparent 70%),linear-gradient(180deg,rgba(20,10,36,.2),rgba(15,14,19,.88) 92%)}
+.mu-campeon-in{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:20px 16px 22px;display:grid;justify-items:center;text-align:center;gap:16px}
+.mu-campeon-img{position:relative;width:174px}
+.mu-campeon-img .mu-poster{border-radius:16px;box-shadow:0 0 0 4px var(--jt-gold),0 18px 44px rgba(0,0,0,.55),0 0 46px rgba(245,192,74,.35)}
+.mu-campeon h1{font-family:var(--display);font-weight:800;font-size:31px;line-height:1.08;letter-spacing:-.02em;margin:5px 0 6px}
+.mu-campeon p{font-size:14px;color:var(--jt-on-dim)}
+.mu-campeon .mu-acciones{justify-content:center;margin-top:14px}
+.mu-final{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:16px;border-radius:20px;background:var(--surface);border:1px solid var(--line-2);text-align:center}
+.mu-final>span{display:grid;justify-items:center;gap:2px;align-self:start}
+.mu-final .mu-poster{width:104px;border-radius:12px}
+.mu-final .mu-pasa .mu-poster{box-shadow:0 0 0 3px var(--jt-gold)}
+.mu-final b{font-family:var(--display);font-size:24px;font-weight:800;margin-top:8px;font-variant-numeric:tabular-nums}
+.mu-final .mu-cae b{color:var(--dim)}
+.mu-final span span{font-size:13.5px;font-weight:600;line-height:1.25}
+.mu-final em{font-style:normal;font-weight:800;font-size:13px;color:var(--dim)}
+.mu-camino{position:relative;display:grid;gap:8px}
+.mu-camino a{display:flex;align-items:center;gap:12px;padding:8px 14px 8px 8px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.mu-camino .mu-poster{width:38px;border-radius:7px;filter:grayscale(1) brightness(.75)}
+.mu-camino a>span:nth-child(2){flex:1;min-width:0;display:grid}
+.mu-camino small{font-size:12px;color:var(--dim)}
+.mu-camino b{font-size:14.5px;font-weight:700;line-height:1.25}
+
+/* ---- Cuadro: se desliza de a una ronda; el texto nunca se achica */
+.mu-cuadro-cab{padding-top:8px}
+.mu-cuadro-cab h1{font-family:var(--display);font-weight:800;font-size:24px;line-height:1.12;letter-spacing:-.02em;margin-bottom:4px}
+.mu-cuadro-camp{display:flex;align-items:center;gap:12px;margin-top:10px;padding:8px 16px 8px 8px;border-radius:16px;background:linear-gradient(160deg,var(--jt-violet-2),#1a1029 75%);border:1px solid rgba(245,134,52,.5);color:var(--jt-on)}
+.mu-cuadro-camp .mu-poster{width:38px;border-radius:7px}
+.mu-cuadro-camp span{flex:1;min-width:0;display:grid}.mu-cuadro-camp small{font-size:12px;color:var(--jt-on-dim)}
+.mu-cuadro-camp b{font-weight:800;font-size:16px;line-height:1.2}.mu-cuadro-camp>img:last-child{width:34px}
+.mu-cuadro-tabs{position:sticky;top:var(--safe-t);z-index:20;background:rgba(var(--bg-rgb),.94);padding:10px 0;margin-top:6px}
+.mu-cuadro-tabs .mu-tabs{margin:0 auto;background:none;padding:0 max(16px,var(--safe-r)) 0 max(16px,var(--safe-l))}
+.mu-cuadro-tabs .mu-tabs button{background:var(--surface-2)}
+.mu-cuadro-tabs .mu-tabs button[aria-pressed="true"]{background:var(--accent)}
+.mu-cuadro{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-left:16px;overscroll-behavior-x:contain;margin-top:4px;padding-bottom:20px}
+.mu-cuadro-in{display:flex;align-items:flex-start;width:max-content;padding:0 16px;overflow:hidden;transition:height .28s cubic-bezier(.2,.8,.2,1)}
+.mu-col{--g:22px;width:min(78vw,300px);flex-shrink:0;scroll-snap-align:start;padding-right:calc(var(--g)*2)}
+.mu-col:last-child{padding-right:0}
+.mu-antes{visibility:visible}
+.mu-slot{height:var(--h);display:flex;align-items:center;position:relative;transition:height .28s cubic-bezier(.2,.8,.2,1)}
+.mu-slot-in{width:100%;position:relative}
+/* Llaves que unen cada par con el cruce siguiente */
+.mu-col:not(:last-child) .mu-slot::after{content:"";position:absolute;right:calc(var(--g)*-1);width:var(--g);height:50%;border-right:2px solid var(--line-2)}
+.mu-col:not(:last-child) .mu-slot:nth-child(odd)::after{top:50%;border-top:2px solid var(--line-2);border-top-right-radius:10px}
+.mu-col:not(:last-child) .mu-slot:nth-child(even)::after{bottom:50%;border-bottom:2px solid var(--line-2);border-bottom-right-radius:10px}
+.mu-col:not(:first-child) .mu-slot-in::before{content:"";position:absolute;left:calc(var(--g)*-1);top:50%;width:var(--g);border-top:2px solid var(--line-2)}
+.mu-chico .mu-lado{min-height:50px;padding:5px 10px 5px 6px;gap:8px}
+.mu-chico .mu-poster,.mu-chico .mu-hueco{width:27px;height:40px}
+.mu-chico .mu-nom{font-size:13.5px}
+.mu-chico .mu-partido-pie{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;border-radius:999px;padding:6px 12px;background:var(--gradient-yump);color:#fff;font-weight:800;font-size:12.5px}
+.mu-chico.mu-falta{border-color:rgba(245,134,52,.6)}
+.mu-chico.mu-falta .mu-nom{padding-right:66px}
+
+/* ---- Ganadores y Mis votos */
+.mu-cab-txt{justify-content:flex-end}
+.jt-cab h1{margin:0}
+.mu-ganadores{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));padding:20px 0 24px}
+.mu-gan{display:flex;flex-direction:column;border-radius:20px}
+.mu-gan-txt{padding:12px 6px 8px;flex:1}
+.mu-gan h2{font-family:var(--display);font-weight:800;font-size:17px;line-height:1.2}
+.mu-gan p{font-size:13px;color:var(--dim);margin-top:3px;line-height:1.3}
+.mu-gan-acc{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line-2)}
+.mu-gan-acc a{display:grid;place-items:center;min-height:44px;font-weight:700;font-size:13px;color:var(--accent)}
+.mu-gan-acc a+a{border-left:1px solid var(--line-2)}
+.mu-grupos{display:grid;gap:14px;padding:20px 0 24px}
+.mu-grupo{padding:0;overflow:hidden}
+.mu-grupo-cab{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 10px;background:var(--surface-2)}
+.mu-grupo-cab .mu-arte{width:84px;height:48px;border-radius:10px;flex-shrink:0}
+.mu-grupo-cab .mu-arte>span{border-left-width:1px}
+.mu-grupo-cab>span:nth-child(2){flex:1;min-width:0;display:grid}
+.mu-grupo-cab h2{font-family:var(--display);font-weight:800;font-size:16px;line-height:1.2}
+.mu-grupo-cab small{font-size:12.5px;color:var(--dim)}
+.mu-mv{display:flex;align-items:center;gap:12px;padding:9px 12px 9px 10px;border-top:1px solid var(--line)}
+.mu-mv .mu-poster{width:42px;border-radius:7px;flex-shrink:0}
+.mu-mv-mal .mu-poster{filter:grayscale(1) brightness(.75)}
+.mu-mv-txt{flex:1;min-width:0;display:grid;gap:1px}
+.mu-mv b{font-weight:700;font-size:14.5px;line-height:1.25}
+.mu-mv small{font-size:12.5px;color:var(--dim);line-height:1.3}
+.mu-mv .jt-pill{flex-shrink:0}
+.mu-pill-ab{background:rgba(245,134,52,.16);color:var(--text)}
+.mu-pill-mal{background:rgba(240,80,110,.13);color:var(--jt-bad-ink)}
+.mu-mas{width:100%;min-height:46px;border-top:1px solid var(--line);font-weight:700;font-size:13.5px;color:var(--accent)}
+.mu-vacio{padding-top:28px}
+.mu-vacio img{height:210px;margin:0 auto 14px}
+.mu-vacio h1{font-family:var(--display);font-weight:800;font-size:24px}
+.mu-vacio .jt-btn{margin-top:14px}
+.mu-comp{border-radius:14px;overflow:hidden;border:1px solid var(--line-2);margin-bottom:12px}
+.mu-comp .mu-arte{height:96px}.mu-comp p{padding:10px 12px;font-size:14px}
+
+/* Pantallas angostas: lo justo para que nada se parta */
+@media (max-width:359px){.mu-duelo-txt b{font-size:12.5px}.mu-duelo{grid-template-columns:88px minmax(0,1fr) 88px;gap:9px}.mu-tabs button{font-size:12px;padding:0 3px}.mu-mi .mu-avance{display:none}}
+
+@media (hover:hover){.mu-card:hover{border-color:rgba(245,134,52,.6);transform:translateY(-2px)}.mu-partido[href]:hover,.mu-fin:hover,.mu-camino a:hover,.mu-final:hover,.mu-duelo:hover{border-color:rgba(245,134,52,.6)}.mu-mv:hover{background:var(--surface-2)}button.mu-op:hover .mu-op-img{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:no-preference){
+  .mu-mia .mu-op-tag{animation:mu-entra .24s cubic-bezier(.2,.8,.2,1)}
+  .mu-barra i{animation:mu-barra .5s cubic-bezier(.2,.8,.2,1)}
+}
+@media (prefers-reduced-motion:reduce){.mu-card,.mu-op-img,.mu-slot,.mu-cuadro-in{transition:none}}
+@keyframes mu-entra{from{opacity:0;transform:translateX(-50%) scale(.9)}}
+@keyframes mu-barra{from{transform:scaleX(0)}}
+
+@media (min-width:760px){
+  .mu-cards,.mu-fines,.mu-duelos,.mu-partidos{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mu-card-img{height:190px}
+  .mu-duelo{grid-template-columns:128px minmax(0,1fr) 128px}.mu-duelo-txt b{font-size:17px}
+  .mu-ganadores{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .mu-cab-in{padding:150px 32px 24px}.mu-cab h1{font-size:40px}
+  .mu-campeon-in{grid-template-columns:220px minmax(0,1fr);justify-items:start;align-items:center;text-align:left;gap:40px;padding:30px 32px}
+  .mu-campeon-img{width:220px}.mu-campeon h1{font-size:44px}.mu-campeon .mu-acciones{justify-content:flex-start}
+  .mu-dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+  .mu-final .mu-poster{width:150px}
+  .mu-tabs button{font-size:14px}.mu-rondas>.mu-tabs{max-width:520px}
+  .mu-accesos .jt-acceso{min-height:176px}.mu-accesos .jt-acceso-t{font-size:20px}
+  .mu-vs{gap:28px}.mu-vs-x{width:58px;height:58px;font-size:16px;top:calc((50cqw - 14px)*.75)}
+  .mu-op-nom{font-size:20px}
+}
+/* Escritorio: entran las cuatro rondas juntas, sin deslizar */
+@media (min-width:1000px){
+  .mu-cuadro-in{width:100%;max-width:1100px;margin:0 auto}
+  .mu-col{--g:18px;width:auto;flex:1 1 0;min-width:0}
+  .mu-cuadro-tabs{position:static}.mu-cuadro-tabs .mu-tabs button{flex:1 1 0}.mu-cuadro-tabs .mu-tabs button{pointer-events:none;background:none!important;color:var(--dim)}
+  .mu-cuadro-tabs .mu-tabs button:has(i){color:var(--text)}.mu-cuadro-tabs .mu-tabs button i{background:var(--accent)!important;position:static;display:inline-block;margin-left:6px;vertical-align:middle}
+}
+.mu-tabs+.mu-bloque>.mu-partidos:first-child{margin-top:14px}
+
+/* ---- Placa de la ganadora (rediseño aprobado el 15/12): colores de Yump, dorado SÓLO en la copa.
+   Póster y título protagonistas; luces de estadio, destellos y confeti moderado detrás. */
+.mu-corona{position:relative;overflow:hidden;isolation:isolate;background:#110d17;color:var(--jt-on);border-radius:0 0 28px 28px}
+.mu-corona-fondo{position:absolute;inset:-12%;z-index:-4}
+.mu-corona-fondo img{width:100%;height:100%;object-fit:cover;filter:blur(26px) saturate(1.2) brightness(.42);transform:scale(1.1)}
+/* Luces de estadio: dos haces blancos desde arriba y el resplandor de la marca detrás del póster. */
+.mu-corona::before{content:"";position:absolute;inset:0;z-index:-3;pointer-events:none;background:
+  conic-gradient(from 146deg at 12% -6%,transparent 0deg,rgba(255,255,255,.13) 10deg,transparent 24deg),
+  conic-gradient(from 190deg at 88% -6%,transparent 0deg,rgba(255,255,255,.13) 12deg,transparent 24deg),
+  radial-gradient(55% 42% at 50% 34%,rgba(237,47,89,.32),transparent 72%),
+  radial-gradient(40% 30% at 50% 30%,rgba(245,134,52,.22),transparent 70%),
+  linear-gradient(180deg,rgba(17,13,23,.15) 0%,rgba(17,13,23,.5) 50%,rgba(15,14,19,.97) 100%)}
+/* Destellos: puntos blancos que titilan suave, concentrados arriba. */
+.mu-corona::after{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;opacity:.55;
+  background-image:radial-gradient(circle,rgba(255,255,255,.95) 0 1.3px,transparent 2.3px),radial-gradient(circle,rgba(255,214,190,.7) 0 1px,transparent 2px);
+  background-size:97px 89px,61px 73px;background-position:13px 20px,40px 7px;
+  -webkit-mask-image:radial-gradient(60% 48% at 50% 30%,#000,transparent 80%);mask-image:radial-gradient(60% 48% at 50% 30%,#000,transparent 80%);
+  animation:mu-destello 3.6s ease-in-out infinite alternate}
+@keyframes mu-destello{from{opacity:.35}to{opacity:.7}}
+.mu-corona-in{max-width:1100px;margin:0 auto;padding:60px 20px 26px;display:grid;justify-items:center;text-align:center;gap:22px}
+.mu-corona-poster{position:relative;width:min(56vw,230px)}
+/* Marco con el degradé de Yump (rosa → naranja). */
+.mu-corona-poster::before{content:"";position:absolute;inset:-4px;border-radius:20px;background:var(--gradient-yump);box-shadow:0 0 56px rgba(237,47,89,.42),0 0 110px rgba(245,134,52,.24)}
+.mu-corona-poster::after{content:"";position:absolute;left:-22%;right:-22%;bottom:-30px;height:50px;z-index:-1;background:radial-gradient(closest-side,rgba(237,47,89,.45),transparent)}
+.mu-corona-poster .mu-poster{position:relative;border-radius:16px;box-shadow:0 26px 54px rgba(0,0,0,.6)}
+.mu-corona-copa{position:absolute;left:50%;top:0;width:92px;z-index:2;transform:translate(-50%,-60%);filter:drop-shadow(0 8px 14px rgba(0,0,0,.55))}
+.mu-corona-txt{display:grid;justify-items:center;gap:6px;width:100%;min-width:0;margin-top:6px}
+.mu-corona-k{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#FFB07A}
+.mu-corona h1{font-family:var(--display);font-weight:800;font-size:clamp(34px,10vw,58px);line-height:1.02;letter-spacing:-.025em;text-shadow:0 2px 20px rgba(0,0,0,.6);overflow-wrap:anywhere}
+.mu-corona-mundial{font-size:15.5px;font-weight:700;color:var(--jt-on)}
+.mu-marcador{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;width:100%;max-width:400px;margin-top:8px;padding:10px 14px;border-radius:16px;background:rgba(12,10,18,.6);border:1px solid rgba(245,134,52,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.mu-marcador>span{display:grid;gap:1px;min-width:0}
+.mu-marc-g{text-align:right}.mu-marc-p{text-align:left;color:var(--jt-on-dim)}
+.mu-marcador b{font-family:var(--display);font-weight:800;font-size:23px;line-height:1.1;font-variant-numeric:tabular-nums}
+.mu-marc-g b{color:#FFB07A}
+.mu-marcador span span{font-size:12.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mu-marcador em{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--jt-on-dim);padding:4px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.2)}
+.mu-corona-pen{margin:4px 0 0;max-width:420px;font-size:13.5px;line-height:1.4;color:var(--jt-on)}
+.mu-corona-pen b{font-weight:800}
+.mu-corona-fecha{display:block;font-size:12.5px;color:var(--jt-on-dim)}
+.mu-penales{margin:12px auto 0;max-width:520px;text-align:center;display:grid;gap:4px}
+.mu-penales p{margin:0;font-size:14px;line-height:1.4}
+.mu-penales small{font-size:11.5px;color:var(--jt-on-dim)}
+.mu-corona .mu-acciones{justify-content:center;margin-top:12px}
+#recorrido .mu-h2{margin-top:30px}
+
+/* Confeti moderado con los colores de Yump (rosa, naranja, blanco). Cae despacio; sin movimiento
+   queda repartido y quieto. */
+.mu-festejo{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.mu-festejo i{position:absolute;top:-16px;left:var(--x);width:7px;height:11px;border-radius:2px;background:var(--c,#ED2F59);opacity:.85;
+  animation:mu-confeti var(--d,9s) linear var(--t,0s) infinite;transform:rotate(var(--r,0deg))}
+.mu-festejo i:nth-child(3n){width:6px;height:6px;border-radius:50%}
+.mu-festejo i:nth-child(1){--x:6%;--c:#ED2F59;--d:9s;--t:-1s;--r:20deg}
+.mu-festejo i:nth-child(2){--x:14%;--c:#F79433;--d:11s;--t:-6s;--r:-30deg}
+.mu-festejo i:nth-child(3){--x:21%;--c:#fff;--d:10s;--t:-3s}
+.mu-festejo i:nth-child(4){--x:29%;--c:#F58634;--d:12s;--t:-8s;--r:45deg}
+.mu-festejo i:nth-child(5){--x:36%;--c:#ED2F59;--d:10s;--t:-5s;--r:-15deg}
+.mu-festejo i:nth-child(6){--x:44%;--c:#fff;--d:13s;--t:-10s}
+.mu-festejo i:nth-child(7){--x:52%;--c:#F79433;--d:9s;--t:-2s;--r:60deg}
+.mu-festejo i:nth-child(8){--x:59%;--c:#ED2F59;--d:11s;--t:-7s;--r:-40deg}
+.mu-festejo i:nth-child(9){--x:66%;--c:#F58634;--d:12s;--t:-4s}
+.mu-festejo i:nth-child(10){--x:73%;--c:#fff;--d:10s;--t:-9s;--r:25deg}
+.mu-festejo i:nth-child(11){--x:80%;--c:#ED2F59;--d:13s;--t:-1.5s;--r:-50deg}
+.mu-festejo i:nth-child(12){--x:87%;--c:#F79433;--d:9s;--t:-6.5s}
+.mu-festejo i:nth-child(13){--x:93%;--c:#F58634;--d:11s;--t:-3.5s;--r:35deg}
+.mu-festejo i:nth-child(14){--x:10%;--c:#fff;--d:14s;--t:-11s;--r:-20deg}
+.mu-festejo i:nth-child(15){--x:48%;--c:#ED2F59;--d:14s;--t:-12.5s}
+.mu-festejo i:nth-child(16){--x:84%;--c:#fff;--d:12s;--t:-0.5s;--r:50deg}
+@keyframes mu-confeti{0%{transform:translate3d(0,0,0) rotate(var(--r,0deg))}50%{transform:translate3d(14px,340px,0) rotate(calc(var(--r,0deg) + 180deg))}100%{transform:translate3d(-8px,720px,0) rotate(calc(var(--r,0deg) + 360deg));opacity:.2}}
+/* En la placa, el confeti vive alrededor del póster y se apaga antes del texto. */
+.mu-corona>.mu-festejo{-webkit-mask-image:linear-gradient(180deg,#000 0,#000 34%,transparent 52%);mask-image:linear-gradient(180deg,#000 0,#000 34%,transparent 52%)}
+@media (min-width:760px){.mu-corona>.mu-festejo{-webkit-mask-image:linear-gradient(90deg,#000 0,#000 36%,transparent 50%,transparent 90%,#000 100%);mask-image:linear-gradient(90deg,#000 0,#000 36%,transparent 50%,transparent 90%,#000 100%)}}
+.mu-festejo-chico i{width:5px;height:8px;opacity:.75;animation-duration:calc(var(--d,9s) * .8)}
+@media (prefers-reduced-motion:reduce){
+  /* Con el retraso negativo de cada pieza, pausar la deja quieta en un punto distinto de su caída. */
+  .mu-festejo i{animation-play-state:paused}
+  .mu-corona::after{animation:none}
+}
+
+/* Versión compacta en «Ganadores»: sigue el tema (claro u oscuro), con el brillo de la marca. */
+.mu-gan{position:relative;overflow:hidden;isolation:isolate;padding:8px 8px 6px;color:var(--text);border:1px solid var(--line-2);
+  background:radial-gradient(90% 44% at 50% 22%,rgba(237,47,89,.16),transparent 72%),radial-gradient(70% 36% at 50% 30%,rgba(245,134,52,.14),transparent 70%),var(--surface)}
+/* El confeti queda en la zona del póster: nunca pasa por detrás del texto. */
+.mu-gan .mu-festejo{z-index:-1;bottom:auto;height:58%;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.mu-gan .mu-festejo i{opacity:.55}
+[data-theme="light"] .mu-gan .mu-festejo i:nth-child(3),[data-theme="light"] .mu-gan .mu-festejo i:nth-child(6),[data-theme="light"] .mu-gan .mu-festejo i:nth-child(10),
+:root:not([data-theme="dark"]) .mu-gan .mu-festejo i:nth-child(3),:root:not([data-theme="dark"]) .mu-gan .mu-festejo i:nth-child(6),:root:not([data-theme="dark"]) .mu-gan .mu-festejo i:nth-child(10){--c:#F79433}
+.mu-gan-img{position:relative;display:block;width:80%;margin:34px auto 0}
+.mu-gan-img::before{content:"";position:absolute;inset:-3px;border-radius:15px;background:var(--gradient-yump);box-shadow:0 0 26px rgba(237,47,89,.3)}
+.mu-gan-img .mu-poster{position:relative;border-radius:12px;box-shadow:0 12px 26px rgba(0,0,0,.35)}
+.mu-gan-img .mu-gan-copa{position:absolute;left:50%;top:0;right:auto;bottom:auto;width:58px;z-index:2;transform:translate(-50%,-62%);filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.mu-gan-txt{padding:16px 4px 8px;text-align:center}
+.mu-gan h2{color:var(--text)}
+.mu-gan p{color:var(--dim)}
+.mu-gan .mu-gan-mundial{font-weight:700;color:var(--text);opacity:.85}
+.mu-gan .mu-gan-res{font-size:12px;line-height:1.35;margin-top:6px}.mu-gan-res b{color:var(--text)}
+.mu-gan-acc,.mu-gan-acc a+a{border-color:var(--line-2)}
+.mu-gan-acc a{color:#C4173F}
+[data-theme="dark"] .mu-gan-acc a{color:#FFB07A}
+
+/* ---- Compartir por WhatsApp */
+.jt-to-btn-wa .mu-wa-ico{width:19px;height:19px}
+.mu-acciones .jt-to-btn-wa{padding:0 18px}
+.mu-pie-fila{display:flex;gap:10px}.mu-pie-fila>a{flex:1}
+.mu-alt{text-align:left;margin-top:14px;width:100%;max-width:520px}
+.mu-corona .mu-alt,.mu-cab .mu-alt{background:rgba(20,12,30,.85)}
+.mu-alt .jt-to-campo textarea{width:100%;margin-top:6px;border-radius:10px;padding:8px;background:var(--surface);color:var(--text);border:1px solid var(--line-2);font:inherit}
+@media (min-width:760px){
+  .mu-corona-in{grid-template-columns:260px minmax(0,1fr);justify-items:start;align-items:center;text-align:left;gap:52px;padding:96px 32px 42px}
+  .mu-corona-poster{width:260px}.mu-corona-txt{justify-items:start}.mu-corona .mu-acciones{justify-content:flex-start}
+  .mu-marcador{max-width:460px}
+}
+.mu-alt{scroll-margin-bottom:calc(var(--nav-total,72px) + 16px);scroll-margin-top:calc(var(--safe-t) + 70px)}
+
+/* ---- Panel «Mundialito Yump» (13/12/2026) ---- */
+.mua{max-width:1100px}
+.mua-dos{grid-template-columns:minmax(0,1fr)}
+@media (min-width:720px){.mua-dos{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}}
+.mua-lista{display:flex;flex-direction:column;gap:8px}
+.mua-f-en_juego{background:var(--accent);color:#fff}.mua-f-programado{background:#2f5d8a;color:#fff}.mua-f-terminado{background:#3a6b3f;color:#fff}
+.mua-cab{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mua-editor{display:flex;flex-direction:column;gap:16px;margin-top:16px}
+.mua-slots{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
+@media (min-width:860px){.mua-slots{grid-template-columns:1fr 1fr}}
+.mua-cruce{border:1px solid var(--line);border-radius:12px;padding:8px;display:grid;gap:6px}
+.mua-cruce-n{font-size:12px;font-weight:700;color:var(--dim)}
+.mua-slot{display:flex;align-items:center;gap:10px;min-height:56px}
+.mua-slot img{width:36px;height:54px;object-fit:cover;border-radius:6px;background:var(--surface-2);flex:none}
+.mua-slot-t{display:flex;flex-direction:column;min-width:0;flex:1}.mua-slot-t b{font-size:14px;overflow-wrap:anywhere}.mua-slot-t small{color:var(--dim);font-size:12px}
+.mua-slot-acc{display:flex;gap:4px}.mua-slot-acc button{width:34px;height:34px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);cursor:pointer}
+.mua-slot-acc button:disabled{opacity:.35;cursor:default}
+.mua-slot-vacio{color:var(--faint);font-size:13px;padding-left:46px}
+.mua-res{display:grid;gap:8px}.mua-res-p{width:46px;height:69px}
+.mua-rondas{display:grid;gap:14px}
+@media (min-width:900px){.mua-rondas{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.mua-ronda h3{font-size:13px;font-weight:700;color:var(--dim);margin:0 0 8px}
+.mua-c{border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:8px;font-size:13px;display:grid;gap:4px}
+.mua-c-l{display:grid;gap:2px}.mua-c-l small{color:var(--dim)}
+.mua-gana{font-weight:800;color:var(--accent)}
+.mua-c-f{color:var(--dim);font-size:11.5px}
+/* Panel editorial en revisión (propuesta 13/12/2026): pasos, portada, participantes, octavos, vista previa. */
+.mua-ayuda{border:1px solid var(--line);border-radius:10px;margin-top:12px;background:var(--surface)}
+.mua-ayuda>summary{cursor:pointer;padding:10px 12px;font-size:13.5px;font-weight:700;color:var(--text);list-style-position:inside}
+.mua-ayuda-c{padding:0 14px 12px;font-size:13.5px;line-height:1.5;color:var(--dim)}
+.mua-ayuda-c b{color:var(--text)}.mua-ayuda-c ul,.mua-ayuda-c ol{padding-left:18px;margin:6px 0;display:grid;gap:6px}.mua-ayuda-c p{margin:6px 0}
+@media (min-width:980px){.mua-lista-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}}
+.mua-mini{flex:none;width:72px;height:41px;border-radius:8px;overflow:hidden;background:var(--surface-2)}
+.mua-mini img{width:100%;height:100%;object-fit:cover;display:block}
+.mua-grupos{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.mua-grupo{border:1px solid var(--line-2);background:var(--surface);color:var(--text);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;min-height:36px}
+.mua-grupo span{color:var(--dim);font-weight:700;margin-left:2px}
+.mua-grupo.on{background:var(--accent);border-color:var(--accent);color:#fff}.mua-grupo.on span{color:#fff}
+.mua-pasos{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.mua-paso{display:flex;align-items:center;gap:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);border-radius:999px;padding:5px 12px 5px 5px;font-size:13px;cursor:pointer;min-height:36px}
+.mua-paso-n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--surface-2);font-weight:800;font-size:12px}
+.mua-paso-n svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:3}
+.mua-paso.ok .mua-paso-n{background:#2e7d4f;color:#fff}
+.mua-paso.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);font-weight:700}
+#mua-paso:focus{outline:none}
+.mua-barra{position:sticky;bottom:calc(var(--bottomnav-h,0px) + 8px);z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.mua-barra-e{flex:1;min-width:160px;font-size:13px;color:var(--dim)}
+.mua-corto{max-width:360px}
+.mua-h3{font-size:14px;font-weight:800;margin:16px 0 8px;color:var(--text)}
+.mua-portadas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.mua-portada{all:unset;box-sizing:border-box;cursor:pointer;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);display:flex;flex-direction:column}
+.mua-portada.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.mua-portada:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mua-portada-img{display:block;aspect-ratio:16/9;background:var(--jt-violet,#24123D);overflow:hidden}
+.mua-portada-img>img{width:100%;height:100%;object-fit:cover;display:block}
+.mu-arte-caja{display:block;width:100%;height:100%}
+.mua-portada-t{padding:6px 8px;font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mua-part{display:grid;gap:16px}
+@media (min-width:1000px){.mua-part{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}}
+.mua-grilla{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.mua-ficha{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);display:flex;flex-direction:column}
+.mua-ficha.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.mua-ficha.vacia{border-style:dashed;min-height:120px;display:grid;place-items:center}
+.mua-ficha-libre{font-size:22px;font-weight:800;color:var(--faint)}
+.mua-ficha-img{position:relative;display:block;aspect-ratio:2/3;background:var(--surface-2)}
+.mua-ficha-img img{width:100%;height:100%;object-fit:cover;display:block}
+.mua-tipo{position:absolute;left:6px;top:6px;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(0,0,0,.72);color:#fff}
+.mua-ficha-t{padding:6px 8px 0;display:flex;flex-direction:column;min-width:0}
+.mua-ficha-t b{font-size:13px;line-height:1.25;overflow-wrap:anywhere}.mua-ficha-t small{color:var(--dim);font-size:12px}
+.mua-ficha-acc{display:grid;gap:4px;padding:6px 8px 8px;margin-top:auto}
+.mua-ficha-acc .btn{min-height:32px;padding:0 8px;font-size:12.5px;width:100%}
+.mua-tipo-txt{font-weight:700;color:var(--text)}
+.mua-reemplazo{padding:10px 12px;border-radius:10px;background:var(--surface-2);font-size:13.5px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.mua-modos{display:grid;gap:10px;margin-bottom:12px}
+@media (min-width:760px){.mua-modos{grid-template-columns:1fr 1fr}}
+.mua-modo{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:6px;align-content:start;font-size:13.5px}
+.mua-modo>span{color:var(--dim)}.mua-modo .btn{justify-self:start}
+.mua-modo-e{font-size:13px;color:var(--text)!important;padding:6px 8px;border-radius:8px;background:var(--surface-2)}
+.mua-octavos{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+@media (min-width:860px){.mua-octavos{grid-template-columns:1fr 1fr}}
+.mua-oct{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:6px}
+.mua-oct-n{font-size:12px;font-weight:800;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
+.mua-oct-l{display:grid;gap:6px}
+.mua-vs{justify-self:center;font-size:11px;font-weight:800;color:var(--faint);text-transform:uppercase}
+.mua-oct-t{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:6px;border:1px solid var(--line-2);border-radius:10px;cursor:pointer;min-height:60px;background:var(--surface)}
+.mua-oct-t:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mua-oct-t.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent);background:var(--surface-2)}
+.mua-oct-t.vacio{cursor:default;border-style:dashed;color:var(--faint);font-size:13px;justify-content:center}
+.mua-oct-t img,.mua-oct-sin{width:34px;height:51px;border-radius:6px;object-fit:cover;flex:none;background:var(--surface-2)}
+.mua-oct-t>span{display:flex;flex-direction:column;min-width:0}.mua-oct-t b{font-size:14px;overflow-wrap:anywhere}.mua-oct-t small{font-size:12px;color:var(--dim)}
+.mua-previa{display:grid;gap:16px;pointer-events:none;user-select:none}
+.mua-previa-pant{border:1px solid var(--line);border-radius:14px;overflow:hidden;padding-bottom:12px}
+.mua-previa-k{margin:0;padding:8px 12px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--dim);background:var(--surface-2)}
+.mua-previa .mu-vigentes{padding:12px}
+.mua-previa-bajada{margin:4px 0 6px;font-size:14px;max-width:60ch}
+.mua-cal{border-collapse:collapse;margin:10px 0;font-size:13.5px;width:100%;max-width:560px}
+.mua-cal caption{text-align:left;font-size:12.5px;color:var(--dim);padding-bottom:4px}
+.mua-cal th,.mua-cal td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+.mua-cal th{font-weight:700;white-space:nowrap}
+.mua-cal-fin th,.mua-cal-fin td{font-weight:800;border-bottom:0}
+.mua-falta{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.mua-falta li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;padding:8px 10px;border-radius:10px;border:1px solid #c77d2a;font-size:13.5px}
+.mua-falta .btn{min-height:32px;font-size:12.5px}
+.mua-ok{display:flex;align-items:center;gap:8px;font-weight:700;color:#2e7d4f}
+.mua-ok svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3}
+.mua-c-pen{color:var(--text)}
+.mua-chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.mua-f-cancelado{background:#7a2b2b;color:#fff}.mua-f-oculto{background:#55505f;color:#fff}
+.mua-motivo{margin:8px 0 0;font-size:13.5px}.mua-motivo small{color:var(--dim)}
+.mua-confirma{margin-top:12px;padding:12px;border:1px solid #b0443f;border-radius:12px;background:var(--surface-2);display:grid;gap:8px;font-size:13.5px}
+.mua-confirma p{margin:0}
+.mua-check{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer}
+.mua-check input{width:18px;height:18px}
+

@@ -1,0 +1,7 @@
+/* Equivalente mínimo del «preflight» de Tailwind: en la app lo agrega @tailwind base de globals.css,
+   que acá se sirve sin compilar. No es diseño de la muestra. */
+:root{--font-jakarta:"Plus Jakarta Sans"}
+*,::before,::after{box-sizing:border-box;border:0 solid}
+h1,h2,h3,h4,p,ul,ol,figure{margin:0;padding:0}h1,h2,h3,h4{font-size:inherit;font-weight:inherit}
+ol,ul{list-style:none}img,svg{display:block;max-width:100%}img{height:auto}
+button{font:inherit;color:inherit;background:none;padding:0;cursor:pointer}

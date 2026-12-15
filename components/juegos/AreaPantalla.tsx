@@ -22,7 +22,8 @@ import NavYump from "./NavYump";
 export default function AreaPantalla() {
   const api = useMemo(() => clienteTrivia({ rpc: (fn, args) => supabaseBrowser().rpc(fn, args) }), []);
   const [activa, setActiva] = useState<boolean | null>(null);
-  useEffect(() => { api.estadoArea().then((e) => setActiva(e.yump_play)).catch(() => setActiva(false)); }, [api]);
+  const [mundialito, setMundialito] = useState(false);
+  useEffect(() => { api.estadoArea().then((e) => { setActiva(e.yump_play); setMundialito(e.mundialito === true); }).catch(() => setActiva(false)); }, [api]);
 
   if (activa === null) return <div className="jt"><NavYump volver="/" /><div className="jt-wrap"><p className="jt-nota" role="status">Cargando…</p></div></div>;
   if (!activa) return <div className="jt"><NavYump volver="/" /><div className="jt-wrap" style={{ paddingTop: 16 }}><h1 style={{ fontFamily: "var(--display)" }}>{NOMBRE_AREA}</h1><p className="jt-nota">No está disponible en este momento.</p></div></div>;
@@ -36,9 +37,9 @@ export default function AreaPantalla() {
       <section aria-labelledby="h-juegos" style={{ marginTop: 26 }}>
         <h2 id="h-juegos" className="jt-titulo-juegos">Juegos</h2>
         <div className="jt-juegos">
-          {juegosDisponibles().map((j) => (
+          {juegosDisponibles(undefined, { mundialito }).map((j) => (
             <Link key={j.id} className="jt-juego" href={j.ruta}>
-              <span className="jt-juego-arte"><img src="/juegos/trivia/hero-trivia-v2-800.webp" srcSet="/juegos/trivia/hero-trivia-v2-800.webp 800w, /juegos/trivia/hero-trivia-v2-1500.webp 1500w" sizes="(min-width: 900px) 530px, calc(100vw - 32px)" width={1500} height={500} alt="" /></span>
+              <span className="jt-juego-arte"><img src={j.imagen} srcSet={`${j.imagen} 800w, ${j.imagen.replace("-800.", "-1500.")} 1500w`} sizes="(min-width: 900px) 530px, calc(100vw - 32px)" width={1500} height={500} alt="" /></span>
               <span className="jt-juego-cuerpo"><h3>{j.nombre}</h3><p>{j.descripcion}</p></span>
             </Link>))}
         </div>

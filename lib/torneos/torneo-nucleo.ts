@@ -15,6 +15,7 @@
 // Fechas: siempre `YYYY-MM-DD` del DÍA ARGENTINO (CLAUDE.md, convenciones). La
 // aritmética usa UTC sólo como calendario, nunca para decidir qué día es hoy.
 import { SITIO_PUBLICO, enlaceWhatsapp, type MensajeCompartir } from "../compartir.ts";
+import { destinoMundialito } from "../mundialito/nucleo.ts";
 
 export type Duracion = "semana" | "quincena" | "mes";
 export type EstadoTorneo = "pendiente" | "activo" | "en_revision" | "terminado";
@@ -193,6 +194,8 @@ export function rutaInvitacion(token: string): string {
  *  el destino de siempre. Es una lista blanca, no una lista negra. */
 export function destinoTrasLogin(volver: string | null | undefined): string | null {
   if (!volver) return null;
+  // Mundialito Yump (13/12/2026): volver al cruce o al mundial donde se pidió votar.
+  if (volver.startsWith("/jugar/mundialito")) return destinoMundialito(volver);
   const m = /^\/jugar\/torneos\/invitacion\/?\?c=([^&#]+)$/.exec(volver);
   if (!m) return null;
   let token: string;
