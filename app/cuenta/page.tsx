@@ -17,14 +17,14 @@ export default function Cuenta() {
   const { user, ready, signIn, signUp, resetPassword } = useAuth();
   const router = useRouter();
   const [modoInicial, setModoInicial] = useState<Modo>("login");
-  const [conVuelta, setConVuelta] = useState(false);
+  const [conVuelta, setConVuelta] = useState<string | null>(null);
   const revisado = useRef(false);
   // Etapa 3: `/cuenta?volver=<invitación a torneo>` (sólo la lista blanca de
   // `destinoTrasLogin`) y `?modo=registro` desde «Crear una cuenta».
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const volver = destinoTrasLogin(q.get("volver"));
-    if (volver) { guardarVolver(volver); setConVuelta(true); }
+    if (volver) { guardarVolver(volver); setConVuelta(volver.startsWith("/jugar/mundialito") ? "Después de entrar volvés al Mundialito para votar." : "Después de entrar volvés a la invitación del torneo."); }
     if (q.get("modo") === "registro") setModoInicial("registro");
   }, []);
   // Quien llega con la sesión ya iniciada (p. ej. tras confirmar el correo) vuelve a la
@@ -72,7 +72,7 @@ function Acceso({
   conVuelta,
 }: {
   modoInicial: Modo;
-  conVuelta: boolean;
+  conVuelta: string | null;
   signIn: (e: string, p: string) => Promise<{ error?: string }>;
   signUp: (e: string, p: string, n: string) => Promise<{ error?: string; needsConfirm?: boolean }>;
   resetPassword: (e: string) => Promise<{ error?: string }>;
@@ -129,7 +129,7 @@ function Acceso({
           ? "Te mandamos un enlace al mail para elegir una nueva contraseña."
           : "Entrá a tu cuenta de Yump."}
       </p>
-      {conVuelta && !esRecuperar && <p className="section-sub">Después de entrar volvés a la invitación del torneo.</p>}
+      {conVuelta && !esRecuperar && <p className="section-sub">{conVuelta}</p>}
 
       {esRegistro && (
         <div className="field">

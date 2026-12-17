@@ -1,6 +1,6 @@
 # Estado de Yump
 
-> **Estado canónico. Actualizado el 8 de diciembre de 2026.**
+> **Estado canónico. Actualizado el 17 de diciembre de 2026.**
 > Leer este bloque antes de los antecedentes históricos. Arquitectura y reglas:
 > [`CLAUDE.md`](../CLAUDE.md). Problemas históricos: [`ISSUES.md`](ISSUES.md).
 > No duplicar este estado en otros manuales: enlazarlo.
@@ -15,6 +15,79 @@ debajo de "Antecedentes anteriores al 09/09/2026" es histórico. Categorías de 
 **deploy** (deployment de Vercel *Production – streamingcentral* en la API
 pública de deployments de GitHub, estado `success`), **dueño** (informado por
 el dueño), **Producción** (comprobado contra `app.yump.ar`).
+
+**«Mundialito Yump» — IMPLEMENTADO EN LOCAL (13/12/2026), sin publicar.** El dueño aprobó el diseño y las
+reglas el 13/12 y, ese mismo día, la **resolución por sorteo** («¡Por penales!») de empates y cruces sin
+votos, el ⚽ también en la final, los textos «La final terminó empatada / no recibió votos y se resolvió por
+sorteo» y la paridad aleatoria como implementación interna (al público no se le explica). Rama local
+`proto/mundialito-yump`, **sin commit, push, PR ni publicación. Sin migración en Producción, sin AAB ni APK.**
+- **Comprobado en código, en la instancia local aislada `yump-mundialito`:** migración aditiva
+  `034_mundialito` (con su reversa; nunca aplicada fuera de esa instancia, así que se reescribe en el mismo
+  archivo), juego en `/jugar/mundialito` y panel `/admin/mundialito`.
+- **Circuito editorial APROBADO por el dueño (13/12/2026)** e implementado en local (`MUNDIALITO.md` §6):
+  cinco pasos con mosaico por defecto; nombre y temática obligatorios, descripción opcional; sólo el
+  borrador se edita (programado → desprogramar); cancelar con confirmación y motivo (en curso: votos
+  detenidos, historial conservado, «Cancelado» público sin campeona; terminado no se cancela); retirar de la
+  vista pública reversible («Este mundial no está disponible»; en curso primero se cancela; restaurar no
+  reanuda); duplicar como borrador sin fechas, votos, resultados, sorteos ni campeona.
+- **Pruebas (comprobado en código, instancia aislada):** batería `scripts/mundialito/pruebas-local.mjs`
+  **23/23**, con permisos, cancelar antes y en curso, terminado, retirar/restaurar y duplicar, además de lo
+  anterior (votos simultáneos y duplicados, borde del cierre, sorteos, un solo sorteo con lecturas
+  simultáneas, final sorteada, mundial sin votos); `nucleo.test.ts` 7/7; `editorial.test.ts` 5/5; `npm
+  test` 2919 pasan, 0 fallan; `tsc` 0; `next build` OK.
+- **Verificado sólo en navegador** (panel de Claude, NO en teléfono), con cuentas y datos locales de prueba:
+  cruces y finales por penales (temas claro y oscuro); **«Tu voto» con sesión** en tres cruces sorteados
+  (elegida eliminada, que avanzó y campeona) y «Mis votos»; **el panel con la administradora local (2FA)**:
+  registro del sorteo (motivo, valor y fecha), grupos por estado, duplicar, desprogramar → editar →
+  programar, cancelar en curso con motivo y confirmación, retirar («Este mundial no está disponible») y
+  volver a mostrar (el cancelado sigue cancelado; el terminado vuelve con su campeona). Después se volvió a
+  sembrar el recorrido.
+- **Batería sin residuos:** 0 mundiales, cuentas y factores 2FA antes y después (la limpieza dejaba las
+  copias de prueba y la cuenta admin de la batería; corregido el 13/12 y borradas las 8 cuentas de prueba
+  que habían quedado en la instancia aislada).
+- **Ajustes visuales y de texto pedidos por el dueño (15/12/2026), en local:** placa de la ganadora con los
+  colores de Yump (dorado sólo en la copa), copa con el símbolo oficial sin modificar, luces, destellos y
+  confeti moderado; jerarquía «La ganadora es…» → título → mundial → resultado, sin repetir «campeona»
+  (también en «Ganadores», la portada y el cuadro); mensajes de WhatsApp en líneas con emojis, con la etapa
+  y los resultados reales, y los de penales sin presentarse como victoria por votos (`MUNDIALITO.md` §1).
+  **Comprobado en código (versión final, 15/12):** batería 23/23 en una instancia descartable (sin
+  residuos; el recorrido manual quedó idéntico), `nucleo.test.ts` 7/7, `editorial.test.ts` 5/5, `npm test`
+  2919 pasan, `tsc` 0, `next build` OK. **Sólo en navegador:** placas por penales en teléfono y escritorio,
+  «Ganadores» en claro y oscuro con contraste medido, y los enlaces `wa.me` generados (sin abrir WhatsApp).
+  La placa de una ganadora por votos no tiene ejemplo visible en los datos de muestra.
+- **No probado:** teléfono real, Android y App Links, WhatsApp abriéndose de verdad, lectores de pantalla.
+- **Supuesto a confirmar:** la ronda siguiente abre en el cierre lógico de la anterior.
+
+- **APROBADO por el dueño (15/12/2026):** diseño, circuito, placa ganadora y mensajes. Autorizó commit, push
+  y PR de la rama `proto/mundialito-yump`; **no** merge, deploy, migración remota, APK ni AAB.
+- **Publicación web, orden decidido por el dueño (17/12):** primero aplicar y verificar 034 en Producción
+  con Mundialito apagado; después integrar el código y comprobar el deploy; luego primer mundial e
+  interruptor. Reversión y verificaciones en `MUNDIALITO.md` §5.1. Los datos ficticios viven sólo en la
+  instancia aislada y no viajan a Producción (§5.2).
+- **Próximo AAB (1.5.0):** Mundialito + corrección de áreas seguras del PR #47 (dependencia por la barra
+  `NavYump`; único conflicto: `docs/ESTADO.md`) + **requisito del dueño (17/12):** los enlaces compartidos
+  de Mundialito abren la app instalada en el mundial o cruce de destino, y la web si no está instalada
+  (hoy `/jugar/mundialito` no está en los App Links). `MUNDIALITO.md` §5.3.
+
+Reglas, arquitectura, pruebas, el circuito editorial y pendientes en [`docs/yump-play/MUNDIALITO.md`](yump-play/MUNDIALITO.md).
+**Siguiente paso:** revisión del PR y, con autorización del dueño, migración 034 en Producción con
+Mundialito apagado y después el merge (§5.1). El AAB y la prueba en Android real quedan para cuando se arme el paquete con el PR #47.
+
+**(Antecedente) «Mundialito Yump» — MUESTRA NAVEGABLE, sólo prototipo (10/12/2026).** Pedido del dueño: diseñar el juego
+antes de construirlo. Rama local `proto/mundialito-yump` (desde `cd6aaae`), **sin commit, push ni publicación**.
+Todo en `docs/yump-play/prototipo-mundialito/` (cómo abrirlo, casos y supuestos en su `README.md`); no se tocó
+la app, Supabase, Producción ni Android. Usa el `globals.css` y las imágenes reales; datos ficticios.
+**Verificado sólo en navegador de escritorio:** recorrido completo con clics a 360 px (votar los pendientes de
+una ronda, cuadro, compartir simulado, Mis votos con y sin votos, Ganadores, flecha hasta Inicio), capturas a
+320, 390 y 1280 px sin desborde ni errores, tema claro y barras de Android simuladas. **No probado:** teléfono real
+ni deslizamiento táctil. **Pendiente del dueño:** aprobar diseño, arte provisional y los supuestos (plazos,
+empates, voto editable, parcial, cuenta). **Siguiente paso (de entonces):** ajustes de la muestra; superado el 13/12 por la implementación local de arriba.
+**Ajustes del 13/12 (pedido del dueño, que aprobó el diseño general):** placa de la campeona con más
+fuerza (pantalla del mundial terminado y versión compacta en «Ganadores») y «Compartir» con ícono de WhatsApp,
+que abre WhatsApp directo con un mensaje armado (tres mensajes: mundial, cruce y campeona). Sólo si la apertura
+falla aparecen las alternativas de los torneos. En la muestra el envío es simulado y el enlace es un marcador.
+**Verificado sólo en navegador** (390 y 1280 px, tema claro y oscuro): los tres mensajes, la falla con
+«Reintentar» y «Copiar mensaje», el foco al cerrar y sin errores. **Las reglas se aprobaron después, el 13/12 (ver arriba).**
 
 **Piso de descubrimientos en los rieles de género — EN PRODUCCIÓN desde el
 08/12/2026.** **Git:** integrado en `main` por fast-forward en `1396e4c`

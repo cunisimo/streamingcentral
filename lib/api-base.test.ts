@@ -262,6 +262,12 @@ const EXCEPCIONES = new Map([
     motivo: "app/admin NO viaja en el artefacto nativo: el staging lo excluye",
     debeContener: "/api/admin-search",
   }],
+  // «Mundialito Yump»: el panel elige los 16 títulos en TMDB. Otra pantalla de `app/admin`.
+  // Mismo criterio.
+  ["app/admin/mundialito/page.tsx", {
+    motivo: "app/admin NO viaja en el artefacto nativo: el staging lo excluye",
+    debeContener: "/api/admin-search",
+  }],
 ]);
 
 // ---------------------------------------------------------------- canarios

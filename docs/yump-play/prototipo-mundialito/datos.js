@@ -1,0 +1,38 @@
+// Datos FICTICIOS de la muestra. Nada de esto sale de una base ni de votos reales.
+// ronda: 0 octavos · 1 cuartos · 2 semifinales · 3 final · 4 terminado.
+// res[ronda][cruce] = [lado que ganó (0|1), % del ganador]   parcial[cruce] = [% lado 0, % lado 1] de la ronda abierta.
+// votos["ronda-cruce"] = lado elegido por la persona de ejemplo.   arte = posiciones de «titulos» para la imagen.
+window.MUNDIALES = [
+  { id: "terror", nombre: "Noches de terror", tema: "Género · Terror", ronda: 0, cierra: "Cierra en 2 días", fin: "",
+    titulos: ["m348", "m4232", "m694", "m565", "m9552", "m346364", "m539", "m805", "m948", "m377", "m274", "m493922", "m1091", "m138843", "m419430", "m2667"],
+    res: [],
+    parcial: [[61, 39], [54, 46], [47, 53], [58, 42], [44, 56], [63, 37], [52, 48], [66, 34]], votos: {"0-0": 0, "0-2": 0, "0-4": 1}, arte: [0, 2, 4, 10] },
+  { id: "argentino", nombre: "Copa del cine argentino", tema: "Cine argentino", ronda: 1, cierra: "Cierra mañana", fin: "",
+    titulos: ["m265195", "m78237", "m25376", "m127471", "m18079", "m352161", "m714888", "m42085", "m13651", "m67884", "m19460", "m13653", "m29263", "m596054", "m57977", "m51378"],
+    res: [[[0, 71], [0, 64], [0, 68], [0, 57], [0, 62], [0, 55], [1, 53], [0, 51]]],
+    parcial: [[49, 51], [56, 44], [59, 41], [52, 48]], votos: {"0-0": 0, "0-1": 0, "0-2": 0, "0-3": 1, "0-4": 1, "0-6": 1, "1-0": 1}, arte: [0, 8, 4, 2] },
+  { id: "futuro", nombre: "Viaje al futuro", tema: "Género · Ciencia ficción", ronda: 2, cierra: "Cierra en 5 horas", fin: "",
+    titulos: ["m11", "m17654", "m78", "m152601", "m603", "m329865", "m280", "m9693", "m105", "m76341", "m157336", "m601", "m27205", "m62", "m329", "m438631"],
+    res: [[[0, 74], [0, 59], [0, 70], [0, 66], [0, 72], [0, 63], [0, 58], [0, 61]], [[0, 54], [0, 57], [0, 60], [1, 52]]],
+    parcial: [[48, 52], [55, 45]], votos: {"0-0": 0, "0-2": 0, "0-4": 0, "0-7": 0, "1-0": 1, "1-1": 0, "1-2": 0, "1-3": 1, "2-0": 1, "2-1": 0}, arte: [0, 4, 8, 14] },
+  { id: "animadas", nombre: "La gran animada", tema: "Género · Animación", ronda: 3, cierra: "Cierra en 3 días", fin: "",
+    titulos: ["m862", "m149", "m8587", "m10191", "m129", "m2062", "m354912", "m808", "m12", "m9806", "m14160", "m585", "m10681", "m324857", "m150540", "m128"],
+    res: [[[0, 69], [0, 73], [0, 61], [1, 54], [0, 56], [0, 62], [0, 57], [0, 53]], [[1, 51], [0, 58], [0, 55], [0, 60]], [[0, 57], [0, 52]]],
+    parcial: [[53, 47]], votos: {"0-0": 0, "0-2": 0, "1-0": 0, "2-0": 0}, arte: [2, 4, 8, 12] },
+  { id: "series", nombre: "Series que marcaron época", tema: "Series · Años 2000", ronda: 4, cierra: "", fin: "Terminó el 5 de diciembre",
+    titulos: ["t1396", "t2288", "t4607", "t1973", "t1398", "t1405", "t2316", "t1622", "t1408", "t1416", "t1438", "t1104", "t1274", "t1972", "t4586", "t4589"],
+    res: [[[0, 78], [0, 64], [0, 67], [0, 70], [0, 66], [0, 58], [0, 61], [0, 55]], [[0, 69], [0, 54], [0, 57], [0, 53]], [[0, 56], [1, 51]], [[0, 58]]],
+    parcial: [], votos: {"0-0": 0, "0-1": 0, "0-5": 0, "1-0": 0, "1-2": 1, "2-0": 0, "3-0": 0}, arte: [0, 2, 4, 8] },
+  { id: "policiales", nombre: "Mafia y policiales", tema: "Género · Crimen", ronda: 4, cierra: "", fin: "Terminó el 21 de noviembre",
+    titulos: ["m238", "m629", "m769", "m524", "m680", "m117", "m111", "m2118", "m240", "m1422", "m949", "m275", "m807", "m598", "m500", "m6977"],
+    res: [[[0, 81], [0, 57], [0, 72], [0, 59], [0, 68], [0, 52], [0, 63], [0, 54]], [[0, 66], [0, 60], [0, 58], [0, 56]], [[0, 53], [0, 55]], [[0, 61]]],
+    parcial: [], votos: {}, arte: [0, 4, 8, 6] },
+  { id: "noventa", nombre: "Comedias de los 90", tema: "Década · Años 90", ronda: 4, cierra: "", fin: "Terminó el 7 de noviembre",
+    titulos: ["m771", "m3049", "m788", "m8467", "m137", "m9603", "m115", "m854", "m607", "m2105", "m509", "m114", "m1624", "m4951", "m544", "m37165"],
+    res: [[[0, 60], [1, 52], [0, 64], [0, 51], [0, 55], [1, 57], [0, 53], [1, 62]], [[0, 58], [0, 54], [1, 51], [1, 60]], [[1, 52], [1, 59]], [[0, 51]]],
+    parcial: [], votos: {"0-2": 0, "0-7": 0, "1-1": 0}, arte: [0, 4, 7, 15] },
+  { id: "sitcoms", nombre: "El living de las sitcoms", tema: "Series · Sitcoms", ronda: 4, cierra: "", fin: "Terminó el 24 de octubre",
+    titulos: ["t1668", "t2490", "t1400", "t8592", "t2316", "t48891", "t1100", "t1418", "t1421", "t18347", "t2691", "t4546", "t2004", "t2352", "t3452", "t2710"],
+    res: [[[0, 76], [0, 58], [0, 65], [0, 59], [0, 54], [0, 56], [0, 67], [0, 53]], [[0, 55], [1, 52], [0, 57], [0, 61]], [[0, 54], [1, 56]], [[0, 57]]],
+    parcial: [], votos: {}, arte: [0, 2, 4, 12] },
+];
