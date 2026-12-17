@@ -255,22 +255,27 @@ Nada de esto se hizo: al 15/12/2026 no hay merge, deploy, migración remota, APK
 
 ### 5.1 Web: orden y procedimiento
 
-1. **Integrar el PR** en `main` (el dueño). Vercel despliega la web; **sin la migración no se ve nada**:
-   `juegos_estado()` todavía no informa `mundialito`, así que la portada de Yump Play no lista el juego.
-   Quien entre directo a `/jugar/mundialito` o al panel `/admin/mundialito` ve un error genérico
-   («Algo salió mal…»), porque las funciones todavía no existen. Conviene que pase poco tiempo entre el
-   deploy y la migración. El orden inverso (034 antes del deploy) también es seguro: el interruptor
-   nace apagado y el código viejo ignora la clave nueva.
-2. **Migración `supabase/migrations/034_mundialito.sql`** en Producción, desde el SQL Editor de Supabase,
-   como las anteriores. Es **aditiva**: crea `mundialito_config` (una fila, `activo = false`), `mundiales`,
+**Orden decidido por el dueño (17/12/2026): primero la base, después el código.** Así ninguna pantalla
+publicada consulta una base sin preparar. Ningún paso se ejecutó.
+
+1. **Migración `supabase/migrations/034_mundialito.sql`** en Producción, con el código actual de `main`
+   todavía publicado, desde el SQL Editor de Supabase como las anteriores. Es **aditiva**: crea
+   `mundialito_config` (una fila, `activo = false`: **Mundialito queda apagado**), `mundiales`,
    `mundial_titulos`, `mundial_cruces` y `mundial_votos` con RLS, las funciones `mundialito_*` y
    reemplaza `juegos_estado()` con la misma forma de 032 más la clave `mundialito`. **No inserta mundiales
-   ni votos.** Comprobación posterior (sólo lectura):
+   ni votos.** El código publicado no cambia de comportamiento: no llama a ninguna función nueva e ignora
+   la clave nueva de `juegos_estado()`. Verificación (sólo lectura):
    ```sql
    select activo from public.mundialito_config;               -- false
    select count(*) from public.mundiales;                      -- 0
    select juegos_estado() ? 'mundialito';                      -- true
+   select juegos_estado() -> 'yump_play';                      -- el mismo valor que antes de aplicar
    ```
+   Y en `app.yump.ar`, la portada de Yump Play y la trivia siguen igual.
+2. **Integrar el PR** en `main` (el dueño) y **comprobar el deploy**: Vercel en `success` para el commit
+   de `main`; con el interruptor apagado, la portada de Yump Play **no** lista Mundialito y
+   `/jugar/mundialito` dice «Mundialito Yump no está disponible en este momento»; `/admin/mundialito`
+   abre con un admin con 2FA.
 3. **Primer mundial real**, cargado por el dueño en `/admin/mundialito` (admin con 2FA): cinco pasos,
    «Programar» con fecha futura. Con el interruptor apagado sólo lo ven los admins con 2FA
    (`juegos_estado().mundialito` es `activo or is_admin_mfa()`), lo que permite revisarlo en Producción.
@@ -311,10 +316,25 @@ Nada de esto se hizo: al 15/12/2026 no hay merge, deploy, migración remota, APK
   sin conflicto (#47 toca `.jt-subnav` y `.jt-nav-cont`; Mundialito agrega su bloque aparte) y el test de
   #47 (`lib/juegos/navegacion.test.ts`) no cambia con Mundialito. Después de integrar los dos, correr
   `npm test`: el test de #47 recorre su lista de pantallas; conviene sumar las de Mundialito.
-- **App Links:** `/jugar/mundialito` no está en el manifest Android: un enlace compartido por WhatsApp
-  abre la web, no la app. Sumarlo (como `/torneo/`) es una decisión para ese AAB.
+- **REQUISITO del dueño (17/12/2026) — enlaces de Mundialito:** un enlace compartido
+  (`https://app.yump.ar/jugar/mundialito/mundial/?id=…` o `…/cruce/?m=…&c=…`) tiene que **abrir la app
+  instalada en ese mundial o cruce**, y **la web** si la app no está instalada. Hoy no ocurre:
+  `/jugar/mundialito` no está en los App Links del manifest Android (`AndroidManifest.xml`, que hoy cubre
+  `/sala/`, `/titulo/movie|tv/` y `/torneo/`) ni en `lib/enlaces-app.ts`, así que siempre abre la web.
+  A implementar para ese AAB:
+  - `intent-filter` con `autoVerify` para el `pathPrefix` `/jugar/mundialito/` (los mensajes usan
+    `/mundial/?id=` y `/cruce/?m=&c=`, con barra final antes del `?`).
+  - Traducción en `lib/enlaces-app.ts` a la ruta interna del contenedor **conservando los parámetros**
+    (`id`, o `m` y `c`), validados como UUID (`esId`) y por lista blanca, como `/torneo/<token>`; con la
+    app cerrada y en segundo plano.
+  - `assetlinks.json` de `app.yump.ar` ya declara la app: comprobar que cubre la ruta nueva (los App Links
+    verifican el dominio, no la ruta).
+  - Prueba en teléfono real: app instalada (cerrada y abierta) → abre el mundial o el cruce exacto; sin la
+    app → la web. Un enlace con `id` inválido abre la portada de Mundialito, no un error.
+- **El próximo AAB reúne:** Mundialito, la corrección de áreas seguras del PR #47 y los enlaces de
+  Mundialito que abren la app (requisito de arriba). El PR #47 todavía **no** se integró.
 - **Pendiente para cuando se arme el paquete:** probar en un teléfono Android real (áreas seguras,
-  compartir por WhatsApp, votar con sesión, App Links si se suman). Nada de eso está probado.
+  compartir por WhatsApp, votar con sesión, enlaces a la app y a la web). Nada de eso está probado.
 
 ## 6. Carga y administración de mundiales — APROBADO por el dueño (13/12/2026)
 

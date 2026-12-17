@@ -1,6 +1,6 @@
 # Estado de Yump
 
-> **Estado canónico. Actualizado el 15 de diciembre de 2026.**
+> **Estado canónico. Actualizado el 17 de diciembre de 2026.**
 > Leer este bloque antes de los antecedentes históricos. Arquitectura y reglas:
 > [`CLAUDE.md`](../CLAUDE.md). Problemas históricos: [`ISSUES.md`](ISSUES.md).
 > No duplicar este estado en otros manuales: enlazarlo.
@@ -60,14 +60,18 @@ sorteo» y la paridad aleatoria como implementación interna (al público no se 
 
 - **APROBADO por el dueño (15/12/2026):** diseño, circuito, placa ganadora y mensajes. Autorizó commit, push
   y PR de la rama `proto/mundialito-yump`; **no** merge, deploy, migración remota, APK ni AAB.
-- **Publicación web** (034, verificación, primer mundial, interruptor, reversión) y **próximo AAB** (1.5.0
-  con Mundialito + PR #47, que es dependencia por la barra `NavYump`; único conflicto: `docs/ESTADO.md`;
-  App Links sin `/jugar/mundialito`): `MUNDIALITO.md` §5. Los datos ficticios viven sólo en la instancia
-  aislada y no viajan a Producción (§5.2).
+- **Publicación web, orden decidido por el dueño (17/12):** primero aplicar y verificar 034 en Producción
+  con Mundialito apagado; después integrar el código y comprobar el deploy; luego primer mundial e
+  interruptor. Reversión y verificaciones en `MUNDIALITO.md` §5.1. Los datos ficticios viven sólo en la
+  instancia aislada y no viajan a Producción (§5.2).
+- **Próximo AAB (1.5.0):** Mundialito + corrección de áreas seguras del PR #47 (dependencia por la barra
+  `NavYump`; único conflicto: `docs/ESTADO.md`) + **requisito del dueño (17/12):** los enlaces compartidos
+  de Mundialito abren la app instalada en el mundial o cruce de destino, y la web si no está instalada
+  (hoy `/jugar/mundialito` no está en los App Links). `MUNDIALITO.md` §5.3.
 
 Reglas, arquitectura, pruebas, el circuito editorial y pendientes en [`docs/yump-play/MUNDIALITO.md`](yump-play/MUNDIALITO.md).
-**Siguiente paso:** revisión del PR y, con autorización del dueño, merge + migración 034 en Producción
-(§5.1). El AAB y la prueba en Android real quedan para cuando se arme el paquete con el PR #47.
+**Siguiente paso:** revisión del PR y, con autorización del dueño, migración 034 en Producción con
+Mundialito apagado y después el merge (§5.1). El AAB y la prueba en Android real quedan para cuando se arme el paquete con el PR #47.
 
 **(Antecedente) «Mundialito Yump» — MUESTRA NAVEGABLE, sólo prototipo (10/12/2026).** Pedido del dueño: diseñar el juego
 antes de construirlo. Rama local `proto/mundialito-yump` (desde `cd6aaae`), **sin commit, push ni publicación**.
