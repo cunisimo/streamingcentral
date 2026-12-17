@@ -16,7 +16,33 @@ debajo de "Antecedentes anteriores al 09/09/2026" es histórico. Categorías de 
 pública de deployments de GitHub, estado `success`), **dueño** (informado por
 el dueño), **Producción** (comprobado contra `app.yump.ar`).
 
-**«Mundialito Yump» — IMPLEMENTADO EN LOCAL (13/12/2026), sin publicar.** El dueño aprobó el diseño y las
+**«Mundialito Yump» — PUBLICADO EN LA WEB, APAGADO (17/12/2026).** Autorizado por el dueño; detalle en
+[`MUNDIALITO.md`](yump-play/MUNDIALITO.md) §5.4.
+- **Respaldo** fuera del repo: `respaldos-produccion/2026-12-17-antes-de-034/` (roles, esquema, datos,
+  1130 permisos exactos, conteos de 100 tablas, SHA256SUMS y LEEME con la restauración; contiene datos
+  personales; no se restauró de prueba).
+- **Ensayos en Producción**, en transacciones abortadas: 034 sola (estructura idéntica a la local) y
+  034 + `034_down` (no queda nada; `juegos_estado()` vuelve a la de 032, distinta sólo en saltos de línea).
+- **034 aplicada** a las 23:12 UTC en UNA transacción (`supabase db query --linked`, archivo de la rama,
+  sha256 `b08810903094…`), **con el código anterior todavía publicado**. Catálogo: 5 tablas con RLS y sin
+  grants directos, 35 funciones (cuerpos, `security definer` y EXECUTE iguales a la base local), 4
+  triggers, 10 índices; `mundialito_config.activo = false`; 0 mundiales, títulos, cruces y votos.
+  Permisos efectivos como `anon` y `authenticated` (transacción abortada): tablas 42501; `juegos_estado`
+  → `mundialito: false`; `mundialito_ver` → `mundialito_inexistente`; votar sin sesión / admin sin 2FA
+  rechazados; `update` del interruptor 42501.
+- **Git:** PR #48 integrado en `main` como `a86b36b` (23:14 UTC). **Deploy:** Vercel Production
+  `success` para `a86b36b`.
+- **Producción (`app.yump.ar`):** sin sesión, `/jugar` lista sólo Trivia y `/jugar/mundialito` dice
+  «Mundialito Yump no está disponible en este momento»; Trivia (desafío del 17/12 y ranking) y el Home
+  funcionan. Con la cuenta admin + 2FA del dueño (Chrome): `/admin/mundialito` abre con «Interruptor
+  público: apagado» y 0 mundiales en todos los estados, listo para crear la primera edición; `/jugar`
+  muestra Mundialito sólo a ese admin. Sin errores de consola.
+- **No hecho:** ningún mundial ni voto cargado (los ficticios quedan en la instancia local), interruptor
+  apagado, PR #47 sin integrar, sin APK ni AAB, sin prueba en un teléfono.
+- **Siguiente paso:** el dueño crea la primera edición real en el panel y, cuando decida, enciende el
+  interruptor (`MUNDIALITO.md` §5.1, pasos 3 y 4).
+
+**(Antecedente) «Mundialito Yump» — IMPLEMENTADO EN LOCAL (13/12/2026), sin publicar.** El dueño aprobó el diseño y las
 reglas el 13/12 y, ese mismo día, la **resolución por sorteo** («¡Por penales!») de empates y cruces sin
 votos, el ⚽ también en la final, los textos «La final terminó empatada / no recibió votos y se resolvió por
 sorteo» y la paridad aleatoria como implementación interna (al público no se le explica). Rama local
@@ -70,8 +96,7 @@ sorteo» y la paridad aleatoria como implementación interna (al público no se 
   (hoy `/jugar/mundialito` no está en los App Links). `MUNDIALITO.md` §5.3.
 
 Reglas, arquitectura, pruebas, el circuito editorial y pendientes en [`docs/yump-play/MUNDIALITO.md`](yump-play/MUNDIALITO.md).
-**Siguiente paso:** revisión del PR y, con autorización del dueño, migración 034 en Producción con
-Mundialito apagado y después el merge (§5.1). El AAB y la prueba en Android real quedan para cuando se arme el paquete con el PR #47.
+**Hecho el 17/12:** migración 034 con Mundialito apagado y después el merge (ver la entrada de arriba). El AAB y la prueba en Android real quedan para cuando se arme el paquete con el PR #47.
 
 **(Antecedente) «Mundialito Yump» — MUESTRA NAVEGABLE, sólo prototipo (10/12/2026).** Pedido del dueño: diseñar el juego
 antes de construirlo. Rama local `proto/mundialito-yump` (desde `cd6aaae`), **sin commit, push ni publicación**.
