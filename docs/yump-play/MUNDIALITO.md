@@ -256,7 +256,7 @@ Nada de esto se hizo: al 15/12/2026 no hay merge, deploy, migración remota, APK
 ### 5.1 Web: orden y procedimiento
 
 **Orden decidido por el dueño (17/12/2026): primero la base, después el código.** Así ninguna pantalla
-publicada consulta una base sin preparar. Ningún paso se ejecutó.
+publicada consulta una base sin preparar. **Pasos 1 y 2 hechos el 17/12/2026** (§5.4); 3 y 4 pendientes.
 
 1. **Migración `supabase/migrations/034_mundialito.sql`** en Producción, con el código actual de `main`
    todavía publicado, desde el SQL Editor de Supabase como las anteriores. Es **aditiva**: crea
@@ -335,6 +335,31 @@ publicada consulta una base sin preparar. Ningún paso se ejecutó.
   Mundialito que abren la app (requisito de arriba). El PR #47 todavía **no** se integró.
 - **Pendiente para cuando se arme el paquete:** probar en un teléfono Android real (áreas seguras,
   compartir por WhatsApp, votar con sesión, enlaces a la app y a la web). Nada de eso está probado.
+
+
+### 5.4 Publicación web hecha (17/12/2026)
+
+Autorizada por el dueño. Herramienta: Supabase CLI 2.111 enlazada al proyecto de Producción
+(`supabase db query --linked`, como 033). Nada de esto viaja en Git salvo este registro.
+
+| Paso | Hora (UTC) | Resultado |
+|---|---|---|
+| Estado previo | 23:03 | Sin objetos `mundial*`; `juegos_estado()` = forma de 032 (`yump_play`, `acceso`, `presentacion` en `true`) |
+| Respaldo | 23:05–23:09 | `respaldos-produccion/2026-12-17-antes-de-034/` fuera del repo: roles, esquema, datos, permisos exactos (1130 sentencias), conteos (100 tablas), `SHA256SUMS.txt`, `LEEME.txt`. No restaurado de prueba |
+| Ensayo 034 | 23:10 | Transacción abortada por excepción: catálogo **idéntico** al de la base local (5 tablas RLS, 35 funciones con el mismo md5/`security definer`/EXECUTE, 4 triggers, 10 índices), interruptor `false`, 0 filas. Después: Producción sin cambios |
+| Ensayo 034 + down | 23:11 | Abortado: 0 tablas y 0 funciones `mundialito*`; `juegos_estado()` igual a la previa salvo CRLF→LF; EXECUTE igual |
+| **034 aplicada** | 23:12 | UNA transacción, archivo idéntico a la rama (sha256 `b08810903094…`), con el código anterior publicado. Catálogo igual al ensayo |
+| Permisos efectivos | 23:13 | Como `anon`/`authenticated` (abortado): tablas → 42501; `juegos_estado` → `mundialito: false`; `mundialito_portada` → `activo: false`, listas vacías; `mundialito_ver` → `mundialito_inexistente`; `mundialito_votar` → 42501 (anon) / `mundialito_sin_sesion`; `mundialito_admin_lista` → 42501 / `mundialito_sin_permiso`; `mundialito_resolver` → 42501; `update mundialito_config` → 42501 |
+| **Merge PR #48** | 23:14 | `main` = `a86b36b` (merge commit) |
+| **Deploy** | ~23:16 | Vercel Production `success` para `a86b36b` |
+| Producción sin sesión | 23:16 | `/jugar`: sólo Trivia. `/jugar/mundialito`: «no está disponible en este momento». Trivia (desafío del 17/12 + ranking) y Home OK |
+| Panel (admin + 2FA del dueño, Chrome) | 23:17 | `/admin/mundialito`: «Interruptor público: apagado», 0 en todos los estados, «Crear borrador» disponible (no usado). `/jugar` muestra Mundialito sólo a ese admin. Consola sin errores |
+| Estado final | 23:17 | `activo = false`, 0 mundiales, 0 votos |
+
+**Límites:** el respaldo no se restauró de prueba; la verificación pública fue en navegador de
+escritorio, no en un teléfono; no se probó crear un mundial en Producción (lo hace el dueño).
+**Reversión:** apagar ya está; si hiciera falta quitarlo, revertir el merge en `main` y después
+`034_mundialito_down.sql` (sin votos reales todavía no pierde datos).
 
 ## 6. Carga y administración de mundiales — APROBADO por el dueño (13/12/2026)
 
